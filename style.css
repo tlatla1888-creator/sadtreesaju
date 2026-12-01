@@ -1,0 +1,650 @@
+/* style.css — 5060 세대를 위한 큰 글씨·높은 대비·한지 느낌의 화면
+ * - 기본 글자 18~19px, 버튼 최소 높이 60px
+ * - 색 대비: 본문 #2b2119 on #fbf5e8 (약 13:1)
+ */
+
+:root {
+  --paper: #f6eddb;
+  --paper-light: #fdf8ec;
+  --paper-deep: #efe2c9;
+  --ink: #2b2119;
+  --ink-soft: #59483a;
+  --ink-faint: #7d6a58;
+  --line: #d9c8a8;
+  --gold: #9c6f18;
+  --gold-deep: #7d5810;
+  --gold-soft: #f0e0b6;
+  --red: #98382c;
+  --shadow: 0 2px 10px rgba(74, 55, 32, 0.10);
+  --shadow-lg: 0 8px 28px rgba(74, 55, 32, 0.16);
+
+  --mok: #45724b;
+  --hwa: #b0442c;
+  --to: #a4802f;
+  --geum: #6b6f75;
+  --su: #2f5670;
+
+  --radius: 18px;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  font-size: clamp(17px, 4.7vw, 19px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  position: relative;
+  min-height: 100%;
+  background: linear-gradient(180deg, #f9f2e2 0%, #f4e9d3 55%, #efe2c9 100%);
+  font-family: "Gowun Batang", "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 한지 느낌의 바탕 (문서 전체를 덮는다) */
+.hanji {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 12% 6%, rgba(255, 252, 240, 0.9), transparent 45%),
+    radial-gradient(circle at 88% 12%, rgba(240, 224, 182, 0.5), transparent 50%),
+    radial-gradient(circle at 50% 100%, rgba(214, 192, 152, 0.4), transparent 60%);
+}
+
+[hidden] { display: none !important; }
+
+.page {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.1rem 3rem;
+}
+
+/* ---------- 머리글 ---------- */
+.hero {
+  text-align: center;
+  padding: 1.2rem 0 1.6rem;
+}
+
+.hero__eyebrow {
+  margin: 0 0 0.7rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.22em;
+  color: var(--gold-deep);
+}
+
+.hero__title {
+  margin: 0;
+  font-size: 1.85rem;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.hero__lead {
+  margin: 0.9rem 0 0;
+  font-size: 1rem;
+  color: var(--ink-soft);
+  line-height: 1.75;
+}
+
+/* ---------- 카드 ---------- */
+.card {
+  background: var(--paper-light);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.3rem 1.15rem;
+  margin-bottom: 1.1rem;
+}
+
+.card__title {
+  margin: 0 0 1rem;
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.card__eyebrow {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: var(--gold-deep);
+}
+
+/* ---------- 입력 폼 ---------- */
+.field {
+  margin-bottom: 1.35rem;
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.field__hint {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+}
+
+.field__note {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  line-height: 1.6;
+}
+
+.input,
+.select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: #fffdf7;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 0.85rem 0.9rem;
+  min-height: 3.4rem;
+  appearance: none;
+}
+
+.select {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath fill='%2359483a' d='M1 1l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  padding-right: 2.4rem;
+}
+
+.input:focus,
+.select:focus,
+.button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.selects {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.selects--birth { grid-template-columns: 1.35fr 1fr 1fr; }
+.selects--time { grid-template-columns: 1fr 1fr; }
+
+/* 성별·달력 고르기 */
+.segment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.segment__item { position: relative; }
+
+.segment__item input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segment__item span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.4rem;
+  font-size: 1.05rem;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fffdf7;
+  color: var(--ink-soft);
+}
+
+.segment__item input:checked + span {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold-deep);
+  font-weight: 700;
+}
+
+.segment__item input:focus-visible + span {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.check,
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  font-size: 0.98rem;
+  min-height: 2.6rem;
+  cursor: pointer;
+}
+
+.check input,
+.radio input {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--gold);
+  flex: none;
+}
+
+.advanced {
+  margin: 0 0 1.4rem;
+  border-top: 1px dashed var(--line);
+  padding-top: 0.8rem;
+}
+
+.advanced summary {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 0.3rem 0;
+}
+
+.advanced__body { padding-top: 0.4rem; }
+
+/* ---------- 버튼 ---------- */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.7rem;
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+
+.button:active { transform: translateY(1px); }
+
+.button--primary {
+  background: linear-gradient(180deg, #3c2f22 0%, #2a2018 100%);
+  color: #fdf6e6;
+  box-shadow: 0 4px 14px rgba(43, 33, 25, 0.28);
+  margin-top: 0.4rem;
+}
+
+.button--ghost {
+  margin-top: 0.7rem;
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-soft);
+  font-weight: 400;
+  font-size: 1rem;
+  min-height: 3.2rem;
+}
+
+.button--gold {
+  background: linear-gradient(180deg, #b8892a 0%, #96690f 100%);
+  color: #fff9ea;
+  box-shadow: 0 4px 16px rgba(120, 85, 12, 0.32);
+  line-height: 1.4;
+}
+
+.form__error {
+  margin: 0.9rem 0 0;
+  padding: 0.8rem 0.9rem;
+  border-radius: 10px;
+  background: #fbe9e5;
+  border: 1px solid #e2b1a6;
+  color: #7d2f22;
+  font-size: 0.95rem;
+}
+
+/* ---------- 결과 ---------- */
+.result { animation: fade 0.4s ease; }
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.result__head {
+  text-align: center;
+  padding: 0.6rem 0 1.2rem;
+}
+
+.result__owner {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.result__dates {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  line-height: 1.6;
+}
+
+/* 여덟 글자 표 */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.pillar {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffdf7;
+  padding: 0.7rem 0.3rem 0.8rem;
+  text-align: center;
+}
+
+.pillar--day {
+  border-color: var(--gold);
+  background: #fdf4dd;
+  box-shadow: inset 0 0 0 1px rgba(156, 111, 24, 0.18);
+}
+
+.pillar--empty { opacity: 0.55; }
+
+.pillar__label {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 2.55rem;
+  overflow: hidden;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--ink-faint);
+  letter-spacing: 0.06em;
+  margin-bottom: 0.45rem;
+}
+
+.pillar__label em {
+  font-style: normal;
+  font-size: 0.92em;
+  opacity: 0.8;
+}
+
+.pillar__hanja {
+  display: block;
+  font-family: "Nanum Myeongjo", "Noto Serif CJK KR", serif;
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.pillar__ko {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.12em;
+}
+
+.pillar__els {
+  display: flex;
+  justify-content: center;
+  gap: 0.22rem;
+  margin-top: 0.4rem;
+}
+
+.pillar__el {
+  display: inline-block;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  padding: 0 0.3rem;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+}
+
+.pillars__caption {
+  margin: 0.9rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+.el--목 { color: var(--mok); }
+.el--화 { color: var(--hwa); }
+.el--토 { color: var(--to); }
+.el--금 { color: var(--geum); }
+.el--수 { color: var(--su); }
+
+/* 오행 막대 */
+.elements { display: grid; gap: 0.7rem; }
+
+.el-row {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr 3.1rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.el-row__name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.el-row__name em {
+  font-style: normal;
+  font-size: 0.74em;
+  opacity: 0.75;
+  margin-left: 0.1em;
+}
+
+.el-row__bar {
+  height: 1.35rem;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  overflow: hidden;
+}
+
+.el-row__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+.el-row__count {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  text-align: right;
+  padding-right: 0.1rem;
+}
+
+.fill--목 { background: var(--mok); }
+.fill--화 { background: var(--hwa); }
+.fill--토 { background: var(--to); }
+.fill--금 { background: var(--geum); }
+.fill--수 { background: var(--su); }
+
+.elements__summary {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  line-height: 1.75;
+}
+
+/* 일간 */
+.card--master { background: #fbf3e0; border-color: #e3cf9f; }
+
+.master {
+  margin: 0;
+  font-size: 1.6rem;
+  font-family: "Nanum Myeongjo", "Noto Serif CJK KR", serif;
+  letter-spacing: 0.04em;
+}
+
+.master__sub {
+  margin: 0.25rem 0 0.8rem;
+  font-size: 0.95rem;
+  color: var(--gold-deep);
+}
+
+.master__text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+/* AI 풀이 */
+.ai__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.ai__head .card__title { margin: 0; }
+
+.badge {
+  font-size: 0.72rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-deep);
+  border: 1px solid #dcc283;
+  white-space: nowrap;
+}
+
+.badge--live { background: #e3efdd; border-color: #b3cfa4; color: #3d6b32; }
+
+.ai__note {
+  margin: 0 0 1rem;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+
+.ai__sections { display: grid; gap: 1rem; }
+
+.ai-block {
+  border-top: 1px solid var(--line);
+  padding-top: 0.9rem;
+}
+
+.ai-block:first-child { border-top: 0; padding-top: 0; }
+
+.ai-block__title {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--gold-deep);
+}
+
+.ai-block__body {
+  margin: 0;
+  position: relative;
+  min-height: 100%;
+  background: linear-gradient(180deg, #f9f2e2 0%, #f4e9d3 55%, #efe2c9 100%);
+  font-size: 1rem;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
+.ai-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink-faint);
+  font-size: 0.95rem;
+  padding: 0.4rem 0;
+}
+
+.spinner {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--line);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  flex: none;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* CTA */
+.cta {
+  margin: 1.6rem 0 1.2rem;
+  padding: 1.4rem 1.15rem;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #2f2519 0%, #241c14 100%);
+  color: #f7ecd6;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.cta__title {
+  margin: 0 0 0.4rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.cta__desc {
+  margin: 0 0 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.75;
+  color: #ddcfb4;
+}
+
+.disclaimer {
+  margin: 0 0 1.6rem;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  text-align: center;
+  line-height: 1.7;
+}
+
+.footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  padding-top: 0.5rem;
+}
+
+/* 큰 화면 */
+@media (min-width: 40rem) {
+  .page { max-width: 34rem; padding-top: 2.5rem; }
+  .hero__title { font-size: 2.2rem; }
+  .pillar__hanja { font-size: 2.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* 다시 보기 */
+.again {
+  display: block;
+  width: 100%;
+  margin: 0.2rem 0 1.4rem;
+  padding: 0.9rem;
+  font-family: inherit;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
