@@ -4,7 +4,7 @@
 '평생 총평 · 2026 신년운세 · 재물/건강운' 세 가지 풀이를 만들어 돌려줍니다.
 
 환경변수
-  GEMINI_API_KEY   Google Gemini를 쓸 때 (GEMINI_MODEL로 모델 변경 가능, 기본 gemini-3.8-flash)
+  GEMINI_API_KEY   Google Gemini를 쓸 때 (GEMINI_MODEL로 모델 변경 가능, 기본 gemini-3.5-flash-lite)
   OPENAI_API_KEY   OpenAI를 쓸 때 (OPENAI_MODEL로 모델 변경 가능, 기본 gpt-4o-mini)
 
 키가 하나도 없으면 {"source": "none"}을 200으로 돌려주고, 화면단은 준비된 샘플 풀이를 보여 줍니다.
@@ -20,8 +20,10 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
-GEMINI_FALLBACK_MODELS = ("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+GEMINI_FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen")
+# 모델 한 번 시도에 허용할 시간(초). 오래 걸리는 모델은 건너뛰고 다음 후보로 넘어간다.
+GEMINI_TIMEOUT = int(os.environ.get("GEMINI_TIMEOUT", "20"))
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
 
 SECTION_KEYS = [
@@ -106,18 +108,20 @@ def call_gemini(prompt: str) -> tuple[str, str]:
                 "temperature": 0.85,
                 "maxOutputTokens": 2048,
                 "responseMimeType": "application/json",
+                "thinkingConfig": {"thinkingLevel": "low"},
             },
         }
         try:
             data = http_json(url, body, {
                 "Content-Type": "application/json",
                 "x-goog-api-key": key,
-            })
+            }, timeout=GEMINI_TIMEOUT)
             text = data["candidates"][0]["content"]["parts"][0]["text"]
             return text, model
-        except urllib.error.HTTPError as exc:  # 모델 이름이 바뀌었거나 일시적으로 막막힐 때 다음 후보로 넘어간다
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:  # 모델이 바렸거나 일시적으로 막막힐 때 다음 후보로 넘어간다
             last_error = exc
-            if exc.code in (400, 404) or exc.code >= 500:
+            code = getattr(exc, "code", None)
+            if code is None or code in (400, 404) or code >= 500:
                 continue
             raise
     raise RuntimeError(f"Gemini 호출 실패: {last_error}")
