@@ -429,8 +429,10 @@ function renderMonths(ctx) {
       </div>`;
     wrap.appendChild(details);
   });
-  // 올해 안에서 이미 지난 달은 닫아 두고, 아직 오지 않은 첫 달만 펼쳐 둔다.
-  const firstOpen = months.find((m) => m.month >= NOW.getMonth() + 1) || months[0];
+  // 내년 운세를 보는 중이면 1월을, 올해 운세면 이번 달을 펼쳐 둔다.
+  const firstOpen = READING_YEAR > NOW.getFullYear()
+    ? months[0]
+    : (months.find((m) => m.month >= NOW.getMonth() + 1) || months[0]);
   const first = wrap.querySelector(`.month[data-month="${firstOpen.month}"]`);
   if (first) first.open = true;
 }
