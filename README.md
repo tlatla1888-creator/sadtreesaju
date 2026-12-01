@@ -127,8 +127,27 @@ python3 -m http.server 8000
 - API 키는 서버(환경변수)에만 있고 브라우저로 내려가지 않습니다.
 - 상담 유도 버튼은 리틀리(`https://litt.ly/sadtree`)로 연결됩니다.
 
+## 심화 해석 (2026-12 추가)
+
+계산 엔진(`manseryeok.js`)이 아래를 모두 직접 계산하고, AI는 그 값을 근거로 문장을 씁니다.
+
+| 항목 | 함수 | 화면 |
+| --- | --- | --- |
+| 십성(천간·지지 정기) | `tenGod`, `branchTenGod` | 여덟 글자 아래 작은 글씨 |
+| 지장간 | `BRANCH_HIDDEN` | — |
+| 합·충·형·파·해 | `branchPairs`, `stemPairs` | '사주의 뼈대'의 합과 충 |
+| 신살 | `findShensha` | 천을귀인·월덕·화개·장성·역마·도화·문창·홍염·양인 |
+| 신강·신약·용신·기신 | `measureStrength`, `computeYongsin` | 십성의 균형 |
+| 대운(순행·역행·대운수) | `computeDaewun` | 대운의 흐름 표 |
+| 세운·본명년 | `computeSewun` | 2027년 머리말 |
+| 월운 12개월 | `computeMonthly` | 월별 운세(아코디언) |
+| 길일·주의일(일진 60갑자) | `computeAuspiciousDays` | 달력 + 좋은 날/조심할 날 |
+
+- AI 응답은 `sections`(lifetime·wealth·health)와 `months`(12개) 두 갈래입니다. 모델이 잘려도
+  `_repair_json`이 마지막으로 완결된 항목까지 살립니다.
+- 화면은 AI가 없거나 실패해도 계산값 + `contents.js`의 샘플 문장으로 같은 구조를 채웁니다.
+
 ## 다음에 붙이면 좋을 것
 
-- 대운(大運)·세운(歲運) 표, 십성(十星) 분석
-- 풀이 결과를 이미지 카드로 저장해 카카오톡으로 보내기
 - 유료 책자 신청 폼(리틀리 대신 자체 폼)과 결제 연결
+- 좋은 날·조심할 날을 카카오톡 공유 카드로 만들기
