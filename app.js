@@ -412,9 +412,11 @@ function renderMonths(ctx) {
     details.dataset.month = String(m.month);
     details.innerHTML = `
       <summary>
-        <span class="month__no">${m.month}월</span>
-        <span class="month__ganji">${m.pillar.text}</span>
-        <span class="month__line">${escapeHtml(`${m.stemTenGod}·${m.branchTenGod} · ${relLine}`)}</span>
+        <span class="month__head">
+          <span class="month__no">${m.month}월</span>
+          <span class="month__ganji">${m.pillar.text}</span>
+          <span class="month__line">${escapeHtml(`${m.stemTenGod}·${m.branchTenGod} · ${relLine}`)}</span>
+        </span>
         <span class="grade grade--${m.grade}">${m.grade}</span>
       </summary>
       <div class="month__body">
