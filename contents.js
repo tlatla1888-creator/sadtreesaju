@@ -182,8 +182,8 @@ const SAMPLE = {
 /* 심화 해석 문장 — 계산된 명리 근거를 그대로 문장으로 옮긴다               */
 /* ===================================================================== */
 
-const ELEM_DIRECTION = { 목: '동쪽', 화: '남쪽', 토: '집 안·중앙', 금: '서쪽', 수: '북쪽' };
-const ELEM_COLOR = { 목: '푸른색·초록', 화: '붉은색·주황', 토: '노란색·갈색', 금: '흰색·은색', 수: '검정·짙은 남색' };
+export const ELEM_DIRECTION = { 목: '동쪽', 화: '남쪽', 토: '집 안·중앙', 금: '서쪽', 수: '북쪽' };
+export const ELEM_COLOR = { 목: '푸른색·초록', 화: '붉은색·주황', 토: '노란색·갈색', 금: '흰색·은색', 수: '검정·짙은 남색' };
 const PLACE = { 목: '동쪽 창가', 화: '남쪽 창가', 토: '집 안 마당이나 베란다', 금: '서쪽 창가', 수: '북쪽 창가' };
 const ELEM_TASTE = { 목: '신맛', 화: '쓴맛', 토: '단맛', 금: '매운맛', 수: '짠맛' };
 
@@ -225,6 +225,15 @@ function godCountText(tg) {
     .filter(([, v]) => v > 0)
     .map(([k, v]) => `${k} ${v}`)
     .join(' · ');
+}
+
+/** 용신에 맞는 방위와 색 — 화면과 AI가 같은 값을 쓰도록 한 곳에서 만든다 */
+export function yongsinPlaces(yongsin) {
+  const list = yongsin && yongsin.yongsin ? yongsin.yongsin : [];
+  return {
+    direction: list.map((e) => ELEM_DIRECTION[e]).join(', '),
+    color: list.map((e) => ELEM_COLOR[e]).join(', '),
+  };
 }
 
 /* ---------------- 재물운 ---------------- */

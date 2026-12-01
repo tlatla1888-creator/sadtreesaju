@@ -7,7 +7,7 @@ import {
 } from './manseryeok.js';
 import {
   STEM_PROFILES, ELEMENT_PROFILES, describeElements,
-  buildWealthFacts, buildHealthFacts, buildShenshaList, buildDaewunRows, monthActions,
+  buildWealthFacts, buildHealthFacts, buildShenshaList, buildDaewunRows, monthActions, yongsinPlaces,
   buildSampleReading,
 } from './contents.js';
 
@@ -716,7 +716,7 @@ function buildPayload(ctx) {
         season: analysis.strength.season,
         monthElement: analysis.strength.monthElement,
       },
-      yongsin: analysis.yongsin,
+      yongsin: { ...analysis.yongsin, places: yongsinPlaces(analysis.yongsin) },
       shensha: analysis.shensha.map((s) => ({ name: s.name, at: s.at.join('·'), text: s.text })),
       relations: analysis.relations.map((r) => ({ type: r.type, where: r.where, text: r.text })),
       daewun: {

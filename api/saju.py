@@ -84,6 +84,7 @@ def build_prompt(payload: dict) -> str:
     ten_text = ", ".join(f"{k} {v}" for k, v in tg.items())
     strength = saju.get("strength") or {}
     yong = saju.get("yongsin") or {}
+    places = yong.get("places") or {}
     shensha = saju.get("shensha") or []
     relations = saju.get("relations") or []
     daewun = saju.get("daewun") or {}
@@ -141,6 +142,7 @@ def build_prompt(payload: dict) -> str:
 - 십성 분포: {ten_text}
 - 신강·신약: {strength.get('verdict')} (일간을 돕는 기운 {strength.get('supportPct')}%), 태어난 달의 계절: {strength.get('season')}(월지 오행 {strength.get('monthElement')})
 - 용신(쓰는 기운): {', '.join(yong.get('yongsin') or []) or '-'} / 기신(피하는 기운): {', '.join(yong.get('gisin') or []) or '없음'}
+- 용신에 맞는 방위·색(화면에 표시되는 값): {places.get('direction', '-')} / {places.get('color', '-')}
 - 용신 설명: {yong.get('note', '')}
 
 [여덟 글자의 합과 충]
@@ -169,6 +171,8 @@ def build_prompt(payload: dict) -> str:
    - summary: 한 줄 평(30자 안팎). 그 달의 간지와 십성을 언급합니다.
    - advice: 2~3문장. 그 달에 '계약·큰 지출·병원 검진·여행·사람 만나기·새로 시작하기' 중 무엇을 하면 좋고 무엇을 피해야 하는지 실제 행동으로 적시합니다. 합충이 있는 달은 그 이유를 밝힙니다.
    등급이 '주의'인 달은 겁을 주지 말고, 무엇을 미루면 되는지 알려 줍니다.
+
+분량: lifetime·wealth·health는 각각 600자 이상으로 충실하게 쓰되, 같은 말을 되풀이하지 않습니다. 방위와 색은 위에 적힌 값만 쓰고 다른 방향을 덧붙이지 않습니다.
 
 형식은 반드시 아래 JSON 하나만 출력하세요. 다른 말, 인사말, 코드블록 표시를 붙이지 마세요.
 {{"sections":[{{"key":"lifetime","title":"평생의 큰 흐름","body":"..."}},
