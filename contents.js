@@ -768,7 +768,7 @@ export function buildSampleReading({ result, analysis, seun, months, love, caree
   const factsParagraph = (facts, count = 3) => (facts || []).slice(0, count)
     .map((f) => {
       const body = String(f.value).trim();
-      return body.endsWith('.') ? body : `${body}.`;
+      return /[.!?)]$/.test(body) ? body : `${body}.`;
     })
     .join(' ')
     .trim();
