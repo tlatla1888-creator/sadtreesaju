@@ -967,6 +967,18 @@ export function computeMonthly(result, year) {
 
 /* ---------------- 길일 · 주의일 ---------------- */
 
+
+/** '거래·견적'과 '거래·수금'처럼 앞머리가 같은 항목은 하나만 남긴다 */
+function uniqueByHead(list) {
+  const seen = new Set();
+  return [...new Set(list)].filter((item) => {
+    const head = item.split('·')[0];
+    if (seen.has(head)) return false;
+    seen.add(head);
+    return true;
+  });
+}
+
 const DAY_LEVEL_TEXT = {
   길: '좋은 날',
   '조금 좋음': '무난히 좋은 날',
@@ -1046,8 +1058,8 @@ export function analyzeDay(result, year, month, day, options = {}) {
     grade,
     level: DAY_LEVEL_TEXT[grade],
     reasons,
-    good: [...new Set(good)],
-    avoid: [...new Set(avoid)],
+    good: uniqueByHead(good),
+    avoid: uniqueByHead(avoid),
   };
 }
 
