@@ -178,6 +178,37 @@ const SAMPLE = {
   },
 };
 
+/* ===================================================================== */
+/* 심화 해석 문장 — 계산된 명리 근거를 그대로 문장으로 옮긴다               */
+/* ===================================================================== */
+
+const ELEM_DIRECTION = { 목: '동쪽', 화: '남쪽', 토: '집 안·중앙', 금: '서쪽', 수: '북쪽' };
+const ELEM_COLOR = { 목: '푸른색·초록', 화: '붉은색·주황', 토: '노란색·갈색', 금: '흰색·은색', 수: '검정·짙은 남색' };
+const PLACE = { 목: '동쪽 창가', 화: '남쪽 창가', 토: '집 안 마당이나 베란다', 금: '서쪽 창가', 수: '북쪽 창가' };
+const ELEM_TASTE = { 목: '신맛', 화: '쓴맛', 토: '단맛', 금: '매운맛', 수: '짠맛' };
+
+const TEN_LABEL = {
+  비견: '비견', 겁재: '겁재', 식신: '식신', 상관: '상관',
+  편재: '편재', 정재: '정재', 편관: '편관', 정관: '정관',
+  편인: '편인', 정인: '정인',
+};
+
+const GOD_SUMMARY = {
+  비겁: '내 힘으로 밀고 나가는 힘',
+  식상: '내 재주를 밖으로 내보내는 힘',
+  재성: '돈과 결과를 거두는 힘',
+  관성: '책임과 이름을 지는 힘',
+  인성: '배우고 도움받는 힘',
+};
+
+function maxElements(counts) {
+  const max = Math.max(...Object.values(counts));
+  return Object.entries(counts).filter(([, v]) => v === max).map(([k]) => k);
+}
+function minElements(counts) {
+  const min = Math.min(...Object.values(counts));
+  return Object.entries(counts).filter(([, v]) => v === min).map(([k]) => k);
+}
 function strongest(counts) {
   let best = '목';
   let max = -1;
@@ -186,13 +217,320 @@ function strongest(counts) {
   });
   return best;
 }
+const elemText = (list) => list.map((e) => `${e}(${ELEMENT_PROFILES[e].name.split('(')[1].replace(')', '')})`).join('·');
+const elemKo = (e) => e;
 
-/** AI 키가 없을 때 보여 줄 '샘플 풀이' */
-export function buildSampleReading({ pillars, elements }) {
-  const ctx = { stem: pillars.day.stem, counts: elements };
-  return [
+function godCountText(tg) {
+  return Object.entries(tg)
+    .filter(([, v]) => v > 0)
+    .map(([k, v]) => `${k} ${v}`)
+    .join(' · ');
+}
+
+/* ---------------- 재물운 ---------------- */
+
+export function buildWealthFacts({ result, analysis, seun, daewun }) {
+  const counts = result.elements;
+  const tg = analysis.tenGodCounts;
+  const strength = analysis.strength;
+  const facts = [];
+
+  const jaeDaSinYak = strength.verdict === '신약' && (tg.재성 + tg.관성) >= 3;
+
+  facts.push({
+    label: '버는 방식',
+    value: jaeDaSinYak
+      ? `재성 ${tg.재성}·관성 ${tg.관성}으로 돈과 책임이 눈앞에 많은데 일간이 신약(${strength.supportPct}%)한 '재다신약' 구조입니다. `
+        + '혼자 다 벌고 혼자 다 지려 들면 몸이 먼저 상합니다. 남의 손을 빌리는 일 — 소개·중개·영업·관리, 여러 사람을 묶어 돌리는 방식이 이 사주에 맞습니다.'
+      : `재성 ${tg.재성}개로 돈을 보는 눈이 ${tg.재성 >= 2 ? '밝은' : '담백한'} 편입니다. 식상 ${tg.식상}개가 버는 통로이니, `
+        + '손으로 만든 것(기술·말·콘텐츠)을 상품으로 바꾸는 쪽이 돈이 붙습니다.',
+  });
+
+  facts.push({
+    label: '지키는 힘',
+    value: tg.비겁 <= 1
+      ? `비겁 ${tg.비겁}개 — 번 돈을 붙잡아 두는 힘이 얇습니다. 통장을 나누고(생활비·세금·비상금), 들어오는 즉시 떼어 놓는 자동이체가 이 사주에는 약보다 낫습니다.`
+      : `비겁 ${tg.비겁}개 — 지키는 힘은 있으나 그만큼 새는 곳도 있습니다. 동업·보증·지인 대여에 나가는 돈을 먼저 막으세요.`,
+  });
+
+  facts.push({
+    label: '새는 곳',
+    value: tg.관성 >= 2
+      ? `관성 ${tg.관성}개 — 세금·보증·대출 이자처럼 '의무로 나가는 돈'이 많습니다. 보증과 동업은 이 사주에 특히 맞지 않습니다. 돈이 나가는 길을 줄이는 것만으로 재물운이 달라집니다.`
+      : `관성 ${tg.관성}개 — 큰 의무는 적은 대신, 사람을 믿고 맡기는 쪽에서 새기 쉽습니다.`,
+  });
+
+  facts.push({
+    label: '돈이 모이는 자리',
+    value: `용신은 ${analysis.yongsin.yongsin.map((e) => `${e}(${ELEMENT_PROFILES[e].keyword.split(' · ')[0]})`).join('·')}입니다. `
+      + `방위는 ${analysis.yongsin.yongsin.map((e) => ELEM_DIRECTION[e]).join('·')}, 색은 ${analysis.yongsin.yongsin.map((e) => ELEM_COLOR[e]).join('·')} `
+      + '쪽이 편합니다. 큰 지출·계약은 이 방향과 색을 곁에 두고 정하시면 마음이 덜 흔들립니다.',
+  });
+
+  if (daewun && daewun.current) {
+    const d = daewun.current;
+    facts.push({
+      label: '지금 대운',
+      value: `${d.pillar.text} 대운(만 ${d.ageFrom}~${d.ageTo}세) — ${d.stemTenGod}·${d.branchTenGod}. `
+        + daewunNote(d.stemTenGod, d.branchTenGod, '대운'),
+    });
+  }
+
+  if (seun) {
+    facts.push({
+      label: '2027년 세운',
+      value: `${seun.pillar.text}(${seun.stemTenGod}·${seun.branchTenGod}) — `
+        + seunNote(seun),
+    });
+  }
+
+  return facts;
+}
+
+function daewunNote(stem, branch, kind) {
+  const notes = [];
+  const stemNote = {
+    편관: '책임과 압박이 실리는 때라 일이 많아지고 몸이 먼저 지칩니다',
+    정관: '이름과 질서가 잡히는 때라 공적인 일·자격·직함에 좋습니다',
+    편재: '큰돈이 오가는 때라 벌이는 재주가 살아납니다',
+    정재: '성실히 모으는 때라 살림이 단단해집니다',
+    식신: '베풀고 즐기는 때라 사람과 음식, 콘텐츠로 풀립니다',
+    상관: '재주와 말이 앞서는 때라 홍보·영업에 강합니다',
+    정인: '배움과 도움을 받는 때라 공부·자격·문서에 좋습니다',
+    편인: '혼자 깊어지는 때라 생각이 많고 잠이 얕아집니다',
+    비견: '내 힘으로 버티는 때라 독립·자립에 좋습니다',
+    겁재: '경쟁과 지출이 붙는 때라 보증·동업을 피해야 합니다',
+  }[stem];
+  const branchNote = {
+    편관: '지지에도 편관이 깔려 몸이 긴장에서 풀리지 않습니다',
+    정관: '지지가 정관이라 조직·제도 안에서 안정됩니다',
+    편재: '지지가 편재라 돈의 흐름이 빨라집니다',
+    정재: '지지가 정재라 모으는 힘이 붙습니다',
+    식신: '지지가 식신이라 먹고 나누는 복이 있습니다',
+    상관: '지지가 상관이라 말과 재주가 밖으로 터집니다',
+    정인: '지지가 정인이라 배움과 문서의 복이 있습니다',
+    편인: '지지가 편인이라 혼자 있는 시간이 필요합니다',
+    비견: '지지가 비견이라 내 자리를 지키는 힘이 붙습니다',
+    겁재: '지지가 겁재라 경쟁과 지출이 따라붙습니다',
+  }[branch];
+  if (stemNote) notes.push(stemNote);
+  if (branchNote) notes.push(branchNote);
+  return `${notes.join(', ')}.`;
+}
+
+function seunNote(seun) {
+  const parts = [];
+  parts.push(`${seun.stemTenGod}이 하늘에 걸리고 ${seun.branchTenGod}이 땅에 깔린 해입니다`);
+  const rel = seun.relations.filter((r) => r.type !== '반합' || true);
+  if (rel.length) {
+    parts.push(rel.map((r) => `${r.text}`).join(', ') + '이 함께 걸립니다');
+  }
+  if (seun.grade === '상') parts.push('흐름이 순한 해라 미뤄 둔 일을 꺼내기에 좋습니다');
+  else if (seun.grade === '주의') parts.push('흐름이 거친 해라 새로 벌이기보다 지키는 쪽이 이깁니다');
+  else parts.push('무난한 해라 하던 일을 두 배로 키우는 데 맞습니다');
+  return `${parts.join('. ')}.`;
+}
+
+/* ---------------- 건강운 ---------------- */
+
+const BODY = {
+  목: { organ: '간·담·눈·힘줄', symptom: '눈이 뻑뻑해지고 힘줄이 당기며, 화가 쌓이면 옆구리가 결립니다' },
+  화: { organ: '심장·혈압·혈관·얼굴', symptom: '얼굴이 달아오르고 가슴이 두근거리며 잠이 얕아집니다' },
+  토: { organ: '위·비장·소화기', symptom: '속이 더부룩하고 붓기가 오래갑니다' },
+  금: { organ: '폐·기관지·피부·대장', symptom: '기침과 가래, 피부 건조, 코막힘이 잦아집니다' },
+  수: { organ: '신장·방광·허리·뼈', symptom: '허리가 시리고 밤에 소변이 잦아지며 이명이 옵니다' },
+};
+
+export function buildHealthFacts({ result, analysis }) {
+  const counts = result.elements;
+  const dayEl = result.pillars.day.stemElement;
+  const total = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
+  const facts = [];
+  const strong = Object.entries(counts).filter(([, v]) => v >= 3).map(([k]) => k);
+  const thin = Object.entries(counts).filter(([, v]) => v <= 1).map(([k]) => k);
+  const ctrl = { 목: '토', 화: '금', 토: '수', 금: '목', 수: '화' };
+
+  facts.push({
+    label: '타고난 몸',
+    value: `일간이 ${result.dayMaster}(${dayEl}) — 몸의 중심은 ${BODY[dayEl].organ}입니다. `
+      + `${SEASON_TEXT[analysis.strength.season]}에 태어나 ${dayEl}의 기운을 받았으니, `
+      + `${weakSeasonNote(dayEl, analysis.strength.season)}`,
+  });
+
+  if (strong.length) {
+    facts.push({
+      label: '넘치는 기운',
+      value: `${strong.map((e) => `${e} ${counts[e]}개`).join('·')}(전체 ${total}글자). `
+        + `${strong.map((e) => BODY[e].organ).join(' · ')} 쪽이 과열되기 쉽습니다. `
+        + `${strong.map((e) => BODY[e].symptom).join('. ')}.`,
+    });
+  } else {
+    facts.push({
+      label: '오행의 균형',
+      value: `한 기운이 치우치지 않고 ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join('·')}로 고르게 퍼져 있습니다. `
+        + '한 곳이 크게 무너지기보다는 골고루 지치는 편이라, 어느 한 곳이 아플 때 다른 곳도 함께 살펴야 합니다.',
+    });
+  }
+
+  if (thin.length) {
+    facts.push({
+      label: '얇은 기운',
+      value: `${thin.map((e) => `${e} ${counts[e]}개`).join('·')}로 가장 얇습니다. `
+        + `${thin.map((e) => BODY[e].organ).join(' · ')} — 여기가 먼저 지치고, ${thin.map((e) => BODY[e].symptom).join('. ')}. `
+        + '기운이 없는 것이 아니라 스스로 채워 가며 사는 자리이니, 아래 생활 관리가 곧 약이 됩니다.',
+    });
+  }
+
+  // 얇은 오행을 누르고 있는 기운
+  const pressed = thin
+    .map((e) => ({ target: e, presser: Object.keys(ctrl).find((k) => ctrl[k] === e) }))
+    .filter((x) => x.presser && counts[x.presser] >= 2);
+  if (pressed.length) {
+    const list = [...new Set(pressed.map((x) => `${x.presser}(${counts[x.presser]}개)가 ${x.target}(${counts[x.target]}개)를 누름`))];
+    facts.push({
+      label: '눌리는 곳',
+      value: `${list.join(', ')}. `
+        + `${[...new Set(pressed.map((x) => BODY[x.target].organ))].join('·')} 쪽에서 먼저 신호가 옵니다. `
+        + '이 증상이 되풀이되면 그 계통부터 검진하세요.',
+    });
+  }
+
+  facts.push({
+    label: '생활 관리',
+    value: thin.length
+      ? thin.map((e) => `${ELEMENT_PROFILES[e].name} 기운은 ${ELEM_TASTE[e]}이 나는 음식을 조금씩 곁들이고, ${PLACE[e]}에서 바람을 쐬는 산책이 보약입니다. ${CARE[e]}`).join(' ')
+      : '오행이 고르게 채워져 큰 병은 없습니다. 다만 넘치는 기운을 쓰지 않고 쌓아 두면 병이 되니, 땀 흘리는 시간을 꾸준히 두세요.',
+  });
+
+  facts.push({ label: '계절 주의', value: SEASON_CARE[analysis.strength.season] });
+  return facts;
+}
+
+function weakSeasonNote(dayEl, season) {
+  const notes = {
+    봄: `${dayEl}이 아직 여물기 전의 계절이라 봄기운에 먼저 흔들립니다`,
+    여름: `${dayEl}이 더위에 눌리기 쉬운 계절이라 열 관리가 먼저입니다`,
+    가을: `${dayEl}이 제 철을 만나 힘을 쓰지만 건조함에는 약합니다`,
+    겨울: `${dayEl}이 찬 기운에 굳기 쉬운 계절이라 몸을 따뜻이 하는 것이 먼저입니다`,
+  };
+  return notes[season];
+}
+
+const SEASON_TEXT = { 봄: '봄', 여름: '여름', 가을: '가을', 겨울: '겨울' };
+const CARE = {
+  목: '눈을 자주 쉬게 하고, 새벽 술을 줄이세요.',
+  화: '밤늦게까지 화면을 보지 말고, 짜증이 오르면 한 박자 쉬세요.',
+  토: '찬 음식·밀가루를 줄이고 식사 시간을 일정하게 두세요.',
+  금: '환기와 물 마시기, 미세먼지 심한 날 마스크를 챙기세요.',
+  수: '물을 자주 마시고 허리와 발을 따뜻하게 하세요.',
+};
+const SEASON_CARE = {
+  봄: '봄에 태어난 사주는 환절기(3~4월)에 간과 기관지가 먼저 흔들립니다. 꽃가루와 미세먼지 심한 날은 실내 운동으로 바꾸세요.',
+  여름: '여름에 태어난 사주는 더위에 열이 올라 혈압과 심장이 먼저 지칩니다. 한낮 야외 일을 피하고 물을 나눠 마시세요.',
+  가을: '가을에 태어난 사주는 건조함에 폐와 피부가 먼저 마릅니다. 가습과 보습, 기침이 잦으면 기관지를 살피세요.',
+  겨울: '겨울에 태어난 사주는 찬 기운에 신장과 허리가 먼저 시립니다. 허리와 발을 따뜻하게 하고 밤의 소변을 살피세요.',
+};
+
+/* ---------------- 신살 ---------------- */
+
+export function buildShenshaList(analysis) {
+  return analysis.shensha.map((s) => ({
+    name: s.name,
+    at: s.at.join('·'),
+    text: s.text,
+  }));
+}
+
+/* ---------------- 대운 표 ---------------- */
+
+export function buildDaewunRows(daewun) {
+  return daewun.list.map((d) => ({
+    pillar: d.pillar.text,
+    ages: `만 ${d.ageFrom}~${d.ageTo}세`,
+    years: `${d.yearFrom}~${d.yearTo}`,
+    gods: `${d.stemTenGod}·${d.branchTenGod}`,
+    current: d.current,
+  }));
+}
+
+/* ---------------- 월운: 이 달에 할 일 / 피할 일 ---------------- */
+
+export function monthActions(month) {
+  const goodFor = [];
+  const avoid = [];
+  const relTypes = month.relations.map((r) => r.type);
+
+  if (relTypes.includes('육합')) goodFor.push('계약·약속·사람 만나기');
+  if (relTypes.includes('반합')) goodFor.push('소개받기·거래·견적');
+  if (relTypes.includes('충')) avoid.push('큰 계약·이사·먼 길 운전');
+  if (relTypes.includes('형')) avoid.push('말다툼·소송·서두른 서명');
+  if (relTypes.includes('파')) avoid.push('보증·약속 시간 변경');
+  if (relTypes.includes('해')) avoid.push('뒷말·구설에 오르는 자리');
+
+  const stem = month.stemTenGod;
+  const branch = month.branchTenGod;
+  const groups = [stem, branch].map((g) => {
+    if (['비견', '겁재'].includes(g)) return '비겁';
+    if (['식신', '상관'].includes(g)) return '식상';
+    if (['편재', '정재'].includes(g)) return '재성';
+    if (['편관', '정관'].includes(g)) return '관성';
+    return '인성';
+  });
+
+  if (groups.includes('재성')) goodFor.push('수금·영업·견적·장보기');
+  if (groups.includes('관성')) goodFor.push('관청·직장·공식 서류');
+  if (groups.includes('인성')) goodFor.push('병원 검진·공부·서류 제출');
+  if (groups.includes('식상')) goodFor.push('영업·홍보·새 아이디어');
+  if (groups.includes('비겁')) goodFor.push('동료와 힘 합치기');
+
+  if (groups.includes('관성')) avoid.push('무리한 추진·과로');
+  if (groups.includes('겁재') || stem === '겁재') avoid.push('돈 빌려주기·보증·동업');
+  if (groups.includes('상관') || stem === '상관') avoid.push('윗사람과의 언쟁');
+  if (groups.includes('식상') && month.grade === '주의') avoid.push('새로 벌이기');
+
+  return { goodFor: [...new Set(goodFor)], avoid: [...new Set(avoid)] };
+}
+
+/* ---------------- AI가 없을 때 쓰는 샘플 ---------------- */
+
+function fallbackMonthText(month) {
+  const REL_PHRASE = {
+    충: '이 걸려 마음이 흔들리는 달',
+    형: '이 걸려 말과 일이 꼬이기 쉬운 달',
+    파: '이 걸려 약속이 어긋나기 쉬운 달',
+    해: '이 걸려 구설이 붙기 쉬운 달',
+    육합: '이 들어 사람과 일이 부드럽게 풀리는 달',
+    반합: '이 들어 거래와 소개가 붙는 달',
+  };
+  const seen = new Set();
+  const phrases = [];
+  month.relations.forEach((r) => {
+    if (!REL_PHRASE[r.type] || seen.has(r.text)) return;
+    seen.add(r.text);
+    phrases.push(`${r.text}${REL_PHRASE[r.type]}`);
+  });
+  const relText = phrases.length ? phrases.join(', ') : '사주와 크게 부딪히는 자리는 없는 달';
+  const grade = month.grade === '상' ? '흐름이 순합니다. 미뤄 둔 일을 꺼내기에 좋습니다.'
+    : month.grade === '주의' ? '흐름이 거칩니다. 새로 벌이기보다 지키는 쪽이 이깁니다.'
+      : '무난합니다. 하던 일을 한 걸음 더 밀어붙이기 좋습니다.';
+  const actions = monthActions(month);
+  return `${month.pillar.text}月은 ${month.stemTenGod}과 ${month.branchTenGod}이 함께 오는 달입니다. ${relText}. ${grade}`
+    + (actions.goodFor.length ? ` 하면 좋은 일: ${actions.goodFor.join('·')}.` : '')
+    + (actions.avoid.length ? ` 피할 일: ${actions.avoid.join('·')}.` : '');
+}
+
+export function buildSampleReading({ result, analysis, seun, months }) {
+  const ctx = { stem: result.pillars.day.stem, counts: result.elements };
+  const sections = [
     { key: 'lifetime', title: '평생의 큰 흐름', body: SAMPLE.lifetime(ctx) },
-    { key: 'year2026', title: '2026년(병오년) 새해 운세', body: SAMPLE.year2026(ctx) },
-    { key: 'wealthHealth', title: '재물운과 건강운', body: SAMPLE.wealthHealth(ctx) },
+    { key: 'wealth', title: '재물운', body: SAMPLE.wealthHealth(ctx) },
+    { key: 'health', title: '건강운', body: SAMPLE.wealthHealth(ctx) },
   ];
+  const monthText = (months || []).map((m) => ({
+    month: m.month,
+    grade: m.grade,
+    summary: `${m.pillar.text}月 · ${m.stemTenGod}·${m.branchTenGod}`,
+    advice: fallbackMonthText(m),
+  }));
+  return { sections, months: monthText };
 }

@@ -1,11 +1,21 @@
 /* app.js — 화면 조작과 결과 그리기
  * 계산은 manseryeok.js, 해설 문장은 contents.js가 맡습니다.
  */
-import { computeSaju, STEMS, STEM_KO, BRANCH_KO, ELEMENTS } from './manseryeok.js';
-import { STEM_PROFILES, ELEMENT_PROFILES, describeElements, buildSampleReading } from './contents.js';
+import {
+  computeSaju, analyzeChart, computeSewun, computeMonthly, computeAuspiciousDays,
+  STEMS, STEM_KO, BRANCH_KO, ELEMENTS,
+} from './manseryeok.js';
+import {
+  STEM_PROFILES, ELEMENT_PROFILES, describeElements,
+  buildWealthFacts, buildHealthFacts, buildShenshaList, buildDaewunRows, monthActions,
+  buildSampleReading,
+} from './contents.js';
 
 const $ = (id) => document.getElementById(id);
-const JIJIN = ['자시', '축시', '인시', '묘시', '진시', '사시', '오시', '미시', '신시', '유시', '술시', '해시'];
+const JIJIN = ['자시', '축시', '인시', '묘시', '진시', '오시', '미시', '신시', '유시', '술시', '해시'];
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const NOW = new Date();
+const READING_YEAR = NOW.getFullYear() + 1;
 
 /* ---------------- 입력 컨트롤 준비 ---------------- */
 
@@ -25,8 +35,7 @@ function fillSelect(select, items, placeholder) {
   });
 }
 
-const now = new Date();
-const thisYear = now.getFullYear();
+const thisYear = NOW.getFullYear();
 
 fillSelect($('birth-year'),
   Array.from({ length: thisYear - 1900 + 1 }, (_, i) => {
@@ -50,7 +59,7 @@ fillSelect($('birth-minute'),
     Array.from({ length: 12 }, (_, i) => ({ value: i * 5, label: `${String(i * 5).padStart(2, '0')}분` })),
   ), null);
 
-function daysInMonth(year, month, isLunar, isLeap) {
+function daysInMonth(year, month, isLunar) {
   if (!year || !month) return 31;
   if (!isLunar) return new Date(year, month, 0).getDate();
   return 30; // 음력은 윤달·월 크기에 따라 29·30일. 실제 검증은 계산 단계에서 한다.
@@ -60,8 +69,7 @@ function refreshDays() {
   const year = Number($('birth-year').value);
   const month = Number($('birth-month').value);
   const isLunar = document.querySelector('input[name="calendar"]:checked').value === 'lunar';
-  const isLeap = $('is-leap').checked;
-  const total = daysInMonth(year, month, isLunar, isLeap);
+  const total = daysInMonth(year, month, isLunar);
   const current = Number($('birth-day').value);
   fillSelect($('birth-day'),
     Array.from({ length: total }, (_, i) => ({ value: i + 1, label: `${i + 1}일` })), '일');
@@ -126,6 +134,7 @@ form.addEventListener('submit', (event) => {
   const calendar = document.querySelector('input[name="calendar"]:checked').value;
   const hasTime = hourRaw !== '';
   const jasiMode = document.querySelector('input[name="jasi"]:checked').value;
+  const gender = document.querySelector('input[name="gender"]:checked').value;
 
   let result;
   try {
@@ -144,12 +153,25 @@ form.addEventListener('submit', (event) => {
     return;
   }
 
+  const analysis = analyzeChart(result, { gender, currentYear: NOW.getFullYear() });
+  const seun = computeSewun(result, READING_YEAR);
+  const months = computeMonthly(result, READING_YEAR);
+  const from = { year: NOW.getFullYear(), month: NOW.getMonth() + 1, day: NOW.getDate() };
+  const endOfNext = new Date(NOW.getFullYear(), NOW.getMonth() + 2, 0);
+  const spanDays = Math.round((Date.UTC(endOfNext.getFullYear(), endOfNext.getMonth(), endOfNext.getDate())
+    - Date.UTC(from.year, from.month - 1, from.day)) / 86400000) + 1;
+  const days = computeAuspiciousDays(result, from, spanDays);
+
   lastResult = {
     name: $('name').value.trim(),
-    gender: document.querySelector('input[name="gender"]:checked').value,
+    gender,
     calendar,
     jasiMode,
     result,
+    analysis,
+    seun,
+    months,
+    days,
   };
   render(lastResult);
   requestReading(lastResult);
@@ -169,12 +191,23 @@ function formatTerm(term) {
   return `${k.month}월 ${k.day}일 ${String(k.hour).padStart(2, '0')}:${String(k.minute).padStart(2, '0')}`;
 }
 
+const REL_MEANING = {
+  육합: '사이 좋게 묶여 서로 도움이 되는 자리',
+  반합: '기운이 모여 힘을 만드는 자리 — 재물과 사람이 붙습니다',
+  충: '서로 부딪혀 흔들리는 자리 — 바꾸려 들면 탈이 납니다',
+  형: '안에서 긁히는 자리 — 말과 일이 꼬이기 쉽습니다',
+  파: '중간에 어긋나는 자리 — 약속이 깨지기 쉽습니다',
+  해: '겉은 좋은데 속으로 상하는 자리',
+  천간합: '마음이 묶여 한 방향으로 가는 자리',
+  천간충: '겉의 뜻과 속의 뜻이 부딪히는 자리',
+};
+
 function render(ctx) {
-  const { result, name } = ctx;
+  const { result, analysis } = ctx;
   const resultEl = $('result');
   resultEl.hidden = false;
 
-  $('result-owner').textContent = name ? `${name} 님의 사주` : '사주의 여덟 글자';
+  $('result-owner').textContent = ctx.name ? `${ctx.name} 님의 사주` : '사주의 여덟 글자';
 
   const lunar = result.lunar;
   const lunarText = `${lunar.year}년 ${lunar.isLeapMonth ? '윤' : ''}${lunar.month}월 ${lunar.day}일`;
@@ -182,7 +215,7 @@ function render(ctx) {
     + `양력 ${formatDate(result.solar)} · 음력 ${lunarText}<br>`
     + `입춘 ${formatTerm(result.yearTerm)} · ${result.monthTerm.name} ${formatTerm(result.monthTerm)} 기준`;
 
-  // 여덟 글자
+  // 여덟 글자 (+ 십성)
   const pillarDefs = [
     { key: 'year', label: '년주', hanja: '年柱' },
     { key: 'month', label: '월주', hanja: '月柱' },
@@ -193,6 +226,7 @@ function render(ctx) {
   pillarsEl.innerHTML = '';
   pillarDefs.forEach(({ key, label, hanja }) => {
     const p = result.pillars[key];
+    const ten = analysis.tenGods[key];
     const div = document.createElement('div');
     div.className = `pillar${key === 'day' ? ' pillar--day' : ''}${p ? '' : ' pillar--empty'}`;
     if (!p) {
@@ -202,7 +236,9 @@ function render(ctx) {
     } else {
       div.innerHTML = `
         <span class="pillar__label">${label}<em>${hanja}</em></span>
+        <span class="pillar__ten">${ten.stem}</span>
         <span class="pillar__hanja">${p.stemChar}</span>
+        <span class="pillar__ten">${ten.branch}</span>
         <span class="pillar__hanja">${p.branchChar}</span>
         <span class="pillar__ko">${p.stemKo}${p.branchKo}</span>
         <span class="pillar__els">
@@ -212,6 +248,8 @@ function render(ctx) {
     }
     pillarsEl.appendChild(div);
   });
+  $('pillars-caption').textContent = '큰 글자 위의 작은 글씨가 십성(十星)입니다. '
+    + '나를 뜻하는 일간(일주 위 칸)을 기준으로, 각 글자가 나에게 어떤 역할을 하는지 보여 줍니다.';
 
   // 오행
   const counts = result.elements;
@@ -238,43 +276,366 @@ function render(ctx) {
   $('master-sub').textContent = `${profile.title} — ${profile.subtitle}`;
   $('master-text').textContent = profile.text;
 
+  renderFacts($('wealth-facts'), buildWealthFacts({
+    result, analysis, seun: ctx.seun, daewun: analysis.daewun,
+  }));
+  renderFacts($('health-facts'), buildHealthFacts({ result, analysis }));
+
+  renderStructure(ctx);
+  renderMonths(ctx);
+  renderDays(ctx);
+
   resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------------- 재물운 · 건강운 카드 ---------------- */
+
+function renderFacts(el, facts) {
+  el.innerHTML = '';
+  facts.forEach((fact) => {
+    const row = document.createElement('div');
+    row.className = 'facts__row';
+    row.innerHTML = `<dt class="facts__label">${escapeHtml(fact.label)}</dt>
+      <dd class="facts__value">${escapeHtml(fact.value)}</dd>`;
+    el.appendChild(row);
+  });
+}
+
+/* ---------------- 사주의 뼈대 ---------------- */
+
+const GROUP_ORDER = ['비겁', '식상', '재성', '관성', '인성'];
+const GROUP_NOTE = {
+  비겁: '내 힘',
+  식상: '재주',
+  재성: '돈',
+  관성: '책임',
+  인성: '도움',
+};
+
+function renderStructure(ctx) {
+  const { analysis, result } = ctx;
+  const tg = analysis.tenGodCounts;
+  const maxCount = Math.max(...Object.values(tg));
+
+  const chipsEl = $('ten-god-chips');
+  chipsEl.innerHTML = '';
+  GROUP_ORDER.forEach((group) => {
+    const count = tg[group];
+    const span = document.createElement('span');
+    span.className = `chip${count === maxCount && count > 0 ? ' chip--strong' : ''}${count === 0 ? ' chip--weak' : ''}`;
+    span.innerHTML = `${group} <b>${count}</b> <em>${GROUP_NOTE[group]}</em>`;
+    chipsEl.appendChild(span);
+  });
+
+  const many = GROUP_ORDER.filter((g) => tg[g] === maxCount && maxCount > 0);
+  const few = GROUP_ORDER.filter((g) => tg[g] === Math.min(...Object.values(tg)));
+  $('ten-god-note').textContent =
+    `${many.join('·')}이 가장 많고 ${few.join('·')}이 가장 적습니다. `
+    + `일간의 힘은 ${analysis.strength.verdict}(${analysis.strength.supportPct}%)이고, `
+    + `용신은 ${analysis.yongsin.yongsin.join('·')}, 기신은 ${analysis.yongsin.gisin.join('·') || '없음'}입니다. `
+    + analysis.yongsin.note;
+
+  // 신살
+  const shenshaEl = $('shensha');
+  shenshaEl.innerHTML = '';
+  const shensha = buildShenshaList(analysis);
+  if (!shensha.length) {
+    shenshaEl.innerHTML = '<li>기준이 되는 신살은 없습니다. 신살이 없으면 사주가 단순하고 곧게 간다는 뜻입니다.</li>';
+  } else {
+    shensha.forEach((s) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="shensha__name">${escapeHtml(s.name)}</span>`
+        + `<span class="shensha__at">${escapeHtml(s.at)}</span><br>`
+        + `<span class="shensha__text">${escapeHtml(s.text)}</span>`;
+      shenshaEl.appendChild(li);
+    });
+  }
+
+  // 대운
+  const rows = buildDaewunRows(analysis.daewun);
+  const now = analysis.daewun.current;
+  $('daewun-note').textContent = now
+    ? `대운은 ${analysis.daewun.direction}으로 흐릅니다. 지금은 ${now.pillar} 대운(만 ${now.ageFrom}~${now.ageTo}세, ${now.yearFrom}~${now.yearTo}년) — ${now.stemTenGod}·${now.branchTenGod}의 때입니다.`
+    : `대운은 ${analysis.daewun.direction || ''}으로 흐릅니다.`;
+  const daewunEl = $('daewun');
+  daewunEl.innerHTML = '';
+  rows.forEach((r) => {
+    const div = document.createElement('div');
+    div.className = `daewun__row${r.current ? ' daewun__row--now' : ''}`;
+    div.innerHTML = `<span class="daewun__pillar">${escapeHtml(r.pillar)}</span>
+      <span class="daewun__ages">${escapeHtml(r.ages)}</span>
+      <span class="daewun__gods">${escapeHtml(r.gods)}</span>`;
+    daewunEl.appendChild(div);
+  });
+
+  // 합과 충
+  const relEl = $('relations');
+  relEl.innerHTML = '';
+  if (!analysis.relations.length) {
+    relEl.innerHTML = '<li>여덟 글자 사이에 특별한 합이나 충이 없습니다. 곧고 단순한 구조입니다.</li>';
+  } else {
+    analysis.relations.forEach((r) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<b>${escapeHtml(r.text)}</b> (${escapeHtml(r.where)}) — `
+        + `<span>${escapeHtml(REL_MEANING[r.type] || '')}</span>`;
+      relEl.appendChild(li);
+    });
+  }
+}
+
+/* ---------------- 월별 운세 ---------------- */
+
+function renderMonths(ctx) {
+  const { months, seun } = ctx;
+  const eyebrow = $('months-eyebrow');
+  if (eyebrow) {
+    eyebrow.textContent = `${seun.year}년 · ${STEM_KO[seun.pillar.stem]}${BRANCH_KO[seun.pillar.branch]}년(`
+      + `${seun.pillar.text}年)`;
+  }
+  const lead = $('seun-summary');
+  const benmyeong = seun.isBenmyeong
+    ? ` 태어난 해와 같은 간지가 다시 돌아오는 본명년(本命年)이라, 이제껏 쌓아 온 것이 그대로 드러나는 해입니다.`
+    : '';
+  lead.textContent = `${seun.year}년은 ${seun.pillar.text}년 — ${seun.stemTenGod}이 하늘에, ${seun.branchTenGod}이 땅에 걸린 해입니다.${benmyeong}`
+    + ` (${ctx.name || '선생님'} 만 ${seun.age}세)`;
+
+  const wrap = $('months');
+  wrap.innerHTML = '';
+  months.forEach((m) => {
+    const actions = monthActions(m);
+    const relLine = m.relations.length ? m.relations.map((r) => r.text).join('·') : `${m.pillar.text}월`;
+    const details = document.createElement('details');
+    details.className = 'month';
+    details.dataset.month = String(m.month);
+    details.innerHTML = `
+      <summary>
+        <span class="month__no">${m.month}월</span>
+        <span class="month__ganji">${m.pillar.text}</span>
+        <span class="month__line">${escapeHtml(`${m.stemTenGod}·${m.branchTenGod} · ${relLine}`)}</span>
+        <span class="grade grade--${m.grade}">${m.grade}</span>
+      </summary>
+      <div class="month__body">
+        <p class="month__period">${m.period.from.month}월 ${m.period.from.day}일 ~ ${m.period.to.month}월 ${m.period.to.day}일</p>
+        <p class="month__advice" data-advice>${escapeHtml(defaultMonthText(m))}</p>
+        <div class="month__actions">
+          ${actions.goodFor.length ? `<p class="month__act month__act--good"><b>하면 좋은 일</b>${escapeHtml(actions.goodFor.join(' · '))}</p>` : ''}
+          ${actions.avoid.length ? `<p class="month__act month__act--bad"><b>피할 일</b>${escapeHtml(actions.avoid.join(' · '))}</p>` : ''}
+        </div>
+      </div>`;
+    wrap.appendChild(details);
+  });
+  // 올해 안에서 이미 지난 달은 닫아 두고, 아직 오지 않은 첫 달만 펼쳐 둔다.
+  const firstOpen = months.find((m) => m.month >= NOW.getMonth() + 1) || months[0];
+  const first = wrap.querySelector(`.month[data-month="${firstOpen.month}"]`);
+  if (first) first.open = true;
+}
+
+function defaultMonthText(m) {
+  const rel = m.relations.filter((r) => ['충', '형', '파', '해'].includes(r.type));
+  const relText = rel.length ? rel.map((r) => r.text).join(', ') + '이 걸려 있습니다.' : '사주와 부딪히는 자리는 없습니다.';
+  return `${m.pillar.text}月은 ${m.stemTenGod}과 ${m.branchTenGod}이 함께 오는 달입니다. ${relText}`;
+}
+
+/* ---------------- 좋은 날 · 조심할 날 ---------------- */
+
+function gradeClass(grade) {
+  if (grade === '길') return 'good';
+  if (grade === '조금 좋음') return 'soft';
+  if (grade === '조심') return 'bad';
+  if (grade === '약간 주의') return 'softbad';
+  return '';
+}
+
+function gradeBadge(grade) {
+  if (grade === '길' || grade === '조금 좋음') return 'good';
+  if (grade === '조심') return 'bad';
+  return 'neutral';
+}
+
+function renderDays(ctx) {
+  const { days } = ctx;
+  const first = days.days[0].date;
+  const last = days.days[days.days.length - 1].date;
+  $('days-range').textContent = `${first.year}년 ${first.month}월 ${first.day}일 ~ ${last.year}년 ${last.month}월 ${last.day}일, `
+    + '내 일진(日辰)과 사주의 지지가 어떻게 만나는지로 봅니다.';
+
+  // 달력 두 장
+  const wrap = $('calendar-wrap');
+  wrap.innerHTML = '';
+  const monthKeys = [];
+  days.days.forEach((d) => {
+    const key = `${d.date.year}-${d.date.month}`;
+    if (!monthKeys.includes(key)) monthKeys.push(key);
+  });
+  monthKeys.forEach((key) => {
+    const [year, month] = key.split('-').map(Number);
+    wrap.appendChild(buildCalendar(year, month, days.days));
+  });
+
+  const fill = (el, list, emptyText) => {
+    el.innerHTML = '';
+    if (!list.length) {
+      el.innerHTML = `<p class="day__reason">${emptyText}</p>`;
+      return;
+    }
+    list.forEach((d) => {
+      const details = document.createElement('details');
+      details.className = 'day';
+      const wd = WEEKDAYS[new Date(Date.UTC(d.date.year, d.date.month - 1, d.date.day)).getUTCDay()];
+      details.innerHTML = `
+        <summary>
+          <span class="day__date">${d.date.month}월 ${d.date.day}일 <em>(${wd}) ${d.ganji}</em></span>
+          <span class="grade grade--${gradeBadge(d.grade)}">${escapeHtml(d.level)}</span>
+          <span class="day__reason">${escapeHtml(d.reasons[0] || '')}</span>
+        </summary>
+        <div class="day__body">
+          <ul class="day__reasons">${d.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
+          <div class="month__actions">
+            ${d.good.length ? `<p class="month__act month__act--good"><b>하면 좋은 일</b>${escapeHtml(d.good.join(' · '))}</p>` : ''}
+            ${d.avoid.length ? `<p class="month__act month__act--bad"><b>피할 일</b>${escapeHtml(d.avoid.join(' · '))}</p>` : ''}
+          </div>
+        </div>`;
+      el.appendChild(details);
+    });
+  };
+
+  const goodList = [
+    ...days.good,
+    ...days.softGood.sort((a, b) => b.score - a.score).slice(0, 4),
+  ].sort((a, b) => (a.date.month - b.date.month) || (a.date.day - b.date.day));
+  const badList = [
+    ...days.caution,
+    ...days.softBad.sort((a, b) => a.score - b.score).slice(0, 3),
+  ].sort((a, b) => (a.date.month - b.date.month) || (a.date.day - b.date.day));
+
+  fill($('days-good'), goodList, '이 기간에는 크게 길한 날이 없습니다. 평범한 날 중에서 고르세요.');
+  fill($('days-bad'), badList, '이 기간에는 크게 조심할 날이 없습니다. 마음 편히 지내셔도 됩니다.');
+
+  // 달력에서 날짜를 누르면 그날의 이유를 펼쳐 보여 준다.
+  wrap.onclick = (event) => {
+    const btn = event.target.closest('[data-day]');
+    if (!btn) return;
+    const [y, mo, da] = btn.dataset.day.split('-').map(Number);
+    const found = days.days.find((d) => d.date.year === y && d.date.month === mo && d.date.day === da);
+    if (!found) return;
+    wrap.querySelectorAll('.cal__cell--picked').forEach((el) => el.classList.remove('cal__cell--picked'));
+    btn.classList.add('cal__cell--picked');
+    showDayDetail(found);
+  };
+}
+
+function showDayDetail(d) {
+  const box = $('day-detail');
+  const wd = WEEKDAYS[new Date(Date.UTC(d.date.year, d.date.month - 1, d.date.day)).getUTCDay()];
+  box.hidden = false;
+  box.innerHTML = `
+    <p class="day-detail__date">${d.date.month}월 ${d.date.day}일 (${wd}) · ${d.ganji} — ${escapeHtml(d.level)}</p>
+    <p class="day-detail__meta">천간 ${d.stemTenGod} · 지지 ${d.branchTenGod}</p>
+    <ul class="day__reasons">${d.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
+    <div class="month__actions">
+      ${d.good.length ? `<p class="month__act month__act--good"><b>하면 좋은 일</b>${escapeHtml(d.good.join(' · '))}</p>` : ''}
+      ${d.avoid.length ? `<p class="month__act month__act--bad"><b>피할 일</b>${escapeHtml(d.avoid.join(' · '))}</p>` : ''}
+    </div>`;
+  if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function buildCalendar(year, month, allDays) {
+  const box = document.createElement('div');
+  box.className = 'cal';
+  const byDate = new Map();
+  allDays.forEach((d) => {
+    if (d.date.year === year && d.date.month === month) byDate.set(d.date.day, d);
+  });
+  const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const todayKey = `${NOW.getFullYear()}-${NOW.getMonth() + 1}-${NOW.getDate()}`;
+
+  let cells = '';
+  for (let i = 0; i < 7; i += 1) {
+    cells += `<div class="cal__dow${i === 0 ? ' cal__dow--sun' : ''}">${WEEKDAYS[i]}</div>`;
+  }
+  for (let i = 0; i < firstDow; i += 1) cells += '<div class="cal__cell cal__cell--empty"></div>';
+  for (let d = 1; d <= lastDay; d += 1) {
+    const info = byDate.get(d);
+    const dow = new Date(Date.UTC(year, month - 1, d)).getUTCDay();
+    const cls = ['cal__cell'];
+    if (dow === 0) cls.push('cal__cell--sun');
+    if (dow === 6) cls.push('cal__cell--sat');
+    if (info) {
+      const g = gradeClass(info.grade);
+      if (g === 'good') cls.push('cal__cell--good');
+      else if (g === 'bad') cls.push('cal__cell--bad');
+      else if (g === 'soft') cls.push('cal__cell--soft');
+      else if (g === 'softbad') cls.push('cal__cell--soft');
+    }
+    if (`${year}-${month}-${d}` === todayKey) cls.push('cal__cell--today');
+    const key = `${year}-${month}-${d}`;
+    if (info) {
+      cells += `<button type="button" class="${cls.join(' ')}" data-day="${key}" aria-label="${month}월 ${d}일 ${info.ganji} ${info.level}">${d}</button>`;
+    } else {
+      cells += `<div class="${cls.join(' ')}">${d}</div>`;
+    }
+  }
+  box.innerHTML = `<p class="cal__title">${year}년 ${month}월</p><div class="cal__grid">${cells}</div>`;
+  return box;
 }
 
 /* ---------------- AI 풀이 ---------------- */
 
+function setLoading(el, text) {
+  el.innerHTML = `<div class="ai-loading"><span class="spinner"></span><span>${escapeHtml(text)}</span></div>`;
+}
+
+function fillSections(reading) {
+  const byKey = {};
+  (reading.sections || []).forEach((s) => { byKey[s.key] = s; });
+  const lifetimeEl = $('lifetime-body');
+  const wealthEl = $('wealth-ai');
+  const healthEl = $('health-ai');
+
+  const put = (el, section) => {
+    el.innerHTML = '';
+    if (!section) { el.innerHTML = ''; return; }
+    const p = document.createElement('p');
+    p.textContent = section.body;
+    el.appendChild(p);
+  };
+
+  if (byKey.lifetime) {
+    lifetimeEl.innerHTML = '';
+    const block = document.createElement('div');
+    block.className = 'ai-block';
+    block.innerHTML = `<p class="ai-block__body"></p>`;
+    block.querySelector('p').textContent = byKey.lifetime.body;
+    lifetimeEl.appendChild(block);
+  }
+  put(wealthEl, byKey.wealth || byKey.wealthHealth);
+  put(healthEl, byKey.health);
+}
+
+function applyMonths(reading) {
+  const list = reading.months || [];
+  if (!list.length) return;
+  list.forEach((item) => {
+    const box = document.querySelector(`.month[data-month="${item.month}"] [data-advice]`);
+    if (!box) return;
+    const text = [item.advice, item.summary && !item.advice ? item.summary : ''].filter(Boolean).join(' ');
+    if (text) box.textContent = text;
+  });
+}
+
 async function requestReading(ctx) {
-  const sectionsEl = $('ai-sections');
   const badge = $('ai-badge');
   const note = $('ai-note');
 
   badge.textContent = '풀이 중';
   badge.classList.remove('badge--live');
-  note.textContent = '사주를 따뜻한 말로 풀어 드리고 있습니다.';
-  sectionsEl.innerHTML = '<div class="ai-loading"><span class="spinner"></span><span>잠시만 기다려 주세요…</span></div>';
+  note.textContent = '선생님의 여덟 글자와 십성, 대운과 세운을 함께 놓고 풀고 있습니다. 20~30초쯤 걸립니다.';
+  setLoading($('lifetime-body'), '평생의 큰 흐름을 쓰고 있습니다…');
+  setLoading($('wealth-ai'), '재물운을 쓰고 있습니다…');
+  setLoading($('health-ai'), '건강운을 쓰고 있습니다…');
 
-  const payload = {
-    name: ctx.name || null,
-    gender: ctx.gender,
-    calendar: ctx.calendar,
-    birth: {
-      solar: ctx.result.solar,
-      lunar: ctx.result.lunar,
-      hour: ctx.result.birthHour,
-      hasTime: ctx.result.hasTime,
-    },
-    saju: {
-      pillars: ['year', 'month', 'day', 'time'].map((k) => ctx.result.pillars[k] && {
-        position: k,
-        text: ctx.result.pillars[k].text,
-        stem: ctx.result.pillars[k].stemChar,
-        branch: ctx.result.pillars[k].branchChar,
-      }).filter(Boolean),
-      elements: ctx.result.elements,
-      dayMaster: ctx.result.dayMaster,
-      dayMasterElement: ctx.result.dayMasterElement,
-    },
-  };
+  const payload = buildPayload(ctx);
 
   let reading = null;
   try {
@@ -294,32 +655,100 @@ async function requestReading(ctx) {
   if (reading && reading.sections) {
     badge.textContent = 'AI 실시간 풀이';
     badge.classList.add('badge--live');
-    note.textContent = '타고난 여덟 글자와 지금의 때를 함께 읽어 드린 풀이입니다.';
-    sectionsEl.innerHTML = '';
-    reading.sections.forEach((section) => {
-      const block = document.createElement('div');
-      block.className = 'ai-block';
-      block.innerHTML = `<h3 class="ai-block__title">${escapeHtml(section.title)}</h3>
-        <p class="ai-block__body">${escapeHtml(section.body)}</p>`;
-      sectionsEl.appendChild(block);
-    });
+    note.textContent = '여덟 글자·십성·합충·대운·세운을 근거로 쓴 풀이입니다. 사람마다 사주가 달라 근거도 달라집니다.';
+    fillSections(reading);
+    applyMonths(reading);
     return;
   }
 
   // 샘플 풀이
-  const sample = buildSampleReading(ctx.result);
+  const sample = buildSampleReading({
+    result: ctx.result, analysis: ctx.analysis, seun: ctx.seun, months: ctx.months,
+  });
   badge.textContent = '미리보기 샘플';
   badge.classList.remove('badge--live');
-  note.textContent = '지금은 AI 키 없이 보는 미리보기라, 계산된 사주에 맞춰 준비해 둔 예시 문장을 보여 드립니다. '
-    + '서버에 AI 키를 넣으면 이 자리에 실시간으로 쓴 풀이가 들어갑니다.';
-  sectionsEl.innerHTML = '';
-  sample.forEach((section) => {
-    const block = document.createElement('div');
-    block.className = 'ai-block';
-    block.innerHTML = `<h3 class="ai-block__title">${escapeHtml(section.title)}</h3>
-      <p class="ai-block__body">${escapeHtml(section.body)}</p>`;
-    sectionsEl.appendChild(block);
-  });
+  note.textContent = '지금은 AI 키 없이 보는 미리보기라, 계산된 사주에 맞춰 준비해 둔 예시 문장을 보여 드립니다.';
+  fillSections(sample);
+  applyMonths(sample);
+}
+
+function buildPayload(ctx) {
+  const { result, analysis, seun, months } = ctx;
+  const keys = ['year', 'month', 'day', 'time'];
+  return {
+    name: ctx.name || null,
+    gender: ctx.gender,
+    calendar: ctx.calendar,
+    readingYear: READING_YEAR,
+    birth: {
+      solar: result.solar,
+      lunar: result.lunar,
+      hour: result.birthHour,
+      hasTime: result.hasTime,
+    },
+    saju: {
+      pillars: keys.filter((k) => result.pillars[k]).map((k) => ({
+        position: k,
+        text: result.pillars[k].text,
+        stem: result.pillars[k].stemChar,
+        branch: result.pillars[k].branchChar,
+        stemElement: result.pillars[k].stemElement,
+        branchElement: result.pillars[k].branchElement,
+        stemTenGod: analysis.tenGods[k].stem,
+        branchTenGod: analysis.tenGods[k].branch,
+      })),
+      elements: result.elements,
+      dayMaster: result.dayMaster,
+      dayMasterElement: result.dayMasterElement,
+      tenGodCounts: analysis.tenGodCounts,
+      strength: {
+        verdict: analysis.strength.verdict,
+        supportPct: analysis.strength.supportPct,
+        supportElements: analysis.strength.supportElements,
+        drainElements: analysis.strength.drainElements,
+        season: analysis.strength.season,
+        monthElement: analysis.strength.monthElement,
+      },
+      yongsin: analysis.yongsin,
+      shensha: analysis.shensha.map((s) => ({ name: s.name, at: s.at.join('·'), text: s.text })),
+      relations: analysis.relations.map((r) => ({ type: r.type, where: r.where, text: r.text })),
+      daewun: {
+        forward: analysis.daewun.forward,
+        startAge: analysis.daewun.startAge,
+        current: analysis.daewun.current && {
+          pillar: analysis.daewun.current.pillar.text,
+          ages: `만 ${analysis.daewun.current.ageFrom}~${analysis.daewun.current.ageTo}세`,
+          years: `${analysis.daewun.current.yearFrom}~${analysis.daewun.current.yearTo}`,
+          gods: `${analysis.daewun.current.stemTenGod}·${analysis.daewun.current.branchTenGod}`,
+        },
+        list: analysis.daewun.list.map((d) => ({
+          pillar: d.pillar.text,
+          ages: `만 ${d.ageFrom}~${d.ageTo}세`,
+          gods: `${d.stemTenGod}·${d.branchTenGod}`,
+        })),
+      },
+    },
+    seun: {
+      year: seun.year,
+      pillar: seun.pillar.text,
+      stemTenGod: seun.stemTenGod,
+      branchTenGod: seun.branchTenGod,
+      relations: seun.relations.map((r) => r.text),
+      isBenmyeong: seun.isBenmyeong,
+      isBogeum: seun.isBogeum,
+      age: seun.age,
+      grade: seun.grade,
+    },
+    months: months.map((m) => ({
+      month: m.month,
+      pillar: m.pillar.text,
+      stemTenGod: m.stemTenGod,
+      branchTenGod: m.branchTenGod,
+      relations: m.relations.map((r) => r.text),
+      grade: m.grade,
+      period: `${m.period.from.month}/${m.period.from.day}~${m.period.to.month}/${m.period.to.day}`,
+    })),
+  };
 }
 
 $('again-btn')?.addEventListener('click', () => {
@@ -432,4 +861,3 @@ if (!isStandalone() && !bannerHidden() && isPhone()) {
     }, 1200);
   }
 }
-
