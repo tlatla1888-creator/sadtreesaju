@@ -726,7 +726,7 @@ async function requestReading(ctx) {
   // 샘플 풀이
   badge.textContent = '미리보기 샘플';
   badge.classList.remove('badge--live');
-  note.textContent = '지금은 AI 키 없이 보는 미리보기라, 계산된 사주에 맞춰 준비해 둔 예시 문장을 보여 드립니다.';
+  note.textContent = 'AI 풀이가 지금은 닿지 않아(잠시 한도·응답 지연), 계산된 사주에 맞춰 준비해 둔 예시 문장을 보여 드립니다. 잠시 뒤 다시 보시면 실시간 풀이로 바뀝니다.';
   fillSections(sample, sample);
   applyMonths(sample);
 }
