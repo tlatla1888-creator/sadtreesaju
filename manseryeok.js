@@ -984,19 +984,20 @@ export function analyzeDay(result, year, month, day, options = {}) {
   const stemTen = tenGod(dayStem, p.stem);
   const branchTen = branchTenGod(dayStem, p.branch);
   let score = (STEM_WEIGHT[stemTen] || 0);
-  const reasons = [];
+  const plusReasons = [];
+  const minusReasons = [];
   const good = [];
   const avoid = [];
 
   // 천을귀인
   if ((CHEONEUL[dayStem] || []).includes(p.branch)) {
     score += 2.0;
-    reasons.push(`천을귀인(天乙貴人)이 드는 날 — 막힌 일이 풀리고 도와주는 사람이 나타납니다`);
+    plusReasons.push('천을귀인(天乙貴人)이 드는 날 — 막힌 일이 풀리고 도와주는 사람이 나타납니다');
     good.push('부탁·상담·관청 일');
   }
   if (MUNCHANG[dayStem] === p.branch) {
     score += 1.0;
-    reasons.push('문창성(文昌星)이 드는 날 — 공부·서류·글과 말이 잘 풀립니다');
+    plusReasons.push('문창성(文昌星)이 드는 날 — 공부·서류·글과 말이 잘 풀립니다');
     good.push('시험·서류·계약서 작성');
   }
   // 일지·사주 지지와의 관계
@@ -1004,22 +1005,22 @@ export function analyzeDay(result, year, month, day, options = {}) {
   score += bs.score;
   bs.notes.forEach((n) => {
     if (n.type === '육합') {
-      reasons.push(`${n.text} — 마음이 맞고 일이 부드럽게 풀립니다`);
+      plusReasons.push(`${n.text} — 마음이 맞고 일이 부드럽게 풀립니다`);
       good.push('약속·모임·가족 행사');
     } else if (n.type === '반합') {
-      reasons.push(`${n.text} — 기운이 모여 뜻밖의 도움이나 거래가 붙습니다`);
+      plusReasons.push(`${n.text} — 기운이 모여 뜻밖의 도움이나 거래가 붙습니다`);
       good.push('거래·견적·소개받기');
     } else if (n.type === '충') {
-      reasons.push(`${n.text} — 흔들리는 날이라 큰 결정과 먼 길은 미루는 편이 좋습니다`);
+      minusReasons.push(`${n.text} — 흔들리는 날이라 큰 결정과 먼 길은 미루는 편이 좋습니다`);
       avoid.push('큰 계약·먼 길 운전·이사');
     } else if (n.type === '형') {
-      reasons.push(`${n.text} — 말실수와 다툼이 나기 쉽습니다`);
+      minusReasons.push(`${n.text} — 말실수와 다툼이 나기 쉽습니다`);
       avoid.push('말다툼·소송·서두른 서명');
     } else if (n.type === '파') {
-      reasons.push(`${n.text} — 약속이 어긋나기 쉬운 날입니다`);
+      minusReasons.push(`${n.text} — 약속이 어긋나기 쉬운 날입니다`);
       avoid.push('약속 시간 변경·먼 여행 출발');
     } else if (n.type === '해') {
-      reasons.push(`${n.text} — 뒤에서 말이 돌기 쉬우니 구설을 피하세요`);
+      minusReasons.push(`${n.text} — 뒤에서 말이 돌기 쉬우니 구설을 피하세요`);
       avoid.push('뒷말·소문에 얹혀 가기');
     }
   });
@@ -1028,9 +1029,12 @@ export function analyzeDay(result, year, month, day, options = {}) {
   const stemAvoid = { 상관: '윗사람과의 언쟁·무리한 요구', 겁재: '돈 빌려주기·보증·동업', 편관: '무리한 추진·과로', 편인: '잡생각·혼자 판단해 결론 내리기' };
   if (stemGood[stemTen]) good.push(stemGood[stemTen]);
   if (stemAvoid[stemTen]) avoid.push(stemAvoid[stemTen]);
-  reasons.push(`일진 ${STEMS[p.stem]}${BRANCHES[p.branch]}의 ${stemTen}·${branchTen} — ${TEN_GOD_MEANING[stemTen]}`);
+  if (STEM_WEIGHT[stemTen] > 0) plusReasons.push(`일진 ${STEMS[p.stem]}${BRANCHES[p.branch]}의 ${stemTen} — ${TEN_GOD_MEANING[stemTen]}`);
+  else if (STEM_WEIGHT[stemTen] < 0) minusReasons.push(`일진 ${STEMS[p.stem]}${BRANCHES[p.branch]}의 ${stemTen} — ${TEN_GOD_MEANING[stemTen]}`);
+  else plusReasons.push(`일진 ${STEMS[p.stem]}${BRANCHES[p.branch]}의 ${stemTen}·${branchTen} — ${TEN_GOD_MEANING[stemTen]}`);
 
   const grade = gradeOf(score, 'day');
+  const reasons = score < 0 ? [...minusReasons, ...plusReasons] : [...plusReasons, ...minusReasons];
   return {
     date: { year, month, day },
     cycle,

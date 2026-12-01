@@ -354,9 +354,12 @@ function renderStructure(ctx) {
   // 대운
   const rows = buildDaewunRows(analysis.daewun);
   const now = analysis.daewun.current;
+  const dir = analysis.daewun.forward ? '순행' : '역행';
   $('daewun-note').textContent = now
-    ? `대운은 ${analysis.daewun.direction}으로 흐릅니다. 지금은 ${now.pillar} 대운(만 ${now.ageFrom}~${now.ageTo}세, ${now.yearFrom}~${now.yearTo}년) — ${now.stemTenGod}·${now.branchTenGod}의 때입니다.`
-    : `대운은 ${analysis.daewun.direction || ''}으로 흐릅니다.`;
+    ? `대운은 ${dir}이라 ${analysis.daewun.startAge}세에 첫 대운이 들어와 10년마다 바뀝니다. `
+      + `지금은 ${now.pillar.text} 대운(만 ${now.ageFrom}~${now.ageTo}세, ${now.yearFrom}~${now.yearTo}년) — `
+      + `${now.stemTenGod}·${now.branchTenGod}의 때입니다.`
+    : `대운은 ${dir}으로 흐릅니다.`;
   const daewunEl = $('daewun');
   daewunEl.innerHTML = '';
   rows.forEach((r) => {
@@ -403,7 +406,7 @@ function renderMonths(ctx) {
   wrap.innerHTML = '';
   months.forEach((m) => {
     const actions = monthActions(m);
-    const relLine = m.relations.length ? m.relations.map((r) => r.text).join('·') : `${m.pillar.text}월`;
+    const relLine = m.relations.length ? m.relations.map((r) => r.text).join('·') : '특별한 합충 없음';
     const details = document.createElement('details');
     details.className = 'month';
     details.dataset.month = String(m.month);
@@ -502,11 +505,11 @@ function renderDays(ctx) {
   const goodList = [
     ...days.good,
     ...days.softGood.sort((a, b) => b.score - a.score).slice(0, 4),
-  ].sort((a, b) => (a.date.month - b.date.month) || (a.date.day - b.date.day));
+  ].sort((a, b) => (a.date.year - b.date.year) || (a.date.month - b.date.month) || (a.date.day - b.date.day));
   const badList = [
     ...days.caution,
     ...days.softBad.sort((a, b) => a.score - b.score).slice(0, 3),
-  ].sort((a, b) => (a.date.month - b.date.month) || (a.date.day - b.date.day));
+  ].sort((a, b) => (a.date.year - b.date.year) || (a.date.month - b.date.month) || (a.date.day - b.date.day));
 
   fill($('days-good'), goodList, '이 기간에는 크게 길한 날이 없습니다. 평범한 날 중에서 고르세요.');
   fill($('days-bad'), badList, '이 기간에는 크게 조심할 날이 없습니다. 마음 편히 지내셔도 됩니다.');

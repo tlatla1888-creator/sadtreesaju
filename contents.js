@@ -315,7 +315,7 @@ function daewunNote(stem, branch, kind) {
   }[branch];
   if (stemNote) notes.push(stemNote);
   if (branchNote) notes.push(branchNote);
-  return `${notes.join(', ')}.`;
+  return `${notes.join('. ')}.`;
 }
 
 function seunNote(seun) {
