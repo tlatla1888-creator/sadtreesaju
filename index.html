@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 사주 풀이 · 만세력 사주팔자</title>
-<meta name="description" content="생년월일시로 만세력에 맞춰 사주팔자 여덟 글자·십성·대운을 계산하고, 재물운·건강운·월별 운세와 좋은 날·조심할 날까지 구체적으로 풀어 드립니다.">
+<meta name="description" content="생년월일시로 만세력에 맞춰 사주팔자 여덟 글자·십성·대운을 계산하고, 재물운·건강운·연애·배우자운·맞는 직업과 진급운·곁에 두면 좋은 사람(귀인)·월별 운세와 좋은 날까지 구체적으로 풀어 드립니다.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2b2119">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -26,7 +26,7 @@
   <header class="hero">
     <p class="hero__eyebrow">만세력으로 보는 내 사주</p>
     <h1 class="hero__title">내 사주,<br>따뜻하게 풀어 드릴게요</h1>
-    <p class="hero__lead">생년월일과 태어난 시각만 넣으시면<br>만세력으로 여덟 글자와 십성·대운을 계산해,<br>재물운·건강운·월별 운세·좋은 날까지 풀어 드립니다.</p>
+    <p class="hero__lead">생년월일과 태어난 시각만 넣으시면<br>만세력으로 여덟 글자와 십성·대운을 계산해,<br>재물운·건강운은 물론 연애·배우자운, 맞는 직업과 진급운,<br>곁에 두면 좋은 사람까지 풀어 드립니다.</p>
   </header>
 
   <section class="card form-card" aria-labelledby="form-title">
@@ -142,6 +142,28 @@
       <h2 class="card__title">조심할 몸의 자리</h2>
       <dl class="facts" id="health-facts"></dl>
       <div class="fortune__ai" id="health-ai"></div>
+    </div>
+
+    <div class="card card--fortune" id="card-love">
+      <p class="card__eyebrow">연애·배우자운 · 緣</p>
+      <h2 class="card__title">인연의 자리, 배우자와의 결</h2>
+      <dl class="facts" id="love-facts"></dl>
+      <div class="fortune__ai" id="love-ai"></div>
+    </div>
+
+    <div class="card card--fortune" id="card-career">
+      <p class="card__eyebrow">직업·진급운 · 職</p>
+      <h2 class="card__title">맞는 일, 힘이 붙는 때</h2>
+      <dl class="facts" id="career-facts"></dl>
+      <div class="fortune__ai" id="career-ai"></div>
+    </div>
+
+    <div class="card card--fortune" id="card-companion">
+      <p class="card__eyebrow">귀인 · 함께하면 좋은 사주</p>
+      <h2 class="card__title">곁에 두면 좋은 사람</h2>
+      <div class="chips chips--zodiac" id="companion-chips"></div>
+      <dl class="facts" id="companion-facts"></dl>
+      <div class="fortune__ai" id="companion-ai"></div>
     </div>
 
     <div class="card" id="card-structure">

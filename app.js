@@ -3,11 +3,13 @@
  */
 import {
   computeSaju, analyzeChart, computeSewun, computeMonthly, computeAuspiciousDays,
+  analyzeLove, analyzeCareer, analyzeCompanion,
   STEMS, STEM_KO, BRANCH_KO, ELEMENTS,
 } from './manseryeok.js';
 import {
   STEM_PROFILES, ELEMENT_PROFILES, describeElements,
-  buildWealthFacts, buildHealthFacts, buildShenshaList, buildDaewunRows, monthActions, yongsinPlaces,
+  buildWealthFacts, buildHealthFacts, buildLoveFacts, buildCareerFacts, buildCompanionFacts,
+  buildShenshaList, buildDaewunRows, monthActions, yongsinPlaces,
   buildSampleReading,
 } from './contents.js';
 
@@ -156,6 +158,9 @@ form.addEventListener('submit', (event) => {
   const analysis = analyzeChart(result, { gender, currentYear: NOW.getFullYear() });
   const seun = computeSewun(result, READING_YEAR);
   const months = computeMonthly(result, READING_YEAR);
+  const love = analyzeLove(result, analysis, { gender, currentYear: NOW.getFullYear() });
+  const career = analyzeCareer(result, analysis, { currentYear: NOW.getFullYear() });
+  const companion = analyzeCompanion(result, analysis);
   const from = { year: NOW.getFullYear(), month: NOW.getMonth() + 1, day: NOW.getDate() };
   const endOfNext = new Date(NOW.getFullYear(), NOW.getMonth() + 2, 0);
   const spanDays = Math.round((Date.UTC(endOfNext.getFullYear(), endOfNext.getMonth(), endOfNext.getDate())
@@ -172,6 +177,9 @@ form.addEventListener('submit', (event) => {
     seun,
     months,
     days,
+    love,
+    career,
+    companion,
   };
   render(lastResult);
   requestReading(lastResult);
@@ -280,6 +288,10 @@ function render(ctx) {
     result, analysis, seun: ctx.seun, daewun: analysis.daewun,
   }));
   renderFacts($('health-facts'), buildHealthFacts({ result, analysis }));
+  renderFacts($('love-facts'), buildLoveFacts({ result, analysis, love: ctx.love }));
+  renderFacts($('career-facts'), buildCareerFacts({ result, analysis, career: ctx.career }));
+  renderFacts($('companion-facts'), buildCompanionFacts({ result, analysis, companion: ctx.companion }));
+  renderCompanionChips(ctx.companion);
 
   renderStructure(ctx);
   renderMonths(ctx);
@@ -288,7 +300,7 @@ function render(ctx) {
   resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/* ---------------- 재물운 · 건강운 카드 ---------------- */
+/* ---------------- 재물운 · 건강운 · 연애 · 직업 · 귀인 카드 ---------------- */
 
 function renderFacts(el, facts) {
   el.innerHTML = '';
@@ -299,6 +311,25 @@ function renderFacts(el, facts) {
       <dd class="facts__value">${escapeHtml(fact.value)}</dd>`;
     el.appendChild(row);
   });
+}
+
+/** 곁에 두면 좋은 띠를 한눈에 보이는 칩으로 */
+function renderCompanionChips(companion) {
+  const el = $('companion-chips');
+  if (!el) return;
+  el.innerHTML = '';
+  const seen = new Set();
+  const add = (animal, kind) => {
+    if (seen.has(animal)) return;
+    seen.add(animal);
+    const span = document.createElement('span');
+    span.className = `chip chip--zodiac${kind === 'avoid' ? ' chip--avoid' : ''}`;
+    span.textContent = `${animal}띠`;
+    el.appendChild(span);
+  };
+  companion.cheoneul.forEach((c) => add(c.animal, 'good'));
+  companion.hap.forEach((h) => add(h.animal, 'good'));
+  companion.avoid.forEach((a) => add(a.animal, 'avoid'));
 }
 
 /* ---------------- 사주의 뼈대 ---------------- */
@@ -593,31 +624,43 @@ function setLoading(el, text) {
   el.innerHTML = `<div class="ai-loading"><span class="spinner"></span><span>${escapeHtml(text)}</span></div>`;
 }
 
-function fillSections(reading) {
+function fillSections(reading, sample) {
   const byKey = {};
   (reading.sections || []).forEach((s) => { byKey[s.key] = s; });
-  const lifetimeEl = $('lifetime-body');
-  const wealthEl = $('wealth-ai');
-  const healthEl = $('health-ai');
+  const sampleByKey = {};
+  ((sample && sample.sections) || []).forEach((s) => { sampleByKey[s.key] = s; });
 
-  const put = (el, section) => {
+  const put = (el, section, mine) => {
+    if (!el) return;
     el.innerHTML = '';
-    if (!section) { el.innerHTML = ''; return; }
+    el.classList.toggle('fortune__ai--sample', !mine && Boolean(section));
+    if (!section || !section.body) return;
     const p = document.createElement('p');
     p.textContent = section.body;
     el.appendChild(p);
   };
 
-  if (byKey.lifetime) {
+  // 평생의 큰 흐름은 따로 감싸 문단 제목 없이 보여 준다.
+  const lifetimeEl = $('lifetime-body');
+  const lifetime = byKey.lifetime || sampleByKey.lifetime;
+  if (lifetimeEl) {
     lifetimeEl.innerHTML = '';
-    const block = document.createElement('div');
-    block.className = 'ai-block';
-    block.innerHTML = `<p class="ai-block__body"></p>`;
-    block.querySelector('p').textContent = byKey.lifetime.body;
-    lifetimeEl.appendChild(block);
+    if (lifetime && lifetime.body) {
+      const block = document.createElement('div');
+      block.className = 'ai-block';
+      const p = document.createElement('p');
+      p.className = 'ai-block__body';
+      p.textContent = lifetime.body;
+      block.appendChild(p);
+      lifetimeEl.appendChild(block);
+    }
   }
-  put(wealthEl, byKey.wealth || byKey.wealthHealth);
-  put(healthEl, byKey.health);
+
+  put($('wealth-ai'), byKey.wealth || sampleByKey.wealth, Boolean(byKey.wealth));
+  put($('health-ai'), byKey.health || sampleByKey.health, Boolean(byKey.health));
+  put($('love-ai'), byKey.love || sampleByKey.love, Boolean(byKey.love));
+  put($('career-ai'), byKey.career || sampleByKey.career, Boolean(byKey.career));
+  put($('companion-ai'), byKey.companion || sampleByKey.companion, Boolean(byKey.companion));
 }
 
 function applyMonths(reading) {
@@ -637,12 +680,24 @@ async function requestReading(ctx) {
 
   badge.textContent = '풀이 중';
   badge.classList.remove('badge--live');
-  note.textContent = '선생님의 여덟 글자와 십성, 대운과 세운을 함께 놓고 풀고 있습니다. 20~30초쯤 걸립니다.';
+  note.textContent = '여덟 글자와 십성, 대운과 세운을 함께 놓고 재물·건강·연애·직업·귀인까지 풀고 있습니다. 40초쯤 걸립니다.';
   setLoading($('lifetime-body'), '평생의 큰 흐름을 쓰고 있습니다…');
   setLoading($('wealth-ai'), '재물운을 쓰고 있습니다…');
   setLoading($('health-ai'), '건강운을 쓰고 있습니다…');
+  setLoading($('love-ai'), '연애·배우자운을 쓰고 있습니다…');
+  setLoading($('career-ai'), '맞는 직업과 진급운을 쓰고 있습니다…');
+  setLoading($('companion-ai'), '곁에 두면 좋은 사람을 쓰고 있습니다…');
 
   const payload = buildPayload(ctx);
+  const sample = buildSampleReading({
+    result: ctx.result,
+    analysis: ctx.analysis,
+    seun: ctx.seun,
+    months: ctx.months,
+    love: ctx.love,
+    career: ctx.career,
+    companion: ctx.companion,
+  });
 
   let reading = null;
   try {
@@ -663,24 +718,21 @@ async function requestReading(ctx) {
     badge.textContent = 'AI 실시간 풀이';
     badge.classList.add('badge--live');
     note.textContent = '여덟 글자·십성·합충·대운·세운을 근거로 쓴 풀이입니다. 사람마다 사주가 달라 근거도 달라집니다.';
-    fillSections(reading);
+    fillSections(reading, sample);
     applyMonths(reading);
     return;
   }
 
   // 샘플 풀이
-  const sample = buildSampleReading({
-    result: ctx.result, analysis: ctx.analysis, seun: ctx.seun, months: ctx.months,
-  });
   badge.textContent = '미리보기 샘플';
   badge.classList.remove('badge--live');
   note.textContent = '지금은 AI 키 없이 보는 미리보기라, 계산된 사주에 맞춰 준비해 둔 예시 문장을 보여 드립니다.';
-  fillSections(sample);
+  fillSections(sample, sample);
   applyMonths(sample);
 }
 
 function buildPayload(ctx) {
-  const { result, analysis, seun, months } = ctx;
+  const { result, analysis, seun, months, love, career, companion } = ctx;
   const keys = ['year', 'month', 'day', 'time'];
   return {
     name: ctx.name || null,
@@ -734,6 +786,48 @@ function buildPayload(ctx) {
           gods: `${d.stemTenGod}·${d.branchTenGod}`,
         })),
       },
+    },
+    love: love && {
+      gender: love.gender,
+      spouseGroup: love.spouseGroup,
+      spouseLabel: love.spouseLabel,
+      spouseGodsText: love.spouseGodsText,
+      palace: love.palace,
+      palaceRelations: love.palaceRelations.map((r) => ({
+        where: r.where, other: r.other, type: r.type, note: r.note,
+      })),
+      stars: love.stars,
+      inPalace: love.inPalace,
+      charm: love.charm.map((c) => ({ name: c.name, at: c.at })),
+      daewun: love.daewun,
+      years: love.years.map((y) => ({
+        year: y.year, pillar: y.pillar, stemTenGod: y.stemTenGod, branchTenGod: y.branchTenGod,
+        grade: y.grade, hasSpouseStar: y.hasSpouseStar, note: y.note,
+      })),
+    },
+    career: career && {
+      fits: career.fits.map((f) => ({
+        group: f.group, count: f.count, share: f.share, title: f.title, jobs: f.jobs, reason: f.reason,
+      })),
+      missing: career.missing,
+      dayElement: career.dayElement,
+      industries: career.industries,
+      favorableDaewun: career.favorableDaewun,
+      years: career.years.map((y) => ({
+        year: y.year, pillar: y.pillar, stemTenGod: y.stemTenGod, branchTenGod: y.branchTenGod,
+        official: y.official, study: y.study, tone: y.tone, note: y.note,
+      })),
+      counts: career.counts,
+    },
+    companion: companion && {
+      cheoneul: companion.cheoneul.map((c) => ({ char: c.char, animal: c.animal })),
+      hap: companion.hap.map((h) => ({
+        char: h.char, animal: h.animal, types: h.types, bases: h.bases, already: h.already,
+      })),
+      avoid: companion.avoid.map((a) => ({
+        char: a.char, animal: a.animal, types: a.types, notes: a.notes,
+      })),
+      people: companion.people,
     },
     seun: {
       year: seun.year,

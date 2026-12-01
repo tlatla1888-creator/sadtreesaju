@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler
@@ -26,13 +27,18 @@ GEMINI_FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
 
 # 모델 한 번 시도에 허용할 시간(초). 느린 모델은 건너뛰고 다음 후보로 넘어간다.
-GEMINI_TIMEOUT = int(os.environ.get("GEMINI_TIMEOUT", "22"))
-MAX_OUTPUT_TOKENS = 4096
+GEMINI_TIMEOUT = float(os.environ.get("GEMINI_TIMEOUT", "30"))
+# 한 요청이 쓸 수 있는 전체 시간(초). Vercel maxDuration 60초 안에서 여유를 둔다.
+GENERATION_BUDGET = float(os.environ.get("SAJU_BUDGET", "52"))
+MAX_OUTPUT_TOKENS = 8192
 
 SECTION_KEYS = [
     ("lifetime", "평생의 큰 흐름"),
     ("wealth", "재물운"),
     ("health", "건강운"),
+    ("love", "연애·배우자운"),
+    ("career", "맞는 직업·진급운"),
+    ("companion", "같이 있으면 좋은 사주"),
 ]
 
 POSITION_KO = {"year": "년주", "month": "월주", "day": "일주", "time": "시주"}
@@ -51,7 +57,10 @@ SYSTEM_PROMPT = (
     "문단은 4~6문장으로 끊어 읽기 쉽게 씁니다. 어려운 명리 용어는 한 번 풀어서 설명합니다.\n"
     "5. 주어진 표의 값(대운·세운·월별 간지와 등급)을 바꾸지 않습니다. 없는 글자를 지어내지 않습니다.\n"
     "6. 각 글자의 십성 이름과 용신의 방위·색도 주어진 표기를 그대로 씁니다. "
-    "예를 들어 월지 卯를 '편재'라고 적어 주었다면 '정재'로 바꾸지 않고, 방위도 적힌 것만 씁니다."
+    "예를 들어 월지 卯를 '편재'라고 적어 주었다면 '정재'로 바꾸지 않고, 방위도 적힌 것만 씁니다.\n"
+    "7. 연애·직업은 단정적인 예언이 아니라 근거와 행동 지침으로 씁니다. 이혼·별거·해고처럼 "
+    "인생을 흔드는 일을 단정하지 않고, 거리 조절·대화법·준비로 안내합니다. 특정 사람을 지목해 "
+    "평가절하하지 않습니다."
 )
 
 
@@ -128,6 +137,80 @@ def build_prompt(payload: dict) -> str:
         seun_flags.append("일주와 같은 간지가 오는 복음(伏吟)")
     seun_flag_text = f" ({', '.join(seun_flags)})" if seun_flags else ""
 
+    # ---- 연애·배우자운 ----
+    love = payload.get("love") or {}
+    career = payload.get("career") or {}
+    companion = payload.get("companion") or {}
+
+    palace = love.get("palace") or {}
+    love_rels = love.get("palaceRelations") or []
+    love_relation_text = " / ".join(
+        f"{r.get('where')} {r.get('other')}와 {r.get('type')}" for r in love_rels
+    ) or "일지가 다른 글자와 합·충 없이 놓여 있음"
+    love_stars = love.get("stars") or []
+    love_star_text = " · ".join(
+        f"{s.get('where')} {s.get('char')}({s.get('god')})" for s in love_stars
+    ) or "배우자성이 여덟 글자에 드러나지 않음"
+    love_charm = love.get("charm") or []
+    love_charm_text = " · ".join(f"{c.get('name')}({c.get('at')})" for c in love_charm) \
+        or "도화·홍염·천을귀인이 걸리지 않음"
+    love_dae = love.get("daewun") or {}
+    if love_dae:
+        love_dae_text = (
+            f"{love_dae.get('pillar')} 대운({love_dae.get('ages')}, {love_dae.get('years')}, "
+            f"{love_dae.get('gods')}) — "
+            + ("배우자성이 함께 들어와 있음" if love_dae.get("hasSpouseStar") else "배우자성은 들어 있지 않음")
+        )
+    else:
+        love_dae_text = "지금 대운을 표에서 찾지 못했습니다."
+    love_year_text = "\n".join(
+        f"- {y.get('year')}년 {y.get('pillar')}({y.get('stemTenGod')}·{y.get('branchTenGod')}), "
+        f"등급 {y.get('grade')}: {y.get('note')}"
+        for y in (love.get("years") or [])
+    ) or "- 표 없음"
+
+    # ---- 직업·진급운 ----
+    career_fits = career.get("fits") or []
+    career_fit_text = "\n".join(
+        f"- {f.get('group')} {f.get('count')}개({f.get('share')}%) → {f.get('title')}: "
+        f"{f.get('jobs')} — {f.get('reason')}"
+        for f in career_fits
+    ) or "- 표 없음"
+    career_missing = ", ".join(career.get("missing") or []) or "없음"
+    career_ind_text = " / ".join(
+        f"{i.get('element')} 기운 — {i.get('list')} ({i.get('role')})"
+        for i in (career.get("industries") or [])
+    ) or "- 표 없음"
+    career_dae_text = " · ".join(
+        f"{d.get('pillar')}({d.get('ages')}, {d.get('years')}{', 지금' if d.get('current') else ''})"
+        for d in (career.get("favorableDaewun") or [])
+    ) or "관성·인성이 드는 대운이 표에 없음"
+    career_year_text = "\n".join(
+        f"- {y.get('year')}년 {y.get('pillar')}({y.get('stemTenGod')}·{y.get('branchTenGod')}), "
+        f"평가 {y.get('tone')}: {y.get('note')}"
+        for y in (career.get("years") or [])
+    ) or "- 표 없음"
+
+    # ---- 함께하면 좋은 사주 ----
+    cheoneul_text = ", ".join(
+        f"{c.get('char')}({c.get('animal')}띠)" for c in (companion.get("cheoneul") or [])
+    ) or "없음"
+    hap_text = " / ".join(
+        f"{h.get('char')}({h.get('animal')}띠) — {', '.join(h.get('bases') or [])}와 "
+        f"{', '.join(h.get('types') or [])}"
+        for h in (companion.get("hap") or [])
+    ) or "없음"
+    avoid_text = " / ".join(
+        f"{a.get('char')}({a.get('animal')}띠) {'·'.join(a.get('types') or [])} — "
+        f"{' '.join(a.get('notes') or [])}"
+        for a in (companion.get("avoid") or [])
+    ) or "없음"
+    people_text = " / ".join(
+        f"{p.get('element')} 기운 — {', '.join(p.get('dayMasters') or [])}, "
+        f"{p.get('season')}, 띠 {', '.join(p.get('branches') or [])}"
+        for p in (companion.get("people") or [])
+    ) or "없음"
+
     return f"""아래는 만세력으로 계산한 정확한 값입니다. 이 값을 근거로 풀어 주세요. 계산을 다시 하지 말고, 주어진 값만 인용하십시오.
 
 [상담자]
@@ -163,29 +246,60 @@ def build_prompt(payload: dict) -> str:
 [{year_label}년 월별 월건]
 {month_table}
 
+[배우자궁·인연]
+- 배우자궁(일지): {palace.get('char')}({palace.get('animal')}띠) {palace.get('tenGod')} — {palace.get('note', '')}
+- 배우자성: {love.get('spouseLabel') or '-'}({love.get('spouseGodsText') or ''}) — {love_star_text} (모두 {len(love_stars)}개)
+- 배우자 자리의 합·충: {love_relation_text}
+- 매력·인연의 신살: {love_charm_text}
+- 지금 대운: {love_dae_text}
+- 올해·내년 흐름:
+{love_year_text}
+
+[직업·적성·진급]
+- 십성 비율로 본 어울리는 결:
+{career_fit_text}
+- 사주에 없는 십성: {career_missing}
+- 용신을 업종으로 옮기면: {career_ind_text}
+- 일간 오행: {career.get('dayElement', '-')}
+- 진급·시험에 힘이 붙는 대운(과거 포함, 지금은 '지금' 표시): {career_dae_text}
+- 앞으로 6년의 자리 운:
+{career_year_text}
+
+[함께하면 좋은 사주]
+- 천을귀인 지지(띠): {cheoneul_text}
+- 일지·월지와 육합·삼합: {hap_text}
+- 내 용신 오행을 가진 사람: {people_text}
+- 거리를 둘 지지: {avoid_text}
+
 [써 주실 것]
 1) lifetime — 평생의 큰 흐름. 이 사주가 어떤 구조인지(일간의 결, 십성의 균형, 신강·신약과 용신, 대운이 어디로 흐르는지)를 먼저 짚고, 젊은 때·중년·지금 이후를 대운의 간지를 들어가며 씁니다. 지금 대운에서 무엇이 들어오고 있는지 반드시 언급합니다. 8~12문장.
 2) wealth — 재물운. 반드시 (가) 이 사주에서 돈이 붙는 방식과 붙지 않는 방식을 근거와 함께 (재성·식상·비겁·관성의 개수, 신강·신약, 용신) (나) 어떤 형태의 수입·투자가 맞는지 — 예: 직접 발로 뛰는 영업과 계약 / 고정급과 자산 / 중개와 소개 / 동업과 보증 중 무엇이 맞고 무엇이 사주에 어긋나는지 (다) 돈이 새기 쉬운 구멍과 막는 습관 (라) 돈이 모이는 방위와 색, 지금 대운과 {year_label}년 세운에서의 재물 흐름. 8~12문장.
 3) health — 건강운. 오행의 태과·불급을 근거로 어떤 장기·부위를 살펴야 하는지(예: 금·수 부족이면 폐·기관지·신장·혈액순환), 과다한 오행이 눌러서 약해지는 곳, 태어난 계절과 환절기에 조심할 때, 일상에서 바로 할 수 있는 예방법(생활 습관·음식·운동·수면)까지. 병을 진단하지 말고 '살피실 곳'으로 씁니다. 7~10문장.
 4) months — {year_label}년 1월부터 12월까지 12개월. 표에 적힌 간지·십성·합충·등급을 그대로 쓰고, 등급도 표의 값을 그대로 씁니다. 각 달마다
    - summary: 한 줄 평(30자 안팎). 그 달의 간지와 십성을 언급합니다.
-   - advice: 2~3문장. 그 달에 '계약·큰 지출·병원 검진·여행·사람 만나기·새로 시작하기' 중 무엇을 하면 좋고 무엇을 피해야 하는지 실제 행동으로 적시합니다. 합충이 있는 달은 그 이유를 밝힙니다.
+   - advice: 2문장. 그 달에 '계약·큰 지출·병원 검진·여행·사람 만나기·새로 시작하기' 중 무엇을 하면 좋고 무엇을 피해야 하는지 실제 행동으로 적시합니다. 합충이 있는 달은 그 이유를 밝힙니다.
    등급이 '주의'인 달은 겁을 주지 말고, 무엇을 미루면 되는지 알려 줍니다.
+5) love — 연애·배우자운. 위 배우자궁·배우자성·신살·대운·세운 값을 근거로 (가) 어떤 사람에게 끌리고 어떤 방식으로 인연이 붙는지 (나) 배우자 자리의 합·충이 관계에서 어떻게 드러나는지 (다) 올해·내년에 인연을 만나려면 실제로 무엇을 하면 좋은지(모임·소개·연락·대화법)를 적습니다. 이혼·별거 같은 단정은 하지 않고 거리 조절과 대화법으로 안내합니다. 6~9문장.
+6) career — 맞는 직업·진급운. (가) 십성 비율로 맞는 직종과 역할 (나) 용신 오행 업종 (다) 관성·인성이 드는 대운·세운을 근거로 승진·시험·이직에 유리한 시기와 그때 할 일 (라) 일에서 조심할 자리. 막연한 '적성' 대신 실제 직업명으로 적습니다. 6~9문장.
+7) companion — 같이 있으면 좋은 사주(귀인). 천을귀인·육합·삼합 띠와 용신 오행을 가진 사람을 위 표기 그대로 인용해, 어떤 띠·어떤 기운의 사람이 곁에 있으면 좋은지 적습니다. 부딪히기 쉬운 띠는 미워할 대상이 아니라 거리와 생활 리듬을 조절할 대상으로 부드럽게 안내합니다. 5~8문장.
 
-분량: lifetime·wealth·health는 각각 600자 이상으로 충실하게 쓰되, 같은 말을 되풀이하지 않습니다. 방위와 색은 위에 적힌 값만 쓰고 다른 방향을 덧붙이지 않습니다.
+분량: lifetime·wealth·health는 각각 450자 이상, love·career·companion은 각각 400자 이상으로 밀도 있게 쓰되 같은 말을 되풀이하지 않습니다. 방위와 색은 위에 적힌 값만 쓰고 다른 방향을 덧붙이지 않습니다.
 
-형식은 반드시 아래 JSON 하나만 출력하세요. 다른 말, 인사말, 코드블록 표시를 붙이지 마세요.
+형식은 반드시 아래 JSON 하나만 출력하세요. 다른 말, 인사말, 코드블록 표시를 붙이지 마세요. sections를 먼저, months를 마지막에 씁니다.
 {{"sections":[{{"key":"lifetime","title":"평생의 큰 흐름","body":"..."}},
 {{"key":"wealth","title":"재물운","body":"..."}},
-{{"key":"health","title":"건강운","body":"..."}}],
+{{"key":"health","title":"건강운","body":"..."}},
+{{"key":"love","title":"연애·배우자운","body":"..."}},
+{{"key":"career","title":"맞는 직업·진급운","body":"..."}},
+{{"key":"companion","title":"같이 있으면 좋은 사주","body":"..."}}],
 "months":[{{"month":1,"grade":"표의 등급","summary":"한 줄 평","advice":"..."}}, ... 12월까지]}}
 """
 
 
-def http_json(url: str, body: dict, headers: dict, timeout: int = GEMINI_TIMEOUT) -> dict:
+def http_json(url: str, body: dict, headers: dict, timeout: float = None) -> dict:
     data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-    with urllib.request.urlopen(req, timeout=timeout) as res:
+    with urllib.request.urlopen(req, timeout=timeout or GEMINI_TIMEOUT) as res:
         return json.loads(res.read().decode("utf-8"))
 
 
@@ -205,23 +319,29 @@ def _gemini_body(prompt: str, thinking: bool) -> dict:
     }
 
 
-def call_gemini(prompt: str) -> tuple[str, str]:
+def call_gemini(prompt: str, deadline: float) -> tuple[str, str]:
     key = os.environ["GEMINI_API_KEY"]
     models = [GEMINI_MODEL] + [m for m in GEMINI_FALLBACK_MODELS if m != GEMINI_MODEL]
     last_error: Exception | None = None
     for model in models:
+        remaining = deadline - time.monotonic()
+        if remaining < 6:
+            break
         url = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model}:generateContent"
         )
         # thinkingConfig는 Gemini 3 계열에서만 받는다. 400이 오면 빼고 한 번 더 시도한다.
         for thinking in (True, False):
+            remaining = deadline - time.monotonic()
+            if remaining < 5:
+                break
             try:
                 data = http_json(
                     url,
                     _gemini_body(prompt, thinking),
                     {"Content-Type": "application/json", "x-goog-api-key": key},
-                    timeout=GEMINI_TIMEOUT,
+                    timeout=min(GEMINI_TIMEOUT, remaining),
                 )
                 text = data["candidates"][0]["content"]["parts"][0]["text"]
                 return text, model
@@ -238,7 +358,7 @@ def call_gemini(prompt: str) -> tuple[str, str]:
     raise RuntimeError(f"Gemini 호출 실패: {last_error}")
 
 
-def call_openai(prompt: str) -> tuple[str, str]:
+def call_openai(prompt: str, deadline: float) -> tuple[str, str]:
     key = os.environ["OPENAI_API_KEY"]
     url = "https://api.openai.com/v1/chat/completions"
     body = {
@@ -251,10 +371,11 @@ def call_openai(prompt: str) -> tuple[str, str]:
         "max_tokens": MAX_OUTPUT_TOKENS,
         "response_format": {"type": "json_object"},
     }
+    timeout = max(8.0, min(45.0, deadline - time.monotonic()))
     data = http_json(url, body, {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {key}",
-    }, timeout=45)
+    }, timeout=timeout)
     return data["choices"][0]["message"]["content"], OPENAI_MODEL
 
 
@@ -368,10 +489,11 @@ def generate(payload: dict) -> dict:
 
     prompt = build_prompt(payload)
     errors = []
+    deadline = time.monotonic() + GENERATION_BUDGET
 
     if os.environ.get("GEMINI_API_KEY"):
         try:
-            text, model = call_gemini(prompt)
+            text, model = call_gemini(prompt, deadline)
             sections, months = normalize(extract_json(text))
             if sections:
                 return {"source": "gemini", "model": model, "sections": sections, "months": months}
@@ -379,9 +501,9 @@ def generate(payload: dict) -> dict:
         except Exception as exc:  # noqa: BLE001 - 어떤 실패든 다음 공급자로 넘어간다
             errors.append(f"gemini: {exc}")
 
-    if os.environ.get("OPENAI_API_KEY"):
+    if os.environ.get("OPENAI_API_KEY") and deadline - time.monotonic() > 8:
         try:
-            text, model = call_openai(prompt)
+            text, model = call_openai(prompt, deadline)
             sections, months = normalize(extract_json(text))
             if sections:
                 return {"source": "openai", "model": model, "sections": sections, "months": months}

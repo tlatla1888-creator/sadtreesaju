@@ -833,6 +833,32 @@ body.has-install { padding-bottom: 6.2rem; }
 
 .chip--weak { opacity: 0.62; }
 
+/* 연애·직업·귀인 카드의 띠 칩 */
+.chips--zodiac {
+  margin-bottom: 0.9rem;
+}
+
+.chip--zodiac {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold-deep);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.chip--avoid {
+  border-color: var(--line);
+  background: #fffdf7;
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+.chip--avoid::before {
+  content: '거리 · ';
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
 .shensha, .relations {
   margin: 0;
   padding: 0;

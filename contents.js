@@ -450,6 +450,227 @@ const SEASON_CARE = {
   겨울: '겨울에 태어난 사주는 찬 기운에 신장과 허리가 먼저 시립니다. 허리와 발을 따뜻하게 하고 밤의 소변을 살피세요.',
 };
 
+/* ---------------- 연애·배우자운 ---------------- */
+
+/** 받침에 따라 조사를 고른다 (편재+가 / 편인+이) */
+function josa(word, withBatchim, withoutBatchim) {
+  const last = String(word || '').trim().slice(-1);
+  const code = last.charCodeAt(0);
+  if (code < 0xac00 || code > 0xd7a3) return withBatchim;
+  return (code - 0xac00) % 28 === 0 ? withoutBatchim : withBatchim;
+}
+
+const STAR_PLACE_NOTE = {
+  년간: '어린 시절이나 먼 곳에서 맺는 인연',
+  년지: '어린 시절이나 먼 곳에서 맺는 인연',
+  월간: '사회생활·모임에서 만나는 인연',
+  월지: '사회생활·모임에서 만나는 인연',
+  일간: '가까이에서 곁을 지키는 인연',
+  일지: '가까이에서 곁을 지키는 인연',
+  시간: '늦게 맺거나 아랫사람으로 만나는 인연',
+  시지: '늦게 맺거나 아랫사람으로 만나는 인연',
+};
+
+export function buildLoveFacts({ result, analysis, love }) {
+  const facts = [];
+  const p = love.palace;
+
+  facts.push({
+    label: '배우자 자리',
+    value: `일지 ${p.char}(${p.ko}·${p.animal}띠)에 ${p.tenGod}${josa(p.tenGod, '이', '가')} 앉아 있습니다. ${p.note}`,
+  });
+
+  if (love.palaceRelations.length) {
+    const lines = love.palaceRelations.map((r) => `${r.where} ${r.other}(${r.otherAnimal}띠)와 ${r.type} — ${r.note}`);
+    facts.push({ label: '배우자 자리의 합과 충', value: lines.join(' / ') + '.' });
+  } else {
+    facts.push({
+      label: '배우자 자리의 합과 충',
+      value: '일지가 다른 글자와 합도 충도 없이 담백하게 놓여 있습니다. 관계에 큰 파도가 적은 대신, 마음을 먼저 꺼내는 쪽이 되어야 정이 깊어집니다.',
+    });
+  }
+
+  const stars = love.stars;
+  const starLabel = `인연의 별 · ${love.spouseLabel}(${love.spouseGodsText})`;
+  if (!stars.length) {
+    facts.push({
+      label: starLabel,
+      value: `배우자성 ${love.spouseLabel}(${love.spouseGodsText})이 여덟 글자에 드러나 있지 않습니다. 인연이 저절로 굴러오기보다 소개·모임처럼 자리를 만들어 만나는 쪽이 맞고, 한 번 맺으면 오래 가는 편입니다.`,
+    });
+  } else {
+    const words = stars.map((s) => `${s.where} ${s.char}(${s.god})`).join('·');
+    const places = [...new Set(stars.map((s) => STAR_PLACE_NOTE[s.where] || ''))].filter(Boolean);
+    let body = `배우자성 ${love.spouseLabel}(${love.spouseGodsText})이 ${stars.length}개 — ${words}에 자리합니다. `;
+    body += `${places.join(', ')}이 됩니다. `;
+    if (love.inPalace) body += '배우자 자리 곁에 인연의 별이 있어, 곧 가까운 자리에서 인연이 붙습니다. ';
+    if (stars.length >= 3) body += '다만 인연의 별이 여럿이라 선택에 흔들리기 쉬우니, 한 사람을 정하는 것이 먼저입니다. ';
+    facts.push({ label: starLabel, value: body.trim() });
+  }
+
+  facts.push({
+    label: '사람을 끄는 기운',
+    value: love.charm.length
+      ? love.charm.map((s) => `${s.name}(${s.at}): ${s.text}`).join(' / ')
+      : '도화·홍염 같은 매력의 별은 없습니다. 첫인상보다 오래 곁에 두는 정으로 사람을 얻는 사주입니다.',
+  });
+
+  if (love.daewun) {
+    const d = love.daewun;
+    facts.push({
+      label: '지금 대운의 인연',
+      value: `${d.pillar} 대운(${d.ages}, ${d.years}, ${d.gods}) — `
+        + (d.hasSpouseStar
+          ? `배우자성(${love.spouseGroup})이 함께 들어와 인연이 붙는 10년입니다. 마음이 가는 사람이 있으면 관계를 앞으로 진전시키기 좋습니다.`
+          : '배우자성은 들어 있지 않아, 정은 일과 생활 속에서 쌓이는 쪽입니다. 소개·모임 자리를 스스로 만들어야 인연이 붙습니다.'),
+    });
+  }
+
+  if (love.years.length) {
+    facts.push({
+      label: `${love.years[0].year}~${love.years[love.years.length - 1].year}년 인연 흐름`,
+      value: love.years.map((y) => `${y.year}년 ${y.pillar} — ${y.note}`).join(' '),
+    });
+  }
+
+  return facts;
+}
+
+/* ---------------- 직업·진급운 ---------------- */
+
+const DAY_WORK = {
+  목: '새로 시작하고 사람을 키우는 일에서 앞장섭니다. 계획을 세워 길게 밀고 나가는 방식이 맞습니다.',
+  화: '드러나서 알리는 일에 강합니다. 사람 앞에서 말하고 관계를 여는 자리에서 힘이 납니다.',
+  토: '중심을 잡고 오래 버티는 일에 맞습니다. 급하게 판을 키우기보다 하나를 단단히 굳히는 쪽입니다.',
+  금: '맺고 끊는 일에 강합니다. 기준을 세워 정리하고 마무리하는 자리에서 신뢰를 얻습니다.',
+  수: '흐름을 읽고 유연하게 빠져나가는 일에 맞습니다. 정보와 사람 사이를 잇는 자리에서 살아납니다.',
+};
+
+export function buildCareerFacts({ result, analysis, career }) {
+  const facts = [];
+  const fits = career.fits;
+  const top = fits[0];
+  const second = fits[1];
+
+  if (top) {
+    const counts = fits.map((f) => `${f.group} ${f.count}`).join('·');
+    facts.push({
+      label: '일의 결',
+      value: `${counts}의 분포에서 ${top.group}(${top.count}개, ${top.share}%)이 가장 많습니다. ${top.reason}.`
+        + (second ? ` ${second.group} ${second.count}개가 뒤를 받쳐 ${second.title} 쪽 일도 함께 맞습니다.` : ''),
+    });
+    facts.push({
+      label: '어울리는 직종',
+      value: [top, second].filter(Boolean).map((f) => f.jobs).join(' / '),
+    });
+  }
+
+  facts.push({
+    label: '일하는 방식',
+    value: `일간 ${result.dayMaster}(${career.dayElement}) — ${DAY_WORK[career.dayElement]}`,
+  });
+
+  if (career.industries.length) {
+    facts.push({
+      label: '업종의 기운',
+      value: career.industries
+        .map((i) => `${i.element} 기운의 업종 — ${i.list} (${i.role})`)
+        .join(' / ') + '. 용신(쓰는 기운)을 업종으로 옮긴 자리라, 같은 일을 해도 이쪽에서 덜 지칩니다.',
+    });
+  }
+
+  const daewunGood = career.favorableDaewun;
+  const ageNow = career.ageNow || 0;
+  const daewunAhead = daewunGood.filter((d) => d.current
+    || ((d.ageTo || 0) >= ageNow && (d.ageFrom || 0) <= ageNow + 20));
+  if (daewunAhead.length) {
+    const now = daewunAhead.find((d) => d.current);
+    facts.push({
+      label: '진급·시험에 힘이 붙는 대운',
+      value: daewunAhead.map((d) => `${d.pillar}(${d.ages}, ${d.years})`).join(' · ')
+        + (now ? ' — 지금이 그 안에 들어 있습니다.' : ' — 앞으로 이때가 옵니다.')
+        + ' 관성·인성이 드는 10년이라 승진·직책·자격·시험에 힘이 붙습니다.',
+    });
+  }
+
+  const TONE_LABEL = {
+    길: '승진·시험에 유리',
+    조건부: '승진수는 있으나 변동 주의',
+    '조금 좋음': '공부·자격에 좋음',
+    주의: '자리 이동은 신중',
+    평범: '하던 일 이어 가기 좋음',
+  };
+  const goodYears = career.years.filter((y) => y.tone === '길' || y.tone === '조금 좋음');
+  facts.push({
+    label: '앞으로 6년의 자리 운',
+    value: career.years.map((y) => `${y.year}년 ${y.pillar}${y.official ? '·관성' : ''}${y.study ? '·인성' : ''}(${TONE_LABEL[y.tone] || y.tone})`).join(' · ')
+      + (goodYears.length
+        ? ` — 그중 ${goodYears.map((y) => `${y.year}년`).join('·')}이 승진·시험·이직에 가장 유리합니다.`
+        : ' — 큰 승진수는 없지만 하던 일을 이어 가며 실력을 쌓기에 좋은 흐름입니다.'),
+  });
+
+  const cautions = [];
+  if (career.missing.includes('관성')) {
+    cautions.push('관성(직장의 규율·직함)이 없어, 정해진 서열에 오래 매이기보다 실력으로 인정받는 자리가 맞습니다');
+  }
+  if (career.missing.includes('인성')) {
+    cautions.push('인성이 없어 배움이 저절로 붙기 어려우니, 기한이 있는 자격·연수로 익히는 편이 낫습니다');
+  }
+  if ((career.counts.겁재 || 0) >= 2 || (career.counts.비겁 || 0) >= 3) {
+    cautions.push('비겁이 많아 동업·보증은 맞지 않습니다 — 사람과 힘을 합치되 돈은 섞지 마세요');
+  }
+  if ((career.counts.상관 || 0) >= 3) {
+    cautions.push('상관이 강해 윗사람과 부딪히기 쉬우니, 말을 한 박자 늦추는 것이 진급의 열쇠입니다');
+  }
+  facts.push({
+    label: '일에서 조심할 자리',
+    value: cautions.length ? cautions.map((c) => `${c}.`).join(' ') : '큰 걸림돌은 없습니다. 다만 한 자리에 오래 머물기보다 새 일을 배워 더하는 쪽이 이 사주에 맞습니다.',
+  });
+
+  return facts;
+}
+
+/* ---------------- 같이 있으면 좋은 사주 ---------------- */
+
+export function buildCompanionFacts({ result, analysis, companion }) {
+  const facts = [];
+
+  facts.push({
+    label: '귀인의 띠 (천을귀인)',
+    value: companion.cheoneul.length
+      ? `${companion.cheoneul.map((c) => `${c.char}(${c.animal}띠)`).join('·')} — 내 사주의 천을귀인 자리입니다. 이 띠의 사람이 곁에 있으면 막힐 때 길을 열어 줍니다.`
+      : '천을귀인 자리가 여덟 글자에 없습니다. 귀인은 저절로 오기보다 내가 먼저 손을 내밀 때 붙는 사주입니다.',
+  });
+
+  facts.push({
+    label: '잘 맞는 띠 (합)',
+    value: companion.hap.length
+      ? companion.hap.map((h) => `${h.char}(${h.animal}띠) — ${h.bases.join('·')}와 ${h.types.join('·')}${h.already ? ' (이미 내 사주 안에 있는 띠)' : ''}`).join(' / ')
+        + ' — 말이 통하고 함께 있으면 기운이 모이는 띠입니다.'
+      : '육합·삼합으로 묶이는 띠가 사주에 드러나지 않습니다. 사람을 가리지 않고 두루 어울리는 편이 이 사주에는 낫습니다.',
+  });
+
+  facts.push({
+    label: '기운이 통하는 사람 (용신)',
+    value: companion.people.map((p) => `${p.element} 기운 — ${p.dayMasters.join('·')}, ${p.season}, 띠로는 ${p.branches.join('·')}`).join(' / ')
+      + ` — 내게 약이 되는 ${companion.yongsin.join('·')} 기운을 넉넉히 가진 분이라, 곁에 있으면 마음이 편해집니다.`,
+  });
+
+  if (companion.avoid.length) {
+    facts.push({
+      label: '거리를 둘 띠',
+      value: companion.avoid.map((a) => `${a.char}(${a.animal}띠) — ${a.types.join('·')}: ${a.notes.join(' ')}`).join(' / ')
+        + ' (이 띠라도 함께 지내는 자리가 많다면 마음이 아니라 생활 리듬을 조절하면 됩니다.)',
+    });
+  } else {
+    facts.push({
+      label: '거리를 둘 띠',
+      value: '일지와 충·형이 되는 띠가 여덟 글자에 드러나지 않습니다. 누구와도 크게 부딪히지 않는 편안한 사주입니다.',
+    });
+  }
+
+  return facts;
+}
+
 /* ---------------- 신살 ---------------- */
 
 export function buildShenshaList(analysis) {
@@ -538,13 +759,26 @@ function fallbackMonthText(month) {
     + (actions.avoid.length ? ` 피할 일: ${actions.avoid.join('·')}.` : '');
 }
 
-export function buildSampleReading({ result, analysis, seun, months }) {
+export function buildSampleReading({ result, analysis, seun, months, love, career, companion }) {
   const ctx = { stem: result.pillars.day.stem, counts: result.elements };
+  const factsParagraph = (facts, count = 3) => (facts || []).slice(0, count)
+    .map((f) => {
+      const body = String(f.value).trim();
+      return body.endsWith('.') ? body : `${body}.`;
+    })
+    .join(' ')
+    .trim();
+  const loveFacts = love ? buildLoveFacts({ result, analysis, love }) : [];
+  const careerFacts = career ? buildCareerFacts({ result, analysis, career }) : [];
+  const companionFacts = companion ? buildCompanionFacts({ result, analysis, companion }) : [];
   const sections = [
     { key: 'lifetime', title: '평생의 큰 흐름', body: SAMPLE.lifetime(ctx) },
     { key: 'wealth', title: '재물운', body: SAMPLE.wealthHealth(ctx) },
-    { key: 'health', title: '건강운', body: SAMPLE.wealthHealth(ctx) },
-  ];
+    { key: 'health', title: '건강운', body: factsParagraph(buildHealthFacts({ result, analysis }), 2) },
+    { key: 'love', title: '연애·배우자운', body: factsParagraph(loveFacts, 4) },
+    { key: 'career', title: '맞는 직업·진급운', body: factsParagraph(careerFacts, 4) },
+    { key: 'companion', title: '같이 있으면 좋은 사주', body: factsParagraph(companionFacts, 3) },
+  ].filter((s) => s.body);
   const monthText = (months || []).map((m) => ({
     month: m.month,
     grade: m.grade,

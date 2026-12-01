@@ -1147,3 +1147,430 @@ export function analyzeChart(result, options = {}) {
   return { tenGods, tenGodCounts, relations, strength, yongsin, shensha, daewun, dayStem };
 }
 
+/* ===================================================================== */
+/* 연애·배우자운 · 직업·진급운 · 함께하면 좋은 사주(귀인)                    */
+/* ===================================================================== */
+
+/** 12지지의 띠 이름 (子~亥) */
+export const ZODIAC = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
+
+const POS_BRANCH = { year: '년지', month: '월지', day: '일지', time: '시지' };
+const POS_STEM = { year: '년간', month: '월간', day: '일간', time: '시간' };
+const PILLAR_KEYS = ['year', 'month', 'day', 'time'];
+
+/* ---------------- 연애 · 배우자운 ---------------- */
+
+const SPOUSE_PALACE_NOTE = {
+  비견: '배우자와 친구처럼 대등하게 지내는 자리입니다. 서로의 몫을 나누면 편하지만 주도권을 다투면 서먹해집니다.',
+  겁재: '배우자와 힘을 겨루기 쉬운 자리입니다. 한 걸음 양보하는 쪽이 결국 오래 갑니다.',
+  식신: '배우자에게 먹이고 챙기며 정을 쌓는 자리입니다. 말보다 손길로 마음을 보이는 분입니다.',
+  상관: '배우자에게 할 말을 아끼지 않는 자리입니다. 솔직함이 무기가 되지만 말이 앞서면 상처가 됩니다.',
+  편재: '배우자와 바깥일·돈 이야기를 함께 하는 자리입니다. 인연이 살림의 한 축을 맡습니다.',
+  정재: '배우자가 살림과 재물을 단단히 잡아 주는 자리입니다. 생활을 함께 꾸리는 힘이 있습니다.',
+  편관: '배우자에게 책임을 지고 이끌어 주는 자리입니다. 무게를 혼자 지면 관계가 굳습니다.',
+  정관: '배우자와 예의와 질서를 지키는 자리입니다. 서로 존중할 때 가장 오래 갑니다.',
+  편인: '배우자가 마음을 알아주는 벗이 되는 자리입니다. 서로의 혼자 있는 시간을 이해해 주면 깊어집니다.',
+  정인: '배우자가 감싸 주고 챙겨 주는 자리입니다. 기대는 만큼 베풀어야 균형이 맞습니다.',
+};
+
+const PALACE_REL_NOTE = {
+  육합: '배우자 자리가 육합으로 묶여 정이 잘 붙고 서로 챙기는 사이입니다',
+  반합: '배우자 자리에 기운이 모여 인연이 살림의 힘으로 바뀝니다',
+  충: '배우자 자리가 부딪혀 생활 리듬이 다르니 시간과 거리를 나누어 두세요',
+  형: '배우자 자리에 형이 이어져 말과 일이 꼬이기 쉬우니 서두른 결정을 피하세요',
+  파: '배우자 자리에 파가 들어 약속이 어긋나기 쉬우니 기대를 말로 확인하세요',
+  해: '배우자 자리에 해가 들어 겉은 좋아도 속이 상하기 쉬우니 서운함을 미루지 마세요',
+};
+
+/**
+ * 연애·배우자운의 계산 근거.
+ *  - 배우자궁 = 일지(日支). 그 십성과 다른 글자와의 합·충·형을 봅니다.
+ *  - 배우자성 = 남성은 재성(정재·편재), 여성은 관성(정관·편관). 어느 자리에 몇 개 있는지 셉니다.
+ *  - 도화·홍염·천을귀인이 어느 자리에 있는지 함께 봅니다.
+ *  - 지금 대운과 올해·내년 세운에 배우자성이 들어오는지 봅니다.
+ */
+export function analyzeLove(result, analysis, options = {}) {
+  const gender = options.gender === 'female' ? 'female' : 'male';
+  const currentYear = options.currentYear || new Date().getFullYear();
+  const dayStem = result.pillars.day.stem;
+  const dayBranch = result.pillars.day.branch;
+  const spouseGroup = gender === 'female' ? '관성' : '재성';
+  const spouseGods = gender === 'female' ? ['정관', '편관'] : ['정재', '편재'];
+  const spouseLabel = spouseGroup;
+  const spouseGodsText = spouseGods.join('·');
+
+  const palaceTen = branchTenGod(dayStem, dayBranch);
+  const palace = {
+    branch: dayBranch,
+    char: BRANCHES[dayBranch],
+    ko: BRANCH_KO[dayBranch],
+    animal: ZODIAC[dayBranch],
+    element: BRANCH_ELEMENT[dayBranch],
+    tenGod: palaceTen,
+    hiddenStems: BRANCH_HIDDEN[dayBranch].map((s) => STEMS[s]).join('·'),
+    note: SPOUSE_PALACE_NOTE[palaceTen],
+  };
+
+  const palaceRelations = [];
+  ['year', 'month', 'time'].forEach((k) => {
+    const p = result.pillars[k];
+    if (!p) return;
+    branchPairs(dayBranch, p.branch).forEach((r) => {
+      palaceRelations.push({
+        where: POS_BRANCH[k],
+        other: BRANCHES[p.branch],
+        otherAnimal: ZODIAC[p.branch],
+        type: r.type,
+        text: r.text,
+        weight: BRANCH_WEIGHT[r.type] || 0,
+        note: PALACE_REL_NOTE[r.type] || '',
+      });
+    });
+  });
+  const palaceScore = Math.round(palaceRelations.reduce((s, r) => s + r.weight, 0) * 100) / 100;
+
+  // 배우자성이 있는 자리
+  const stars = [];
+  PILLAR_KEYS.forEach((k) => {
+    const p = result.pillars[k];
+    if (!p) return;
+    const sTen = tenGod(dayStem, p.stem);
+    const bTen = branchTenGod(dayStem, p.branch);
+    if (spouseGods.includes(sTen)) {
+      stars.push({ where: POS_STEM[k], kind: '천간', god: sTen, char: p.stemChar, element: p.stemElement });
+    }
+    if (spouseGods.includes(bTen)) {
+      stars.push({ where: POS_BRANCH[k], kind: '지지', god: bTen, char: p.branchChar, element: p.branchElement });
+    }
+  });
+  const inPalace = stars.some((s) => s.where === '일지' || s.where === '일간');
+
+  // 매력·인연의 신살
+  const charm = analysis.shensha
+    .filter((s) => ['도화살', '홍염살', '천을귀인'].includes(s.name))
+    .map((s) => ({ name: s.name, at: s.at.join('·'), text: s.text }));
+
+  // 지금 대운에 배우자성이 들어와 있는지
+  const cur = analysis.daewun.current;
+  const daewun = cur ? {
+    pillar: cur.pillar.text,
+    ages: `만 ${cur.ageFrom}~${cur.ageTo}세`,
+    years: `${cur.yearFrom}~${cur.yearTo}년`,
+    gods: `${cur.stemTenGod}·${cur.branchTenGod}`,
+    hasSpouseStar: spouseGods.includes(cur.stemTenGod) || spouseGods.includes(cur.branchTenGod),
+  } : null;
+
+  // 올해·내년의 인연 흐름
+  const years = [];
+  for (let y = currentYear; y <= currentYear + 1; y += 1) {
+    const s = computeSewun(result, y);
+    const stemStar = spouseGods.includes(s.stemTenGod);
+    const branchStar = spouseGods.includes(s.branchTenGod);
+    const relTypes = branchPairs(dayBranch, s.pillar.branch).map((r) => r.type);
+    const isCheoneul = (CHEONEUL[dayStem] || []).includes(s.pillar.branch);
+    const dohwaBranches = [dayBranch, result.pillars.month.branch]
+      .map((b) => (SAMHAP_STARS.find((g) => g.members.includes(b)) || {}).dohwa)
+      .filter((v) => v !== undefined);
+    const isDohwa = dohwaBranches.includes(s.pillar.branch);
+    const notes = [];
+    if (stemStar || branchStar) {
+      const names = [stemStar ? s.stemTenGod : null, branchStar ? s.branchTenGod : null].filter(Boolean);
+      notes.push(`${s.pillar.text}년에 배우자성(${[...new Set(names)].join('·')})이 들어와 인연이 눈앞에 드러납니다`);
+    }
+    if (isCheoneul) notes.push('천을귀인이 드는 해라 소개나 사람을 통해 좋은 인연이 들어옵니다');
+    if (isDohwa) notes.push('도화가 드는 해라 사람을 끄는 매력이 올라갑니다');
+    if (relTypes.includes('육합')) notes.push('일지와 육합해 연인·부부 사이가 부드럽게 풀립니다');
+    if (relTypes.includes('반합')) notes.push('일지와 반합해 가까운 인연이 살림으로 이어지기 좋습니다');
+    if (relTypes.includes('충')) notes.push('일지와 충이 걸려 관계가 흔들리기 쉬우니 큰 결정은 미루세요');
+    if (relTypes.includes('형')) notes.push('일지와 형이 걸려 말다툼이 나기 쉽습니다');
+    if (relTypes.includes('해')) notes.push('일지와 해가 걸려 서운한 일이 쌓이기 쉬우니 그날 풀어 두세요');
+    if (!notes.length) notes.push(`${s.stemTenGod}·${s.branchTenGod}이 오는 해로, 인연보다 일과 생활이 먼저 바빠지는 흐름입니다`);
+    years.push({
+      year: y,
+      pillar: s.pillar.text,
+      stemTenGod: s.stemTenGod,
+      branchTenGod: s.branchTenGod,
+      grade: s.grade,
+      hasSpouseStar: stemStar || branchStar,
+      isCheoneul,
+      isDohwa,
+      relations: relTypes,
+      note: `${notes.join('. ')}.`,
+    });
+  }
+
+  return {
+    gender,
+    spouseGroup,
+    spouseLabel,
+    spouseGodsText,
+    palace,
+    palaceRelations,
+    palaceScore,
+    stars,
+    inPalace,
+    charm,
+    daewun,
+    years,
+  };
+}
+
+/* ---------------- 직업 · 적성 · 진급운 ---------------- */
+
+const CAREER_FAMILY = {
+  관성: {
+    title: '조직·관리·공직',
+    jobs: '공직·회사 관리직·총무·인사·감독·법규·공공기관',
+    reason: '책임과 질서를 지는 기운이 많아, 규칙이 있는 자리에서 이름을 얻습니다',
+  },
+  재성: {
+    title: '영업·중개·실무 경영',
+    jobs: '영업·중개·유통·금융·구매·자영업·장사',
+    reason: '돈과 결과를 거두는 눈이 있어, 실적이 눈에 보이는 자리에서 살아납니다',
+  },
+  식상: {
+    title: '교육·콘텐츠·기술',
+    jobs: '강의·상담·판매·기술·요식·콘텐츠·미용·서비스',
+    reason: '가진 것을 밖으로 꺼내 보여 줄 때 값이 붙는 사주입니다',
+  },
+  인성: {
+    title: '연구·자격·돌봄',
+    jobs: '교육·연구·의료·복지·문서·자격직·상담',
+    reason: '배우고 익힌 것을 바탕으로 신뢰를 쌓는 자리에 맞습니다',
+  },
+  비겁: {
+    title: '전문 독립·현장',
+    jobs: '전문기술·1인 사업·현장직·자유직',
+    reason: '내 힘으로 밀고 나가는 기운이 있어, 남 밑에서보다 자기 자리에서 삽니다',
+  },
+};
+
+const ELEMENT_INDUSTRY = {
+  목: '교육·출판·섬유·한방·약초·환경·원예·목재',
+  화: '전기·전자·에너지·방송·미디어·요식·미용·조명',
+  토: '부동산·건설·토목·농업·중개·보관·저장',
+  금: '금속·기계·자동차·금융·법·군경·정밀기기',
+  수: '무역·물류·유통·여행·IT·수산·운송',
+};
+
+const ELEMENT_ROLE = {
+  목: '새로 열고 길러 내는 역할 — 기획·교육·인재 육성',
+  화: '드러내고 알리는 역할 — 영업·홍보·발표·대외',
+  토: '중심을 잡고 관리하는 역할 — 총무·조정·자산 관리',
+  금: '정리하고 결단하는 역할 — 감사·품질·계약·마무리',
+  수: '흐름을 읽는 역할 — 정보·분석·상담·중개',
+};
+
+/**
+ * 직업·적성·진급운의 계산 근거.
+ *  - 십성 비율로 어울리는 직종의 결을 뽑고,
+ *  - 용신 오행으로 업종을, 일간 오행으로 일하는 방식을 짚고,
+ *  - 관성·인성이 드는 대운·세운을 진급·시험·이직에 유리한 때로 모읍니다.
+ */
+export function analyzeCareer(result, analysis, options = {}) {
+  const currentYear = options.currentYear || new Date().getFullYear();
+  const tg = analysis.tenGodCounts;
+  const total = Object.values(tg).reduce((a, b) => a + b, 0) || 1;
+
+  const fits = Object.entries(tg)
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([group, count]) => ({
+      group,
+      count,
+      share: Math.round((count / total) * 100),
+      ...CAREER_FAMILY[group],
+    }));
+
+  const missing = Object.entries(tg).filter(([, count]) => count === 0).map(([g]) => g);
+
+  const yongsin = analysis.yongsin.yongsin.filter(Boolean);
+  const industries = yongsin.map((el) => ({
+    element: el,
+    list: ELEMENT_INDUSTRY[el],
+    role: ELEMENT_ROLE[el],
+  }));
+  const dayEl = result.pillars.day.stemElement;
+
+  // 관성·인성이 드는 대운 = 진급·시험·이직에 힘이 붙는 때
+  const favorableDaewun = analysis.daewun.list
+    .map((d) => {
+      const groups = [tenGodGroup(d.stemTenGod), tenGodGroup(d.branchTenGod)];
+      return {
+        pillar: d.pillar.text,
+        ages: `만 ${d.ageFrom}~${d.ageTo}세`,
+        years: `${d.yearFrom}~${d.yearTo}년`,
+        yearFrom: d.yearFrom,
+        yearTo: d.yearTo,
+        ageFrom: d.ageFrom,
+        ageTo: d.ageTo,
+        gods: `${d.stemTenGod}·${d.branchTenGod}`,
+        official: groups.includes('관성'),
+        study: groups.includes('인성'),
+        current: d.current,
+      };
+    })
+    .filter((d) => d.official || d.study);
+
+  // 앞으로 6년의 세운 — 승진·시험·이직에 유리한 해와 조심할 해
+  const years = [];
+  for (let y = currentYear; y <= currentYear + 5; y += 1) {
+    const s = computeSewun(result, y);
+    const stemGroup = tenGodGroup(s.stemTenGod);
+    const branchGroup = tenGodGroup(s.branchTenGod);
+    const official = stemGroup === '관성' || branchGroup === '관성';
+    const study = stemGroup === '인성' || branchGroup === '인성';
+    const clash = s.relations.some((r) => ['충', '형'].includes(r.type));
+    const notes = [];
+    if (official) {
+      const gods = [s.stemTenGod, s.branchTenGod].filter((g) => tenGodGroup(g) === '관성');
+      notes.push(`관성(${[...new Set(gods)].join('·')})이 들어와 승진·직책·시험에 힘이 붙는 해`);
+    }
+    if (study) {
+      const gods = [s.stemTenGod, s.branchTenGod].filter((g) => tenGodGroup(g) === '인성');
+      notes.push(`인성(${[...new Set(gods)].join('·')})이 들어와 자격·공부·문서에 좋은 해`);
+    }
+    if (clash) notes.push('사주와 충·형이 걸려 자리 이동이나 사람 문제가 생기기 쉬우니 서두르지 마세요');
+    if (!notes.length) notes.push(`${s.stemTenGod}·${s.branchTenGod}의 해로, 하던 일을 이어 가며 실력을 쌓기 좋은 흐름입니다`);
+    let tone = '평범';
+    if (official && !clash) tone = '길';
+    else if (official && clash) tone = '조건부';
+    else if (study && !clash) tone = '조금 좋음';
+    else if (clash) tone = '주의';
+    years.push({
+      year: y,
+      pillar: s.pillar.text,
+      stemTenGod: s.stemTenGod,
+      branchTenGod: s.branchTenGod,
+      official,
+      study,
+      clash,
+      grade: s.grade,
+      tone,
+      note: `${notes.join('. ')}.`,
+    });
+  }
+
+  return {
+    fits,
+    missing,
+    dayElement: dayEl,
+    ageNow: currentYear - result.solar.year,
+    yongsin,
+    industries,
+    favorableDaewun,
+    years,
+    counts: tg,
+  };
+}
+
+/* ---------------- 함께하면 좋은 사주 (귀인) ---------------- */
+
+const ELEM_STEMS = { 목: [0, 1], 화: [2, 3], 토: [4, 5], 금: [6, 7], 수: [8, 9] };
+// 각 오행이 왕한 지지 — 토는 계절이 바뀌는 진·술·축·미월
+const ELEM_BRANCHES = { 목: [2, 3, 4], 화: [5, 6, 7], 금: [8, 9, 10], 수: [11, 0, 1], 토: [1, 4, 7, 10] };
+const ELEM_SEASON = {
+  목: '봄(2~4월)에 태어난 분',
+  화: '여름(5~7월)에 태어난 분',
+  토: '환절기(1·4·7·10월 무렵)에 태어난 분',
+  금: '가을(8~10월)에 태어난 분',
+  수: '겨울(11~1월)에 태어난 분',
+};
+
+/**
+ * 같이 있으면 좋은 사주(귀인)의 계산 근거.
+ *  - 천을귀인이 되는 지지(띠)
+ *  - 일지·월지와 육합·삼합이 되는 지지(띠)
+ *  - 내 용신 오행을 넉넉히 가진 일간과 태어난 계절
+ *  - 반대로 일지와 충·형이 되어 부딪히기 쉬운 지지
+ */
+export function analyzeCompanion(result, analysis) {
+  const dayStem = result.pillars.day.stem;
+  const dayBranch = result.pillars.day.branch;
+  const monthBranch = result.pillars.month.branch;
+  const myBranches = PILLAR_KEYS.filter((k) => result.pillars[k]).map((k) => result.pillars[k].branch);
+
+  const item = (branch, extra) => ({
+    branch,
+    char: BRANCHES[branch],
+    animal: ZODIAC[branch],
+    element: BRANCH_ELEMENT[branch],
+    already: myBranches.includes(branch),
+    ...extra,
+  });
+
+  const cheoneul = [...new Set(CHEONEUL[dayStem] || [])]
+    .map((b) => item(b, {
+      source: '천을귀인',
+      note: `${BRANCHES[b]}(${ZODIAC[b]}띠) — 막힐 때 손을 잡아 주는 귀인의 띠`,
+    }));
+
+  const hap = [];
+  const pushHap = (branch, type, base) => {
+    const found = hap.find((h) => h.branch === branch);
+    if (found) {
+      if (!found.types.includes(type)) found.types.push(type);
+      if (!found.bases.includes(base)) found.bases.push(base);
+      return;
+    }
+    hap.push({ ...item(branch, {}), types: [type], bases: [base] });
+  };
+  [{ branch: dayBranch, label: '일지' }, { branch: monthBranch, label: '월지' }].forEach(({ branch, label }) => {
+    const yuk = YUKHAP[branch];
+    if (yuk !== undefined) pushHap(yuk, '육합', label);
+    TRIADS.forEach((t) => {
+      if (!t.members.includes(branch)) return;
+      t.members.filter((m) => m !== branch).forEach((m) => pushHap(m, `삼합(${t.element})`, label));
+    });
+  });
+
+  const avoid = [];
+  const pushAvoid = (branch, type, note) => {
+    const found = avoid.find((a) => a.branch === branch);
+    if (found) {
+      if (!found.types.includes(type)) {
+        found.types.push(type);
+        found.notes.push(note);
+      }
+      return;
+    }
+    avoid.push({ ...item(branch, {}), types: [type], notes: [note] });
+  };
+  const chung = CHUNG[dayBranch];
+  if (chung !== undefined) {
+    pushAvoid(chung, '충', '일지와 부딪혀 생활 리듬이 어긋나기 쉽습니다. 미워할 띠가 아니라 거리와 시간을 나눌 띠입니다.');
+  }
+  (HYUNG[dayBranch] || []).forEach((b) => {
+    pushAvoid(b, '형', '일지와 형이 되어 말과 일이 꼬이기 쉽습니다. 함께 일할 때는 역할을 또렷이 나누세요.');
+  });
+  (HYUNG[monthBranch] || []).forEach((b) => {
+    if (b === dayBranch) return;
+    pushAvoid(b, '형', '월지와 형이 되어 일과 사회생활에서 부딪히기 쉽습니다.');
+  });
+
+  const yongsin = (analysis.yongsin.yongsin || []).filter(Boolean);
+  const people = yongsin.map((el) => ({
+    element: el,
+    dayMasters: (ELEM_STEMS[el] || []).map((i) => `${STEMS[i]}${STEM_KO[i]} 일간`),
+    branches: (ELEM_BRANCHES[el] || []).map((b) => `${BRANCHES[b]}(${ZODIAC[b]}띠)`),
+    season: ELEM_SEASON[el],
+  }));
+
+  // 이미 곁에 있는 띠와 새로 만나면 좋은 띠를 구분
+  const near = hap.filter((h) => h.already);
+  const fresh = hap.filter((h) => !h.already);
+
+  return {
+    cheoneul,
+    hap,
+    near,
+    fresh,
+    avoid,
+    yongsin,
+    people,
+    myZodiac: ZODIAC[dayBranch],
+    dayBranch: BRANCHES[dayBranch],
+    monthBranch: BRANCHES[monthBranch],
+  };
+}
+
