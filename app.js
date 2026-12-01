@@ -845,7 +845,14 @@ installBtn?.addEventListener('click', async () => {
 $('install-close')?.addEventListener('click', () => hideInstallBanner(true));
 
 // 안내 띠를 띄울지 결정한다.
+let reloadedForUpdate = false;
 if ('serviceWorker' in navigator) {
+  // 새 버전의 서비스 워커가 이전 것을 밀어내면 화면을 한 번 새로 고쳐 최신 파일을 받는다.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloadedForUpdate || !navigator.serviceWorker.controller) return;
+    reloadedForUpdate = true;
+    window.location.reload();
+  });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => { /* 오프라인 저장이 안 돼도 사이트는 그대로 동작한다 */ });
   });

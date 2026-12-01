@@ -4,7 +4,7 @@
  * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 캐시한 첫 화면을 준다.
  */
 
-const CACHE_NAME = 'saju-web-v3';
+const CACHE_NAME = 'saju-web-v4';
 
 const PRECACHE_URLS = [
   './',
@@ -65,10 +65,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 그 밖의 정적 자산: 캐시 우선, 없으면 네트워크에서 받아 캐시에 넣는다.
+  // 그 밖의 정적 자산: 네트워크를 먼저 보고, 안 되면 캐시에서 꺼낸다.
+  // (예전에는 캐시를 먼저 봐서, 새로 올린 화면이 늦게 바뀌는 일이 있었다.)
   event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
     try {
       const response = await fetch(request);
       if (response && response.ok && response.type === 'basic') {
@@ -77,6 +76,7 @@ self.addEventListener('fetch', (event) => {
       }
       return response;
     } catch (error) {
+      const cached = await caches.match(request);
       return cached || Response.error();
     }
   })());
