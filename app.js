@@ -334,3 +334,102 @@ function escapeHtml(text) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+/* ---------------- PWA: 홈 화면에 앱으로 추가 ---------------- */
+
+const INSTALL_HIDE_KEY = 'saju-install-banner-hidden';
+const installBanner = $('install-banner');
+const installBtn = $('install-btn');
+const installDesc = $('install-desc');
+let deferredInstall = null;
+
+// 이미 앱으로 열려 있는가 (홈 화면 아이콘으로 연 경우)
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches
+    || window.navigator.standalone === true;
+}
+
+function isIOS() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function isPhone() {
+  return window.matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+}
+
+function bannerHidden() {
+  try { return localStorage.getItem(INSTALL_HIDE_KEY) === '1'; } catch (error) { return false; }
+}
+
+function hideInstallBanner(remember) {
+  if (!installBanner) return;
+  installBanner.hidden = true;
+  document.body.classList.remove('has-install');
+  if (remember) {
+    try { localStorage.setItem(INSTALL_HIDE_KEY, '1'); } catch (error) { /* 저장 못 해도 괜찮다 */ }
+  }
+}
+
+function showInstallBanner(mode) {
+  if (!installBanner || bannerHidden() || isStandalone()) return;
+
+  if (mode === 'android' && deferredInstall) {
+    installBtn.hidden = false;
+    installBtn.textContent = '추가하기';
+    installDesc.textContent = '아래 버튼을 누르면 홈 화면에 앱처럼 추가됩니다.';
+  } else if (mode === 'ios') {
+    installBtn.hidden = true;
+    installDesc.textContent = 'Safari 아래쪽의 공유 버튼을 누르고 ‘홈 화면에 추가’를 골라 주세요.';
+  } else {
+    installBtn.hidden = true;
+    installDesc.textContent = '브라우저 오른쪽 위 메뉴(⋮)에서 ‘홈 화면에 추가’를 골라 주세요.';
+  }
+
+  installBanner.hidden = false;
+  document.body.classList.add('has-install');
+}
+
+// 안드로이드 크롬: 설치 창을 바로 띄울 수 있는 순간이 온다.
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstall = event;
+  showInstallBanner('android');
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstall = null;
+  hideInstallBanner(true);
+});
+
+installBtn?.addEventListener('click', async () => {
+  if (!deferredInstall) {
+    hideInstallBanner(false);
+    return;
+  }
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch (error) { /* 무시 */ }
+  deferredInstall = null;
+  hideInstallBanner(true);
+});
+
+$('install-close')?.addEventListener('click', () => hideInstallBanner(true));
+
+// 안내 띠를 띄울지 결정한다.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* 오프라인 저장이 안 돼도 사이트는 그대로 동작한다 */ });
+  });
+}
+
+if (!isStandalone() && !bannerHidden() && isPhone()) {
+  if (isIOS()) {
+    showInstallBanner('ios');
+  } else {
+    // beforeinstallprompt 가 오면 그때 버튼 있는 띠로 바뀐다.
+    window.setTimeout(() => {
+      if (!deferredInstall) showInstallBanner('menu');
+    }, 1200);
+  }
+}
+

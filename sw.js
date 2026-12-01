@@ -1,0 +1,83 @@
+/* sw.js — 홈 화면 앱(PWA)용 기본 서비스 워커
+ * - 정적 자산은 미리 받아 두고 캐시에서 먼저 꺼내 쓴다. (오프라인에서도 화면이 열린다)
+ * - /api/ 로 가는 요청은 캐시하지 않고 그대로 네트워크로 넘긴다. (사주 풀이는 항상 새로)
+ * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 캐시한 첫 화면을 준다.
+ */
+
+const CACHE_NAME = 'saju-web-v1';
+
+const PRECACHE_URLS = [
+  './',
+  './index.html',
+  './style.css',
+  './app.js',
+  './manseryeok.js',
+  './astro-data.js',
+  './lunar-table.js',
+  './contents.js',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    // 한 파일이 없어도 설치는 끝나도록 하나씩 담는다.
+    await Promise.all(PRECACHE_URLS.map((url) => cache.add(url).catch(() => {})));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+
+  // GET 이 아니면 손대지 않는다. (AI 풀이 POST 등)
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  // 다른 곳(구글 폰트 등)과 /api/ 는 네트워크로 그대로 보낸다.
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
+
+  // 화면 문서: 네트워크 우선, 실패하면 캐시한 첫 화면
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        const cache = await caches.open(CACHE_NAME);
+        cache.put('./index.html', response.clone()).catch(() => {});
+        return response;
+      } catch (error) {
+        const cached = await caches.match('./index.html');
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // 그 밖의 정적 자산: 캐시 우선, 없으면 네트워크에서 받아 캐시에 넣는다.
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response && response.ok && response.type === 'basic') {
+        const cache = await caches.open(CACHE_NAME);
+        cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    } catch (error) {
+      return cached || Response.error();
+    }
+  })());
+});

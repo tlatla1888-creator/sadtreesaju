@@ -18,6 +18,12 @@ saju-web/
 ├── astro-data.js         VSOP87 지구 궤도 + 장동 계수 (생성 파일)
 ├── lunar-table.js        1900~2100 음력 월 크기 테이블 (생성 파일)
 ├── contents.js           일간 성향·오행 해설·샘플 AI 풀이
+├── manifest.webmanifest  홈 화면 앱(PWA) 설정 — 이름·테마 색·아이콘
+├── sw.js                 서비스 워커 (정적 자산 오프라인 캐시, /api/ 는 네트워크)
+├── icons/
+│   ├── icon-192.png      홈 화면 아이콘 192×192
+│   ├── icon-512.png      홈 화면 아이콘 512×512
+│   └── icon-512-maskable.png  안드로이드 적응형 아이콘(잘림 대비 여백)
 ├── api/
 │   ├── saju.py           Vercel 서버리스 함수 (Gemini / OpenAI)
 │   └── requirements.txt  비어 있음 (표준 라이브러리만 사용)
@@ -26,10 +32,10 @@ saju-web/
 │   └── run_cases.mjs          JS 엔진에 정답을 먹여 확인하는 하네스
 ├── tools/
 │   ├── gen_astro.py      astro-data.js 생성 (PyMeeus VSOP87 계수 잘라내기)
-│   └── gen_lunar.py      lunar-table.js 생성 (lunar_python 음력 데이터)
-```
-
-> 입력·결과 화면 캡처(preview-input.png, preview-result.png)는 저장소에 올리지 않았습니다.
+│   ├── gen_lunar.py      lunar-table.js 생성 (lunar_python 음력 데이터)
+│   └── gen_icons.py      icons/ 아이콘 생성 (한지 + 먹색 四 + 금색 테두리)
+├── preview-input.png     입력 화면 캡처
+└── preview-result.png    결과 화면 캡처
 ```
 
 ## 만세력 계산 방식
@@ -85,6 +91,20 @@ python3 -m http.server 8000
 ```
 
 서버가 없어도(=API 없이) 결과 화면까지 모두 볼 수 있습니다. AI 영역에는 "미리보기 샘플 풀이"가 나옵니다.
+
+## 홈 화면에 앱으로 추가 (PWA)
+
+폰에서 사이트를 열고 한 번 추가해 두면, 아이콘을 눌러 앱처럼 전체 화면으로 열립니다.
+(설치형 앱과 같은 기능은 `manifest.webmanifest` · `sw.js` · `icons/` 가 맡습니다. HTTPS에서만 동작하며 Vercel 주소는 그대로 됩니다.)
+
+- **안드로이드 크롬**: 화면 아래 "홈 화면에 앱으로 추가" 띠의 **추가하기**를 누르거나, 오른쪽 위 ⋮ 메뉴 → **홈 화면에 추가**.
+- **아이폰 사파리**: 아래쪽 **공유** 버튼 → **홈 화면에 추가** → 오른쪽 위 **추가**.
+- **컴퓨터 크롬/엣지**: 주소창 오른쪽의 설치 아이콘을 누릅니다. (안내 띠는 폰에서만 나옵니다.)
+
+추가된 앱은 한 번 열어 둔 화면(글꼴 제외)을 오프라인에서도 보여 주고, 사주 풀이(AI)는 항상 서버에서 새로 받습니다.
+안내 띠를 닫으면 다시 나오지 않습니다(브라우저 저장소에 기록).
+
+아이콘을 다시 만들려면: `python3 tools/gen_icons.py`
 
 ## Vercel + GitHub 배포
 

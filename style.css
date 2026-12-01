@@ -648,3 +648,81 @@ summary:focus-visible {
   border-radius: 12px;
   cursor: pointer;
 }
+
+/* ---------- 홈 화면에 앱으로 추가 (PWA) ---------- */
+.install {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.9rem;
+  padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  background: var(--paper-light);
+  border-top: 2px solid var(--gold-soft);
+  box-shadow: 0 -8px 28px rgba(74, 55, 32, 0.18);
+}
+
+.install[hidden] { display: none; }
+
+.install__text { flex: 1 1 58%; min-width: 0; }
+
+.install__title {
+  margin: 0 0 0.15rem;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.install__desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}
+
+.install__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.install__btn {
+  width: auto;
+  min-height: 3rem;
+  padding: 0.6rem 1.15rem;
+  font-size: 0.98rem;
+}
+
+.install__btn[hidden] { display: none; }
+
+.install__close {
+  width: 2.7rem;
+  height: 2.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+body.has-install { padding-bottom: 6.2rem; }
+
+/* 홈 화면 앱으로 열었을 때: 상태 표시줄 여백 확보 */
+@media (display-mode: standalone) {
+  body {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

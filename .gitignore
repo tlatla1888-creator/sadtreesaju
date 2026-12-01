@@ -1,7 +1,6 @@
 # 미리보기 캡처는 저장소에 넣지 않습니다
 preview-input.png
 preview-result.png
-*.png
 
 # 민감 정보
 .env
