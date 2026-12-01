@@ -507,11 +507,15 @@ export function buildLoveFacts({ result, analysis, love }) {
     facts.push({ label: starLabel, value: body.trim() });
   }
 
+  const missingCharm = ['도화살', '홍염살'].filter((n) => !love.charm.some((c) => c.name === n));
   facts.push({
     label: '사람을 끄는 기운',
     value: love.charm.length
       ? love.charm.map((s) => `${s.name}(${s.at}): ${s.text}`).join(' / ')
-      : '도화·홍염 같은 매력의 별은 없습니다. 첫인상보다 오래 곁에 두는 정으로 사람을 얻는 사주입니다.',
+        + (missingCharm.length
+          ? ` (${missingCharm.join('·')}은 걸리지 않아 사람을 끄는 힘이 드러나기보다 은은하게 배는 편입니다.)`
+          : '')
+      : '도화·홍염·천을귀인 같은 인연의 별이 걸리지 않았습니다. 첫인상보다 오래 곁에 두는 정으로 사람을 얻는 사주입니다.',
   });
 
   if (love.daewun) {
