@@ -987,6 +987,34 @@ const DAY_LEVEL_TEXT = {
   조심: '조심할 날',
 };
 
+/**
+ * 그날의 일진(日辰)만 계산한다. 사주를 넣지 않아도 오늘의 간지·오행을 보여 줄 때 쓴다.
+ * @param {number} year 양력 연도
+ * @param {number} month 양력 월
+ * @param {number} day 양력 일
+ */
+export function dayPillarOf(year, month, day) {
+  const jd = julianDay(year, month, day, 12);
+  const cycle = dayCycleIndex(jd);
+  const p = cycleToPillar(cycle);
+  return {
+    cycle,
+    stem: p.stem,
+    branch: p.branch,
+    stemChar: STEMS[p.stem],
+    branchChar: BRANCHES[p.branch],
+    ganji: STEMS[p.stem] + BRANCHES[p.branch],
+    ganjiKo: STEM_KO[p.stem] + BRANCH_KO[p.branch],
+    stemKo: STEM_KO[p.stem],
+    branchKo: BRANCH_KO[p.branch],
+    stemElement: STEM_ELEMENT[p.stem],
+    branchElement: BRANCH_ELEMENT[p.branch],
+    stemYinYang: STEM_YINYANG[p.stem],
+    branchYinYang: BRANCH_YINYANG[p.branch],
+    animal: ZODIAC[p.branch],
+  };
+}
+
 /** 하루(일진)를 사주에 비추어 평가 */
 export function analyzeDay(result, year, month, day, options = {}) {
   const dayStem = result.pillars.day.stem;
@@ -1052,6 +1080,11 @@ export function analyzeDay(result, year, month, day, options = {}) {
     cycle,
     ganji: STEMS[p.stem] + BRANCHES[p.branch],
     ganjiKo: STEM_KO[p.stem] + BRANCH_KO[p.branch],
+    stemChar: STEMS[p.stem],
+    branchChar: BRANCHES[p.branch],
+    stemElement: STEM_ELEMENT[p.stem],
+    branchElement: BRANCH_ELEMENT[p.branch],
+    animal: ZODIAC[p.branch],
     stemTenGod: stemTen,
     branchTenGod: branchTen,
     score: Math.round(score * 10) / 10,

@@ -4,7 +4,7 @@
  * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 캐시한 첫 화면을 준다.
  */
 
-const CACHE_NAME = 'saju-web-v6';
+const CACHE_NAME = 'saju-web-v7';
 
 const PRECACHE_URLS = [
   './',

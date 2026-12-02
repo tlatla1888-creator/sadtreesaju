@@ -3,7 +3,7 @@
  */
 import {
   computeSaju, analyzeChart, computeSewun, computeMonthly, computeAuspiciousDays,
-  analyzeLove, analyzeCareer, analyzeCompanion, analyzeGunghap,
+  analyzeLove, analyzeCareer, analyzeCompanion, analyzeGunghap, analyzeDay, dayPillarOf,
   STEMS, STEM_KO, BRANCH_KO, ELEMENTS,
 } from './manseryeok.js';
 import {
@@ -11,6 +11,7 @@ import {
   buildWealthFacts, buildHealthFacts, buildLoveFacts, buildCareerFacts, buildCompanionFacts,
   buildShenshaList, buildDaewunRows, monthActions, yongsinPlaces,
   buildSampleReading, buildGunghapFacts, buildGunghapSample, gunghapVerdict, RELATION_LABEL,
+  buildTodaySample,
 } from './contents.js';
 
 const $ = (id) => document.getElementById(id);
@@ -733,7 +734,10 @@ async function requestReading(ctx) {
 
 function sajuPayload(result, analysis) {
   const keys = ['year', 'month', 'day', 'time'];
+  const posKo = { year: '년', month: '월', day: '일', time: '시' };
   return {
+    pillarsText: keys.filter((k) => result.pillars[k])
+      .map((k) => `${posKo[k]} ${result.pillars[k].text}`).join(' / '),
     pillars: keys.filter((k) => result.pillars[k]).map((k) => ({
       position: k,
       text: result.pillars[k].text,
@@ -975,12 +979,13 @@ if (!isStandalone() && !bannerHidden() && isPhone()) {
 }
 
 /* ===================================================================== */
-/* 탭 — 내 사주 풀이 / 2인 궁합                                           */
+/* 탭 — 내 사주 풀이 / 2인 궁합 / 오늘의 운세                             */
 /* ===================================================================== */
 
 const TABS = [
   { key: 'solo', tab: 'tab-solo', panel: 'panel-solo' },
   { key: 'gunghap', tab: 'tab-gunghap', panel: 'panel-gunghap' },
+  { key: 'today', tab: 'tab-today', panel: 'panel-today' },
 ];
 
 function selectTab(key, { scroll = false } = {}) {
@@ -1012,7 +1017,7 @@ TABS.forEach((t, idx) => {
   });
 });
 
-// 주소에 #gunghap 이나 ?mode=gunghap 이 붙어 있으면 궁합 탭으로 연다.
+// 주소에 #gunghap·#today 나 ?mode=gunghap·?mode=today 가 붙어 있으면 그 탭으로 연다.
 const initialTab = (() => {
   const params = new URLSearchParams(window.location.search);
   const want = (window.location.hash || '').replace('#', '') || params.get('mode');
@@ -1420,4 +1425,291 @@ async function requestGunghapReading(ctx) {
 $('gh-again-btn')?.addEventListener('click', () => {
   $('gunghap-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
   window.setTimeout(() => $('a-name')?.focus({ preventScroll: true }), 400);
+});
+
+/* ===================================================================== */
+/* 오늘의 운세 — 날짜·일진 계산·입력·결과                                */
+/* ===================================================================== */
+
+/** 한국(Asia/Seoul) 기준 오늘 날짜. 기기 시각대와 상관없이 서울 날짜로 센다. */
+function seoulDateParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(date).reduce((acc, part) => {
+    if (part.type !== 'literal') acc[part.type] = part.value;
+    return acc;
+  }, {});
+  const weekday = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', weekday: 'short' }).format(date);
+  return { year: Number(parts.year), month: Number(parts.month), day: Number(parts.day), weekday };
+}
+
+let lastToday = null;
+
+// 오늘 탭 입력칸은 궁합 A칸과 같은 구조를 쓴다(이름·달력·생년월일·시각).
+const todayPersonHost = $('today-person');
+if (todayPersonHost) {
+  todayPersonHost.innerHTML = personBlockHtml({
+    prefix: 't', role: '📅', title: '나', hint: '(내 사주 기준)',
+  });
+  initPerson('t');
+}
+
+function refreshTodayHead() {
+  const { year, month, day, weekday } = seoulDateParts();
+  const p = dayPillarOf(year, month, day);
+  const dateEl = $('today-date');
+  if (dateEl) dateEl.textContent = `${year}년 ${month}월 ${day}일 (${weekday})`;
+  const box = $('today-ganji');
+  if (box) {
+    box.innerHTML = `
+      <div class="today-ganji__chars" aria-hidden="true"><span>${p.stemChar}</span><span>${p.branchChar}</span></div>
+      <p class="today-ganji__ko">${p.ganjiKo}일</p>
+      <p class="today-ganji__meta">천간 ${p.stemChar} · ${p.stemElement} / 지지 ${p.branchChar} · ${p.branchElement} · ${p.animal}띠</p>`;
+  }
+}
+
+$('today-example')?.addEventListener('click', () => {
+  fillExamplePerson('t', { name: '최성민', gender: 'male', year: 1967, month: 3, day: 8, hour: 12, minute: 0 });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('today-submit')?.focus();
+});
+
+$('today-form')?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const errorBox = $('today-error');
+  errorBox.hidden = true;
+
+  let person;
+  try {
+    person = readGunghapPerson('t', '나');
+  } catch (error) {
+    errorBox.textContent = error.message || '생년월일을 다시 확인해 주세요.';
+    errorBox.hidden = false;
+    return;
+  }
+
+  const { year, month, day, weekday } = seoulDateParts();
+  const dp = dayPillarOf(year, month, day);
+  const d = analyzeDay(person.result, year, month, day);
+  const places = yongsinPlaces(person.analysis.yongsin);
+  lastToday = { person, date: { year, month, day, weekday }, dp, day: d, places };
+  renderToday(lastToday);
+  requestTodayReading(lastToday);
+});
+
+function renderToday(ctx) {
+  const { person, date, day: d, places } = ctx;
+  const resultEl = $('today-result');
+  resultEl.hidden = false;
+
+  const name = person.name || '';
+  $('today-owner').textContent = name ? `${name} 님의 오늘` : '오늘의 운세';
+  $('today-dates').textContent = `${date.year}년 ${date.month}월 ${date.day}일 (${date.weekday}) · ${d.ganji}(${d.ganjiKo})일`;
+
+  $('today-pillar').innerHTML = `
+    <span class="pillar__label">오늘 일진</span>
+    <div class="today-pillar__pair">
+      <div class="today-pillar__cell">
+        <span class="pillar__hanja">${d.stemChar}</span>
+        <span class="pillar__ten">${escapeHtml(d.stemTenGod)}</span>
+      </div>
+      <div class="today-pillar__cell">
+        <span class="pillar__hanja">${d.branchChar}</span>
+        <span class="pillar__ten">${escapeHtml(d.branchTenGod)}</span>
+      </div>
+    </div>
+    <span class="pillar__ko">${d.ganjiKo}</span>`;
+
+  const dayStemChar = person.result.pillars.day.stemChar;
+  const dayElement = person.result.dayMasterElement;
+  const relations = d.reasons.filter((r) => /(육합|반합|충|형|파|해|천간)/.test(r));
+  const facts = [
+    { label: '오늘 일진', value: `${d.ganji}(${d.ganjiKo}) — 천간 ${d.stemChar}(${d.stemElement}) · 지지 ${d.branchChar}(${d.branchElement}) · ${d.animal}띠` },
+    { label: '내 일간과의 관계', value: `일간 ${dayStemChar}(${dayElement})에게 오늘 천간 ${d.stemChar}은 ${d.stemTenGod}, 지지 ${d.branchChar}은 ${d.branchTenGod}입니다.` },
+    { label: '사주와의 합·충', value: relations.length ? relations.join(' / ') : '여덟 글자와 크게 부딪히는 합충은 없습니다.' },
+    { label: '오늘의 흐름', value: `${d.level} (${d.score}점)` },
+    { label: '하면 좋은 일', value: d.good.length ? d.good.join(' · ') : '새 일을 벌이기보다 하던 일을 매듭짓는 쪽이 좋습니다.' },
+    { label: '피할 일', value: d.avoid.length ? d.avoid.join(' · ') : '크게 피할 일은 없습니다.' },
+    { label: '행운의 색·방위', value: `${places.color || '-'} / ${places.direction || '-'} (내 용신 ${person.analysis.yongsin.yongsin.join('·') || '-'} 기준)` },
+  ];
+  renderFacts($('today-facts'), facts);
+
+  const sample = buildTodaySample({
+    day: d, result: person.result, analysis: person.analysis, name: person.name, places,
+  });
+  $('today-headline').textContent = sample.headline;
+  ctx.sample = sample;
+
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function requestTodayReading(ctx) {
+  const { person, date, day: d, places } = ctx;
+  const badge = $('today-ai-badge');
+  const note = $('today-ai-note');
+  const sample = ctx.sample;
+  const targets = {
+    total: $('today-ai-total'),
+    money: $('today-ai-money'),
+    people: $('today-ai-people'),
+    luck: $('today-ai-luck'),
+    caution: $('today-ai-caution'),
+  };
+
+  badge.textContent = '풀이 중';
+  badge.classList.remove('badge--live');
+  note.textContent = '오늘의 일진과 내 사주를 겹쳐 놓고 오늘 하루를 풀고 있습니다. 20초쯤 걸립니다.';
+  setLoading(targets.total, '오늘의 총운을 쓰고 있습니다…');
+  setLoading(targets.money, '재물·일을 쓰고 있습니다…');
+  setLoading(targets.people, '사람·소통을 쓰고 있습니다…');
+  setLoading(targets.luck, '오늘의 행운을 쓰고 있습니다…');
+  setLoading(targets.caution, '주의할 점을 쓰고 있습니다…');
+
+  const payload = {
+    mode: 'today',
+    name: person.name || null,
+    gender: person.gender,
+    readingYear: NOW.getFullYear(),
+    birth: {
+      solar: person.result.solar,
+      lunar: person.result.lunar,
+      hour: person.result.birthHour,
+      hasTime: person.result.hasTime,
+    },
+    saju: sajuPayload(person.result, person.analysis),
+    today: {
+      dateText: `${date.year}년 ${date.month}월 ${date.day}일`,
+      weekday: date.weekday,
+      ganji: d.ganji,
+      ganjiKo: d.ganjiKo,
+      stemChar: d.stemChar,
+      branchChar: d.branchChar,
+      stemElement: d.stemElement,
+      branchElement: d.branchElement,
+      animal: d.animal,
+      stemTenGod: d.stemTenGod,
+      branchTenGod: d.branchTenGod,
+      grade: d.grade,
+      level: d.level,
+      score: d.score,
+      reasons: d.reasons,
+      good: d.good,
+      avoid: d.avoid,
+      lucky: { color: places.color, direction: places.direction },
+    },
+  };
+
+  let reading = null;
+  try {
+    const res = await fetch('api/saju', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.sections) && data.sections.length) reading = data;
+    }
+  } catch (error) {
+    reading = null; // 정적 호스팅에서는 서버가 없다. 아래 샘플로 넘어간다.
+  }
+
+  const mine = Boolean(reading && reading.sections && reading.sections.length);
+  if (mine) {
+    badge.textContent = 'AI 실시간 풀이';
+    badge.classList.add('badge--live');
+    note.textContent = '오늘 일진의 간지·오행·십성과 내 사주와의 합충을 근거로 쓴 풀이입니다. 날마다 일진이 달라 풀이도 달라집니다.';
+    if (reading.headline) $('today-headline').textContent = reading.headline;
+  } else {
+    badge.textContent = '미리보기 샘플';
+    badge.classList.remove('badge--live');
+    note.textContent = 'AI 풀이가 지금은 닿지 않아(잠시 한도·응답 지연), 계산된 오늘 일진에 맞춰 준비해 둔 예시 문장을 보여 드립니다. 잠시 뒤 다시 보시면 실시간 풀이로 바뀝니다.';
+  }
+
+  const byKey = {};
+  ((mine ? reading.sections : sample.sections) || []).forEach((sec) => { byKey[sec.key] = sec; });
+  Object.entries(targets).forEach(([key, el]) => {
+    if (!el) return;
+    el.innerHTML = '';
+    el.classList.toggle('fortune__ai--sample', !mine);
+    const sec = byKey[key];
+    if (!sec || !sec.body) return;
+    const p = document.createElement('p');
+    p.textContent = sec.body;
+    el.appendChild(p);
+  });
+}
+
+$('today-again-btn')?.addEventListener('click', () => {
+  $('today-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => $('t-name')?.focus({ preventScroll: true }), 400);
+});
+
+// 탭을 열 때마다 오늘 날짜·일진을 새로 계산한다(자정을 넘겨 앱을 켜 둔 경우).
+$('tab-today')?.addEventListener('click', refreshTodayHead);
+refreshTodayHead();
+if (initialTab === 'today') refreshTodayHead();
+
+/* ---------------- 공유하기 (URL 복사 · 웹 공유) ---------------- */
+
+const SHARE_TEXT = '늘 슬픈 나무 — 내 사주 풀이 · 2인 궁합 · 오늘의 운세';
+
+function shareUrlFor(mode) {
+  const base = `${window.location.origin}${window.location.pathname}`;
+  return mode && mode !== 'solo' ? `${base}?mode=${mode}` : base;
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (error) { /* 아래 예비 방식으로 */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (error) {
+    return false;
+  }
+}
+
+document.querySelectorAll('[data-share]').forEach((box) => {
+  const mode = box.dataset.mode || 'solo';
+  const note = box.querySelector('.share__note');
+  const say = (text) => {
+    if (!note) return;
+    note.textContent = text;
+    note.hidden = false;
+  };
+
+  box.querySelector('[data-share-native]')?.addEventListener('click', async () => {
+    const url = shareUrlFor(mode);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: SHARE_TEXT, text: '만세력으로 본 내 사주와 오늘의 운세', url });
+        say('공유 창을 닫으셨어도 링크는 그대로 쓸 수 있습니다.');
+        return;
+      } catch (error) {
+        if (error && error.name === 'AbortError') return; // 직접 닫으신 경우
+      }
+    }
+    const ok = await copyText(url);
+    say(ok ? '이 브라우저는 공유 창을 지원하지 않아 링크를 복사했습니다. 카카오톡에 붙여 넣어 주세요.'
+      : `아래 주소를 복사해 보내 주세요: ${url}`);
+  });
+
+  box.querySelector('[data-share-copy]')?.addEventListener('click', async () => {
+    const url = shareUrlFor(mode);
+    const ok = await copyText(url);
+    say(ok ? '링크를 복사했습니다. 카카오톡·문자에 붙여 넣어 주세요.' : `아래 주소를 복사해 보내 주세요: ${url}`);
+  });
 });

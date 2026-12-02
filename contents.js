@@ -1086,4 +1086,115 @@ export function buildGunghapSample(gunghap) {
   };
 }
 
+/* ---------------- 오늘의 운세 (일진) ---------------- */
+
+const TODAY_GOD_GROUP = {
+  비견: '비겁', 겁재: '비겁', 식신: '식상', 상관: '식상', 편재: '재성', 정재: '재성',
+  편관: '관성', 정관: '관성', 편인: '인성', 정인: '인성',
+};
+
+const TODAY_GOD_LINE = {
+  비견: '내 힘으로 밀고 나가는 날',
+  겁재: '경쟁과 지출이 따라붙는 날',
+  식신: '먹이고 베풀며 편안해지는 날',
+  상관: '말과 재주가 앞서 나가는 날',
+  편재: '크게 벌고 크게 쓰는 날',
+  정재: '성실하게 모으는 날',
+  편관: '책임과 압박이 실리는 날',
+  정관: '질서와 이름을 얻는 날',
+  편인: '혼자 깊어지고 생각이 많은 날',
+  정인: '배움과 도움을 받는 날',
+};
+
+const TODAY_GRADE_LINE = {
+  길: '흐름이 열린 날',
+  '조금 좋음': '기운이 무난히 붙는 날',
+  평범: '평온하게 흐르는 날',
+  '약간 주의': '매듭을 살짝 조심할 날',
+  조심: '한 박자 늦춰 가는 날',
+};
+
+/**
+ * 오늘의 운세 — AI가 닿지 않을 때 보여 줄 예시 문장.
+ * 계산된 일진·십성·합충·등급을 그대로 근거로 씁니다.
+ */
+export function buildTodaySample({ day, result, analysis, name, places }) {
+  const who = name ? `${name} 님` : '내 사주';
+  const dayStemChar = result ? result.pillars.day.stemChar : '';
+  const dayElement = result ? result.dayMasterElement : '';
+  const yer = analysis ? analysis.yongsin.yongsin : [];
+  const group = TODAY_GOD_GROUP[day.stemTenGod] || '';
+  const branchGroup = TODAY_GOD_GROUP[day.branchTenGod] || '';
+  const gradeLine = TODAY_GRADE_LINE[day.grade] || '평범한 날';
+  const relation = day.reasons.find((r) => /(육합|반합|충|형|파|해)/.test(r)) || '';
+
+  const total = [
+    `오늘은 ${day.ganji}(${day.ganjiKo})일입니다. ${day.stemElement} 기운이 천간에, ${day.branchElement} 기운이 지지에 앉아 있습니다.`,
+    dayStemChar
+      ? `${dayStemChar}(${dayElement}) 일간을 가진 ${who}에게 오늘 천간 ${day.stemChar}은 ${day.stemTenGod}${josa(day.stemTenGod, '이', '가')} 되고, 지지 ${day.branchChar}은 ${day.branchTenGod}${josa(day.branchTenGod, '이', '가')} 됩니다 — ${TODAY_GOD_LINE[day.stemTenGod] || '오늘의 결'}, ${TODAY_GOD_LINE[day.branchTenGod] || '오늘의 결'}.`
+      : `오늘의 간지는 ${day.ganji}(${day.ganjiKo})입니다.`,
+    relation ? `${relation}.` : '여덟 글자와 크게 부딪히는 합충은 없습니다.',
+    `계산된 흐름은 ${day.grade}(${day.score}점), ${gradeLine}입니다.`,
+  ].join(' ');
+
+  const money = [
+    group === '재성' || branchGroup === '재성'
+      ? '오늘은 재성이 드는 날이라 돈이 오가는 일이 눈에 띕니다. 수금·거래·견적처럼 이미 정해 둔 일을 매듭짓기 좋고, 새로 큰돈을 걸기보다 들어오는 것을 챙기는 쪽이 맞습니다.'
+      : group === '식상' || branchGroup === '식상'
+        ? '오늘은 식상이 드는 날이라 말과 재주가 밖으로 나갑니다. 장사·영업·소개·글쓰기처럼 내 것을 꺼내 보이는 일이 값을 만듭니다. 대신 말이 앞서 나가지 않도록 한 번 더 살피세요.'
+        : group === '관성' || branchGroup === '관성'
+          ? '오늘은 관성이 드는 날이라 맡은 자리와 책임이 앞에 섭니다. 관청·회사 일, 서류, 약속을 정리하기에 좋고, 윗사람과의 자리에서는 예를 갖추는 편이 이롭습니다.'
+          : group === '비겁' || branchGroup === '비겁'
+            ? '오늘은 비겁이 드는 날이라 나와 비슷한 사람들이 많이 부딪힙니다. 함께 일은 잘 풀리지만 돈을 빌리거나 보증을 서는 일, 지출이 겹치는 일은 피하세요.'
+            : '오늘은 인성이 드는 날이라 배우고 정리하는 쪽에 힘이 붙습니다. 큰 지출보다 공부·서류·상담처럼 머리를 쓰는 일에 시간을 두면 남는 하루가 됩니다.',
+    day.grade === '조심' || day.grade === '약간 주의'
+      ? '돈이 나가는 일은 하루 미루고, 카드·계좌의 자동 결제를 한 번만 확인해 두면 새는 돈을 막을 수 있습니다.'
+      : '들어오는 돈은 그날 정리하고, 쓸 돈은 내일 다시 보는 습관이면 충분합니다.',
+  ].join(' ');
+
+  const people = [
+    group === '관성' || branchGroup === '관성'
+      ? '오늘은 사람을 대하는 자리에서 이름과 순서가 중요해집니다. 웃어른·거래처·직장 동료에게 먼저 인사하고, 약속 시간을 지키는 것만으로 신뢰가 쌓입니다.'
+      : group === '비겁' || branchGroup === '비겁'
+        ? '오늘은 동료·친구와 어울리기 좋은 날입니다. 다만 말이 세게 나가면 다툼이 되니, 맞장구를 먼저 치고 내 뜻은 뒤에 꺼내세요.'
+        : '오늘은 소통이 부드러운 날입니다. 미뤄 둔 연락, 안부, 감사 인사를 오늘 건네면 상대가 오래 기억합니다.',
+    relation.includes('충') || relation.includes('형') || relation.includes('파')
+      ? '합충이 걸린 날이라 말실수가 나기 쉽습니다. 중요한 이야기는 문자보다 얼굴을 보고, 서두른 대답은 하루 묵혔다 하세요.'
+      : '서두르지 않고 듣는 쪽이 오늘의 복입니다.',
+  ].join(' ');
+
+  const color = places && places.color ? places.color : '';
+  const direction = places && places.direction ? places.direction : '';
+  const luck = [
+    color || direction
+      ? `오늘 기운을 보태는 색은 ${color || '-'}, 방위는 ${direction || '-'}입니다${yer.length ? ` — 내 용신인 ${yer.join('·')} 기운을 부르는 쪽입니다` : ''}.`
+      : '내 용신이 뚜렷하지 않아 오늘은 무난한 색과 방위로 가셔도 됩니다.',
+    '옷이나 소지품에 그 색을 하나만 얹고, 앉는 자리·찾아갈 곳을 그 방위 쪽으로 잡아 보세요. 지갑·수첩처럼 자주 만지는 물건의 색으로도 충분합니다.',
+    day.good.length ? `오늘 하면 좋은 일은 ${day.good.join(' · ')}입니다.` : '오늘은 새 일을 벌이기보다 하던 일을 매듭짓는 쪽이 좋습니다.',
+  ].join(' ');
+
+  const caution = [
+    day.avoid.length ? `오늘 피할 일은 ${day.avoid.join(' · ')}입니다.` : '크게 피할 일은 없지만 서두른 결정은 한 번 더 보세요.',
+    day.grade === '조심'
+      ? '계산된 흐름이 조심인 날입니다. 큰 계약·먼 길·수술 같은 일은 가능하면 다음 길한 날로 미루고, 오늘은 정리와 준비에 쓰세요.'
+      : day.grade === '약간 주의'
+        ? '살짝 어긋나기 쉬운 날입니다. 약속 시간을 10분 일찍 잡고, 서명 전에 한 번 더 읽으면 넘어갑니다.'
+        : '기운이 무난하니 평소 하던 대로 하시면 됩니다. 다만 과음을 피하고 잠을 조금 일찍 자 두면 내일이 가볍습니다.',
+    '사주는 태어난 때의 기운을 읽는 것입니다. 오늘의 판단은 늘 그대의 몫으로 남겨 두세요.',
+  ].join(' ');
+
+  const headline = `${day.ganji}일 · ${day.grade} — ${gradeLine}`;
+
+  return {
+    headline,
+    sections: [
+      { key: 'total', title: '오늘의 총운', body: total },
+      { key: 'money', title: '재물·일', body: money },
+      { key: 'people', title: '사람·소통', body: people },
+      { key: 'luck', title: '오늘의 행운 — 색·방위', body: luck },
+      { key: 'caution', title: '주의할 점', body: caution },
+    ],
+  };
+}
+
 export { RELATION_LABEL };

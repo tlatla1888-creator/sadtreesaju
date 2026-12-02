@@ -2,12 +2,17 @@
 
 브라우저가 계산한 사주(사주팔자·십성·합충·신살·대운·세운·월운)를 받아,
 명리 상담가의 어조로 '평생의 큰 흐름 · 재물운 · 건강운 · 월별 운세'를 씁니다.
+`mode: "gunghap"`이면 두 사람의 궁합을, `mode: "today"`이면 오늘 일진을 풀어 줍니다.
 
 환경변수
-  GEMINI_API_KEY   Google Gemini를 쓸 때 (GEMINI_MODEL로 모델 변경 가능, 기본 gemini-3.5-flash-lite)
-  OPENAI_API_KEY   OpenAI를 쓸 때 (OPENAI_MODEL로 모델 변경 가능, 기본 gpt-4o-mini)
+  GEMINI_API_KEY     Google Gemini 1번째 키 (GEMINI_MODEL로 모델 변경 가능, 기본 gemini-3.5-flash-lite)
+  GEMINI_API_KEY_2   두 번째 키 — 1번 키가 한도(429)·권한(403)에 걸리면 자동으로 넘어갑니다
+  GEMINI_API_KEY_3   세 번째 키 (이후 _4, _5까지 받습니다)
+  GEMINI_API_KEYS    쉼표로 묶어 한 번에 넣어도 됩니다 (예: 키1,키2,키3)
+  OPENAI_API_KEY     OpenAI를 쓸 때 (OPENAI_MODEL로 모델 변경 가능, 기본 gpt-4o-mini)
 
 키가 하나도 없으면 {"source": "none"}을 200으로 돌려주고, 화면단은 준비된 샘플 풀이를 보여 줍니다.
+키는 환경변수로만 받으며 이 파일에는 절대 적지 않습니다(공개 저장소).
 이 파일은 외부 패키지가 필요 없습니다(표준 라이브러리만 사용) → requirements.txt 비움.
 """
 
@@ -46,6 +51,14 @@ GUNGHAP_SECTION_KEYS = [
     ("synergy", "서로 채워 주는 오행·용신 시너지"),
     ("conflict", "주의할 갈등 패턴과 대처법"),
     ("advice", "관계 유형별 맞춤 조언"),
+]
+
+TODAY_SECTION_KEYS = [
+    ("total", "오늘의 총운"),
+    ("money", "재물·일"),
+    ("people", "사람·소통"),
+    ("luck", "오늘의 행운 — 색·방위"),
+    ("caution", "주의할 점"),
 ]
 
 RELATION_KO = {"love": "연인·부부", "work": "동업·일", "family": "가족·친구"}
@@ -504,6 +517,95 @@ def build_gunghap_prompt(payload: dict) -> str:
 """
 
 
+TODAY_SYSTEM_PROMPT = (
+    "당신은 30년 넘게 사람을 봐 온 한국 사주명리 상담가입니다. 지금부터 한 분의 오늘 하루를 마주 앉아 풀어 드립니다.\n"
+    "원칙:\n"
+    "1. 반드시 주어진 계산 결과(오늘 일진의 간지·천간·지지 오행, 내 일간과의 십성, 사주와의 합충, 등급)를 근거로 말합니다. "
+    "'오늘 기운이 좋습니다' 같은 근거 없는 덕담은 쓰지 않고, '일진 丙午의 丙이 내 일간 辛에게 정관이 되어' 처럼 실제 글자를 들어 밝힙니다.\n"
+    "2. 오늘 하루 안에서 할 수 있는 일로 씁니다. 아침·낮·저녁의 순서, 오늘 만나는 사람에게 할 말, 오늘 쓸 돈과 미룰 돈, "
+    "오늘 입을 옷의 색과 앉을 자리의 방위처럼 손에 잡히는 행동으로 적습니다. 평생 운세나 내년 이야기로 벌어지지 않습니다.\n"
+    "3. 단정하거나 겁을 주지 않습니다. 병을 진단하지 않고, 돈을 쓰게 만들거나 결제를 유도하지 않으며, "
+    "투자·보증·대출을 권하지 않습니다. '조심'인 날은 겁이 아니라 '무엇을 내일로 미루면 되는지'로 알려 줍니다.\n"
+    "4. 상대는 50~70대 한국인입니다. 존댓말로, 한자는 꼭 필요한 곳에만 괄호로 병기하고, "
+    "문단은 3~5문장으로 끊어 읽기 쉽게 씁니다. 어려운 명리 용어는 한 번 풀어서 설명합니다(예: 정관 — 나를 바르게 잡아 주는 기운).\n"
+    "5. 주어진 값을 바꾸지 않고, 없는 글자를 지어내지 않습니다. 십성 이름과 행운의 색·방위는 적힌 표기를 그대로 씁니다. "
+    "방위는 '동쪽·서쪽'처럼 적힌 것만 쓰고 다른 방향을 덧붙이지 않습니다."
+)
+
+
+def build_today_prompt(payload: dict) -> str:
+    t = payload.get("today") or {}
+    saju = payload.get("saju") or {}
+    birth = payload.get("birth") or {}
+    solar = birth.get("solar") or {}
+    lunar = birth.get("lunar") or {}
+    name = payload.get("name") or "상담자"
+    gender = "남성" if payload.get("gender") == "male" else "여성"
+    has_time = bool(birth.get("hasTime"))
+    hour = birth.get("hour")
+
+    yong = saju.get("yongsin") or {}
+    places = yong.get("places") or {}
+    strength = saju.get("strength") or {}
+    elements = saju.get("elements") or {}
+    tg = saju.get("tenGodCounts") or {}
+    daewun = saju.get("daewun") or {}
+    cur = daewun.get("current") or {}
+
+    element_text = ", ".join(f"{k} {v}" for k, v in elements.items()) or "-"
+    ten_text = ", ".join(f"{k} {v}" for k, v in tg.items()) or "-"
+    reasons = "\n".join(f"- {r}" for r in (t.get("reasons") or [])) or "- 특별히 걸리는 합충 없음"
+    good = " · ".join(t.get("good") or []) or "없음"
+    avoid = " · ".join(t.get("avoid") or []) or "없음"
+    time_note = f"태어난 시각 {hour}시 무렵" if has_time and hour is not None else "태어난 시각 모름(시주 비어 있음)"
+    dae_note = (
+        f"{cur.get('pillar')} 대운({cur.get('ages')}, {cur.get('years')}, {cur.get('gods')})" if cur else "표에서 찾지 못함"
+    )
+    today_places = t.get("lucky") or {}
+
+    return f"""아래는 만세력으로 계산한 오늘 일진과 상담자의 사주입니다. 이 값을 근거로 오늘 하루만 풀어 주세요. 계산을 다시 하지 말고, 주어진 값만 인용하십시오.
+
+[오늘]
+- 날짜: {t.get('dateText') or '-'} ({t.get('weekday') or '-'})
+- 일진: {t.get('ganji') or '-'}({t.get('ganjiKo') or '-'}) — 천간 {t.get('stemChar') or '-'}({t.get('stemElement') or '-'}), 지지 {t.get('branchChar') or '-'}({t.get('branchElement') or '-'}), 띠 {t.get('animal') or '-'}
+- 내 일간 {saju.get('dayMaster') or '-'}({saju.get('dayMasterElement') or '-'})이 오늘을 보면: 천간 {t.get('stemChar') or '-'} = {t.get('stemTenGod') or '-'}, 지지 {t.get('branchChar') or '-'} = {t.get('branchTenGod') or '-'}
+- 사주와의 합충:
+{reasons}
+- 계산된 등급: {t.get('grade') or '-'} ({t.get('score')}점) / 화면 표기: {t.get('level') or '-'}
+- 하면 좋은 일(계산값): {good}
+- 피할 일(계산값): {avoid}
+- 오늘의 행운 — 색: {today_places.get('color') or places.get('color', '-')} / 방위: {today_places.get('direction') or places.get('direction', '-')} (내 용신 {', '.join(yong.get('yongsin') or []) or '-'} 기준)
+
+[상담자]
+- 이름: {name} ({gender})
+- 양력 {solar.get('year')}년 {solar.get('month')}월 {solar.get('day')}일 / 음력 {lunar.get('year')}년 {lunar.get('month')}월 {lunar.get('day')}일 / {time_note}
+- 사주 여덟 글자: {saju.get('pillarsText') or '-'}
+- 오행 분포: {element_text}
+- 십성 분포: {ten_text}
+- 신강·신약: {strength.get('verdict') or '-'} (일간을 돕는 기운 {strength.get('supportPct')}%), 태어난 달의 계절 {strength.get('season') or '-'}
+- 용신: {', '.join(yong.get('yongsin') or []) or '-'} / 기신: {', '.join(yong.get('gisin') or []) or '없음'}
+- 지금 대운: {dae_note}
+
+[써 주실 것]
+1) total — 오늘의 총운. 오늘 일진의 간지와 오행, 내 일간과의 십성을 먼저 짚고, 오늘 하루가 어떤 결로 흐르는지 씁니다. 아침·낮·저녁에 어느 쪽에 힘을 주면 좋은지, 오늘 결정해도 되는 일과 내일로 미룰 일을 실제 행동으로 적습니다. 4~6문장.
+2) money — 재물·일. 오늘의 십성(재성·식상·관성·비겁·인성 중 무엇이 드는지)과 합충을 근거로, 오늘 돈이 들어오는 자리와 새기 쉬운 자리, 일에서 매듭지을 일과 손대지 말 일을 적습니다. 수금·견적·장보기·계약·지출처럼 오늘 실제로 할 수 있는 일로 씁니다. 3~5문장.
+3) people — 사람·소통. 오늘 만나는 사람(가족·거래처·직장 동료·친구)에게 어떻게 말하고 어떤 자리를 피하면 좋은지, 연락하고 싶었던 사람에게 오늘 건넬 한마디까지 적습니다. 합충이 걸린 날은 말실수를 막는 구체적인 방법을 씁니다. 3~5문장.
+4) luck — 오늘의 행운. 위에 적힌 색과 방위를 그대로 인용해, 오늘 옷·소지품·지갑에 어떻게 얹고 어느 방향에 앉거나 어디로 나가면 좋은지 적습니다. 계산값에 있는 '하면 좋은 일'도 한두 가지 자연스럽게 엮습니다. 3~4문장.
+5) caution — 주의할 점. 합충과 등급을 근거로 오늘 조심할 일을 짚고, 특히 몸(과로·음주·운전)과 돈(충동 지출·보증)에서 무엇을 피하면 되는지 적습니다. 겁을 주지 말고 '미루면 되는 일'로 안내합니다. 3~5문장.
+
+분량: total은 350자 이상, 나머지는 각각 200자 이상으로 밀도 있게 쓰되 같은 말을 되풀이하지 않습니다.
+색과 방위는 위에 적힌 값만 쓰고 다른 방향을 덧붙이지 않습니다.
+
+형식은 반드시 아래 JSON 하나만 출력하세요. 다른 말, 인사말, 코드블록 표시를 붙이지 마세요.
+{{"headline":"오늘을 한 줄로 (25자 안팎, 예: '정관이 드는 날 — 서류와 약속을 매듭짓는 하루')",
+"sections":[{{"key":"total","title":"오늘의 총운","body":"..."}},
+{{"key":"money","title":"재물·일","body":"..."}},
+{{"key":"people","title":"사람·소통","body":"..."}},
+{{"key":"luck","title":"오늘의 행운 — 색·방위","body":"..."}},
+{{"key":"caution","title":"주의할 점","body":"..."}}]}}
+"""
+
+
 def http_json(url: str, body: dict, headers: dict, timeout: float = None) -> dict:
     data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")
@@ -527,43 +629,88 @@ def _gemini_body(prompt: str, thinking: bool, system: str = SYSTEM_PROMPT) -> di
     }
 
 
-def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT) -> tuple[str, str]:
-    key = os.environ["GEMINI_API_KEY"]
+def gemini_keys() -> list[str]:
+    """무료 Gemini 키를 환경변수에서 모은다. 중복은 한 번만.
+
+    GEMINI_API_KEY / GEMINI_API_KEY_2 / GEMINI_API_KEY_3 … 와
+    쉼표로 묶은 GEMINI_API_KEYS 를 모두 받는다.
+    """
+    keys: list[str] = []
+    for name in (
+        "GEMINI_API_KEY",
+        "GEMINI_API_KEY_2",
+        "GEMINI_API_KEY_3",
+        "GEMINI_API_KEY_4",
+        "GEMINI_API_KEY_5",
+    ):
+        value = (os.environ.get(name) or "").strip()
+        if value and value not in keys:
+            keys.append(value)
+    for value in re.split(r"[,;\s]+", os.environ.get("GEMINI_API_KEYS") or ""):
+        value = value.strip()
+        if value and value not in keys:
+            keys.append(value)
+    return keys
+
+
+def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT) -> tuple[str, str, int]:
+    """Gemini 호출. 키가 여럿이면 한도(429)·권한(403)에서 다음 키로 자동 전환한다.
+
+    반환: (응답 텍스트, 쓴 모델, 쓴 키 번호 1부터)
+    """
+    keys = gemini_keys()
+    if not keys:
+        raise RuntimeError("Gemini 키가 설정되어 있지 않습니다")
     models = [GEMINI_MODEL] + [m for m in GEMINI_FALLBACK_MODELS if m != GEMINI_MODEL]
+    tried: list[str] = []
     last_error: Exception | None = None
+
     for model in models:
-        remaining = deadline - time.monotonic()
-        if remaining < 6:
-            break
         url = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model}:generateContent"
         )
-        # thinkingConfig는 Gemini 3 계열에서만 받는다. 400이 오면 빼고 한 번 더 시도한다.
-        for thinking in (True, False):
-            remaining = deadline - time.monotonic()
-            if remaining < 5:
+        next_model = False
+        for key_index, key in enumerate(keys, start=1):
+            if deadline - time.monotonic() < 6:
+                next_model = True
                 break
-            try:
-                data = http_json(
-                    url,
-                    _gemini_body(prompt, thinking, system),
-                    {"Content-Type": "application/json", "x-goog-api-key": key},
-                    timeout=min(GEMINI_TIMEOUT, remaining),
-                )
-                text = data["candidates"][0]["content"]["parts"][0]["text"]
-                return text, model
-            except urllib.error.HTTPError as exc:  # 모델 이름·파라미터가 바뀌었을 때
-                last_error = exc
-                if exc.code == 400 and thinking:
-                    continue
-                if exc.code in (400, 404, 429, 500, 503):
+            headers = {"Content-Type": "application/json", "x-goog-api-key": key}
+            # thinkingConfig는 Gemini 3 계열에서만 받는다. 400이 오면 빼고 한 번 더 시도한다.
+            for thinking in (True, False):
+                remaining = deadline - time.monotonic()
+                if remaining < 5:
                     break
-                raise
-            except Exception as exc:  # noqa: BLE001 - 타임아웃 등은 다음 모델로 넘어간다
-                last_error = exc
+                try:
+                    data = http_json(
+                        url,
+                        _gemini_body(prompt, thinking, system),
+                        headers,
+                        timeout=min(GEMINI_TIMEOUT, remaining),
+                    )
+                    text = data["candidates"][0]["content"]["parts"][0]["text"]
+                    return text, model, key_index
+                except urllib.error.HTTPError as exc:
+                    last_error = exc
+                    tried.append(f"{model}/key{key_index}/{exc.code}")
+                    if exc.code == 400 and thinking:
+                        continue          # 파라미터 문제 — thinkingConfig를 빼고 같은 키로 재시도
+                    if exc.code in (429, 403):
+                        break             # 키 한도·권한 — 다음 키로
+                    if exc.code in (400, 404):
+                        next_model = True  # 모델이 없거나 요청이 맞지 않음 — 다음 모델로
+                        break
+                    if exc.code in (500, 502, 503, 504):
+                        break             # 서버 문제 — 다음 키/모델로
+                    raise
+                except Exception as exc:  # noqa: BLE001 - 타임아웃 등
+                    last_error = exc
+                    tried.append(f"{model}/key{key_index}/{type(exc).__name__}")
+                    break
+            if next_model:
                 break
-    raise RuntimeError(f"Gemini 호출 실패: {last_error}")
+
+    raise RuntimeError(f"Gemini 호출 실패({', '.join(tried[-5:])}): {last_error}")
 
 
 def call_openai(prompt: str, deadline: float, system: str = SYSTEM_PROMPT) -> tuple[str, str]:
@@ -692,23 +839,40 @@ def normalize(data: dict, keys: list | None = None) -> tuple[list[dict], list[di
 
 
 def generate(payload: dict) -> dict:
-    is_gunghap = payload.get("mode") == "gunghap"
-    if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("OPENAI_API_KEY")):
-        return {"source": "none", "mode": "gunghap" if is_gunghap else "saju", "sections": [], "months": []}
+    mode = payload.get("mode") or "saju"
+    is_gunghap = mode == "gunghap"
+    is_today = mode == "today"
+    if not (gemini_keys() or os.environ.get("OPENAI_API_KEY")):
+        return {"source": "none", "mode": mode, "sections": [], "months": []}
 
-    prompt = build_gunghap_prompt(payload) if is_gunghap else build_prompt(payload)
-    system = GUNGHAP_SYSTEM_PROMPT if is_gunghap else SYSTEM_PROMPT
-    keys = GUNGHAP_SECTION_KEYS if is_gunghap else SECTION_KEYS
-    mode = "gunghap" if is_gunghap else "saju"
+    if is_gunghap:
+        prompt, system, keys = build_gunghap_prompt(payload), GUNGHAP_SYSTEM_PROMPT, GUNGHAP_SECTION_KEYS
+    elif is_today:
+        prompt, system, keys = build_today_prompt(payload), TODAY_SYSTEM_PROMPT, TODAY_SECTION_KEYS
+    else:
+        prompt, system, keys = build_prompt(payload), SYSTEM_PROMPT, SECTION_KEYS
+
     errors = []
     deadline = time.monotonic() + GENERATION_BUDGET
 
-    if os.environ.get("GEMINI_API_KEY"):
+    if gemini_keys():
         try:
-            text, model = call_gemini(prompt, deadline, system)
-            sections, months = normalize(extract_json(text), keys)
+            text, model, key_index = call_gemini(prompt, deadline, system)
+            data = extract_json(text)
+            sections, months = normalize(data, keys)
             if sections:
-                return {"source": "gemini", "model": model, "mode": mode, "sections": sections, "months": months}
+                out = {
+                    "source": "gemini",
+                    "model": model,
+                    "keyIndex": key_index,
+                    "keyCount": len(gemini_keys()),
+                    "mode": mode,
+                    "sections": sections,
+                    "months": months,
+                }
+                if is_today:
+                    out["headline"] = str(data.get("headline") or "").strip()[:80]
+                return out
             errors.append("gemini: sections empty")
         except Exception as exc:  # noqa: BLE001 - 어떤 실패든 다음 공급자로 넘어간다
             errors.append(f"gemini: {exc}")
