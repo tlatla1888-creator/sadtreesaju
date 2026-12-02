@@ -1507,7 +1507,6 @@ function renderToday(ctx) {
   $('today-dates').textContent = `${date.year}년 ${date.month}월 ${date.day}일 (${date.weekday}) · ${d.ganji}(${d.ganjiKo})일`;
 
   $('today-pillar').innerHTML = `
-    <span class="pillar__label">오늘 일진</span>
     <div class="today-pillar__pair">
       <div class="today-pillar__cell">
         <span class="pillar__hanja">${d.stemChar}</span>
