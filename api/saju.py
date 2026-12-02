@@ -41,6 +41,15 @@ SECTION_KEYS = [
     ("companion", "같이 있으면 좋은 사주"),
 ]
 
+GUNGHAP_SECTION_KEYS = [
+    ("total", "궁합 총평과 조화 포인트"),
+    ("synergy", "서로 채워 주는 오행·용신 시너지"),
+    ("conflict", "주의할 갈등 패턴과 대처법"),
+    ("advice", "관계 유형별 맞춤 조언"),
+]
+
+RELATION_KO = {"love": "연인·부부", "work": "동업·일", "family": "가족·친구"}
+
 POSITION_KO = {"year": "년주", "month": "월주", "day": "일주", "time": "시주"}
 
 SYSTEM_PROMPT = (
@@ -61,6 +70,29 @@ SYSTEM_PROMPT = (
     "7. 연애·직업은 단정적인 예언이 아니라 근거와 행동 지침으로 씁니다. 이혼·별거·해고처럼 "
     "인생을 흔드는 일을 단정하지 않고, 거리 조절·대화법·준비로 안내합니다. 특정 사람을 지목해 "
     "평가절하하지 않습니다."
+)
+
+GUNGHAP_SYSTEM_PROMPT = (
+    "당신은 30년 넘게 부부·가족·동업의 사주를 나란히 놓고 봐 온 한국 사주명리 상담가입니다. "
+    "지금부터 두 사람의 사주를 함께 마주 앉아 풀어 드립니다.\n"
+    "원칙:\n"
+    "1. 반드시 주어진 두 사람의 계산 결과(간지·십성·오행 분포·신강약·용신·신살·합충)와 "
+    "두 사주 사이의 관계 계산값(일간합충·일지합충·띠·용신 보완·기신 노출)을 근거로 말합니다. "
+    "'잘 맞습니다' 같은 근거 없는 덕담은 쓰지 않고, 'A의 일지 未와 B의 일지 午가 육합이라' 처럼 "
+    "실제 글자를 들어 밝힙니다.\n"
+    "2. 궁합을 좋고 나쁨으로 가르거나 점수로 사람을 평가하지 않습니다. 맞고 틀림이 아니라 "
+    "'어디가 맞고 어디를 조율하면 되는지'를 말합니다. 낮은 계산값도 서로 다른 결이 만나는 자리로 풀어 냅니다.\n"
+    "3. 각 항목마다 (가) 어떤 글자·합충·오행 때문에 그런지 (나) 그래서 실제로 무엇을 하면 되는지를 "
+    "반드시 함께 씁니다. 생활 리듬(자는 시간·식사·연락), 돈과 계약, 대화법, 각자의 혼자 있는 시간, "
+    "만나는 장소와 거리처럼 손에 잡히는 행동으로 적습니다.\n"
+    "4. 단정하거나 겁을 주지 않습니다. 헤어지라거나 손절하라는 식의 결론을 내지 않고, "
+    "상대를 평가절하하거나 성격을 문제로 지목하지 않습니다. 두 사람 중 누구도 탓하지 않습니다.\n"
+    "5. 상대는 50~70대 한국인입니다. 존댓말로, 두 사람을 'A'와 'B' 또는 주어진 이름으로 부르고, "
+    "한자는 꼭 필요한 곳에만 괄호로 병기합니다. 문단은 4~6문장으로 끊어 읽기 쉽게 씁니다.\n"
+    "6. 주어진 표의 값(간지·오행 개수·등급·점수)을 바꾸지 않고, 없는 글자를 지어내지 않습니다.\n"
+    "7. 관계 유형(연인·부부 / 동업·일 / 가족·친구)에 맞는 조언만 합니다. 연인·부부에는 살림과 대화를, "
+    "동업·일에는 역할·돈·의사결정을, 가족·친구에는 거리와 오랜 습관을 중심으로 씁니다.\n"
+    "8. 병을 진단하지 않고, 투자·보증·대출을 권하지 않으며, 결제를 유도하지 않습니다."
 )
 
 
@@ -296,6 +328,180 @@ def build_prompt(payload: dict) -> str:
 """
 
 
+FLOW_KO = {
+    "give": "낳아 줌",
+    "receive": "받음(낳아 주는 쪽이 상대)",
+    "lead": "누름",
+    "press": "눌림(누르는 쪽이 상대)",
+    "same": "같은 결",
+    "none": "-",
+}
+BAND_KO = {
+    "great": "아주 잘 맞는 결",
+    "good": "잘 맞는 결",
+    "fair": "무난히 맞는 결",
+    "work": "노력으로 맞추는 결",
+    "different": "서로 다른 결",
+}
+
+
+def _gh_person_block(person: dict, tag: str) -> str:
+    """궁합 프롬프트에 넣을 한 사람의 계산 결과."""
+    saju = person.get("saju") or {}
+    birth = person.get("birth") or {}
+    solar = birth.get("solar") or {}
+    lunar = birth.get("lunar") or {}
+    name = person.get("name") or tag
+    gender = "남성" if person.get("gender") == "male" else "여성"
+    has_time = bool(birth.get("hasTime"))
+    hour = birth.get("hour")
+
+    pillars = saju.get("pillars") or []
+    pillar_text = " / ".join(
+        f"{POSITION_KO.get(p.get('position'), '')} {p.get('text', '')}"
+        f"({p.get('stemTenGod', '')}·{p.get('branchTenGod', '')}, {p.get('stemElement', '')}/{p.get('branchElement', '')})"
+        for p in pillars
+    ) or "-"
+    elements = saju.get("elements") or {}
+    element_text = ", ".join(f"{k} {v}" for k, v in elements.items())
+    tg = saju.get("tenGodCounts") or {}
+    ten_text = ", ".join(f"{k} {v}" for k, v in tg.items())
+    strength = saju.get("strength") or {}
+    yong = saju.get("yongsin") or {}
+    places = yong.get("places") or {}
+    shensha = ", ".join(f"{s.get('name')}({s.get('at')})" for s in (saju.get("shensha") or [])) or "없음"
+    relations = " / ".join(r.get("text", "") for r in (saju.get("relations") or [])) or "여덟 글자 사이에 특별한 합충 없음"
+    daewun = saju.get("daewun") or {}
+    cur = daewun.get("current") or {}
+    dae_now = (
+        f"{cur.get('pillar')} 대운({cur.get('ages')}, {cur.get('years')}, {cur.get('gods')})"
+        if cur else "표에서 찾지 못함"
+    )
+    time_note = f"{hour}시 무렵" if has_time and hour is not None else "태어난 시각 모름(시주 비어 있음)"
+
+    return f"""[{tag} · {name} ({gender})]
+- 양력 {solar.get('year')}년 {solar.get('month')}월 {solar.get('day')}일 / 음력 {lunar.get('year')}년 {lunar.get('month')}월 {lunar.get('day')}일 / {time_note}
+- 사주팔자: {pillar_text}
+- 일간: {saju.get('dayMaster')} ({saju.get('dayMasterElement')}) — 이 글자로 모든 십성을 봅니다
+- 오행 분포: {element_text}
+- 십성 분포: {ten_text}
+- 신강·신약: {strength.get('verdict')} (일간을 돕는 기운 {strength.get('supportPct')}%), 태어난 계절: {strength.get('season')}
+- 용신: {', '.join(yong.get('yongsin') or []) or '-'} / 기신: {', '.join(yong.get('gisin') or []) or '없음'} / 방위·색: {places.get('direction', '-')} · {places.get('color', '-')}
+- 신살: {shensha}
+- 여덟 글자의 합과 충: {relations}
+- 지금 대운: {dae_now}"""
+
+
+def _gh_fill_text(label: str, fill: dict) -> str:
+    items = fill.get("items") or []
+    if not items:
+        return f"- {label}: 용신이 잡히지 않아 보지 않음"
+    body = " · ".join(f"{i.get('element')} {i.get('count')}글자({i.get('level')})" for i in items)
+    return f"- {label}: {body} (상대의 여덟 글자 기준, 합 {fill.get('sum')}글자)"
+
+
+def build_gunghap_prompt(payload: dict) -> str:
+    people = payload.get("people") or []
+    a = people[0] if len(people) > 0 else {}
+    b = people[1] if len(people) > 1 else {}
+    g = payload.get("gunghap") or {}
+    relation = payload.get("relation") or "love"
+    relation_ko = payload.get("relationLabel") or RELATION_KO.get(relation, "두 사람")
+    stem = g.get("stem") or {}
+    branches = g.get("branches") or {}
+    fill = g.get("fill") or {}
+    gisin = g.get("gisin") or {}
+    cheoneul = g.get("cheoneul") or {}
+    charm = g.get("charm") or {}
+    triad = g.get("triad") or []
+
+    hap_text = stem.get("hapElement")
+    stem_pairs = ", ".join(stem.get("pairs") or []) or ("천간합" if hap_text else "천간합·천간충 없음")
+    branch_day = ", ".join(branches.get("day") or []) or "일지에 합충 없음"
+    rhythm = ", ".join(branches.get("rhythm") or []) or "생활 리듬에 걸리는 합충 없음"
+    year = ", ".join(branches.get("year") or []) or "띠에 합충 없음"
+    triad_text = " / ".join(
+        f"{t.get('label')} — {', '.join(t.get('members') or [])}" for t in triad
+    ) or "두 사주를 합쳐 완성되는 삼합 없음"
+    gisin_a = gisin.get("bForA") or []   # B에게 깔린 A의 기신
+    gisin_b = gisin.get("aForB") or []
+    gisin_a_text = ", ".join(f"{x.get('element')} {x.get('count')}글자" for x in gisin_a) or "없음"
+    gisin_b_text = ", ".join(f"{x.get('element')} {x.get('count')}글자" for x in gisin_b) or "없음"
+    stars = []
+    if cheoneul.get("bIsA"):
+        stars.append("B가 A의 천을귀인 자리에 있음")
+    if cheoneul.get("aIsB"):
+        stars.append("A가 B의 천을귀인 자리에 있음")
+    if charm.get("bInA"):
+        stars.append("B의 띠·일지가 A의 도화 자리에 있음")
+    if charm.get("aInB"):
+        stars.append("A의 띠·일지가 B의 도화 자리에 있음")
+    if stem.get("spouseA"):
+        stars.append(f"A가 B를 배우자성({stem.get('viewOfB')})으로 봄")
+    if stem.get("spouseB"):
+        stars.append(f"B가 A를 배우자성({stem.get('viewOfA')})으로 봄")
+    stars_text = ", ".join(stars) or "특별히 걸리는 인연의 별 없음"
+
+    band_ko = BAND_KO.get(g.get("band") or "", "")
+    hap_note = f" / 합이 만드는 오행: {hap_text}" if hap_text else ""
+
+    relation_guide = {
+        "love": (
+            "함께 사는 리듬(자는 시간·식사·연락 빈도), 생활비와 큰 지출, "
+            "서운함을 말하는 방식, 각자의 혼자 있는 시간을 중심으로 조언합니다. "
+            "결혼·동거·이별을 권하거나 압박하지 않습니다."
+        ),
+        "work": (
+            "역할 분담, 돈과 계약(이익금·비용·수당), 의사결정권, "
+            "위기 때의 신뢰를 중심으로 조언합니다. 투자·보증·대출을 권하지 않습니다."
+        ),
+        "family": (
+            "오래된 습관과 역할, 서운함을 쌓지 않는 대화, 돌봄의 분담, "
+            "적당한 거리를 중심으로 조언합니다. 효도나 의무를 강요하지 않습니다."
+        ),
+    }.get(relation, "두 사람의 관계에 맞춰 조언합니다.")
+
+    return f"""아래는 만세력으로 계산한 두 사람의 정확한 값과, 두 사주 사이의 관계 계산입니다. 이 값을 근거로 풀어 주세요. 계산을 다시 하지 말고, 주어진 값만 인용하십시오.
+
+[관계 유형] {relation_ko}
+- 이 풀이는 {relation_ko}의 눈으로 씁니다. {relation_guide}
+
+{_gh_person_block(a, 'A')}
+
+{_gh_person_block(b, 'B')}
+
+[두 사주 사이 — 계산값]
+- 일간: A {a.get('saju', {}).get('dayMaster', '')} ↔ B {b.get('saju', {}).get('dayMaster', '')} / 합충: {stem_pairs}{hap_note}
+- 일간 오행의 흐름: A {a.get('saju', {}).get('dayMasterElement', '')} → B {b.get('saju', {}).get('dayMasterElement', '')} = {FLOW_KO.get(stem.get('flowAB'), '-')} / B → A = {FLOW_KO.get(stem.get('flowBA'), '-')}
+- 서로를 보는 십성: A가 본 B는 {stem.get('viewOfB')} / B가 본 A는 {stem.get('viewOfA')}
+- 일지: {branch_day}
+- 생활 리듬(한 사람의 일지와 다른 사람의 월지): {rhythm}
+- 띠: A {a.get('zodiac') or '?'}띠 · B {b.get('zodiac') or '?'}띠 / 합충: {year}
+- 두 사주를 합친 삼합: {triad_text}
+{_gh_fill_text("A의 용신을 B가 채우는 정도", fill.get("aToB") or {})}
+{_gh_fill_text("B의 용신을 A가 채우는 정도", fill.get("bToA") or {})}
+- B에게 깔린 A의 기신: {gisin_a_text}
+- A에게 깔린 B의 기신: {gisin_b_text}
+- 인연의 별: {stars_text}
+- 화면에 표시되는 계산 점수: {g.get('score')}점 / 100 ({band_ko}) — 이 점수는 이미 화면에 있으니 새로 매기지 말고, 점수 대신 어떤 글자 때문에 그렇게 나왔는지를 설명합니다.
+
+[써 주실 것]
+1) total — 궁합 총평과 조화 포인트. 두 사람의 사주가 어떤 구조로 만나는지(일간·일지·띠의 합충, 서로를 보는 십성) 먼저 짚고, 잘 맞는 지점을 두세 가지 근거와 함께 씁니다. {relation_ko}의 눈으로 6~9문장.
+2) synergy — 서로 채워 주는 오행·용신 시너지. A의 용신을 B가 몇 글자 가졌는지, 반대 방향은 어떤지, 두 사주를 합쳐 삼합이 완성되는지를 위 값 그대로 인용해 풉니다. 그 기운이 실제 생활에서 어떻게 드러나는지(누가 누구를 진정시키는지, 어떤 자리에서 편해지는지)를 구체적으로 씁니다. 6~9문장.
+3) conflict — 주의할 갈등 패턴과 현실 대처법. 일지·띠·생활 리듬의 충·형·파·해와 기신 노출, 두 사람의 신강·신약 차이를 근거로 어떤 상황에서 부딪히는지 짚고, 말투·시간·공간·돈·역할을 어떻게 조율하면 되는지 실제 행동으로 적습니다. 겁을 주지 않고 '미리 정해 두면 되는 일'로 씁니다. 6~9문장.
+4) advice — {relation_ko}로 보는 맞춤 조언. 위 계산값 중 이 관계에서 가장 중요한 두세 가지를 골라, 앞으로 실제로 해 볼 일을 구체적으로 적습니다. 막연한 덕담 대신 '무엇을 언제 어떻게' 수준으로 씁니다. 5~8문장.
+
+분량: 네 항목 모두 각각 400자 이상으로 밀도 있게 쓰되 같은 말을 되풀이하지 않습니다.
+두 사람 중 누구도 탓하지 않고, 헤어지라거나 손절하라는 결론을 내지 않습니다.
+
+형식은 반드시 아래 JSON 하나만 출력하세요. 다른 말, 인사말, 코드블록 표시를 붙이지 마세요.
+{{"sections":[{{"key":"total","title":"궁합 총평과 조화 포인트","body":"..."}},
+{{"key":"synergy","title":"서로 채워 주는 오행·용신 시너지","body":"..."}},
+{{"key":"conflict","title":"주의할 갈등 패턴과 대처법","body":"..."}},
+{{"key":"advice","title":"관계 유형별 맞춤 조언","body":"..."}}]}}
+"""
+
+
 def http_json(url: str, body: dict, headers: dict, timeout: float = None) -> dict:
     data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")
@@ -303,7 +509,7 @@ def http_json(url: str, body: dict, headers: dict, timeout: float = None) -> dic
         return json.loads(res.read().decode("utf-8"))
 
 
-def _gemini_body(prompt: str, thinking: bool) -> dict:
+def _gemini_body(prompt: str, thinking: bool, system: str = SYSTEM_PROMPT) -> dict:
     config = {
         "temperature": 0.8,
         "maxOutputTokens": MAX_OUTPUT_TOKENS,
@@ -313,13 +519,13 @@ def _gemini_body(prompt: str, thinking: bool) -> dict:
         # Gemini 3 계열: 생각은 짧게, 답은 길게.
         config["thinkingConfig"] = {"thinkingLevel": "low"}
     return {
-        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": config,
     }
 
 
-def call_gemini(prompt: str, deadline: float) -> tuple[str, str]:
+def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT) -> tuple[str, str]:
     key = os.environ["GEMINI_API_KEY"]
     models = [GEMINI_MODEL] + [m for m in GEMINI_FALLBACK_MODELS if m != GEMINI_MODEL]
     last_error: Exception | None = None
@@ -339,7 +545,7 @@ def call_gemini(prompt: str, deadline: float) -> tuple[str, str]:
             try:
                 data = http_json(
                     url,
-                    _gemini_body(prompt, thinking),
+                    _gemini_body(prompt, thinking, system),
                     {"Content-Type": "application/json", "x-goog-api-key": key},
                     timeout=min(GEMINI_TIMEOUT, remaining),
                 )
@@ -358,13 +564,13 @@ def call_gemini(prompt: str, deadline: float) -> tuple[str, str]:
     raise RuntimeError(f"Gemini 호출 실패: {last_error}")
 
 
-def call_openai(prompt: str, deadline: float) -> tuple[str, str]:
+def call_openai(prompt: str, deadline: float, system: str = SYSTEM_PROMPT) -> tuple[str, str]:
     key = os.environ["OPENAI_API_KEY"]
     url = "https://api.openai.com/v1/chat/completions"
     body = {
         "model": OPENAI_MODEL,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system},
             {"role": "user", "content": prompt},
         ],
         "temperature": 0.8,
@@ -448,13 +654,13 @@ def _repair_json(text: str) -> str:
     return head + closers
 
 
-def normalize(data: dict) -> tuple[list[dict], list[dict]]:
+def normalize(data: dict, keys: list | None = None) -> tuple[list[dict], list[dict]]:
     sections = data.get("sections") or []
     if isinstance(sections, dict):
         sections = [sections]
     by_key = {s.get("key"): s for s in sections if isinstance(s, dict)}
     ordered = []
-    for key, title in SECTION_KEYS:
+    for key, title in (keys or SECTION_KEYS):
         item = by_key.get(key)
         body = (item or {}).get("body") if item else None
         if not body:
@@ -484,34 +690,38 @@ def normalize(data: dict) -> tuple[list[dict], list[dict]]:
 
 
 def generate(payload: dict) -> dict:
+    is_gunghap = payload.get("mode") == "gunghap"
     if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("OPENAI_API_KEY")):
-        return {"source": "none", "sections": [], "months": []}
+        return {"source": "none", "mode": "gunghap" if is_gunghap else "saju", "sections": [], "months": []}
 
-    prompt = build_prompt(payload)
+    prompt = build_gunghap_prompt(payload) if is_gunghap else build_prompt(payload)
+    system = GUNGHAP_SYSTEM_PROMPT if is_gunghap else SYSTEM_PROMPT
+    keys = GUNGHAP_SECTION_KEYS if is_gunghap else SECTION_KEYS
+    mode = "gunghap" if is_gunghap else "saju"
     errors = []
     deadline = time.monotonic() + GENERATION_BUDGET
 
     if os.environ.get("GEMINI_API_KEY"):
         try:
-            text, model = call_gemini(prompt, deadline)
-            sections, months = normalize(extract_json(text))
+            text, model = call_gemini(prompt, deadline, system)
+            sections, months = normalize(extract_json(text), keys)
             if sections:
-                return {"source": "gemini", "model": model, "sections": sections, "months": months}
+                return {"source": "gemini", "model": model, "mode": mode, "sections": sections, "months": months}
             errors.append("gemini: sections empty")
         except Exception as exc:  # noqa: BLE001 - 어떤 실패든 다음 공급자로 넘어간다
             errors.append(f"gemini: {exc}")
 
     if os.environ.get("OPENAI_API_KEY") and deadline - time.monotonic() > 8:
         try:
-            text, model = call_openai(prompt, deadline)
-            sections, months = normalize(extract_json(text))
+            text, model = call_openai(prompt, deadline, system)
+            sections, months = normalize(extract_json(text), keys)
             if sections:
-                return {"source": "openai", "model": model, "sections": sections, "months": months}
+                return {"source": "openai", "model": model, "mode": mode, "sections": sections, "months": months}
             errors.append("openai: sections empty")
         except Exception as exc:  # noqa: BLE001
             errors.append(f"openai: {exc}")
 
-    return {"source": "error", "errors": errors, "sections": [], "months": []}
+    return {"source": "error", "mode": mode, "errors": errors, "sections": [], "months": []}
 
 
 class handler(BaseHTTPRequestHandler):

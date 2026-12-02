@@ -791,3 +791,292 @@ export function buildSampleReading({ result, analysis, seun, months, love, caree
   }));
   return { sections, months: monthText };
 }
+
+/* ===================================================================== */
+/* 2인 궁합 — 계산된 두 사주를 말로 옮긴다                                 */
+/* ===================================================================== */
+
+const TEN_VIEW = {
+  비견: '형제·동료처럼 나란히 서는 자리',
+  겁재: '힘을 겨루며 서로를 시험하는 자리',
+  식신: '내가 아끼고 챙겨 키우는 자리',
+  상관: '내가 애정을 쏟되 말이 앞서기 쉬운 자리',
+  편재: '바깥일과 돈으로 얽혀 넓게 이어지는 인연의 자리',
+  정재: '살림과 생활을 함께 꾸리는 배우자의 자리',
+  편관: '나를 이끌고 책임을 지우는 자리',
+  정관: '나를 존중하며 질서를 함께 지키는 배우자의 자리',
+  편인: '마음을 알아주는 벗의 자리',
+  정인: '감싸 주고 도움을 주는 자리',
+};
+
+const FLOW_VIEW = {
+  give: '상대를 낳아 주고 베푸는 쪽',
+  receive: '상대에게 받고 기대는 쪽',
+  lead: '상대를 이끄는 쪽',
+  press: '상대에게 눌리는 쪽',
+  same: '같은 결로 나란히 가는 쪽',
+};
+
+const DAY_REL_NOTE = {
+  육합: '정이 잘 붙고 서로를 챙기는 자리입니다',
+  반합: '기운이 모여 살림과 일의 힘으로 바뀌는 자리입니다',
+  충: '생활 리듬이 달라 부딪히기 쉬운 자리입니다. 시간과 공간을 나누어 두면 오히려 서로를 자극하는 힘이 됩니다',
+  형: '말과 일이 꼬이기 쉬운 자리입니다. 서두른 결정을 피하면 풀립니다',
+  파: '약속이 어긋나기 쉬운 자리입니다. 기대는 말로 확인해 두는 것이 좋습니다',
+  해: '겉은 좋은데 속이 상하기 쉬운 자리입니다. 서운함을 미루지 마세요',
+};
+
+const STRENGTH_PAIR = {
+  '신강-신강': '두 분 모두 기운이 센 사주입니다. 서로 물러서지 않으니 주도권을 다투기보다 맡을 자리를 또렷이 나누는 쪽이 오래 갑니다',
+  '신약-신약': '두 분 모두 기운이 여린 사주입니다. 서로에게 기대는 힘이 큰 대신, 한 사람이 지칠 때 다른 한 사람도 함께 가라앉기 쉬우니 각자의 회복 시간을 꼭 남겨 두세요',
+  '신강-신약': '한 사람이 이끌고 다른 한 사람이 받치는 결입니다. 이끄는 쪽이 무게를 혼자 지지 않도록, 받치는 쪽이 자기 몫을 말로 꺼내는 것이 오래 가는 비결입니다',
+  '신약-신강': '한 사람이 이끌고 다른 한 사람이 받치는 결입니다. 이끄는 쪽이 무게를 혼자 지지 않도록, 받치는 쪽이 자기 몫을 말로 꺼내는 것이 오래 가는 비결입니다',
+};
+
+const RELATION_LABEL = { love: '연인·부부', work: '동업·일', family: '가족·친구' };
+
+function josaGa(word) {
+  const last = String(word || '').trim().slice(-1);
+  const code = last.charCodeAt(0);
+  if (code < 0xac00 || code > 0xd7a3) return '가'; // A·B 같은 영문 이름
+  return (code - 0xac00) % 28 === 0 ? '가' : '이';
+}
+
+function nameOf(person) {
+  return person.name || person.role;
+}
+
+function fillSentence(fill, subject, other) {
+  const parts = fill.items.map((i) => `${i.element} ${i.count}글자(${i.level})`);
+  if (!parts.length) return `${subject}의 용신이 사주에 잡히지 않아 오행 보완은 크게 보지 않습니다.`;
+  if (fill.sum === 0) {
+    return `${subject}의 용신인 ${fill.yongsin.join('·')} 기운이 ${fill.yongsin.length > 1 ? '모두 ' : ''}${other}의 여덟 글자에 없습니다. `
+      + '부족한 기운을 서로 채워 주지는 못하니, 그 부분은 함께 만드는 생활 습관으로 메우는 편이 좋습니다.';
+  }
+  const enough = fill.items.filter((i) => i.count >= 2).map((i) => i.element);
+  return `${subject}의 용신은 ${fill.yongsin.join('·')}인데, ${other}의 여덟 글자에 ${parts.join('·')} 있습니다. `
+    + (enough.length
+      ? `${enough.join('·')} 기운이 넉넉해 ${subject}가 지칠 때 ${other} 곁에서 숨을 고를 수 있는 사이입니다.`
+      : '한 글자씩은 있으나 넉넉하지는 않아, 서로에게 기대는 만큼 스스로 채우는 노력도 필요합니다.');
+}
+
+/** 궁합 점수를 사람의 말로 */
+export function gunghapVerdict(gunghap) {
+  const s = gunghap.score;
+  if (gunghap.band === 'great') {
+    return {
+      title: '아주 잘 맞는 결',
+      summary: '서로의 빈자리를 정확히 채워 주는 사주입니다. 곁에 있으면 마음이 놓이고, 함께 결정할수록 일이 풀립니다.',
+    };
+  }
+  if (gunghap.band === 'good') {
+    return {
+      title: '잘 맞는 결',
+      summary: '타고난 결이 서로를 밀어 주는 사주입니다. 다만 잘 맞는 만큼 서운함을 말하지 않고 넘기기 쉬우니, 그 한 가지만 살피면 됩니다.',
+    };
+  }
+  if (gunghap.band === 'fair') {
+    return {
+      title: '무난히 맞는 결',
+      summary: '크게 부딪히지도, 저절로 얽히지도 않는 사주입니다. 정은 스스로 쌓아야 붙는 대신, 한 번 쌓이면 오래 갑니다.',
+    };
+  }
+  if (gunghap.band === 'work') {
+    return {
+      title: '노력으로 맞추는 결',
+      summary: '결이 다른 부분이 또렷한 사주입니다. 미워할 사주가 아니라 규칙과 거리를 정해 두면 오래 가는 사이입니다.',
+    };
+  }
+  return {
+    title: '서로 다른 결',
+    summary: '타고난 리듬이 크게 다른 사주입니다. 가까울수록 서로 지치기 쉬우니, 만나는 시간과 역할을 미리 정해 두는 것이 좋습니다.',
+  };
+}
+
+/** 궁합 화면의 요약 카드 (계산 근거) */
+export function buildGunghapFacts(gunghap) {
+  const { A, B, stem, branches, triad, fill, gisin, cheoneul, charm } = gunghap;
+  const facts = [];
+
+  /* 일간의 만남 */
+  let stemText;
+  if (stem.hapElement) {
+    stemText = `일간 ${A.dayStemChar}와 ${B.dayStemChar}가 천간합을 이루어 ${stem.hapElement} 기운을 함께 만듭니다. `
+      + '마음이 한 방향으로 묶이는 인연이라, 말하지 않아도 뜻이 통하는 자리입니다.';
+  } else if (stem.pairs.some((p) => p.type === '천간충')) {
+    stemText = `일간 ${A.dayStemChar}와 ${B.dayStemChar}가 천간충입니다. 겉으로 드러내는 뜻이 자주 부딪히지만, `
+      + '충은 서로를 자극해 성장시키는 자리이기도 합니다. 결론을 서두르지 않으면 오히려 힘이 됩니다.';
+  } else if (stem.sameStem) {
+    stemText = `일간이 같은 ${A.dayStemChar}(${A.dayElement})입니다. 결이 닮아 통하는 것이 빠른 대신, 같은 약점이 함께 드러납니다.`;
+  } else {
+    stemText = `일간은 A가 ${A.dayStemChar}(${A.dayElement}), B가 ${B.dayStemChar}(${B.dayElement})입니다. `
+      + `A의 ${A.dayElement} 기운이 ${FLOW_VIEW[stem.flowAB]}, B의 ${B.dayElement} 기운은 ${FLOW_VIEW[stem.flowBA]}이 됩니다.`;
+  }
+  stemText += ` A의 일간에서 보면 B는 ${stem.viewOfB} — ${TEN_VIEW[stem.viewOfB]}. `
+    + `B의 일간에서 보면 A는 ${stem.viewOfA} — ${TEN_VIEW[stem.viewOfA]}.`;
+  facts.push({ label: '일간의 만남', value: stemText });
+
+  /* 일지의 만남 */
+  const dayParts = [];
+  if (branches.day.length) {
+    branches.day.forEach((r) => {
+      dayParts.push(`일지 ${A.dayBranchChar}와 ${B.dayBranchChar}가 ${r.type}(${r.text}) — ${DAY_REL_NOTE[r.type] || ''}.`);
+    });
+  }
+  if (branches.sameDay) {
+    dayParts.push(`일지가 같은 ${A.dayBranchChar}(${A.zodiac === B.zodiac ? '같은 띠' : '같은 자리'})라 생활 습관이 닮았습니다.`);
+  }
+  if (!dayParts.length) {
+    dayParts.push('일지가 서로 묶이지도 부딪히지도 않는 담백한 자리입니다. 정이 저절로 붙기보다 함께한 시간만큼 쌓이는 사이입니다.');
+  }
+  const badRhythm = branches.rhythm.filter((r) => ['충', '형', '파', '해'].includes(r.type));
+  if (badRhythm.length) {
+    dayParts.push(badRhythm.map((r) => `${r.side}에 ${r.type}(${r.text})이 걸려 생활 시간대가 어긋나기 쉽습니다`).join(', ')
+      + '. 자는 시간·식사 시간처럼 매일 반복되는 것부터 맞춰 두면 훨씬 편해집니다.');
+  }
+  facts.push({ label: '일지의 만남 — 생활과 배우자 자리', value: dayParts.join(' ') });
+
+  /* 띠 */
+  let yearText = `A는 ${A.zodiac}띠, B는 ${B.zodiac}띠입니다. `;
+  if (branches.year.length) {
+    yearText += branches.year.map((r) => `${r.type}(${r.text})`).join('·')
+      + ' — 띠 자리에서 오는 결입니다. '
+      + (branches.year.some((r) => ['육합', '반합'].includes(r.type))
+        ? '처음 만나는 자리에서 말이 잘 통하는 쪽입니다.'
+        : '처음에는 어색해도 시간이 지나며 서로의 다름을 익히게 됩니다.');
+  } else if (A.zodiac === B.zodiac) {
+    yearText += '같은 띠라 나이 차가 12의 배수입니다. 보는 세대가 같아 이야기가 잘 통합니다.';
+  } else {
+    yearText += '띠 자리에서 특별히 묶이거나 부딪히는 자리는 없습니다.';
+  }
+  facts.push({ label: '띠의 만남', value: yearText });
+
+  /* 오행 보완 */
+  const fillTexts = [fillSentence(fill.aToB, 'A', 'B'), fillSentence(fill.bToA, 'B', 'A')];
+  if (triad.length) {
+    fillTexts.push(triad.map((t) => `두 사주를 합치면 ${t.label}이 완성됩니다(${t.members.map((m) => `${m.branch}=${m.who}`).join(', ')}) — 한 사람에게 없던 기운을 다른 사람이 마저 채워 주는 자리입니다.`).join(' '));
+  }
+  facts.push({ label: '서로 채워 주는 기운 (용신)', value: fillTexts.join(' ') });
+
+  /* 부딪히는 자리 */
+  const conflictParts = [];
+  if (gisin.bForA.filter((x) => x.count >= 2).length) {
+    conflictParts.push(`B의 사주에 A가 피하는 ${gisin.bForA.filter((x) => x.count >= 2).map((x) => `${x.element} ${x.count}글자`).join('·')}가 깔려 있습니다. A는 그 기운이 강한 자리에서 이유 없이 지치기 쉬우니, 오래 붙어 있는 시간을 줄이고 각자의 공간을 두세요.`);
+  }
+  if (gisin.aForB.filter((x) => x.count >= 2).length) {
+    conflictParts.push(`A의 사주에 B가 피하는 ${gisin.aForB.filter((x) => x.count >= 2).map((x) => `${x.element} ${x.count}글자`).join('·')}가 깔려 있습니다. B가 같은 자리에서 답답함을 느끼면 그것은 마음의 문제가 아니라 기운의 문제이니, 환경을 바꿔 주는 것으로 풀립니다.`);
+  }
+  branches.day.filter((r) => ['충', '형', '파', '해'].includes(r.type))
+    .forEach((r) => conflictParts.push(`일지 ${r.type}(${r.text}) — ${DAY_REL_NOTE[r.type]}.`));
+  if (stem.pairs.some((p) => p.type === '천간충')) {
+    conflictParts.push('일간 천간충 — 겉으로 내는 말과 속의 뜻이 자주 어긋나니, 중요한 이야기는 얼굴을 보고 천천히 하는 편이 좋습니다.');
+  }
+  facts.push({
+    label: '서로 부딪히는 자리',
+    value: conflictParts.length
+      ? conflictParts.join(' ')
+      : '기신이 무겁게 깔린 곳도, 일지가 부딪히는 곳도 없습니다. 큰 마찰 없이 지나가는 사주이니, 오히려 서운함을 말하지 않아 쌓이는 쪽을 살피세요.',
+  });
+
+  /* 두 사람의 힘 */
+  const key = `${A.strength.verdict}-${B.strength.verdict}`;
+  facts.push({
+    label: '두 사람의 힘',
+    value: `A는 ${A.strength.verdict}(${A.strength.supportPct}%, ${A.strength.season}생), B는 ${B.strength.verdict}(${B.strength.supportPct}%, ${B.strength.season}생)입니다. `
+      + (STRENGTH_PAIR[key] || '한쪽이 이끌고 한쪽이 받치는 결입니다. 역할을 말로 정해 두면 편합니다.') + '.',
+  });
+
+  /* 인연의 별 */
+  const stars = [];
+  if (cheoneul.bIsA) stars.push(`B의 사주가 A의 천을귀인 자리에 있습니다 — A가 막힐 때 B가 손을 잡아 주는 자리`);
+  if (cheoneul.aIsB) stars.push(`A의 사주가 B의 천을귀인 자리에 있습니다 — B에게 A가 귀인 노릇을 하는 자리`);
+  if (charm.bInA) stars.push('B의 띠·일지가 A의 도화 자리에 와 있습니다 — A가 B에게 끌리는 것이 자연스러운 자리');
+  if (charm.aInB) stars.push('A의 띠·일지가 B의 도화 자리에 와 있습니다 — B가 A를 매력적으로 보는 자리');
+  if (stem.spouseA) stars.push(`A가 B를 ${stem.viewOfB}(배우자성)으로 봅니다 — A에게 B는 배우자 자리로 들어오는 인연`);
+  if (stem.spouseB) stars.push(`B가 A를 ${stem.viewOfA}(배우자성)으로 봅니다 — B에게 A는 배우자 자리로 들어오는 인연`);
+  if (stars.length) facts.push({ label: '인연의 별', value: stars.map((s) => `${s}.`).join(' ') });
+
+  return facts;
+}
+
+/** AI가 닿지 않을 때 보여 줄 궁합 풀이 (계산 근거만으로 쓴 글) */
+export function buildGunghapSample(gunghap) {
+  const { A, B, stem, branches, fill, gisin, triad } = gunghap;
+  const verdict = gunghapVerdict(gunghap);
+  const an = nameOf(A);
+  const bn = nameOf(B);
+  const relation = RELATION_LABEL[gunghap.relation] || '두 사람';
+
+  const totalParts = [
+    `두 분의 사주를 나란히 놓고 보면 이렇습니다.`,
+    stem.hapElement
+      ? `일간 ${A.dayStemChar}와 ${B.dayStemChar}가 천간합을 이루어 ${stem.hapElement} 기운을 함께 만드니, 마음이 한 방향으로 묶이는 인연입니다.`
+      : stem.sameStem
+        ? `일간이 같은 ${A.dayStemChar}라 말하지 않아도 통하는 것이 빠르고, 대신 같은 약점이 함께 드러납니다.`
+        : `일간은 ${an} ${A.dayStemChar}(${A.dayElement}), ${bn} ${B.dayStemChar}(${B.dayElement})입니다. ${an}의 ${A.dayElement} 기운이 ${FLOW_VIEW[stem.flowAB]}입니다.`,
+    branches.day.length
+      ? `일지로는 ${branches.day.map((r) => `${A.dayBranchChar}${B.dayBranchChar} ${r.type}`).join('·')}이라 ${DAY_REL_NOTE[branches.day[0].type]}.`
+      : '일지는 서로 묶이지도 부딪히지도 않아, 정이 쌓이는 만큼 깊어지는 담백한 사이입니다.',
+    `그래서 두 사람의 결은 ${gunghap.score}점, ${verdict.title}으로 나옵니다.`,
+  ];
+
+  const synergyParts = [];
+  fill.aToB.items.forEach((i) => {
+    if (i.count >= 2) synergyParts.push(`${bn}의 사주에 ${an}의 용신인 ${i.element} 기운이 ${i.count}글자 있어, ${an}${josaGa(an)} 지칠 때 숨을 고를 자리를 만들어 줍니다.`);
+  });
+  fill.bToA.items.forEach((i) => {
+    if (i.count >= 2) synergyParts.push(`${an}의 사주에 ${bn}의 용신인 ${i.element} 기운이 ${i.count}글자 있어, ${bn}에게 ${an}${josaGa(an)} 약이 되는 자리입니다.`);
+  });  if (triad.length) {
+    synergyParts.push(`두 사주를 합치면 ${triad[0].label}이 완성됩니다 — 한 사람에게 없던 기운을 다른 사람이 마저 채워 주는 자리입니다.`);
+  }
+  if (!synergyParts.length) {
+    synergyParts.push('서로의 용신을 넉넉히 채워 주는 자리는 아닙니다. 대신 각자 부족한 기운을 생활 습관으로 메우면 됩니다 — 산책·음식·방위처럼 작은 것부터.');
+  }
+  synergyParts.push(`오행으로 보면 ${an}은 ${A.yongsin.join('·')} 기운이, ${bn}은 ${B.yongsin.join('·')} 기운이 약입니다. 서로의 부족한 쪽을 알면 왜 그 사람의 어떤 점이 편안한지도 이해가 됩니다.`);
+
+  const conflictParts = [];
+  if (gisin.bForA.some((x) => x.count >= 2)) {
+    conflictParts.push(`${bn}의 사주에 ${an}${josaGa(an)} 피하는 ${gisin.bForA.filter((x) => x.count >= 2).map((x) => x.element).join('·')} 기운이 강해, ${an}${josaGa(an)} 이유 없이 지치는 순간이 옵니다. 그때는 마음을 탓하지 말고 잠깐 거리를 두세요.`);
+  }
+  if (gisin.aForB.some((x) => x.count >= 2)) {
+    conflictParts.push(`${an}의 사주에도 ${bn}${josaGa(bn)} 피하는 ${gisin.aForB.filter((x) => x.count >= 2).map((x) => x.element).join('·')} 기운이 있어, ${bn}${josaGa(bn)} 답답함을 느낄 수 있습니다.`);
+  }
+  if (branches.day.some((r) => ['충', '형', '파', '해'].includes(r.type))) {
+    conflictParts.push(`일지에 ${branches.day.filter((r) => ['충', '형', '파', '해'].includes(r.type)).map((r) => r.type).join('·')}이 걸려 있어, 말이 앞서거나 약속이 어긋나는 일이 생깁니다. 화가 나면 한 박자 쉬고 말하는 것만으로 절반은 풀립니다.`);
+  }
+  if (stem.pairs.some((p) => p.type === '천간충')) {
+    conflictParts.push('일간 천간충이라 겉으로 내는 말과 속의 뜻이 다를 때가 있습니다. 중요한 이야기는 문자보다 얼굴을 보고 하는 편이 낫습니다.');
+  }
+  if (!conflictParts.length) {
+    conflictParts.push('크게 부딪히는 자리가 없습니다. 다만 잘 맞는 사주일수록 서운함을 말하지 않고 넘기기 쉬우니, 한 달에 한 번은 속을 꺼내 놓는 자리를 만드세요.');
+  }
+
+  const adviceParts = [];
+  if (gunghap.relation === 'love') {
+    adviceParts.push('연인·부부로 보면, 함께하는 시간의 리듬을 먼저 맞추는 것이 좋습니다. 아침형과 저녁형이 다르면 그것만으로도 서운함이 쌓입니다.');
+    adviceParts.push(`생활비와 큰 지출은 ${A.tenGodCounts.재성 + B.tenGodCounts.재성 >= 4 ? '두 사람 모두 돈을 보는 눈이 밝은 편이라, 통장을 나누고 규칙을 정해 두어야 다투지 않습니다' : '한 사람이 맡되 내역을 함께 보는 방식이 오래 갑니다'}.`);
+    adviceParts.push('서로를 바꾸려 들기보다, 각자의 회복 시간을 인정해 주는 것이 이 사주의 정을 오래 지키는 길입니다.');
+  } else if (gunghap.relation === 'work') {
+    adviceParts.push('동업·일로 보면, 맡을 자리를 문서로 나누는 것이 먼저입니다. 기운이 센 쪽과 여린 쪽이 갈리므로 결정권자는 한 사람으로 정해 두세요.');
+    adviceParts.push('돈은 섞지 않는 쪽이 좋습니다. 이익금·비용·수당의 규칙을 처음에 적어 두면 나중에 서운할 일이 줄어듭니다.');
+    adviceParts.push('의견이 갈릴 때는 감정이 아니라 숫자와 일정으로 이야기하세요. 두 사주의 기운이 서로 다르게 쓰일 때 일이 커집니다.');
+  } else {
+    adviceParts.push('가족·친구로 보면, 오래된 습관이 관계를 편하게도 하고 답답하게도 합니다. 서운한 일은 그날 말하는 쪽이 오래 갑니다.');
+    adviceParts.push('서로의 생활 리듬이 다르면 만나는 시간과 장소를 정해 두세요. 자주 못 봐도 만날 때 충분히 나누는 쪽이 이 사주에 맞습니다.');
+    adviceParts.push('돌봄이 한쪽에 몰리지 않도록 역할을 나누는 것이 중요합니다.');
+  }
+  const pairText = STRENGTH_PAIR[`${A.strength.verdict}-${B.strength.verdict}`];
+  adviceParts.push(`두 사람의 힘은 ${an}${josaGa(an)} ${A.strength.verdict}(${A.strength.supportPct}%), ${bn}${josaGa(bn)} ${B.strength.verdict}(${B.strength.supportPct}%)입니다.`
+    + (pairText ? ` ${pairText}.` : ''));
+
+  return {
+    sections: [
+      { key: 'total', title: '궁합 총평과 조화 포인트', body: totalParts.join(' ') },
+      { key: 'synergy', title: '서로 채워 주는 오행·용신 시너지', body: synergyParts.join(' ') },
+      { key: 'conflict', title: '주의할 갈등 패턴과 대처법', body: conflictParts.join(' ') },
+      { key: 'advice', title: `${relation}로 보는 맞춤 조언`, body: adviceParts.join(' ') },
+    ],
+  };
+}
+
+export { RELATION_LABEL };

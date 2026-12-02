@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>내 사주 풀이 · 만세력 사주팔자</title>
-<meta name="description" content="생년월일시로 만세력에 맞춰 사주팔자 여덟 글자·십성·대운을 계산하고, 재물운·건강운·연애·배우자운·맞는 직업과 진급운·곁에 두면 좋은 사람(귀인)·월별 운세와 좋은 날까지 구체적으로 풀어 드립니다.">
+<title>내 사주 풀이 · 2인 궁합 · 만세력 사주팔자</title>
+<meta name="description" content="생년월일시로 만세력에 맞춰 사주팔자 여덟 글자·십성·대운을 계산하고, 재물운·건강운·연애·배우자운·맞는 직업과 진급운·곁에 두면 좋은 사람(귀인)·월별 운세를 풀어 드립니다. 두 사람의 생년월일시로 2인 궁합(일간·일지·띠의 합충과 오행 보완)도 봐 드립니다.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2b2119">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -24,10 +24,17 @@
 <main class="page">
 
   <header class="hero">
-    <p class="hero__eyebrow">만세력으로 보는 내 사주</p>
-    <h1 class="hero__title">내 사주,<br>따뜻하게 풀어 드릴게요</h1>
+    <p class="hero__eyebrow">만세력으로 보는 사주 · 2인 궁합</p>
+    <h1 class="hero__title">내 사주도,<br>두 사람의 인연까지<br>따뜻하게 풀어 드릴게요</h1>
     <p class="hero__lead">생년월일과 태어난 시각만 넣으시면<br>만세력으로 여덟 글자와 십성·대운을 계산해,<br>재물운·건강운은 물론 연애·배우자운, 맞는 직업과 진급운,<br>곁에 두면 좋은 사람까지 풀어 드립니다.</p>
   </header>
+
+  <nav class="tabs" role="tablist" aria-label="보실 내용">
+    <button class="tab is-active" type="button" role="tab" id="tab-solo" aria-selected="true" aria-controls="panel-solo">🔮 내 사주 풀이</button>
+    <button class="tab" type="button" role="tab" id="tab-gunghap" aria-selected="false" aria-controls="panel-gunghap">💞 2인 궁합</button>
+  </nav>
+
+  <div class="panel" id="panel-solo" role="tabpanel" aria-labelledby="tab-solo" tabindex="0">
 
   <section class="card form-card" aria-labelledby="form-title">
     <h2 id="form-title" class="card__title">생년월일시를 적어 주세요</h2>
@@ -229,6 +236,114 @@
       입춘과 24절기(한국 표준시)를 기준으로 계산하며, 즐거운 마음으로 참고해 주세요.
     </p>
   </section>
+
+  </div>
+
+  <div class="panel" id="panel-gunghap" role="tabpanel" aria-labelledby="tab-gunghap" tabindex="0" hidden>
+
+    <section class="card form-card" aria-labelledby="gh-form-title">
+      <h2 id="gh-form-title" class="card__title">두 사람의 생년월일시를 적어 주세요</h2>
+
+      <form id="gunghap-form" novalidate>
+
+        <div class="person" id="person-a"></div>
+        <p class="person__divider" aria-hidden="true">💞</p>
+        <div class="person" id="person-b"></div>
+
+        <div class="field">
+          <span class="field__label">두 사람의 관계</span>
+          <div class="segment segment--three" role="radiogroup" aria-label="두 사람의 관계">
+            <label class="segment__item"><input type="radio" name="relation" value="love" checked><span>연인·부부</span></label>
+            <label class="segment__item"><input type="radio" name="relation" value="work"><span>동업·일</span></label>
+            <label class="segment__item"><input type="radio" name="relation" value="family"><span>가족·친구</span></label>
+          </div>
+          <p class="field__note">관계에 따라 조언의 결이 달라집니다.</p>
+        </div>
+
+        <p class="field__note">시각을 모르시면 ‘모름’을 골라 주세요. 밤 11시 이후 출생은 조자시(밤 11시부터 다음 날 일진)로 계산합니다.</p>
+
+        <button class="button button--primary" type="submit" id="gunghap-submit">💞 두 사람의 궁합 보기</button>
+        <button class="button button--ghost" type="button" id="gunghap-example">예시로 먼저 볼까요?</button>
+
+        <p class="form__error" id="gunghap-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section class="result" id="gunghap-result" hidden aria-live="polite">
+
+      <div class="result__head">
+        <p class="result__owner" id="gh-owner"></p>
+        <p class="result__dates" id="gh-dates"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="card__title">두 사람의 여덟 글자</h2>
+        <div id="gh-persons"></div>
+        <p class="pillars__caption">작은 글씨가 십성(十星)입니다. 일주(日柱) 위 칸의 일간이 그 사람 자체를 뜻합니다.</p>
+      </div>
+
+      <div class="card card--master">
+        <p class="card__eyebrow">명리 계산으로 본 두 사람의 결</p>
+        <div class="score">
+          <div class="score__num"><span id="gh-score">0</span><em>점</em></div>
+          <p class="score__band" id="gh-band"></p>
+        </div>
+        <p class="score__desc" id="gh-verdict"></p>
+        <div class="score__bar" aria-hidden="true"><span id="gh-score-bar"></span></div>
+        <div class="chips score__chips" id="gh-reasons"></div>
+        <p class="field__note">점수는 일간·일지·띠의 합충과 오행 보완을 더해 낸 값입니다. 좋고 나쁨을 가르는 성적표가 아니라, 어디가 맞고 어디를 조율하면 되는지 보는 지도로 봐 주세요.</p>
+      </div>
+
+      <div class="card card--fortune">
+        <p class="card__eyebrow">두 사주의 만남</p>
+        <h2 class="card__title">어디가 맞고, 어디를 조율할까요</h2>
+        <dl class="facts" id="gh-facts"></dl>
+      </div>
+
+      <div class="card card--ai">
+        <div class="ai__head">
+          <h2 class="card__title">궁합 총평과 조화 포인트</h2>
+          <span class="badge" id="gh-ai-badge">미리보기</span>
+        </div>
+        <p class="ai__note" id="gh-ai-note"></p>
+        <div id="gh-ai-total" class="ai__sections"></div>
+      </div>
+
+      <div class="card card--fortune">
+        <p class="card__eyebrow">서로 채워 주는 기운</p>
+        <h2 class="card__title">오행·용신 시너지</h2>
+        <div class="fortune__ai" id="gh-ai-synergy"></div>
+      </div>
+
+      <div class="card card--fortune">
+        <p class="card__eyebrow">조율할 자리</p>
+        <h2 class="card__title">주의할 갈등 패턴과 대처법</h2>
+        <div class="fortune__ai" id="gh-ai-conflict"></div>
+      </div>
+
+      <div class="card card--fortune">
+        <p class="card__eyebrow">관계 유형별 조언</p>
+        <h2 class="card__title" id="gh-advice-title">맞춤 조언</h2>
+        <div class="fortune__ai" id="gh-ai-advice"></div>
+      </div>
+
+      <div class="cta">
+        <p class="cta__title">두 분의 이야기를 더 듣고 싶으시다면</p>
+        <p class="cta__desc">사주로 다 담기지 않는 속사정,<br>책자로 묶어 드리거나 직접 뵙고 말씀 나누겠습니다.</p>
+        <a class="button button--gold" href="https://litt.ly/sadtree" target="_blank" rel="noopener">
+          맞춤 사주·궁합 PDF 책자 / 인생 상담 신청하기
+        </a>
+      </div>
+
+      <button class="again" id="gh-again-btn" type="button">다른 생년월일로 다시 보기</button>
+
+      <p class="disclaimer">
+        두 사람의 사주를 나란히 놓고 합·충과 오행의 보완을 본 것입니다.<br>
+        사람을 가르는 잣대가 아니라 서로를 이해하는 참고로 써 주세요.
+      </p>
+    </section>
+
+  </div>
 
   <footer class="footer">
     <p>© 늘 슬픈 나무 · 사주명리</p>

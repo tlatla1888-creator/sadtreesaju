@@ -1213,3 +1213,150 @@ body.has-install { padding-bottom: 6.2rem; }
 }
 
 .day > summary { grid-template-rows: auto auto; }
+
+/* ---------- 탭 (내 사주 / 2인 궁합) ---------- */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0 0 1.1rem;
+  padding: 0.35rem;
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.tab {
+  font-family: inherit;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  padding: 0.8rem 0.3rem;
+  min-height: 3.2rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tab.is-active {
+  background: #fffdf7;
+  color: var(--gold-deep);
+  box-shadow: var(--shadow);
+}
+
+.tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.panel:focus { outline: none; }
+
+/* ---------- 궁합: 사람별 입력 묶음 ---------- */
+.person {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffdf7;
+  padding: 1rem 0.9rem 0.2rem;
+  margin-bottom: 0.4rem;
+}
+
+.person__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.person__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
+  color: var(--gold-deep);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.person__title { margin: 0; font-size: 1.08rem; font-weight: 700; }
+
+.person__hint { font-size: 0.8rem; color: var(--ink-faint); }
+
+.person__divider { text-align: center; margin: 0.5rem 0 0.6rem; font-size: 1.3rem; }
+
+.segment--three { grid-template-columns: repeat(3, 1fr); }
+.segment--three .segment__item span { font-size: 0.95rem; padding: 0 0.2rem; }
+
+/* ---------- 궁합 결과 ---------- */
+.gh-person {
+  border-top: 1px dashed var(--line);
+  padding: 1rem 0;
+}
+
+.gh-person:first-child { border-top: 0; padding-top: 0; }
+
+.gh-person__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.gh-person__name { margin: 0; font-size: 1.05rem; font-weight: 700; }
+
+.gh-person__meta { font-size: 0.82rem; color: var(--ink-faint); }
+
+.pillars--duo { gap: 0.4rem; }
+.pillars--duo .pillar { padding: 0.55rem 0.15rem 0.6rem; }
+.pillars--duo .pillar__hanja { font-size: 1.75rem; }
+.pillars--duo .pillar__label { height: 2.2rem; font-size: 0.72rem; }
+.pillars--duo .pillar__ko { font-size: 0.8rem; letter-spacing: 0.08em; }
+
+.gh-person__summary {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.score { display: flex; align-items: center; gap: 0.9rem; }
+
+.score__num { display: flex; align-items: baseline; gap: 0.15rem; flex: none; color: var(--gold-deep); }
+.score__num span { font-size: 3rem; font-weight: 800; line-height: 1; }
+.score__num em { font-style: normal; font-size: 1rem; font-weight: 700; }
+
+.score__band { margin: 0; font-size: 1.15rem; font-weight: 700; line-height: 1.5; }
+.score__desc { margin: 0.55rem 0 0; font-size: 0.98rem; line-height: 1.8; color: var(--ink-soft); }
+
+.score__bar {
+  margin: 1rem 0 0.8rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  overflow: hidden;
+}
+
+.score__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c39a3a, #9c6f18);
+  transition: width 0.7s ease;
+}
+
+.score__chips { gap: 0.35rem; margin-bottom: 0.8rem; }
+.chip--plus { border-color: #b3cfa4; background: #e9f2e2; color: #3d6b32; }
+.chip--minus { border-color: #dfae9f; background: #fbeae5; color: #8d3524; }
+
+.gh-ai-body {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.95;
+  white-space: pre-line;
+}
+
+.gh-ai-sample { opacity: 0.92; }

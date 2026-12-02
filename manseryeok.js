@@ -1574,3 +1574,274 @@ export function analyzeCompanion(result, analysis) {
   };
 }
 
+/* ===================================================================== */
+/* 2인 궁합 — 두 사람의 사주를 나란히 놓고 합·충과 오행 보완을 계산한다      */
+/* ===================================================================== */
+
+/** 천간합이 만드는 오행 — 甲己土 · 乙庚金 · 丙辛水 · 丁壬木 · 戊癸火 */
+const STEM_HAP_ELEM = ['토', '금', '수', '목', '화'];
+
+/**
+ * 한 오행이 다른 오행에게 하는 일.
+ * give = 내가 낳아 주는 쪽 · receive = 나를 낳아 주는 쪽
+ * lead = 내가 누르는 쪽 · press = 나를 누르는 쪽 · same = 같은 결
+ */
+export function elementFlow(from, to) {
+  if (!from || !to) return 'none';
+  if (from === to) return 'same';
+  if (ELEM_GEN[from] === to) return 'give';
+  if (ELEM_GEN[to] === from) return 'receive';
+  if (ELEM_CTRL[from] === to) return 'lead';
+  if (ELEM_CTRL[to] === from) return 'press';
+  return 'none';
+}
+
+/** 두 천간이 합을 이루면 그 합이 만드는 오행 (아니면 null) */
+function stemHapElement(a, b) {
+  if (STEM_HAP[a] !== b) return null;
+  return STEM_HAP_ELEM[Math.min(a, b) % 5];
+}
+
+/** 용신 오행을 상대가 몇 글자 가졌는지 */
+function fillLevel(count) {
+  if (count >= 3) return '넉넉';
+  if (count === 2) return '있음';
+  if (count === 1) return '조금';
+  return '없음';
+}
+
+/** 궁합 계산에 필요한 한 사람의 정보를 추린다. */
+function gunghapPerson(result, analysis, { name = '', gender = 'male', role = 'A', currentYear }) {
+  const keys = ['year', 'month', 'day', 'time'];
+  const present = keys.filter((k) => result.pillars[k]);
+  const pillars = present.map((k) => {
+    const p = result.pillars[k];
+    const ten = analysis.tenGods[k] || {};
+    return {
+      key: k,
+      text: p.text,
+      stemChar: p.stemChar,
+      branchChar: p.branchChar,
+      stemKo: p.stemKo,
+      branchKo: p.branchKo,
+      stemElement: p.stemElement,
+      branchElement: p.branchElement,
+      stemTenGod: ten.stem || '',
+      branchTenGod: ten.branch || '',
+    };
+  });
+  const day = result.pillars.day;
+  return {
+    role,
+    name,
+    gender: gender === 'female' ? 'female' : 'male',
+    pillars,
+    hasTime: Boolean(result.hasTime),
+    solar: result.solar,
+    lunar: result.lunar,
+    birthHour: result.birthHour,
+    dayStem: day.stem,
+    dayStemChar: day.stemChar,
+    dayStemKo: day.stemKo,
+    dayElement: day.stemElement,
+    dayBranch: day.branch,
+    dayBranchChar: day.branchChar,
+    dayBranchKo: day.branchKo,
+    dayBranchElement: day.branchElement,
+    yearBranch: result.pillars.year.branch,
+    monthBranch: result.pillars.month.branch,
+    timeBranch: result.pillars.time ? result.pillars.time.branch : null,
+    zodiac: ZODIAC[result.pillars.year.branch],        // 띠 = 태어난 해의 지지
+    zodiacChar: BRANCHES[result.pillars.year.branch],
+    dayZodiac: ZODIAC[day.branch],
+    elements: result.elements,
+    strength: {
+      verdict: analysis.strength.verdict,
+      supportPct: analysis.strength.supportPct,
+      season: analysis.strength.season,
+    },
+    yongsin: (analysis.yongsin.yongsin || []).filter(Boolean),
+    gisin: (analysis.yongsin.gisin || []).filter(Boolean),
+    tenGodCounts: analysis.tenGodCounts,
+    age: currentYear - result.solar.year,
+  };
+}
+
+/** 상대의 여덟 글자에 내 용신이 얼마나 있는지 */
+function fillOfSelf(myPerson, otherPerson) {
+  const total = Object.values(otherPerson.elements).reduce((a, b) => a + b, 0) || 1;
+  const items = myPerson.yongsin.map((el) => {
+    const count = otherPerson.elements[el] || 0;
+    return { element: el, count, total, level: fillLevel(count) };
+  });
+  const sum = items.reduce((s, i) => s + i.count, 0);
+  return { yongsin: myPerson.yongsin, items, sum, level: fillLevel(items.length ? Math.round(sum / items.length) : 0) };
+}
+
+/** 상대에게 기신 오행이 몇 개나 깔려 있는지 */
+function gisinOfSelf(myPerson, otherPerson) {
+  return myPerson.gisin
+    .map((el) => ({ element: el, count: otherPerson.elements[el] || 0 }))
+    .filter((x) => x.count > 0);
+}
+
+/**
+ * 두 사람의 사주로 궁합을 계산한다.
+ * @param {object} input
+ *   a, b   : { result, analysis, name, gender }  — computeSaju·analyzeChart 결과
+ *   relation : 'love' | 'work' | 'family'
+ *   currentYear : 나이 계산에 쓸 해 (기본 이번 해)
+ */
+export function analyzeGunghap(input) {
+  const relation = ['love', 'work', 'family'].includes(input.relation) ? input.relation : 'love';
+  const currentYear = input.currentYear || new Date().getFullYear();
+  const A = gunghapPerson(input.a.result, input.a.analysis, {
+    name: input.a.name || '', gender: input.a.gender, role: 'A', currentYear,
+  });
+  const B = gunghapPerson(input.b.result, input.b.analysis, {
+    name: input.b.name || '', gender: input.b.gender, role: 'B', currentYear,
+  });
+
+  /* ---- 1) 일간(日干)의 만남 : 천간합·천간충, 서로를 보는 십성 ---- */
+  const stemRelation = stemPairs(A.dayStem, B.dayStem);
+  const hapElement = stemHapElement(A.dayStem, B.dayStem);
+  const viewOfB = tenGod(A.dayStem, B.dayStem);   // A의 일간에서 본 B
+  const viewOfA = tenGod(B.dayStem, A.dayStem);   // B의 일간에서 본 A
+  const flowAB = elementFlow(A.dayElement, B.dayElement);
+  const flowBA = elementFlow(B.dayElement, A.dayElement);
+  const spouseGods = { male: ['정재', '편재'], female: ['정관', '편관'] };
+  const spouseA = spouseGods[A.gender].includes(viewOfB);
+  const spouseB = spouseGods[B.gender].includes(viewOfA);
+
+  /* ---- 2) 일지·월지·띠의 만남 ---- */
+  const dayPairs = branchPairs(A.dayBranch, B.dayBranch);
+  const rhythmPairs = [
+    ...branchPairs(A.dayBranch, B.monthBranch).map((r) => ({ ...r, side: 'A일지·B월지' })),
+    ...branchPairs(B.dayBranch, A.monthBranch).map((r) => ({ ...r, side: 'B일지·A월지' })),
+  ];
+  const yearPairs = branchPairs(A.yearBranch, B.yearBranch); // 띠 궁합
+  const timePairs = (A.timeBranch !== null && B.timeBranch !== null)
+    ? branchPairs(A.timeBranch, B.timeBranch)
+    : [];
+
+  /* ---- 3) 두 사주를 합쳐 삼합이 완성되는지 ---- */
+  const all = [
+    ...['year', 'month', 'day', 'time'].filter((k) => input.a.result.pillars[k])
+      .map((k) => ({ branch: input.a.result.pillars[k].branch, who: 'A' })),
+    ...['year', 'month', 'day', 'time'].filter((k) => input.b.result.pillars[k])
+      .map((k) => ({ branch: input.b.result.pillars[k].branch, who: 'B' })),
+  ];
+  const triad = TRIADS
+    .filter((t) => t.members.every((m) => all.some((x) => x.branch === m)))
+    .map((t) => ({
+      label: t.label,
+      element: t.element,
+      members: t.members.map((m) => ({
+        branch: BRANCHES[m],
+        animal: ZODIAC[m],
+        who: [...new Set(all.filter((x) => x.branch === m).map((x) => x.who))].join('·'),
+      })),
+    }))
+    .filter((t) => t.members.some((m) => m.who.includes('A')) && t.members.some((m) => m.who.includes('B')));
+
+  /* ---- 4) 오행 보완 : 내 용신을 상대가 얼마나 가졌는가 ---- */
+  const fillA = fillOfSelf(A, B);   // A의 용신을 B가 채우는 정도
+  const fillB = fillOfSelf(B, A);   // B의 용신을 A가 채우는 정도
+  const gisinB = gisinOfSelf(A, B); // B에게 깔린 A의 기신
+  const gisinA = gisinOfSelf(B, A);
+
+  /* ---- 5) 귀인·매력의 신살이 상대에게 있는지 ---- */
+  const cheoneulB = (CHEONEUL[A.dayStem] || []).includes(B.dayBranch)
+    || (CHEONEUL[A.dayStem] || []).includes(B.yearBranch);
+  const cheoneulA = (CHEONEUL[B.dayStem] || []).includes(A.dayBranch)
+    || (CHEONEUL[B.dayStem] || []).includes(A.yearBranch);
+
+  const dohwaOf = (person) => {
+    const groups = [person.dayBranch, person.monthBranch]
+      .map((b) => SAMHAP_STARS.find((g) => g.members.includes(b)))
+      .filter(Boolean)
+      .map((g) => g.dohwa);
+    return [...new Set(groups)];
+  };
+  const dohwaA = dohwaOf(A);
+  const dohwaB = dohwaOf(B);
+  const charmB = dohwaA.includes(B.dayBranch) || dohwaA.includes(B.yearBranch);
+  const charmA = dohwaB.includes(A.dayBranch) || dohwaB.includes(A.yearBranch);
+
+  /* ---- 6) 명리 계산으로 본 결 (점수) ---- */
+  const reasons = [];
+  const add = (label, delta) => {
+    if (!delta) return;
+    reasons.push({ label, delta: Math.round(delta), tone: delta > 0 ? 'plus' : 'minus' });
+  };
+
+  const HAP_W = { 육합: 14, 반합: 9, 충: -14, 형: -8, 파: -6, 해: -5 };
+  dayPairs.forEach((r) => add(`일지 ${r.text}`, HAP_W[r.type] || 0));
+  if (!dayPairs.length) add('일지가 부딪히지도 묶이지도 않는 담백한 사이', 2);
+  if (A.dayBranch === B.dayBranch) add(`일지가 같은 ${A.dayBranchChar} — 결이 닮은 사이`, 6);
+
+  if (hapElement) add(`일간 ${A.dayStemChar}${B.dayStemChar} 천간합(${hapElement})`, 12);
+  stemRelation.filter((r) => r.type === '천간충').forEach((r) => add(`일간 ${r.text}`, -10));
+  if (A.dayStem === B.dayStem) add(`일간이 같은 ${A.dayStemChar} — 같은 결`, 6);
+  else if (!hapElement && !stemRelation.length) {
+    if (flowAB === 'give' || flowAB === 'receive') add('일간 오행이 서로 낳아 주는 사이', 6);
+    else if (flowAB === 'same') add('일간 오행이 같은 결', 2);
+    else add('일간 오행이 서로 누르는 사이', -3);
+  }
+
+  triad.forEach((t) => add(`두 사주를 합쳐 ${t.label} 완성`, 11));
+  const YEAR_W = { 육합: 5, 반합: 3, 충: -5, 형: -3, 파: -2, 해: -2 };
+  yearPairs.forEach((r) => add(`띠 ${r.text}`, YEAR_W[r.type] || 0));
+  if (A.zodiac === B.zodiac) add(`같은 ${A.zodiac}띠 — 나이 차가 12의 배수`, 2);
+  rhythmPairs.filter((r) => ['충', '형', '파', '해'].includes(r.type))
+    .forEach((r) => add(`${r.side} ${r.text}`, -3));
+
+  [fillA, fillB].forEach((fill, idx) => {
+    const who = idx === 0 ? 'B가 A의 용신' : 'A가 B의 용신';
+    fill.items.forEach((item) => {
+      const delta = item.count >= 2 ? 3 : item.count === 1 ? 1 : 0;
+      if (delta) add(`${who} ${item.element} ${item.count}글자`, delta);
+    });
+  });
+  [gisinB, gisinA].forEach((list, idx) => {
+    const who = idx === 0 ? 'B에게 깔린 A의 기신' : 'A에게 깔린 B의 기신';
+    list.filter((x) => x.count >= 2).forEach((x) => add(`${who} ${x.element} ${x.count}글자`, -4));
+  });
+  if (cheoneulB || cheoneulA) add('천을귀인 자리에 상대가 있음', 5);
+  if (spouseA || spouseB) add('서로를 배우자성으로 보는 자리', 3);
+
+  const score = Math.max(25, Math.min(97, 50 + reasons.reduce((s, r) => s + r.delta, 0)));
+  const band = score >= 80 ? 'great' : score >= 68 ? 'good' : score >= 55 ? 'fair' : score >= 42 ? 'work' : 'different';
+
+  return {
+    relation,
+    A,
+    B,
+    stem: {
+      pairs: stemRelation,
+      hapElement,
+      sameStem: A.dayStem === B.dayStem,
+      viewOfB,
+      viewOfA,
+      flowAB,
+      flowBA,
+      spouseA,
+      spouseB,
+    },
+    branches: {
+      day: dayPairs,
+      sameDay: A.dayBranch === B.dayBranch,
+      rhythm: rhythmPairs,
+      year: yearPairs,
+      time: timePairs,
+    },
+    triad,
+    fill: { aToB: fillA, bToA: fillB },
+    gisin: { bForA: gisinB, aForB: gisinA },
+    cheoneul: { bIsA: cheoneulB, aIsB: cheoneulA },
+    charm: { bInA: charmB, aInB: charmA },
+    score,
+    band,
+    reasons,
+  };
+}

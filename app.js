@@ -3,14 +3,14 @@
  */
 import {
   computeSaju, analyzeChart, computeSewun, computeMonthly, computeAuspiciousDays,
-  analyzeLove, analyzeCareer, analyzeCompanion,
+  analyzeLove, analyzeCareer, analyzeCompanion, analyzeGunghap,
   STEMS, STEM_KO, BRANCH_KO, ELEMENTS,
 } from './manseryeok.js';
 import {
   STEM_PROFILES, ELEMENT_PROFILES, describeElements,
   buildWealthFacts, buildHealthFacts, buildLoveFacts, buildCareerFacts, buildCompanionFacts,
   buildShenshaList, buildDaewunRows, monthActions, yongsinPlaces,
-  buildSampleReading,
+  buildSampleReading, buildGunghapFacts, buildGunghapSample, gunghapVerdict, RELATION_LABEL,
 } from './contents.js';
 
 const $ = (id) => document.getElementById(id);
@@ -731,9 +731,54 @@ async function requestReading(ctx) {
   applyMonths(sample);
 }
 
+function sajuPayload(result, analysis) {
+  const keys = ['year', 'month', 'day', 'time'];
+  return {
+    pillars: keys.filter((k) => result.pillars[k]).map((k) => ({
+      position: k,
+      text: result.pillars[k].text,
+      stem: result.pillars[k].stemChar,
+      branch: result.pillars[k].branchChar,
+      stemElement: result.pillars[k].stemElement,
+      branchElement: result.pillars[k].branchElement,
+      stemTenGod: analysis.tenGods[k].stem,
+      branchTenGod: analysis.tenGods[k].branch,
+    })),
+    elements: result.elements,
+    dayMaster: result.dayMaster,
+    dayMasterElement: result.dayMasterElement,
+    tenGodCounts: analysis.tenGodCounts,
+    strength: {
+      verdict: analysis.strength.verdict,
+      supportPct: analysis.strength.supportPct,
+      supportElements: analysis.strength.supportElements,
+      drainElements: analysis.strength.drainElements,
+      season: analysis.strength.season,
+      monthElement: analysis.strength.monthElement,
+    },
+    yongsin: { ...analysis.yongsin, places: yongsinPlaces(analysis.yongsin) },
+    shensha: analysis.shensha.map((s) => ({ name: s.name, at: s.at.join('·'), text: s.text })),
+    relations: analysis.relations.map((r) => ({ type: r.type, where: r.where, text: r.text })),
+    daewun: {
+      forward: analysis.daewun.forward,
+      startAge: analysis.daewun.startAge,
+      current: analysis.daewun.current && {
+        pillar: analysis.daewun.current.pillar.text,
+        ages: `만 ${analysis.daewun.current.ageFrom}~${analysis.daewun.current.ageTo}세`,
+        years: `${analysis.daewun.current.yearFrom}~${analysis.daewun.current.yearTo}`,
+        gods: `${analysis.daewun.current.stemTenGod}·${analysis.daewun.current.branchTenGod}`,
+      },
+      list: analysis.daewun.list.map((d) => ({
+        pillar: d.pillar.text,
+        ages: `만 ${d.ageFrom}~${d.ageTo}세`,
+        gods: `${d.stemTenGod}·${d.branchTenGod}`,
+      })),
+    },
+  };
+}
+
 function buildPayload(ctx) {
   const { result, analysis, seun, months, love, career, companion } = ctx;
-  const keys = ['year', 'month', 'day', 'time'];
   return {
     name: ctx.name || null,
     gender: ctx.gender,
@@ -745,48 +790,7 @@ function buildPayload(ctx) {
       hour: result.birthHour,
       hasTime: result.hasTime,
     },
-    saju: {
-      pillars: keys.filter((k) => result.pillars[k]).map((k) => ({
-        position: k,
-        text: result.pillars[k].text,
-        stem: result.pillars[k].stemChar,
-        branch: result.pillars[k].branchChar,
-        stemElement: result.pillars[k].stemElement,
-        branchElement: result.pillars[k].branchElement,
-        stemTenGod: analysis.tenGods[k].stem,
-        branchTenGod: analysis.tenGods[k].branch,
-      })),
-      elements: result.elements,
-      dayMaster: result.dayMaster,
-      dayMasterElement: result.dayMasterElement,
-      tenGodCounts: analysis.tenGodCounts,
-      strength: {
-        verdict: analysis.strength.verdict,
-        supportPct: analysis.strength.supportPct,
-        supportElements: analysis.strength.supportElements,
-        drainElements: analysis.strength.drainElements,
-        season: analysis.strength.season,
-        monthElement: analysis.strength.monthElement,
-      },
-      yongsin: { ...analysis.yongsin, places: yongsinPlaces(analysis.yongsin) },
-      shensha: analysis.shensha.map((s) => ({ name: s.name, at: s.at.join('·'), text: s.text })),
-      relations: analysis.relations.map((r) => ({ type: r.type, where: r.where, text: r.text })),
-      daewun: {
-        forward: analysis.daewun.forward,
-        startAge: analysis.daewun.startAge,
-        current: analysis.daewun.current && {
-          pillar: analysis.daewun.current.pillar.text,
-          ages: `만 ${analysis.daewun.current.ageFrom}~${analysis.daewun.current.ageTo}세`,
-          years: `${analysis.daewun.current.yearFrom}~${analysis.daewun.current.yearTo}`,
-          gods: `${analysis.daewun.current.stemTenGod}·${analysis.daewun.current.branchTenGod}`,
-        },
-        list: analysis.daewun.list.map((d) => ({
-          pillar: d.pillar.text,
-          ages: `만 ${d.ageFrom}~${d.ageTo}세`,
-          gods: `${d.stemTenGod}·${d.branchTenGod}`,
-        })),
-      },
-    },
+    saju: sajuPayload(result, analysis),
     love: love && {
       gender: love.gender,
       spouseGroup: love.spouseGroup,
@@ -969,3 +973,451 @@ if (!isStandalone() && !bannerHidden() && isPhone()) {
     }, 1200);
   }
 }
+
+/* ===================================================================== */
+/* 탭 — 내 사주 풀이 / 2인 궁합                                           */
+/* ===================================================================== */
+
+const TABS = [
+  { key: 'solo', tab: 'tab-solo', panel: 'panel-solo' },
+  { key: 'gunghap', tab: 'tab-gunghap', panel: 'panel-gunghap' },
+];
+
+function selectTab(key, { scroll = false } = {}) {
+  const target = TABS.find((t) => t.key === key) || TABS[0];
+  TABS.forEach((t) => {
+    const tabEl = $(t.tab);
+    const panelEl = $(t.panel);
+    if (!tabEl || !panelEl) return;
+    const on = t.key === target.key;
+    tabEl.classList.toggle('is-active', on);
+    tabEl.setAttribute('aria-selected', String(on));
+    tabEl.tabIndex = on ? 0 : -1;
+    panelEl.hidden = !on;
+  });
+  if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+TABS.forEach((t, idx) => {
+  const tabEl = $(t.tab);
+  if (!tabEl) return;
+  tabEl.addEventListener('click', () => selectTab(t.key));
+  tabEl.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    const step = event.key === 'ArrowRight' ? 1 : TABS.length - 1;
+    const next = TABS[(idx + step) % TABS.length];
+    selectTab(next.key);
+    $(next.tab)?.focus();
+  });
+});
+
+// 주소에 #gunghap 이나 ?mode=gunghap 이 붙어 있으면 궁합 탭으로 연다.
+const initialTab = (() => {
+  const params = new URLSearchParams(window.location.search);
+  const want = (window.location.hash || '').replace('#', '') || params.get('mode');
+  return TABS.some((t) => t.key === want) ? want : 'solo';
+})();
+selectTab(initialTab);
+
+/* ===================================================================== */
+/* 2인 궁합 — 두 사람 입력과 결과                                          */
+/* ===================================================================== */
+
+const PILLAR_LABEL = { year: '년주', month: '월주', day: '일주', time: '시주' };
+
+function personBlockHtml({ prefix, role, title, hint }) {
+  return `
+    <div class="person__head">
+      <span class="person__badge">${role}</span>
+      <h3 class="person__title">${title}</h3>
+      <span class="person__hint">${hint}</span>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="${prefix}-name">이름 <span class="field__hint">(안 적으셔도 됩니다)</span></label>
+      <input class="input" id="${prefix}-name" type="text" inputmode="text" maxlength="20"
+             placeholder="예) 홍길동" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <span class="field__label">성별</span>
+      <div class="segment" role="radiogroup" aria-label="${title} 성별">
+        <label class="segment__item"><input type="radio" name="${prefix}-gender" value="male" checked><span>남성</span></label>
+        <label class="segment__item"><input type="radio" name="${prefix}-gender" value="female"><span>여성</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field__label">달력</span>
+      <div class="segment" role="radiogroup" aria-label="${title} 달력">
+        <label class="segment__item"><input type="radio" name="${prefix}-calendar" value="solar" checked><span>양력</span></label>
+        <label class="segment__item"><input type="radio" name="${prefix}-calendar" value="lunar"><span>음력</span></label>
+      </div>
+      <label class="check" id="${prefix}-leap-wrap" hidden>
+        <input type="checkbox" id="${prefix}-leap">
+        <span>음력 윤달입니다</span>
+      </label>
+    </div>
+
+    <div class="field">
+      <span class="field__label">생년월일</span>
+      <div class="selects selects--birth">
+        <select class="select" id="${prefix}-year" aria-label="${title} 태어난 해"></select>
+        <select class="select" id="${prefix}-month" aria-label="${title} 태어난 달"></select>
+        <select class="select" id="${prefix}-day" aria-label="${title} 태어난 날"></select>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field__label">태어난 시각</span>
+      <div class="selects selects--time">
+        <select class="select" id="${prefix}-hour" aria-label="${title} 태어난 시"></select>
+        <select class="select" id="${prefix}-minute" aria-label="${title} 태어난 분"></select>
+      </div>
+      <p class="field__note">모르시면 ‘모름’을 골라 주세요. 시주만 빠지고 나머지로 봅니다.</p>
+    </div>`;
+}
+
+function refreshPersonDays(prefix) {
+  const year = Number($(`${prefix}-year`).value);
+  const month = Number($(`${prefix}-month`).value);
+  const isLunar = document.querySelector(`input[name="${prefix}-calendar"]:checked`).value === 'lunar';
+  const total = daysInMonth(year, month, isLunar);
+  const current = Number($(`${prefix}-day`).value);
+  fillSelect($(`${prefix}-day`),
+    Array.from({ length: total }, (_, i) => ({ value: i + 1, label: `${i + 1}일` })), '일');
+  if (current && current <= total) $(`${prefix}-day`).value = String(current);
+}
+
+function initPerson(prefix) {
+  fillSelect($(`${prefix}-year`),
+    Array.from({ length: thisYear - 1900 + 1 }, (_, i) => {
+      const y = 1901 + i;
+      return { value: y, label: `${y}년` };
+    }), '년도');
+  fillSelect($(`${prefix}-month`),
+    Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `${i + 1}월` })), '월');
+  fillSelect($(`${prefix}-hour`),
+    [{ value: '', label: '모름' }].concat(
+      Array.from({ length: 24 }, (_, h) => ({
+        value: h,
+        label: `${String(h).padStart(2, '0')}시 (${JIJIN[Math.floor(((h + 1) % 24) / 2)]})`,
+      })),
+    ), null);
+  fillSelect($(`${prefix}-minute`),
+    [{ value: '', label: '분 모름' }].concat(
+      Array.from({ length: 12 }, (_, i) => ({ value: i * 5, label: `${String(i * 5).padStart(2, '0')}분` })),
+    ), null);
+
+  refreshPersonDays(prefix);
+  [`${prefix}-year`, `${prefix}-month`].forEach((id) => {
+    $(id).addEventListener('change', () => refreshPersonDays(prefix));
+  });
+  document.querySelectorAll(`input[name="${prefix}-calendar"]`).forEach((el) => {
+    el.addEventListener('change', () => {
+      const isLunar = document.querySelector(`input[name="${prefix}-calendar"]:checked`).value === 'lunar';
+      $(`${prefix}-leap-wrap`).hidden = !isLunar;
+      refreshPersonDays(prefix);
+    });
+  });
+}
+
+[
+  { prefix: 'a', role: 'A', title: '나', hint: '(내 사주)' },
+  { prefix: 'b', role: 'B', title: '상대방', hint: '(궁합 볼 분)' },
+].forEach((def) => {
+  const host = $(`person-${def.prefix}`);
+  if (!host) return;
+  host.innerHTML = personBlockHtml(def);
+  initPerson(def.prefix);
+});
+
+function fillExamplePerson(prefix, ex) {
+  $(`${prefix}-name`).value = ex.name;
+  document.querySelector(`input[name="${prefix}-gender"][value="${ex.gender}"]`).checked = true;
+  document.querySelector(`input[name="${prefix}-calendar"][value="solar"]`).checked = true;
+  $(`${prefix}-leap-wrap`).hidden = true;
+  $(`${prefix}-year`).value = String(ex.year);
+  $(`${prefix}-month`).value = String(ex.month);
+  refreshPersonDays(prefix);
+  $(`${prefix}-day`).value = String(ex.day);
+  $(`${prefix}-hour`).value = String(ex.hour);
+  $(`${prefix}-minute`).value = String(ex.minute);
+}
+
+$('gunghap-example')?.addEventListener('click', () => {
+  fillExamplePerson('a', { name: '최성민', gender: 'male', year: 1967, month: 3, day: 8, hour: 12, minute: 0 });
+  fillExamplePerson('b', { name: '김영희', gender: 'female', year: 1970, month: 5, day: 14, hour: 8, minute: 0 });
+  document.querySelector('input[name="relation"][value="love"]').checked = true;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('gunghap-submit')?.focus();
+});
+
+function readGunghapPerson(prefix, label) {
+  const year = Number($(`${prefix}-year`).value);
+  const month = Number($(`${prefix}-month`).value);
+  const day = Number($(`${prefix}-day`).value);
+  if (!year || !month || !day) {
+    throw new Error(`${label}의 태어난 연도·달·날을 모두 골라 주세요.`);
+  }
+  const gender = document.querySelector(`input[name="${prefix}-gender"]:checked`).value;
+  const calendar = document.querySelector(`input[name="${prefix}-calendar"]:checked`).value;
+  const hourRaw = $(`${prefix}-hour`).value;
+  const minuteRaw = $(`${prefix}-minute`).value;
+  const hasTime = hourRaw !== '';
+
+  let result;
+  try {
+    result = computeSaju({
+      year,
+      month,
+      day,
+      hour: hasTime ? Number(hourRaw) : null,
+      minute: hasTime ? (minuteRaw === '' ? 0 : Number(minuteRaw)) : 0,
+      calendar,
+      isLeapMonth: $(`${prefix}-leap`).checked,
+      jasiMode: 'josi',
+    });
+  } catch (error) {
+    throw new Error(`${label}: ${error.message}`);
+  }
+  const analysis = analyzeChart(result, { gender, currentYear: NOW.getFullYear() });
+  return { result, analysis, name: $(`${prefix}-name`).value.trim(), gender };
+}
+
+let lastGunghap = null;
+
+$('gunghap-form')?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const errorBox = $('gunghap-error');
+  errorBox.hidden = true;
+
+  let a;
+  let b;
+  try {
+    a = readGunghapPerson('a', 'A(나)');
+    b = readGunghapPerson('b', 'B(상대방)');
+  } catch (error) {
+    errorBox.textContent = error.message || '두 사람의 사주를 계산하지 못했습니다. 날짜를 다시 확인해 주세요.';
+    errorBox.hidden = false;
+    return;
+  }
+
+  const relation = document.querySelector('input[name="relation"]:checked').value;
+  const g = analyzeGunghap({ a, b, relation, currentYear: NOW.getFullYear() });
+  lastGunghap = { a, b, g, relation };
+  renderGunghap(lastGunghap);
+  requestGunghapReading(lastGunghap);
+});
+
+/* ---------------- 궁합 결과 그리기 ---------------- */
+
+function personDateText(person, name) {
+  const r = person.result;
+  const lunar = r.lunar;
+  const lunarText = lunar ? `${lunar.year}년 ${lunar.isLeapMonth ? '윤' : ''}${lunar.month}월 ${lunar.day}일` : '-';
+  const timeText = r.hasTime ? `${String(r.birthHour).padStart(2, '0')}시 무렵` : '태어난 시각 모름';
+  return `${name} — 양력 ${r.solar.year}년 ${r.solar.month}월 ${r.solar.day}일 · 음력 ${lunarText} · ${timeText}`;
+}
+
+function ghPillarsHtml(person) {
+  const cells = ['year', 'month', 'day', 'time'].map((key) => {
+    const p = person.pillars.find((x) => x.key === key);
+    if (!p) {
+      return `<div class="pillar pillar--empty">
+        <span class="pillar__label">${PILLAR_LABEL[key]}</span>
+        <span class="pillar__hanja">?</span><span class="pillar__hanja">?</span>
+        <span class="pillar__ko">시각 모름</span>
+      </div>`;
+    }
+    return `<div class="pillar${key === 'day' ? ' pillar--day' : ''}">
+      <span class="pillar__label">${PILLAR_LABEL[key]}</span>
+      <span class="pillar__ten">${escapeHtml(p.stemTenGod)}</span>
+      <span class="pillar__hanja">${escapeHtml(p.stemChar)}</span>
+      <span class="pillar__ten">${escapeHtml(p.branchTenGod)}</span>
+      <span class="pillar__hanja">${escapeHtml(p.branchChar)}</span>
+      <span class="pillar__ko">${escapeHtml(p.stemKo + p.branchKo)}</span>
+    </div>`;
+  }).join('');
+  return `<div class="pillars pillars--duo">${cells}</div>`;
+}
+
+function ghPersonCard(person, role) {
+  const meta = `${person.gender === 'female' ? '여성' : '남성'} · ${person.strength.verdict}(${person.strength.supportPct}%) · 용신 ${person.yongsin.join('·') || '-'}`;
+  const fallbackName = role === 'A' ? '나' : '상대방';
+  const summary = `일간 ${person.dayStemChar}(${person.dayElement}) · 일지 ${person.dayBranchChar}(${person.dayZodiac}띠) · ${person.zodiac}띠 · ${person.strength.season}생`;
+  return `<div class="gh-person">
+    <div class="gh-person__head">
+      <p class="gh-person__name">${role} · ${escapeHtml(person.name || fallbackName)}</p>
+      <span class="gh-person__meta">${escapeHtml(meta)}</span>
+    </div>
+    ${ghPillarsHtml(person)}
+    <p class="gh-person__summary">${escapeHtml(summary)}</p>
+  </div>`;
+}
+
+function renderGunghap(ctx) {
+  const { a, b, g, relation } = ctx;
+  const resultEl = $('gunghap-result');
+  resultEl.hidden = false;
+
+  const nameA = a.name || 'A';
+  const nameB = b.name || 'B';
+  $('gh-owner').textContent = `${nameA} · ${nameB}의 궁합`;
+  $('gh-dates').innerHTML = `${escapeHtml(personDateText(a, nameA))}<br>${escapeHtml(personDateText(b, nameB))}`;
+
+  $('gh-persons').innerHTML = ghPersonCard(g.A, 'A') + ghPersonCard(g.B, 'B');
+
+  const verdict = gunghapVerdict(g);
+  $('gh-score').textContent = String(g.score);
+  $('gh-band').textContent = verdict.title;
+  $('gh-verdict').textContent = verdict.summary;
+  $('gh-score-bar').style.width = `${Math.max(6, Math.min(100, g.score))}%`;
+
+  const reasonsEl = $('gh-reasons');
+  reasonsEl.innerHTML = '';
+  // 점수에 크게 작용한 것부터 여덟 개만 보여 준다.
+  [...g.reasons]
+    .sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta))
+    .slice(0, 8)
+    .forEach((r) => {
+      const span = document.createElement('span');
+      span.className = `chip ${r.tone === 'plus' ? 'chip--plus' : 'chip--minus'}`;
+      span.textContent = `${r.delta > 0 ? '+' : ''}${r.delta} ${r.label}`;
+      reasonsEl.appendChild(span);
+    });
+
+  renderFacts($('gh-facts'), buildGunghapFacts(g));
+
+  $('gh-advice-title').textContent = `${RELATION_LABEL[relation]}로 본 맞춤 조언`;
+
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------------- 궁합 AI 풀이 ---------------- */
+
+function fillGhSection(el, section, mine) {
+  if (!el) return;
+  el.innerHTML = '';
+  el.classList.toggle('gh-ai-sample', !mine && Boolean(section));
+  if (!section || !section.body) return;
+  const p = document.createElement('p');
+  p.className = 'gh-ai-body';
+  p.textContent = section.body;
+  el.appendChild(p);
+}
+
+function gunghapPayload(ctx) {
+  const { a, b, g } = ctx;
+  const person = (p, role, zodiac) => ({
+    role,
+    name: p.name || null,
+    gender: p.gender,
+    zodiac,
+    birth: {
+      solar: p.result.solar,
+      lunar: p.result.lunar,
+      hour: p.result.birthHour,
+      hasTime: p.result.hasTime,
+    },
+    saju: sajuPayload(p.result, p.analysis),
+  });
+  return {
+    mode: 'gunghap',
+    relation: g.relation,
+    relationLabel: RELATION_LABEL[g.relation],
+    readingYear: READING_YEAR,
+    people: [person(a, 'A', g.A.zodiac), person(b, 'B', g.B.zodiac)],
+    gunghap: {
+      score: g.score,
+      band: g.band,
+      stem: {
+        pairs: g.stem.pairs.map((r) => r.text),
+        hapElement: g.stem.hapElement,
+        sameStem: g.stem.sameStem,
+        viewOfB: g.stem.viewOfB,
+        viewOfA: g.stem.viewOfA,
+        flowAB: g.stem.flowAB,
+        flowBA: g.stem.flowBA,
+        spouseA: g.stem.spouseA,
+        spouseB: g.stem.spouseB,
+      },
+      branches: {
+        day: g.branches.day.map((r) => r.text),
+        sameDay: g.branches.sameDay,
+        rhythm: g.branches.rhythm.map((r) => `${r.side} ${r.text}`),
+        year: g.branches.year.map((r) => r.text),
+        time: g.branches.time.map((r) => r.text),
+      },
+      triad: g.triad.map((t) => ({
+        label: t.label,
+        members: t.members.map((m) => `${m.branch}(${m.animal}띠, ${m.who})`),
+      })),
+      fill: g.fill,
+      gisin: g.gisin,
+      cheoneul: g.cheoneul,
+      charm: g.charm,
+      reasons: g.reasons,
+    },
+  };
+}
+
+async function requestGunghapReading(ctx) {
+  const badge = $('gh-ai-badge');
+  const note = $('gh-ai-note');
+  const targets = {
+    total: $('gh-ai-total'),
+    synergy: $('gh-ai-synergy'),
+    conflict: $('gh-ai-conflict'),
+    advice: $('gh-ai-advice'),
+  };
+  const sample = buildGunghapSample(ctx.g);
+
+  badge.textContent = '풀이 중';
+  badge.classList.remove('badge--live');
+  note.textContent = '두 사람의 여덟 글자와 합충·오행 보완을 겹쳐 놓고 궁합을 풀고 있습니다. 30초쯤 걸립니다.';
+  setLoading(targets.total, '두 사람의 궁합 총평을 쓰고 있습니다…');
+  setLoading(targets.synergy, '오행·용신 시너지를 쓰고 있습니다…');
+  setLoading(targets.conflict, '갈등 패턴과 대처법을 쓰고 있습니다…');
+  setLoading(targets.advice, '관계에 맞는 조언을 쓰고 있습니다…');
+
+  let reading = null;
+  try {
+    const res = await fetch('api/saju', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(gunghapPayload(ctx)),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.sections) && data.sections.length) reading = data;
+    }
+  } catch (error) {
+    reading = null; // 정적 호스팅에서는 서버가 없다. 아래 샘플로 넘어간다.
+  }
+
+  const mine = Boolean(reading && reading.sections && reading.sections.length);
+  const byKey = {};
+  ((mine ? reading.sections : sample.sections) || []).forEach((s) => { byKey[s.key] = s; });
+
+  if (mine) {
+    badge.textContent = 'AI 실시간 풀이';
+    badge.classList.add('badge--live');
+    note.textContent = '두 사주의 간지·십성·합충과 오행 보완을 근거로 쓴 풀이입니다. 사람마다 사주가 달라 근거도 달라집니다.';
+  } else {
+    badge.textContent = '미리보기 샘플';
+    badge.classList.remove('badge--live');
+    note.textContent = 'AI 풀이가 지금은 닿지 않아(잠시 한도·응답 지연), 계산된 두 사주에 맞춰 준비해 둔 예시 문장을 보여 드립니다. 잠시 뒤 다시 보시면 실시간 풀이로 바뀝니다.';
+  }
+
+  fillGhSection(targets.total, byKey.total, mine);
+  fillGhSection(targets.synergy, byKey.synergy, mine);
+  fillGhSection(targets.conflict, byKey.conflict, mine);
+  fillGhSection(targets.advice, byKey.advice, mine);
+}
+
+$('gh-again-btn')?.addEventListener('click', () => {
+  $('gunghap-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => $('a-name')?.focus({ preventScroll: true }), 400);
+});
