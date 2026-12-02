@@ -835,6 +835,13 @@ const STRENGTH_PAIR = {
 
 const RELATION_LABEL = { love: '연인·부부', work: '동업·일', family: '가족·친구' };
 
+function josaRo(word) {
+  const last = String(word || '').trim().slice(-1);
+  const code = last.charCodeAt(0);
+  if (code < 0xac00 || code > 0xd7a3) return '로';
+  return (code - 0xac00) % 28 === 0 ? '로' : '으로';
+}
+
 function josaGa(word) {
   const last = String(word || '').trim().slice(-1);
   const code = last.charCodeAt(0);
@@ -931,7 +938,7 @@ export function buildGunghapFacts(gunghap) {
   }
   const badRhythm = branches.rhythm.filter((r) => ['충', '형', '파', '해'].includes(r.type));
   if (badRhythm.length) {
-    dayParts.push(badRhythm.map((r) => `${r.side}에 ${r.type}(${r.text})이 걸려 생활 시간대가 어긋나기 쉽습니다`).join(', ')
+    dayParts.push(badRhythm.map((r) => `${r.side}에 ${r.type}(${r.text})${josaGa(r.type)} 걸려 생활 시간대가 어긋나기 쉽습니다`).join(', ')
       + '. 자는 시간·식사 시간처럼 매일 반복되는 것부터 맞춰 두면 훨씬 편해집니다.');
   }
   facts.push({ label: '일지의 만남 — 생활과 배우자 자리', value: dayParts.join(' ') });
@@ -992,8 +999,8 @@ export function buildGunghapFacts(gunghap) {
   if (cheoneul.aIsB) stars.push(`A의 사주가 B의 천을귀인 자리에 있습니다 — B에게 A가 귀인 노릇을 하는 자리`);
   if (charm.bInA) stars.push('B의 띠·일지가 A의 도화 자리에 와 있습니다 — A가 B에게 끌리는 것이 자연스러운 자리');
   if (charm.aInB) stars.push('A의 띠·일지가 B의 도화 자리에 와 있습니다 — B가 A를 매력적으로 보는 자리');
-  if (stem.spouseA) stars.push(`A가 B를 ${stem.viewOfB}(배우자성)으로 봅니다 — A에게 B는 배우자 자리로 들어오는 인연`);
-  if (stem.spouseB) stars.push(`B가 A를 ${stem.viewOfA}(배우자성)으로 봅니다 — B에게 A는 배우자 자리로 들어오는 인연`);
+  if (stem.spouseA) stars.push(`A가 B를 ${stem.viewOfB}(배우자성)${josaRo(stem.viewOfB)} 봅니다 — A에게 B는 배우자 자리로 들어오는 인연`);
+  if (stem.spouseB) stars.push(`B가 A를 ${stem.viewOfA}(배우자성)${josaRo(stem.viewOfA)} 봅니다 — B에게 A는 배우자 자리로 들어오는 인연`);
   if (stars.length) facts.push({ label: '인연의 별', value: stars.map((s) => `${s}.`).join(' ') });
 
   return facts;
