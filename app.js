@@ -1684,7 +1684,7 @@ async function requestTodayReading(ctx) {
       score: d.score,
       reasons: d.reasons,
       // 합충이 건드리는 자리(궁) — 일지=나와 배우자·집안, 월지=일·직장 같은 해설에 쓴다
-      palaces: branchScoreAgainst(person.result, dp.branch).notes.map((n) => ({
+      palaces: branchScoreAgainst(person.result, dayPillarOf(date.year, date.month, date.day).branch).notes.map((n) => ({
         target: n.target, type: n.type, text: n.text,
       })),
       good: d.good,
