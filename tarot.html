@@ -578,6 +578,36 @@
   }
   .rstage-lead{margin:0 0 14px;font-size:14.5px;line-height:1.85}
   .rstage-lead b{color:var(--gold);font-weight:700}
+
+  /* ---------- AI 통합 풀이 블록 ---------- */
+  .tr-ai{
+    margin:0 0 16px;padding:14px 14px 13px;border-radius:14px;
+    border:1px solid rgba(150,112,42,.3);
+    background:linear-gradient(170deg, rgba(246,232,200,.6), rgba(255,255,255,.5));
+  }
+  .tr-ai[hidden]{display:none}
+  .tr-ai__label{
+    display:flex;align-items:center;gap:6px;margin:0 0 9px;
+    font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--gold);
+  }
+  .tr-ai__head{
+    margin:0 0 11px;padding:0 0 10px;border-bottom:1px dashed rgba(150,112,42,.28);
+    font-family:"Hahmlet",Georgia,serif;font-size:15px;font-weight:700;
+    line-height:1.55;color:var(--ink);letter-spacing:-.01em;
+  }
+  .tr-ai__body p{margin:0 0 10px;font-size:14px;line-height:1.92;color:var(--ink);letter-spacing:-.003em}
+  .tr-ai__body p:last-child{margin-bottom:0}
+  .tr-ai.is-loading .tr-ai__body{
+    display:flex;align-items:center;gap:9px;
+    font-size:13px;line-height:1.7;color:var(--ink-3);
+  }
+  .tr-ai__spin{
+    flex:0 0 auto;width:14px;height:14px;border-radius:50%;
+    border:2px solid rgba(150,112,42,.25);border-top-color:var(--gold);
+    animation:trspin .9s linear infinite;
+  }
+  @keyframes trspin{to{transform:rotate(360deg)}}
+  .field-hint{font-weight:500;color:var(--ink-3);letter-spacing:0}
   .rev-note{
     display:flex;gap:8px;align-items:flex-start;margin:0 0 16px;padding:11px 13px;
     border-radius:12px;border:1px solid rgba(154,95,40,.22);
@@ -1173,6 +1203,14 @@
             <label class="field field-wide">
               <span class="field-label">태어난 시각</span>
               <select id="selHour" aria-label="태어난 시각"></select>
+            </label>
+            <label class="field field-wide">
+              <span class="field-label">성별 <span class="field-hint">(대운의 방향을 정할 때 써요)</span></span>
+              <select id="selGender" aria-label="성별">
+                <option value="">모름 — 대운은 넣지 않아요</option>
+                <option value="male">남성</option>
+                <option value="female">여성</option>
+              </select>
             </label>
             <div class="saju-actions">
               <button type="button" class="btn btn-saju" id="sajuSave">사주 저장하고 함께 보기</button>
@@ -3833,6 +3871,7 @@ TOPIC_DEEP.relation = {
   var selMonth = el("selMonth");
   var selDay = el("selDay");
   var selHour = el("selHour");
+  var selGender = el("selGender");
   var historyCount = el("historyCount");
   var backBtn = el("backBtn");
   var detailBody = el("detailBody");
@@ -4037,6 +4076,7 @@ TOPIC_DEEP.relation = {
     if(!pil) return null;
     return {
       y:p.y, m:p.m, d:p.d, h:(typeof p.h === "number" ? p.h : -1),
+      g:(p.g === "male" || p.g === "female") ? p.g : "",
       st:pil.dayStem, cnt:pil.count, lack:pil.lack, strong:pil.strong,
       hasHour:pil.hasHour, ty:pil.year.text, tm:pil.month.text, td:pil.day.text,
       th:pil.hour ? pil.hour.text : ""
@@ -4501,6 +4541,7 @@ TOPIC_DEEP.relation = {
       updateDays();
       selDay.value = String(p.d);
       selHour.value = p.h >= 0 ? String(hourBranchOf(p.h)) : "";
+      if(selGender) selGender.value = (p.g === "male" || p.g === "female") ? p.g : "";
     }else{
       sajuBadge.hidden = true;
       sajuBadge.innerHTML = "";
@@ -4526,6 +4567,7 @@ TOPIC_DEEP.relation = {
     var hb = selHour.value === "" ? -1 : parseInt(selHour.value, 10);
     var h = hb < 0 ? -1 : hourValueOf(hb);
     var p = { y:y, m:m, d:d, h:h };
+    if(selGender && (selGender.value === "male" || selGender.value === "female")) p.g = selGender.value;
     if(!saveBirth(p)){
       sajuError.textContent = "저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.";
       sajuError.hidden = false;
@@ -4556,6 +4598,7 @@ TOPIC_DEEP.relation = {
     selMonth.value = "";
     updateDays();
     selHour.value = "";
+    if(selGender) selGender.value = "";
     renderSaju();
     setSajuOpen(true);
     sajuOk.hidden = false;
@@ -4738,11 +4781,142 @@ TOPIC_DEEP.relation = {
     return '<p class="rev-note" role="note"><span class="rev-note__ico" aria-hidden="true">🫧</span><span>' + REV_COMFORT + '</span></p>';
   }
 
+  /* ---------- AI 통합 풀이 (api/saju · mode: "tarot") ----------
+     화면은 언제나 정적 3단 풀이를 먼저 그려 두고, AI 답이 오면 그 위에 덧붙인다.
+     늦거나 실패하면 정적 풀이가 그대로 남아 화면이 비거나 깨지지 않는다. */
+  var AI_TIMEOUT = 45000;
+  var aiSeq = 0;
+  var TOPIC_LABEL = { today:"오늘의 흐름", money:"금전", job:"직업과 일", health:"건강", rest:"쉼", relation:"사람관계" };
+
+  function aiBlockHTML(stage){
+    return '<div class="tr-ai" data-ai="' + stage + '" hidden>' +
+      '<p class="tr-ai__label"><span aria-hidden="true">✦</span> AI 통합 풀이</p>' +
+      '<div class="tr-ai__body" data-ai-body="' + stage + '"></div>' +
+    '</div>';
+  }
+
+  function paragraphsHTML(text){
+    var parts = String(text || "").split(/\n+/), out = "", i, s;
+    for(i = 0; i < parts.length; i++){
+      s = parts[i].replace(/\s+$/, "").replace(/^\s+/, "");
+      if(s) out += '<p>' + esc(s) + '</p>';
+    }
+    return out;
+  }
+
+  function tarotAiPayload(reading){
+    var mode = modeOf(reading.mode), topic = topicKeyOf(reading);
+    var cards = [], i, it, c, d, meaning;
+    for(i = 0; i < reading.items.length; i++){
+      it = reading.items[i]; c = BY_N[it.n]; d = DEEP[it.n];
+      if(!c) continue;
+      meaning = (d && d.th) ? (it.rev ? d.th.rev : d.th.up) : (it.rev ? c.revKeys[0] : c.upKeys[0]);
+      cards.push({
+        position: mode.positions[i] ? mode.positions[i].label : (i + 1) + "번째 카드",
+        name: c.ko, nameEn: c.en,
+        direction: it.rev ? "역방향" : "정방향",
+        meaning: meaning
+      });
+    }
+    var payload = {
+      mode: "tarot",
+      question: reading.q || "",
+      topic: topic,
+      topicLabel: TOPIC_LABEL[topic] || mode.label,
+      modeLabel: mode.label,
+      readingYear: new Date().getFullYear(),
+      cards: cards
+    };
+    var full = (reading.birth && typeof window.SajuFullForTarot === "function")
+      ? window.SajuFullForTarot(reading.birth, reading.ts) : null;
+    if(full){
+      payload.birth = full.birth;
+      payload.saju = full.saju;
+      payload.today = full.today;
+    }else{
+      var ij = Iljin.of(reading.ts);
+      payload.today = {
+        dateText: fmtDate(reading.ts), weekday: WEEK[ij.w],
+        ganji: ij.gz, ganjiKo: ij.ko,
+        stemChar: SajuCore.GAN[ij.s], branchChar: SajuCore.JI[ij.b],
+        stemElement: ij.stemEl, branchElement: ij.branchEl
+      };
+    }
+    return payload;
+  }
+
+  function aiBoxes(scope){
+    var root = scope || result;
+    return root.querySelectorAll(".tr-ai");
+  }
+
+  function showAiLoading(scope){
+    var boxes = aiBoxes(scope), i, body;
+    for(i = 0; i < boxes.length; i++){
+      body = boxes[i].querySelector("[data-ai-body]");
+      boxes[i].hidden = false;
+      boxes[i].classList.add("is-loading");
+      boxes[i].classList.remove("is-error");
+      if(body) body.innerHTML = '<span class="tr-ai__spin" aria-hidden="true"></span><span class="tr-ai__wait">카드와 사주의 이야기를 함께 엮고 있어요...</span>';
+    }
+  }
+
+  function hideAiBlocks(scope){
+    var boxes = aiBoxes(scope), i;
+    for(i = 0; i < boxes.length; i++){
+      boxes[i].classList.remove("is-loading");
+      boxes[i].hidden = true;
+    }
+  }
+
+  function fillAiBlocks(scope, data){
+    var boxes = aiBoxes(scope), i, box, body, k, sec, byKey = {}, list, html;
+    list = (data && data.sections) || [];
+    for(i = 0; i < list.length; i++){ byKey[list[i].key] = list[i]; }
+    for(i = 0; i < boxes.length; i++){
+      box = boxes[i];
+      k = box.getAttribute("data-ai");
+      body = box.querySelector("[data-ai-body]");
+      sec = byKey[k];
+      box.classList.remove("is-loading");
+      if(!sec || !sec.body){ box.hidden = true; continue; }
+      html = "";
+      if(k === "mirror" && data.headline) html += '<p class="tr-ai__head">' + esc(data.headline) + '</p>';
+      html += paragraphsHTML(sec.body);
+      if(body) body.innerHTML = html;
+      box.hidden = false;
+    }
+  }
+
+  async function requestTarotAI(reading, scope){
+    if(!reading || !reading.items || !reading.items.length) return;
+    var run = ++aiSeq;
+    showAiLoading(scope);
+    var payload = tarotAiPayload(reading);
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctrl ? window.setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, AI_TIMEOUT) : null;
+    var data = null;
+    try{
+      var res = await fetch("api/saju", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if(res && res.ok) data = await res.json();
+    }catch(e){ data = null; }
+    if(timer) window.clearTimeout(timer);
+    if(run !== aiSeq) return;                        /* 그새 다른 카드를 뽑았으면 이 응답은 버린다 */
+    if(!data || !data.sections || !data.sections.length){ hideAiBlocks(scope); return; }
+    fillAiBlocks(scope, data);
+  }
+
   function tarotStageHTML(reading, mode, opts){
     var single = reading.items.length === 1;
     var html = '<section class="rstage rstage--tarot">' +
       stageHead("①", "지금 내 마음과 선택 · 타로", mode.label + " · " + mode.line, "카드 " + reading.items.length + "장") +
       revNoteHTML(reading) +
+      aiBlockHTML("mirror") +
       '<div class="cards-grid' + (single ? " single-wrap" : "") + '">';
     var i;
     for(i = 0; i < reading.items.length; i++){
@@ -4787,6 +4961,7 @@ TOPIC_DEEP.relation = {
     for(i = 0; i < 5; i++) bars += '<span class="sb-bar elc' + i + '">' + ELEM_SHORT[i] + ' <i>' + cnt[i] + '</i></span>';
 
     return head +
+      aiBlockHTML("weather") +
       '<p class="sj-pillars">' + b.ty + '년 · ' + b.tm + '월 · ' + b.td + '일' + (b.hasHour ? ' · ' + b.th + '시' : ' · 시각 모름') + '</p>' +
       '<div class="sj-basis">' +
         '<div class="sb-top">' + sealHTML(st.el, st.han) +
@@ -4892,6 +5067,7 @@ TOPIC_DEEP.relation = {
     '</ul>' : "";
 
     return head +
+      aiBlockHTML("step") +
       (lastTh ? '<div class="fuse-meet"><span><b>타로</b> 마지막 카드 ‘' + lastTh + '’</span>' +
         '<span><b>사주</b> 오늘 ‘' + G.easy + '(' + G.name + ')’</span></div>' : '') +
       '<p class="rstage-lead">' + fuse + '</p>' +
@@ -5298,6 +5474,8 @@ TOPIC_DEEP.relation = {
     if(staticFoot) staticFoot.hidden = false;
     bindSajuInvites(result);
     if(opts.animate) revealCards();
+    /* 정적 3단 풀이를 먼저 보여 주고, AI 답이 오면 그 위에 덧붙인다. */
+    requestTarotAI(reading, result);
   }
 
   /* 결과 안의 ‘생년월일 넣기’ 버튼 → 사주 서랍을 열고 바로 입력하게 한다. */
@@ -5647,6 +5825,107 @@ TOPIC_DEEP.relation = {
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+</script>
+
+<!-- AI 통합 풀이용 사주 계산 — index.html과 같은 만세력 엔진(manseryeok.js)을 쓴다. -->
+<script type="module">
+  import {
+    computeSaju, analyzeChart, analyzeDay, dayPillarOf, branchScoreAgainst,
+  } from './manseryeok.js';
+
+  const POS_KO = { year: '년', month: '월', day: '일', time: '시' };
+
+  window.SajuFullForTarot = function (birth, ts) {
+    try {
+      const hour = (typeof birth.h === 'number' && birth.h >= 0) ? birth.h : null;
+      const result = computeSaju({
+        year: birth.y, month: birth.m, day: birth.d, hour, minute: 0, calendar: 'solar',
+      });
+      const now = new Date(ts || Date.now());
+      const gender = (birth.g === 'male' || birth.g === 'female') ? birth.g : null;
+      const analysis = analyzeChart(result, {
+        gender: gender || 'male',
+        currentYear: now.getFullYear(),
+      });
+
+      /* 타로를 뽑은 날(한국 표준시)의 일진 */
+      const k = new Date((ts || Date.now()) + 9 * 3600000);
+      const y = k.getUTCFullYear();
+      const m = k.getUTCMonth() + 1;
+      const d = k.getUTCDate();
+      const day = analyzeDay(result, y, m, d);
+      const dp = dayPillarOf(y, m, d);
+
+      const keys = ['year', 'month', 'day', 'time'];
+      const cur = analysis.daewun && analysis.daewun.current;
+      const saju = {
+        pillarsText: keys.filter((key) => result.pillars[key])
+          .map((key) => `${POS_KO[key]} ${result.pillars[key].text}`).join(' / '),
+        pillars: keys.filter((key) => result.pillars[key]).map((key) => ({
+          position: key,
+          text: result.pillars[key].text,
+          stemElement: result.pillars[key].stemElement,
+          branchElement: result.pillars[key].branchElement,
+          stemTenGod: analysis.tenGods[key].stem,
+          branchTenGod: analysis.tenGods[key].branch,
+        })),
+        elements: result.elements,
+        dayMaster: result.dayMaster,
+        dayMasterElement: result.dayMasterElement,
+        tenGodCounts: analysis.tenGodCounts,
+        strength: {
+          verdict: analysis.strength.verdict,
+          supportPct: analysis.strength.supportPct,
+          season: analysis.strength.season,
+          monthElement: analysis.strength.monthElement,
+        },
+        yongsin: {
+          yongsin: analysis.yongsin.yongsin,
+          gisin: analysis.yongsin.gisin,
+          note: analysis.yongsin.note || '',
+        },
+        daewun: cur ? {
+          current: {
+            pillar: cur.pillar.text,
+            ages: `만 ${cur.ageFrom}~${cur.ageTo}세`,
+            years: `${cur.yearFrom}~${cur.yearTo}`,
+            gods: `${cur.stemTenGod}·${cur.branchTenGod}`,
+          },
+        } : null,
+      };
+
+      const today = {
+        dateText: `${y}년 ${m}월 ${d}일`,
+        weekday: ['일', '월', '화', '수', '목', '금', '토'][k.getUTCDay()],
+        ganji: day.ganji,
+        ganjiKo: day.ganjiKo,
+        stemChar: day.stemChar,
+        branchChar: day.branchChar,
+        stemElement: day.stemElement,
+        branchElement: day.branchElement,
+        animal: day.animal,
+        stemTenGod: day.stemTenGod,
+        branchTenGod: day.branchTenGod,
+        reasons: day.reasons,
+        palaces: branchScoreAgainst(result, dp.branch).notes.map((n) => ({
+          target: n.target, type: n.type, text: n.text,
+        })),
+      };
+
+      return {
+        saju,
+        today,
+        birth: {
+          solar: result.solar,
+          lunar: result.lunar,
+          hour: result.birthHour,
+          hasTime: result.hasTime,
+        },
+      };
+    } catch (error) {
+      return null;
+    }
+  };
 </script>
 
 </body>

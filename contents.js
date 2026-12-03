@@ -1029,74 +1029,112 @@ export function buildGunghapSample(gunghap) {
   const bn = nameOf(B);
   const relation = RELATION_LABEL[gunghap.relation] || '두 사람';
 
-  const totalParts = [
+  /* 살아 있는 대화 예시 — 그대로 써 볼 수 있는 문장 */
+  const talkLine = '“오늘은 내 말이 좀 짧았어. 네가 어떻게 들었는지 먼저 듣고 싶어.”';
+  const timeLine = '“저녁 아홉 시가 넘으면 큰 이야기는 내일 아침으로 미루자.”';
+  const moneyLine = '“이번 달 큰 지출은 같이 보고 정하자. 내가 정리해서 보여 줄게.”';
+
+  const totalP1 = [
     `두 분의 사주를 나란히 놓고 보면 이렇습니다.`,
     stem.hapElement
-      ? `일간 ${A.dayStemChar}와 ${B.dayStemChar}가 천간합을 이루어 ${stem.hapElement} 기운을 함께 만드니, 마음이 한 방향으로 묶이는 인연입니다.`
+      ? `일간 ${A.dayStemChar}와 ${B.dayStemChar}가 천간합을 이루어 ${stem.hapElement} 기운을 함께 만드니, 말하지 않아도 뜻이 통하는 인연입니다. 겉으로 드러나는 호흡부터가 서로를 향해 있습니다.`
       : stem.sameStem
         ? `일간이 같은 ${A.dayStemChar}라 말하지 않아도 통하는 것이 빠르고, 대신 같은 약점이 함께 드러납니다.`
-        : `일간은 ${an} ${A.dayStemChar}(${A.dayElement}), ${bn} ${B.dayStemChar}(${B.dayElement})입니다. ${an}의 ${A.dayElement} 기운이 ${FLOW_VIEW[stem.flowAB]}입니다.`,
+        : `일간은 ${an} ${A.dayStemChar}(${A.dayElement}), ${bn} ${B.dayStemChar}(${B.dayElement})입니다. ${an}의 ${A.dayElement} 기운이 ${FLOW_VIEW[stem.flowAB]}, ${bn}의 ${B.dayElement} 기운은 ${FLOW_VIEW[stem.flowBA]}이 됩니다.`,
     branches.day.length
-      ? `일지로는 ${branches.day.map((r) => `${A.dayBranchChar}${B.dayBranchChar} ${r.type}`).join('·')}이라 ${DAY_REL_NOTE[branches.day[0].type]}.`
+      ? `속의 리듬을 보는 일지로는 ${branches.day.map((r) => `${A.dayBranchChar}${B.dayBranchChar} ${r.type}`).join('·')}이라 ${DAY_REL_NOTE[branches.day[0].type]}`
       : '일지는 서로 묶이지도 부딪히지도 않아, 정이 쌓이는 만큼 깊어지는 담백한 사이입니다.',
     `그래서 두 사람의 결은 ${gunghap.score}점, ${verdict.title}으로 나옵니다.`,
-  ];
+  ].join(' ');
 
-  const synergyParts = [];
+  const totalP2 = [
+    `${A.strength.verdict === B.strength.verdict ? '두 사람의 힘이 비슷한 편이라' : '두 사람의 힘이 한쪽으로 기우는 편이라'}, 함께 결정할 때 누가 먼저 나서고 누가 받쳐 주면 편한지가 늘 같은 자리에서 드러납니다.`,
+    `${an}은 ${A.strength.verdict}(${A.strength.supportPct}%), ${bn}은 ${B.strength.verdict}(${B.strength.supportPct}%)이니, 힘든 일이 생기면 ${A.strength.supportPct >= B.strength.supportPct ? an : bn}가 먼저 자리를 잡고 ${A.strength.supportPct >= B.strength.supportPct ? bn : an}가 옆에서 숨을 고르게 해 주는 쪽이 오래 갑니다.`,
+    `올해는 두 사람 모두 지금의 큰 계절(대운) 위에 서 있고, 그 위로 해마다 새 기운(세운)이 얹힙니다. 서운함이 쌓이는 때는 대개 일이 몰리는 시기와 겹치니, 그 무렵에는 큰 이야기를 미루고 작은 다정함을 먼저 챙기시면 좋아요.`,
+  ].join(' ');
+
+  const synergyP1 = [];
   fill.aToB.items.forEach((i) => {
-    if (i.count >= 2) synergyParts.push(`${bn}의 사주에 ${an}의 용신인 ${i.element} 기운이 ${i.count}글자 있어, ${an}${josaGa(an)} 지칠 때 숨을 고를 자리를 만들어 줍니다.`);
+    if (i.count >= 2) synergyP1.push(`${bn}의 사주에 ${an}의 용신인 ${i.element} 기운이 ${i.count}글자 있어, ${an}${josaGa(an)} 지칠 때 숨을 고를 자리를 만들어 줍니다.`);
   });
   fill.bToA.items.forEach((i) => {
-    if (i.count >= 2) synergyParts.push(`${an}의 사주에 ${bn}의 용신인 ${i.element} 기운이 ${i.count}글자 있어, ${bn}에게 ${an}${josaGa(an)} 약이 되는 자리입니다.`);
-  });  if (triad.length) {
-    synergyParts.push(`두 사주를 합치면 ${triad[0].label}이 완성됩니다 — 한 사람에게 없던 기운을 다른 사람이 마저 채워 주는 자리입니다.`);
+    if (i.count >= 2) synergyP1.push(`${an}의 사주에 ${bn}의 용신인 ${i.element} 기운이 ${i.count}글자 있어, ${bn}에게 ${an}${josaGa(an)} 약이 되는 자리입니다.`);
+  });
+  if (triad.length) {
+    synergyP1.push(`두 사주를 합치면 ${triad[0].label}이 완성됩니다 — 한 사람에게 없던 기운을 다른 사람이 마저 채워 주는 자리입니다.`);
   }
-  if (!synergyParts.length) {
-    synergyParts.push('서로의 균형 기운(용신)을 넉넉히 채워 주는 자리는 아니에요. 대신 각자 부족한 기운을 생활 습관으로 메우면 됩니다 — 산책·음식·방위처럼 작은 것부터.');
+  if (!synergyP1.length) {
+    synergyP1.push('서로의 균형 기운(용신)을 넉넉히 채워 주는 자리는 아니에요. 대신 각자 부족한 기운을 생활 습관으로 메우면 됩니다 — 산책·음식·방위처럼 작은 것부터.');
   }
-  synergyParts.push(`오행으로 보면 ${an}은 ${A.yongsin.join('·')} 기운이, ${bn}은 ${B.yongsin.join('·')} 기운이 약입니다. 서로의 부족한 쪽을 알면 왜 그 사람의 어떤 점이 편안한지도 이해가 됩니다.`);
 
-  const conflictParts = [];
+  const synergyP2 = [
+    `이 기운은 실제로는 아주 작은 장면으로 나타납니다. ${bn}가 말없이 차를 한 잔 건넬 때, ${an}가 이유 없이 마음이 풀리는 식이에요.`,
+    `오행으로 보면 ${an}은 ${A.yongsin.join('·')} 기운이, ${bn}은 ${B.yongsin.join('·')} 기운이 약합니다. 서로의 부족한 쪽을 알면 왜 그 사람의 어떤 점이 편안한지도 이해가 됩니다.`,
+  ].join(' ');
+
+  const conflictP1 = [];
   if (gisin.bForA.some((x) => x.count >= 2)) {
-    conflictParts.push(`${bn}의 사주에 ${an}${josaGa(an)} 피하는 ${gisin.bForA.filter((x) => x.count >= 2).map((x) => x.element).join('·')} 기운이 강해, ${an}${josaGa(an)} 이유 없이 지치는 순간이 옵니다. 그때는 마음을 탓하지 말고 잠깐 거리를 두시면 좋겠어요.`);
-  }
-  if (gisin.aForB.some((x) => x.count >= 2)) {
-    conflictParts.push(`${an}의 사주에도 ${bn}${josaGa(bn)} 피하는 ${gisin.aForB.filter((x) => x.count >= 2).map((x) => x.element).join('·')} 기운이 있어, ${bn}${josaGa(bn)} 답답함을 느낄 수 있습니다.`);
+    conflictP1.push(`${bn}의 사주에 ${an}${josaGa(an)} 피하는 ${gisin.bForA.filter((x) => x.count >= 2).map((x) => x.element).join('·')} 기운이 강해, ${an}${josaGa(an)} 이유 없이 지치는 순간이 옵니다. 그때는 마음을 탓하지 말고 잠깐 거리를 두시면 좋겠어요.`);
   }
   if (branches.day.some((r) => ['충', '형', '파', '해'].includes(r.type))) {
-    conflictParts.push(`일지에 ${branches.day.filter((r) => ['충', '형', '파', '해'].includes(r.type)).map((r) => r.type).join('·')}이 걸려 있어, 말이 앞서거나 약속이 어긋나는 일이 생깁니다. 화가 나면 한 박자 쉬고 말하는 것만으로 절반은 풀립니다.`);
+    conflictP1.push(`일지에 ${branches.day.filter((r) => ['충', '형', '파', '해'].includes(r.type)).map((r) => r.type).join('·')}이 걸려 있어, 말이 앞서거나 약속이 어긋나는 일이 생깁니다. 화가 나면 한 박자 쉬고 말하는 것만으로 절반은 풀립니다.`);
   }
   if (stem.pairs.some((p) => p.type === '천간충')) {
-    conflictParts.push('일간 천간충이라 겉으로 내는 말과 속의 뜻이 다를 때가 있습니다. 중요한 이야기는 문자보다 얼굴을 보고 하는 편이 낫습니다.');
+    conflictP1.push('일간 천간충이라 겉으로 내는 말과 속의 뜻이 다를 때가 있습니다. 중요한 이야기는 문자보다 얼굴을 보고 하는 편이 낫습니다.');
   }
-  if (!conflictParts.length) {
-    conflictParts.push('크게 부딪히는 자리가 없습니다. 다만 잘 맞는 사주일수록 서운함을 말하지 않고 넘기기 쉬우니, 한 달에 한 번은 속을 꺼내 놓는 자리를 만드셔도 좋아요.');
+  if (!conflictP1.length) {
+    conflictP1.push('크게 부딪히는 자리가 없습니다. 다만 잘 맞는 사주일수록 서운함을 말하지 않고 넘기기 쉬우니, 한 달에 한 번은 속을 꺼내 놓는 자리를 만드셔도 좋아요.');
   }
 
-  const adviceParts = [];
+  const conflictP2 = [
+    '그래서 이렇게 미리 정해 두시면 좋아요. 말이 날카로워질 것 같으면 한 박자 쉬고 ' + talkLine + '처럼 내 마음을 먼저 말합니다.',
+    '시간은 ' + timeLine + '처럼 선을 그어 두고, 돈은 ' + moneyLine + '처럼 큰 지출만이라도 함께 보는 규칙을 두시면 서운함이 쌓이지 않습니다.',
+    '이건 서로를 바꾸자는 것이 아니라, 부딪히는 자리를 미리 비켜 두자는 약속입니다.',
+  ].join(' ');
+
+  const adviceP1 = [];
   if (gunghap.relation === 'love') {
-    adviceParts.push('연인·부부로 보면, 함께하는 시간의 리듬을 먼저 맞추는 것이 좋습니다. 아침형과 저녁형이 다르면 그것만으로도 서운함이 쌓입니다.');
-    adviceParts.push(`생활비와 큰 지출은 ${A.tenGodCounts.재성 + B.tenGodCounts.재성 >= 4 ? '두 사람 모두 돈을 보는 눈이 밝은 편이라, 통장을 나누고 규칙을 정해 두어야 다투지 않습니다' : '한 사람이 맡되 내역을 함께 보는 방식이 오래 갑니다'}.`);
-    adviceParts.push('서로를 바꾸려 들기보다, 각자의 회복 시간을 인정해 주는 것이 이 사주의 정을 오래 지키는 길입니다.');
+    adviceP1.push('연인·부부로 보면, 함께하는 시간의 리듬을 먼저 맞추는 것이 좋습니다. 아침형과 저녁형이 다르면 그것만으로도 서운함이 쌓입니다.');
+    adviceP1.push('서운함은 그날 안에, 잠들기 전이 아니라 저녁 식사 뒤처럼 마음이 느슨한 때 꺼내 놓으시면 좋아요. “오늘 네가 그렇게 말했을 때 나는 조금 외로웠어”처럼 사실과 마음을 나누어 말하면 다툼으로 번지지 않습니다.');
   } else if (gunghap.relation === 'work') {
-    adviceParts.push('동업·일로 보면, 맡을 자리를 문서로 나누는 것이 먼저입니다. 기운이 센 쪽과 여린 쪽이 갈리므로 결정권자는 한 사람으로 정해 두시면 마음이 한결 편해요.');
-    adviceParts.push('돈은 섞지 않는 쪽이 좋습니다. 이익금·비용·수당의 규칙을 처음에 적어 두면 나중에 서운할 일이 줄어듭니다.');
-    adviceParts.push('의견이 갈릴 때는 감정이 아니라 숫자와 일정으로 이야기하시는 게 좋아요. 두 사주의 기운이 서로 다르게 쓰일 때 일이 커집니다.');
+    adviceP1.push('동업·일로 보면, 맡을 자리를 문서로 나누는 것이 먼저입니다. 결정권자는 한 사람으로 정해 두되, 돈은 매달 함께 열어 보시면 오해가 줄어듭니다.');
+    adviceP1.push(`앞에 서는 일은 ${A.strength.supportPct >= B.strength.supportPct ? an : bn}가, 뒤를 받치는 일은 ${A.strength.supportPct >= B.strength.supportPct ? bn : an}가 맡는 쪽이 사주에 맞습니다.`);
   } else {
-    adviceParts.push('가족·친구로 보면, 오래된 습관이 관계를 편하게도 하고 답답하게도 합니다. 서운한 일은 그날 말하는 쪽이 오래 갑니다.');
-    adviceParts.push('서로의 생활 리듬이 다르면 만나는 시간과 장소를 정해 두시면 어떨까요. 자주 못 봐도 만날 때 충분히 나누는 쪽이 이 사주에 맞습니다.');
-    adviceParts.push('돌봄이 한쪽에 몰리지 않도록 역할을 나누는 것이 중요합니다.');
+    adviceP1.push('가족·친구로 보면, 오래된 습관이 관계를 편하게도 하고 답답하게도 합니다. 서운한 일은 그날 말하는 쪽이 오래 갑니다.');
+    adviceP1.push('다가갈 거리는 서로의 생활 리듬이 다르다는 것을 인정하는 데서 정해집니다. 만나는 시간과 장소를 미리 정해 두면, 자주 못 봐도 만날 때 충분히 나눌 수 있습니다.');
   }
+
+  const adviceP2 = [
+    `생활비와 큰 지출은 ${A.tenGodCounts.재성 + B.tenGodCounts.재성 >= 4 ? '두 사람 모두 돈을 보는 눈이 밝은 편이라, 통장을 나누고 규칙을 정해 두어야 다투지 않습니다' : '한 사람이 맡되 내역을 함께 보는 방식이 오래 갑니다'}.`,
+    '서로를 바꾸려 들기보다, 각자의 회복 시간을 인정해 주는 것이 이 사주의 정을 오래 지키는 길입니다.',
+  ].join(' ');
+
   const pairText = STRENGTH_PAIR[`${A.strength.verdict}-${B.strength.verdict}`];
-  adviceParts.push(`두 사람의 힘은 ${an}${josaGa(an)} ${A.strength.verdict}(${A.strength.supportPct}%), ${bn}${josaGa(bn)} ${B.strength.verdict}(${B.strength.supportPct}%)입니다.`
-    + (pairText ? ` ${pairText}.` : ''));
+  const adviceP3 = `두 사람의 힘은 ${an}${josaGa(an)} ${A.strength.verdict}(${A.strength.supportPct}%), ${bn}${josaGa(bn)} ${B.strength.verdict}(${B.strength.supportPct}%)입니다.`
+    + (pairText ? ` ${pairText}.` : '');
 
   return {
     sections: [
-      { key: 'total', title: '궁합 총평과 조화 포인트', body: totalParts.join(' ') },
-      { key: 'synergy', title: '서로 채워 주는 오행·용신 시너지', body: synergyParts.join(' ') },
-      { key: 'conflict', title: '주의할 갈등 패턴과 대처법', body: conflictParts.join(' ') },
-      { key: 'advice', title: `${relation}로 보는 맞춤 조언`, body: adviceParts.join(' ') },
+      {
+        key: 'total', title: '궁합 총평과 조화 포인트',
+        summary: `${an}의 겉과 속, ${bn}의 겉과 속이 만나는 자리`,
+        body: [totalP1, totalP2].join('\n\n'),
+      },
+      {
+        key: 'synergy', title: '서로 채워 주는 오행·용신 시너지',
+        summary: '서로의 빈 기운을 채워 주는 사이',
+        body: [synergyP1.join(' '), synergyP2].join('\n\n'),
+      },
+      {
+        key: 'conflict', title: '주의할 갈등 패턴과 대처법',
+        summary: '말과 시간, 이 두 가지만 미리 정해 두면 편해요',
+        body: [conflictP1.join(' '), conflictP2].join('\n\n'),
+      },
+      {
+        key: 'advice', title: `${relation}로 보는 맞춤 조언`,
+        summary: `${relation}로 오래 가는 세 가지 약속`,
+        body: [adviceP1.join(' '), adviceP2, adviceP3].join('\n\n'),
+      },
     ],
   };
 }
@@ -1142,15 +1180,32 @@ export function buildTodaySample({ day, result, analysis, name, places }) {
   const branchGroup = TODAY_GOD_GROUP[day.branchTenGod] || '';
   const gradeLine = TODAY_GRADE_LINE[day.grade] || '평범한 날';
   const relation = day.reasons.find((r) => /(육합|반합|충|형|파|해)/.test(r)) || '';
+  const palaceHit = day.reasons.find((r) => /(일지|월지|년지|시지)/.test(r)) || '';
+  const palaceName = (() => {
+    if (/일지/.test(palaceHit)) return '나와 배우자, 집안';
+    if (/월지/.test(palaceHit)) return '일과 직장, 사회';
+    if (/년지/.test(palaceHit)) return '집안 어른과 뿌리';
+    if (/시지/.test(palaceHit)) return '자녀와 아랫사람, 앞날';
+    return '';
+  })();
 
-  const total = [
+  const totalP1 = [
     `오늘은 ${day.ganji}(${day.ganjiKo})일입니다. ${day.stemElement} 기운이 천간에, ${day.branchElement} 기운이 지지에 앉아 있습니다.`,
     dayStemChar
       ? `${dayStemChar}(${dayElement}) 일간을 가진 ${who}에게 오늘 천간 ${day.stemChar}은 ${day.stemTenGod}${josa(day.stemTenGod, '이', '가')} 되고, 지지 ${day.branchChar}은 ${day.branchTenGod}${josa(day.branchTenGod, '이', '가')} 됩니다 — ${TODAY_GOD_LINE[day.stemTenGod] || '오늘의 결'}, ${TODAY_GOD_LINE[day.branchTenGod] || '오늘의 결'}.`
       : `오늘의 간지는 ${day.ganji}(${day.ganjiKo})입니다.`,
     relation ? `${relation}.` : '여덟 글자와 크게 부딪히는 합충은 없습니다.',
-    `계산된 흐름은 ${day.grade}(${day.score}점), ${gradeLine}입니다.`,
   ].join(' ');
+
+  const totalP2 = [
+    `계산된 흐름은 ${day.grade}(${day.score}점), ${gradeLine}입니다.`,
+    palaceHit
+      ? `오늘 기운이 특히 ${palaceName} 자리를 건드립니다(${palaceHit}). 그 자리에서 오늘 챙길 일을 하나만 골라 보시면 좋아요.`
+      : '오늘은 특정 자리를 집어 흔들기보다 하루 전체가 담담하게 흐릅니다.',
+    `지금 지나는 큰 계절(대운)은 ${(analysis && analysis.daewun && analysis.daewun.current) ? `${analysis.daewun.current.pillar.text} 대운` : '표에 없음'}이에요. 그 위에 오늘 기운이 얹히니, 평소보다 조금 더 서두르고 싶은 마음이 들면 한 박자 늦춰 보셔도 좋아요.`,
+  ].join(' ');
+
+  const totalP3 = `아침에는 ${day.grade === '조심' || day.grade === '약간 주의' ? '서두르지 말고 하루의 순서를 먼저 적어 두세요' : '가장 중요한 한 가지를 먼저 꺼내 두시면 좋아요'}. 낮에는 사람을 만나고 일을 매듭짓는 쪽에 힘을 주고, 저녁에는 오늘 들어온 말과 돈을 한 번 정리하며 일찍 마음을 내려놓으시면 하루가 가볍게 끝납니다.`;
 
   const money = [
     group === '재성' || branchGroup === '재성'
@@ -1180,13 +1235,11 @@ export function buildTodaySample({ day, result, analysis, name, places }) {
 
   const color = places && places.color ? places.color : '';
   const direction = places && places.direction ? places.direction : '';
-  const luck = [
-    color || direction
-      ? `오늘 기운을 보태는 색은 ${color || '-'}, 방위는 ${direction || '-'}입니다${yer.length ? ` — 내 용신인 ${yer.join('·')} 기운을 부르는 쪽입니다` : ''}.`
-      : '내 용신이 뚜렷하지 않아 오늘은 무난한 색과 방위로 가셔도 됩니다.',
-    '옷이나 소지품에 그 색을 하나만 얹고, 앉는 자리·찾아갈 곳을 그 방위 쪽으로 잡아 보시는 게 좋아요. 지갑·수첩처럼 자주 만지는 물건의 색으로도 충분합니다.',
-    day.good.length ? `오늘 하면 좋은 일은 ${day.good.join(' · ')}입니다.` : '오늘은 새 일을 벌이기보다 하던 일을 매듭짓는 쪽이 좋습니다.',
-  ].join(' ');
+  const luckP1 = color || direction
+    ? `오늘 기운을 보태는 색은 ${color || '-'}, 방위는 ${direction || '-'}입니다${yer.length ? ` — 내 용신인 ${yer.join('·')} 기운을 부르는 쪽입니다` : ''}.`
+    : '내 용신이 뚜렷하지 않아 오늘은 무난한 색과 방위로 가셔도 됩니다.';
+  const luckP2 = '옷이나 소지품에 그 색을 하나만 얹어 보세요. 지갑·손수건·머그컵·가방처럼 하루에 여러 번 만지는 물건이면 더 좋습니다. 방위는 책상에 앉는 자리, 산책 방향, 점심에 들를 곳으로 잡아 보시면 됩니다.';
+  const luck = [luckP1, luckP2, day.good.length ? `오늘 하면 좋은 일은 ${day.good.join(' · ')}입니다.` : '오늘은 새 일을 벌이기보다 하던 일을 매듭짓는 쪽이 좋습니다.'].join(' ');
 
   const caution = [
     day.avoid.length ? `오늘은 ${day.avoid.join(' · ')}만 하루쯤 미뤄 두시면 좋아요.` : '크게 피할 일은 없지만 서두른 결정은 한 번 더 보시면 어떨까요.',
@@ -1199,11 +1252,15 @@ export function buildTodaySample({ day, result, analysis, name, places }) {
   ].join(' ');
 
   const headline = `${day.ganji}일 · ${day.grade} — ${gradeLine}`;
+  const mindline = day.grade === '조심' || day.grade === '약간 주의'
+    ? '오늘은 한 걸음 늦추는 것이 곧 지혜입니다. 미루어도 흐려지지 않는 일부터 하세요.'
+    : '서두르지 않는 하루가 오히려 더 멀리 갑니다. 오늘 손에 잡히는 한 가지에 마음을 모아 보세요.';
 
   return {
     headline,
+    mindline,
     sections: [
-      { key: 'total', title: '오늘의 총운', body: total },
+      { key: 'total', title: '오늘의 총운', body: [totalP1, totalP2, totalP3].join('\n\n') },
       { key: 'money', title: '재물·일', body: money },
       { key: 'people', title: '사람·소통', body: people },
       { key: 'luck', title: '오늘의 행운 — 색·방위', body: luck },

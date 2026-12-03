@@ -1412,13 +1412,54 @@ body.has-install { padding-bottom: 6.2rem; }
 .score__chips { gap: 0.35rem; margin-bottom: 0.8rem; }
 .chip--plus { border-color: #b3cfa4; background: #e9f2e2; color: #3d6b32; }
 .chip--minus { border-color: #dfae9f; background: #fbeae5; color: #8d3524; }
+.chip--soft { border-color: #e3d6b8; background: #fdf8ec; color: #7a6220; }
+
+/* 점수 칩을 '잘 맞는 점 / 서로 맞출 점' 두 묶음으로 나누어 보여 준다 */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.15rem 0 0.3rem;
+}
+.chip-group__label {
+  flex: 0 0 auto;
+  margin-right: 0.15rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink-soft);
+}
+.chip-group__note {
+  flex: 1 0 100%;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  opacity: 0.9;
+}
+
+.gh-ai-summary {
+  margin: 0 0 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  background: rgba(253, 248, 236, 0.9);
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.65;
+  color: var(--gold-deep);
+  letter-spacing: -0.01em;
+}
 
 .gh-ai-body {
-  margin: 0;
+  margin: 0 0 0.7rem;
   font-size: 1rem;
   line-height: 1.95;
   white-space: pre-line;
 }
+
+.gh-ai-body:last-child { margin-bottom: 0; }
 
 .gh-ai-sample { opacity: 0.92; }
 
@@ -1504,6 +1545,20 @@ body.has-install { padding-bottom: 6.2rem; }
   color: var(--gold-deep);
   line-height: 1.6;
 }
+
+.today-mindline {
+  margin: 0.85rem 0 0;
+  padding: 0.7rem 0.85rem;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  background: rgba(253, 248, 236, 0.9);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--gold-deep);
+}
+
+.fortune__ai .fortune__p + .fortune__p { margin-top: 0.8rem; }
 
 /* ---------- 공유하기 ---------- */
 .share {

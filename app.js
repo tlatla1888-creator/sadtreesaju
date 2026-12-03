@@ -4,6 +4,7 @@
 import {
   computeSaju, analyzeChart, computeSewun, computeMonthly, computeAuspiciousDays,
   analyzeLove, analyzeCareer, analyzeCompanion, analyzeGunghap, analyzeDay, dayPillarOf,
+  branchPairs, stemPairs, branchScoreAgainst,
   STEMS, STEM_KO, BRANCH_KO, ELEMENTS,
 } from './manseryeok.js';
 import {
@@ -1294,24 +1295,52 @@ function renderGunghap(ctx) {
   $('gh-verdict').textContent = verdict.summary;
   $('gh-score-bar').style.width = `${Math.max(6, Math.min(100, g.score))}%`;
 
-  const reasonsEl = $('gh-reasons');
-  reasonsEl.innerHTML = '';
-  // 점수에 크게 작용한 것부터 여덟 개만 보여 준다.
-  [...g.reasons]
-    .sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta))
-    .slice(0, 8)
-    .forEach((r) => {
-      const span = document.createElement('span');
-      span.className = `chip ${r.tone === 'plus' ? 'chip--plus' : 'chip--minus'}`;
-      span.textContent = `${r.delta > 0 ? '+' : ''}${r.delta} ${r.label}`;
-      reasonsEl.appendChild(span);
-    });
+  renderGunghapChips($('gh-reasons'), g.reasons);
 
   renderFacts($('gh-facts'), buildGunghapFacts(g));
 
   $('gh-advice-title').textContent = `${RELATION_LABEL[relation]}로 본 맞춤 조언`;
 
   resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/**
+ * 점수에 작용한 계산값을 '잘 맞는 점'과 '서로 맞출 점' 두 묶음으로 부드럽게 보여 준다.
+ * 숫자(+/-)를 앞세우지 않아 한쪽으로 치우친 느낌을 주지 않는다.
+ */
+function renderGunghapChips(box, reasons) {
+  if (!box) return;
+  box.innerHTML = '';
+  const list = [...(reasons || [])];
+  const plus = list.filter((r) => r.delta > 0).sort((x, y) => y.delta - x.delta).slice(0, 5);
+  const minus = list.filter((r) => r.delta < 0).sort((x, y) => x.delta - y.delta).slice(0, 4);
+
+  const group = (label, items, cls) => {
+    if (!items.length) return null;
+    const wrap = document.createElement('div');
+    wrap.className = 'chip-group';
+    const head = document.createElement('span');
+    head.className = 'chip-group__label';
+    head.textContent = label;
+    wrap.appendChild(head);
+    items.forEach((r) => {
+      const span = document.createElement('span');
+      span.className = `chip ${cls}`;
+      span.textContent = r.label;
+      wrap.appendChild(span);
+    });
+    box.appendChild(wrap);
+    return wrap;
+  };
+
+  group('잘 맞는 점', plus, 'chip--plus');
+  const soft = group('서로 맞출 점', minus, 'chip--soft');
+  if (soft) {
+    const note = document.createElement('span');
+    note.className = 'chip-group__note';
+    note.textContent = '맞지 않는다는 뜻이 아니라, 말과 시간을 조금 맞춰 두면 편해지는 자리예요.';
+    soft.appendChild(note);
+  }
 }
 
 /* ---------------- 궁합 AI 풀이 ---------------- */
@@ -1321,15 +1350,43 @@ function fillGhSection(el, section, mine) {
   el.innerHTML = '';
   el.classList.toggle('gh-ai-sample', !mine && Boolean(section));
   if (!section || !section.body) return;
-  const p = document.createElement('p');
-  p.className = 'gh-ai-body';
-  p.textContent = section.body;
-  el.appendChild(p);
+  if (section.summary) {
+    const s = document.createElement('p');
+    s.className = 'gh-ai-summary';
+    s.textContent = section.summary;
+    el.appendChild(s);
+  }
+  el.insertAdjacentHTML('beforeend', paragraphHtml(section.body, 'gh-ai-body'));
+}
+
+/** 문단이 나뉜 긴 글을 <p> 여러 개로 그린다 — 모바일에서 숨통이 트이게. */
+function paragraphHtml(text, className) {
+  const parts = String(text || '')
+    .split(/\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return parts.map((p) => `<p class="${className}">${escapeHtml(p)}</p>`).join('');
+}
+
+/** 올해 세운이 상대의 사주(년·월·일·시)에 닿는 자리를 글자로 엮는다. */
+function crossYearNotes(pillar, otherResult) {
+  const labels = { year: '년지', month: '월지', day: '일지', time: '시지' };
+  const out = [];
+  ['year', 'month', 'day', 'time'].forEach((k) => {
+    const p = otherResult.pillars[k];
+    if (!p) return;
+    branchPairs(pillar.branch, p.branch).forEach((r) => out.push(`${labels[k]} ${r.text}`));
+    stemPairs(pillar.stem, p.stem).forEach((r) => out.push(`${labels[k]} ${r.text}`));
+  });
+  return out;
 }
 
 function gunghapPayload(ctx) {
   const { a, b, g } = ctx;
-  const person = (p, role, zodiac) => ({
+  const thisYear = NOW.getFullYear();
+  const seunA = computeSewun(a.result, thisYear);
+  const seunB = computeSewun(b.result, thisYear);
+  const person = (p, role, zodiac, seun) => ({
     role,
     name: p.name || null,
     gender: p.gender,
@@ -1341,13 +1398,23 @@ function gunghapPayload(ctx) {
       hasTime: p.result.hasTime,
     },
     saju: sajuPayload(p.result, p.analysis),
+    seun: {
+      year: seun.year,
+      pillar: seun.pillar.text,
+      stemTenGod: seun.stemTenGod,
+      branchTenGod: seun.branchTenGod,
+      relations: seun.relations.map((r) => r.text),
+      age: seun.age,
+      grade: seun.grade,
+    },
   });
   return {
     mode: 'gunghap',
     relation: g.relation,
     relationLabel: RELATION_LABEL[g.relation],
+    thisYear,
     readingYear: READING_YEAR,
-    people: [person(a, 'A', g.A.zodiac), person(b, 'B', g.B.zodiac)],
+    people: [person(a, 'A', g.A.zodiac, seunA), person(b, 'B', g.B.zodiac, seunB)],
     gunghap: {
       score: g.score,
       band: g.band,
@@ -1378,6 +1445,11 @@ function gunghapPayload(ctx) {
       cheoneul: g.cheoneul,
       charm: g.charm,
       reasons: g.reasons,
+      year: {
+        year: thisYear,
+        aToB: crossYearNotes(seunA.pillar, b.result),
+        bToA: crossYearNotes(seunB.pillar, a.result),
+      },
     },
   };
 }
@@ -1551,6 +1623,11 @@ function renderToday(ctx) {
     day: d, result: person.result, analysis: person.analysis, name: person.name, places,
   });
   $('today-headline').textContent = sample.headline;
+  const mindEl = $('today-mindline');
+  if (mindEl) {
+    mindEl.textContent = sample.mindline || '';
+    mindEl.hidden = !sample.mindline;
+  }
   ctx.sample = sample;
 
   resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1606,6 +1683,10 @@ async function requestTodayReading(ctx) {
       level: d.level,
       score: d.score,
       reasons: d.reasons,
+      // 합충이 건드리는 자리(궁) — 일지=나와 배우자·집안, 월지=일·직장 같은 해설에 쓴다
+      palaces: branchScoreAgainst(person.result, dp.branch).notes.map((n) => ({
+        target: n.target, type: n.type, text: n.text,
+      })),
       good: d.good,
       avoid: d.avoid,
       lucky: { color: places.color, direction: places.direction },
@@ -1631,8 +1712,14 @@ async function requestTodayReading(ctx) {
   if (mine) {
     badge.textContent = 'AI 실시간 풀이';
     badge.classList.add('badge--live');
-    note.textContent = '오늘 일진의 간지·오행·십성과 내 사주와의 합충을 근거로 쓴 풀이입니다. 날마다 일진이 달라 풀이도 달라집니다.';
+    note.textContent = '오늘 일진의 간지·오행·십성과 내 사주와의 합충, 지금 대운을 겹쳐 근거로 쓴 풀이입니다. 날마다 일진이 달라 풀이도 달라집니다.';
     if (reading.headline) $('today-headline').textContent = reading.headline;
+    const mindEl = $('today-mindline');
+    if (mindEl) {
+      const line = reading.mindline || sample.mindline || '';
+      mindEl.textContent = line;
+      mindEl.hidden = !line;
+    }
   } else {
     badge.textContent = '미리보기 샘플';
     badge.classList.remove('badge--live');
@@ -1647,9 +1734,7 @@ async function requestTodayReading(ctx) {
     el.classList.toggle('fortune__ai--sample', !mine);
     const sec = byKey[key];
     if (!sec || !sec.body) return;
-    const p = document.createElement('p');
-    p.textContent = sec.body;
-    el.appendChild(p);
+    el.insertAdjacentHTML('beforeend', paragraphHtml(sec.body, 'fortune__p'));
   });
 }
 
