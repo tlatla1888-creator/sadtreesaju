@@ -1052,6 +1052,15 @@ def _repair_json(text: str) -> str:
     return head + closers
 
 
+def _clean_text(text: str) -> str:
+    """모델이 붙인 마크다운 강조(**, __)를 걷어 낸다 — 화면에는 plain text로 그린다."""
+    t = str(text or "").strip()
+    t = re.sub(r"\*\*(.+?)\*\*", r"\1", t, flags=re.S)
+    t = re.sub(r"__(.+?)__", r"\1", t, flags=re.S)
+    t = t.replace("**", "").replace("__", "")
+    return t.strip()
+
+
 def normalize(data: dict, keys: list | None = None) -> tuple[list[dict], list[dict]]:
     sections = data.get("sections") or []
     if isinstance(sections, dict):
@@ -1063,8 +1072,8 @@ def normalize(data: dict, keys: list | None = None) -> tuple[list[dict], list[di
         body = (item or {}).get("body") if item else None
         if not body:
             continue
-        section = {"key": key, "title": item.get("title") or title, "body": str(body).strip()}
-        summary = str(item.get("summary") or "").strip() if item else ""
+        section = {"key": key, "title": _clean_text(item.get("title") or title), "body": _clean_text(body)}
+        summary = _clean_text(item.get("summary") or "") if item else ""
         if summary:
             section["summary"] = summary[:120]
         ordered.append(section)
@@ -1127,10 +1136,10 @@ def generate(payload: dict) -> dict:
                     "months": months,
                 }
                 if is_today:
-                    out["headline"] = str(data.get("headline") or "").strip()[:80]
-                    out["mindline"] = str(data.get("mindline") or "").strip()[:120]
+                    out["headline"] = _clean_text(data.get("headline") or "")[:80]
+                    out["mindline"] = _clean_text(data.get("mindline") or "")[:120]
                 if is_tarot:
-                    out["headline"] = str(data.get("headline") or "").strip()[:80]
+                    out["headline"] = _clean_text(data.get("headline") or "")[:80]
                 return out
             errors.append("gemini: sections empty")
         except Exception as exc:  # noqa: BLE001 - 어떤 실패든 다음 공급자로 넘어간다
