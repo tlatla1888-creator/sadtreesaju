@@ -2,9 +2,18 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+  // 주소에 ?mode=tarot 이 붙어 오면 타로 화면으로 넘긴다.
+  // (vercel.json 의 rewrite 가 먼저 처리하지만, 그 경우에도 이 화면으로 오면 여기서 넘긴다)
+  (function () {
+    try {
+      if (new URLSearchParams(location.search).get('mode') === 'tarot') location.replace('tarot.html');
+    } catch (e) {}
+  })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>내 사주 풀이 · 2인 궁합 · 오늘의 운세 · 만세력 사주팔자</title>
-<meta name="description" content="생년월일시로 만세력에 맞춰 사주팔자 여덟 글자·십성·대운을 계산하고, 재물운·건강운·연애·배우자운·맞는 직업과 진급운·곁에 두면 좋은 사람(귀인)·월별 운세를 풀어 드립니다. 두 사람의 생년월일시로 2인 궁합도, 오늘 날짜의 일진(日辰)으로 오늘의 운세도 봐 드립니다.">
+<title>내 사주 풀이 · 2인 궁합 · 오늘의 운세 · 사주 타로 · 만세력 사주팔자</title>
+<meta name="description" content="생년월일시로 만세력에 맞춰 사주팔자 여덟 글자·십성·대운을 계산하고, 재물운·건강운·연애·배우자운·맞는 직업과 진급운·곁에 두면 좋은 사람(귀인)·월별 운세를 풀어 드립니다. 두 사람의 생년월일시로 2인 궁합도, 오늘 날짜의 일진(日辰)으로 오늘의 운세도, 카드로 보는 사주·타로도 무료로 봐 드립니다.">
 <link rel="canonical" href="https://sadtreesaju.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="늘 슬픈 나무 · 사주명리">
@@ -50,6 +59,7 @@
     <button class="tab is-active" type="button" role="tab" id="tab-solo" aria-selected="true" aria-controls="panel-solo">🔮 내 사주 풀이</button>
     <button class="tab" type="button" role="tab" id="tab-gunghap" aria-selected="false" aria-controls="panel-gunghap">💞 2인 궁합</button>
     <button class="tab" type="button" role="tab" id="tab-today" aria-selected="false" aria-controls="panel-today">📅 오늘의 운세</button>
+    <a class="tab tab--link" href="tarot.html" id="tab-tarot" role="tab" aria-selected="false">🃏 사주·타로</a>
   </nav>
 
   <div class="panel" id="panel-solo" role="tabpanel" aria-labelledby="tab-solo" tabindex="0">

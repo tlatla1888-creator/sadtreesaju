@@ -1214,10 +1214,10 @@ body.has-install { padding-bottom: 6.2rem; }
 
 .day > summary { grid-template-rows: auto auto; }
 
-/* ---------- 탭 (내 사주 / 2인 궁합 / 오늘의 운세) ---------- */
+/* ---------- 탭 (내 사주 / 2인 궁합 / 오늘의 운세 / 사주·타로) ---------- */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.4rem;
   margin: 0 0 1.1rem;
   padding: 0.35rem;
@@ -1227,6 +1227,9 @@ body.has-install { padding-bottom: 6.2rem; }
 }
 
 .tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 700;
@@ -1241,8 +1244,17 @@ body.has-install { padding-bottom: 6.2rem; }
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-@media (max-width: 400px) {
-  .tab { font-size: 0.86rem; padding: 0.8rem 0.1rem; }
+/* 타로는 다른 화면으로 이어지는 탭이라 링크로 만든다 */
+.tab--link {
+  text-decoration: none;
+  color: var(--ink-soft);
+}
+
+.tab--link:hover { color: var(--gold-deep); }
+
+@media (min-width: 640px) {
+  .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tab { font-size: 0.86rem; padding: 0.8rem 0.15rem; }
 }
 
 .tab.is-active {

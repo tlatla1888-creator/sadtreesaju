@@ -1,14 +1,15 @@
 /* sw.js — 홈 화면 앱(PWA)용 기본 서비스 워커
  * - 정적 자산은 미리 받아 두고 캐시에서 먼저 꺼내 쓴다. (오프라인에서도 화면이 열린다)
  * - /api/ 로 가는 요청은 캐시하지 않고 그대로 네트워크로 넘긴다. (사주 풀이는 항상 새로)
- * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 캐시한 첫 화면을 준다.
+ * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 같은 주소의 캐시 → 첫 화면 순서로 준다.
  */
 
-const CACHE_NAME = 'saju-web-v8';
+const CACHE_NAME = 'saju-web-v9';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './tarot',
   './style.css',
   './app.js',
   './manseryeok.js',
@@ -18,6 +19,7 @@ const PRECACHE_URLS = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './cards/back.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -49,17 +51,19 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
 
-  // 화면 문서: 네트워크 우선, 실패하면 캐시한 첫 화면
+  // 화면 문서: 네트워크 우선, 실패하면 그 주소의 캐시 → 첫 화면 순서로 준다.
+  // (?mode=tarot 으로 들어온 타로 화면이 첫 화면 캐시를 덮어쓰지 않도록 주소별로 담는다)
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
         const cache = await caches.open(CACHE_NAME);
-        cache.put('./index.html', response.clone()).catch(() => {});
+        cache.put(request, response.clone()).catch(() => {});
         return response;
       } catch (error) {
-        const cached = await caches.match('./index.html');
-        return cached || Response.error();
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
       }
     })());
     return;
