@@ -590,6 +590,12 @@
   .sj-t{min-width:0;color:var(--ink-2)}
   .sj-t b{color:var(--ink);font-weight:700}
 
+  .fuse-meet{
+    display:flex;flex-direction:column;gap:5px;margin:0 0 14px;padding:12px 13px;
+    border-radius:11px;border:1px solid var(--line);background:var(--surface);
+    font-size:13px;line-height:1.72;color:var(--ink-2);
+  }
+  .fuse-meet b{color:var(--gold);font-weight:800;margin-right:5px;letter-spacing:.04em}
   .fuse-grid{margin:15px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:11px}
   .fuse-row{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.78}
   .fuse-k{
@@ -4767,6 +4773,12 @@ TOPIC_DEEP.relation = {
     var lastPart = last ? deepPart(last.n, !!last.rev, topic) : null;
     var firstStep = (lastPart && lastPart.d && lastPart.d[0]) ? lastPart.d[0] : "오늘 할 일 중 가장 작은 것 하나를 정해 끝내세요.";
     var sajuStep = TOPIC_SAJU.LACK[b.lack] ? (TOPIC_SAJU.LACK[b.lack][topic] || "") : "";
+    var lastTh = "";
+    if(last){
+      var ld = DEEP[last.n];
+      if(ld && ld.th) lastTh = last.rev ? ld.th.rev : ld.th.up;
+      else lastTh = last.rev ? BY_N[last.n].revKeys[0] : BY_N[last.n].upKeys[0];
+    }
     var names = "", tem = "", elCnt = [0,0,0,0,0], elOrder = [], eIdx, k;
     for(i = 0; i < items.length; i++){
       it = items[i]; c = BY_N[it.n]; if(!c) continue;
@@ -4789,6 +4801,8 @@ TOPIC_DEEP.relation = {
     '</ul>' : "";
 
     return head +
+      (lastTh ? '<div class="fuse-meet"><span><b>타로</b> 마지막 카드 ‘' + lastTh + '’</span>' +
+        '<span><b>사주</b> 오늘 ' + G.name + ' — ' + G.easy + '</span></div>' : '') +
       '<p class="rstage-lead">' + fuse + '</p>' +
       '<p class="fuse-cap">오늘의 판단</p>' +
       '<ul class="fuse-grid">' +
