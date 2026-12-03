@@ -517,6 +517,12 @@ def build_gunghap_prompt(payload: dict) -> str:
     )
     a_to_b = " / ".join(year_block.get("aToB") or []) or "A의 세운이 B의 사주와 특별히 부딪히거나 묶이는 자리 없음"
     b_to_a = " / ".join(year_block.get("bToA") or []) or "B의 세운이 A의 사주와 특별히 부딪히거나 묶이는 자리 없음"
+    def day_branch(person):
+        for p in (person.get('saju') or {}).get('pillars') or []:
+            if p.get('position') == 'day':
+                return p.get('branch') or '?'
+        return '?'
+    a_day, b_day = day_branch(a), day_branch(b)
     cur_a = (a.get('saju', {}).get('daewun') or {}).get('current') or {}
     cur_b = (b.get('saju', {}).get('daewun') or {}).get('current') or {}
     dae_a = f"{cur_a.get('pillar')}({cur_a.get('gods')})" if cur_a else "표에 없음"
@@ -565,9 +571,10 @@ def build_gunghap_prompt(payload: dict) -> str:
 [{this_year}년 — 시간의 결]
 - A의 지금 대운: {dae_a} / A의 {this_year}년 세운: {a_seun_text}
 - B의 지금 대운: {dae_b} / B의 {this_year}년 세운: {b_seun_text}
+- 두 사람의 일지: A {a_day} · B {b_day} / 일지 사이: {branch_day}
 - A의 세운이 B의 사주에 닿는 자리: {a_to_b}
 - B의 세운이 A의 사주에 닿는 자리: {b_to_a}
-- 이 세운의 합충은 위에 적힌 것만 인용합니다. '午午 형'처럼 여기에 없는 합충을 새로 만들지 않습니다(같은 글자가 만나면 '같은 기운이 겹친다'로만 표현합니다).
+- 여기 적히지 않은 합충은 없는 것으로 보고 새로 만들지 않습니다. 특히 같은 글자끼리(午와 午 등)는 형(刑)이 아니라 '같은 기운이 겹친다'로만 씁니다.
 
 [써 주실 것]
 각 항목 맨 앞에는 그 항목을 한 줄로 줄인 summary를 함께 씁니다(30자 안팎, 굵게 보여 줄 문장).
@@ -857,7 +864,7 @@ def http_json(url: str, body: dict, headers: dict, timeout: float = None) -> dic
 
 def _gemini_body(prompt: str, thinking: bool, system: str = SYSTEM_PROMPT) -> dict:
     config = {
-        "temperature": 0.8,
+        "temperature": 0.68,
         "maxOutputTokens": MAX_OUTPUT_TOKENS,
         "responseMimeType": "application/json",
     }
@@ -964,7 +971,7 @@ def call_openai(prompt: str, deadline: float, system: str = SYSTEM_PROMPT) -> tu
             {"role": "system", "content": system},
             {"role": "user", "content": prompt},
         ],
-        "temperature": 0.8,
+        "temperature": 0.68,
         "max_tokens": MAX_OUTPUT_TOKENS,
         "response_format": {"type": "json_object"},
     }
