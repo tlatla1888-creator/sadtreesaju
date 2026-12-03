@@ -2756,6 +2756,15 @@ DEEP[21] = {
   var REV_CHANCE = 0.25;
   var WEEK = ["일","월","화","수","목","금","토"];
 
+  /* 카드 이름 뒤에 붙는 조사 — 받침이 있으면 은/이었어요, 없으면 는/였어요 */
+  function josa(word, withBatchim, withoutBatchim){
+    var s = String(word || ""), code = s.charCodeAt(s.length - 1);
+    if(!code) return withoutBatchim;
+    if(code < 0xAC00 || code > 0xD7A3) return withoutBatchim;  /* 한글이 아니면 받침 없는 것으로 본다 */
+    return ((code - 0xAC00) % 28) ? withBatchim : withoutBatchim;
+  }
+  function copula(word){ return josa(word, "이었어요", "였어요"); }
+
   /* ---------- 사주(생년월일) 자료 ---------- */
 
   var BIRTH_KEY = "tarot_birth_profile";
@@ -3378,11 +3387,11 @@ DEEP[21] = {
     if(win){
       var wn = win === "A" ? A : B;
       verdict = '오늘의 추천은 <b>「' + esc(wn) + '」</b>이에요. 두 장을 견주면 이쪽에 무게가 실립니다(힘 ' +
-        Math.max(sa, sb) + '/3 대 ' + Math.min(sa, sb) + '/3). 세 번째 <b>' + cx.ko + '</b>는 ‘' + th + '’라고 말합니다. ' +
+        Math.max(sa, sb) + '/3 대 ' + Math.min(sa, sb) + '/3). 세 번째 <b>' + cx.ko + '</b>' + josa(cx.ko, "은", "는") + ' ‘' + th + '’라고 말합니다. ' +
         '그래서 지금은 이쪽으로 한 걸음, 되돌릴 수 있는 크기로만 내디뎌 보세요.';
     }else{
       verdict = '오늘은 A와 B의 무게가 비슷해요. 어느 쪽도 뚜렷하게 기울지 않으니 <b>억지로 정하지 않아도 됩니다</b>. ' +
-        '하루만 더 두고 같은 질문을 해 보세요. 마음이 반복해서 기우는 쪽이 답이에요. 세 번째 <b>' + cx.ko + '</b>는 ‘' + th + '’라고 말합니다.';
+        '하루만 더 두고 같은 질문을 해 보세요. 마음이 반복해서 기우는 쪽이 답이에요. 세 번째 <b>' + cx.ko + '</b>' + josa(cx.ko, "은", "는") + ' ‘' + th + '’라고 말합니다.';
     }
     if(god) verdict += ' 오늘은 사주로 보아 <b>' + god.name + '</b>의 기운이 들어오는 날입니다 — ' + god.easy + '. 남의 속도보다 내 기준으로 고르세요.';
     return '<section class="cmp">' +
@@ -3475,10 +3484,10 @@ DEEP[21] = {
     var th = specialTh(first, items[0], DEEP[items[0].n]);
     var n = items.length;
     var mirror = n === 1
-      ? "오늘 뽑힌 <b>" + first.ko + "</b>는 ‘" + th + "’라는 결을 비춥니다. " +
+      ? "오늘 뽑힌 <b>" + first.ko + "</b>" + josa(first.ko, "은", "는") + " ‘" + th + "’라는 결을 비춥니다. " +
         (items[0].rev ? "그 빛이 지금은 안쪽으로 돌아서 있어요. 잘 안 보이는 게 당연하니, 스스로를 탓하지 마세요."
                       : "그 결이 오늘 당신에게 한 걸음 더 가까이 와 있어요.")
-      : "오늘 놓인 " + n + "장은 <b>" + names.join("</b>, <b>") + "</b>였어요. " +
+      : "오늘 놓인 " + n + "장은 <b>" + names.join("</b>, <b>") + "</b>" + copula(names[names.length - 1]) + ". " +
         (revN === 0 ? "모두 앞을 향하고 있으니, 지금의 방향을 믿어도 좋습니다."
          : revN === n ? "모두 안쪽을 향하고 있어요. 오늘은 밖으로 밀어붙이지 않아도 됩니다."
          : "앞을 향한 장과 안으로 머문 장이 섞여 있어요. 반은 나아가고 반은 쉬어 가면 됩니다.");
