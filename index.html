@@ -52,7 +52,7 @@
   <header class="hero">
     <p class="hero__eyebrow">만세력으로 보는 사주 · 2인 궁합 · 오늘의 운세</p>
     <h1 class="hero__title">내 사주도,<br>두 사람의 인연까지<br>따뜻하게 풀어 드릴게요</h1>
-    <p class="hero__lead">생년월일과 태어난 시각만 넣으시면<br>만세력으로 여덟 글자와 십성·대운을 계산해,<br>재물운·건강운은 물론 연애·배우자운, 맞는 직업과 진급운,<br>곁에 두면 좋은 사람과 오늘 하루의 흐름까지 풀어 드립니다.</p>
+    <p class="hero__lead">생년월일과 태어난 시각만 넣으시면<br>만세력으로 여덟 글자와 다섯 기운(십성), 10년마다 바뀌는 큰 계절(대운)을 계산해,<br>재물운·건강운은 물론 연애·배우자운, 맞는 직업과 진급운,<br>곁에 두면 좋은 사람과 오늘 하루의 흐름까지 풀어 드립니다.</p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="보실 내용">
@@ -140,7 +140,7 @@
     <div class="card">
       <h2 class="card__title">사주팔자 여덟 글자</h2>
       <div class="pillars" id="pillars"></div>
-      <p class="pillars__caption" id="pillars-caption">위쪽 큰 글자가 하늘의 기운(천간), 아래가 땅의 기운(지지)입니다.</p>
+      <p class="pillars__caption" id="pillars-caption">위쪽 큰 글자는 겉으로 드러나는 하늘 기운(천간), 아래 글자는 속마음과 현실의 바탕인 땅 기운(지지)이에요.</p>
     </div>
 
     <div class="card">
@@ -150,7 +150,7 @@
     </div>
 
     <div class="card card--master">
-      <p class="card__eyebrow">나를 나타내는 글자 · 일간(日干)</p>
+      <p class="card__eyebrow">나를 나타내는 중심 기운 · 일간(日干)</p>
       <h2 class="master" id="master"></h2>
       <p class="master__sub" id="master-sub"></p>
       <p class="master__text" id="master-text"></p>
@@ -202,24 +202,32 @@
     </div>
 
     <div class="card" id="card-structure">
-      <h2 class="card__title">사주의 뼈대</h2>
-      <p class="section__lead">여덟 글자가 서로 어떻게 얽혀 있는지 봅니다. 같은 사주라도 이 얽힘에 따라 풀이가 달라집니다.</p>
+      <h2 class="card__title">사주의 뼈대 — 쉬운 말로 풀어 보면</h2>
+      <p class="section__lead">여덟 글자가 서로 어떻게 얽혀 있는지 봅니다. 같은 사주라도 이 얽힘에 따라 풀이가 달라집니다. 어려운 이름은 괄호 안에 두고, 먼저 일상어로 읽어 보세요.</p>
       <div class="struct__block">
-        <h3 class="struct__title">십성의 균형</h3>
+        <h3 class="struct__title">다섯 기운의 균형(십성)</h3>
         <div class="chips" id="ten-god-chips"></div>
         <p class="struct__note" id="ten-god-note"></p>
+        <ul class="glossary">
+          <li><b>내 힘으로 서는 기운(비겁)</b> — 스스로 밀고 나가는 힘, 경쟁심과 독립심</li>
+          <li><b>표현하고 만들어 내는 기운(식상)</b> — 말재주, 아이디어, 손으로 무언가를 빚어내는 힘</li>
+          <li><b>돈과 사람을 움직이는 기운(재성)</b> — 재물을 다루는 감각, 현실적인 성과와 인연</li>
+          <li><b>자리와 책임을 지키는 기운(관성)</b> — 규칙, 명예, 맡은 역할을 해내는 힘</li>
+          <li><b>배우고 채우는 기운(인성)</b> — 생각의 깊이, 공부, 주변에서 들어오는 도움</li>
+        </ul>
       </div>
       <div class="struct__block">
-        <h3 class="struct__title">신살(神煞)</h3>
+        <h3 class="struct__title">내 사주에 담긴 특별한 재능과 결(신살)</h3>
         <ul class="shensha" id="shensha"></ul>
       </div>
       <div class="struct__block">
-        <h3 class="struct__title">대운의 흐름</h3>
+        <h3 class="struct__title">10년마다 바뀌는 인생의 큰 계절(대운)</h3>
         <p class="struct__note" id="daewun-note"></p>
         <div class="daewun" id="daewun"></div>
       </div>
       <div class="struct__block">
-        <h3 class="struct__title">여덟 글자의 합과 충</h3>
+        <h3 class="struct__title">서로 손잡는 기운(합)과 부딪히는 기운(충)</h3>
+        <p class="struct__note">충은 나쁜 뜻이 아니라, 고여 있던 것을 흔들어 새 길을 내는 힘이기도 해요. 겁내지 않고 참고로만 봐 주세요.</p>
         <ul class="relations" id="relations"></ul>
       </div>
     </div>
@@ -233,20 +241,20 @@
 
     <div class="card" id="card-days">
       <p class="card__eyebrow">날마다의 길흉</p>
-      <h2 class="card__title">좋은 날 · 조심할 날</h2>
+      <h2 class="card__title">힘을 쓰기 좋은 날 · 조금 쉬어 갈 날</h2>
       <p class="section__lead" id="days-range"></p>
       <div class="calendar-wrap" id="calendar-wrap"></div>
       <div class="day-detail" id="day-detail" hidden></div>
       <div class="day-legend">
-        <span class="day-legend__item"><i class="dot dot--good"></i>좋은 날</span>
+        <span class="day-legend__item"><i class="dot dot--good"></i>힘을 쓰기 좋은 날</span>
         <span class="day-legend__item"><i class="dot dot--soft"></i>무난한 날</span>
-        <span class="day-legend__item"><i class="dot dot--bad"></i>조심할 날</span>
+        <span class="day-legend__item"><i class="dot dot--bad"></i>조금 쉬어 갈 날</span>
       </div>
-      <h3 class="days__title">좋은 날</h3>
+      <h3 class="days__title">힘을 쓰기 좋은 날</h3>
       <div class="days" id="days-good"></div>
-      <h3 class="days__title days__title--bad">조심할 날</h3>
+      <h3 class="days__title days__title--bad">조금 쉬어 갈 날</h3>
       <div class="days" id="days-bad"></div>
-      <p class="days__note">날짜를 누르면 그날의 이유와 할 일·피할 일이 펼쳐집니다.</p>
+      <p class="days__note">조심할 날은 무서워하라고 알려 드리는 게 아니에요. 큰 결정이나 급한 약속만 하루쯤 미루고, 조금 더 쉬어 가라는 신호로 봐 주세요. 날짜를 누르면 그날의 이유와 할 일·피할 일이 펼쳐집니다.</p>
     </div>
 
     <div class="share" data-share data-mode="solo">
@@ -317,7 +325,7 @@
       <div class="card">
         <h2 class="card__title">두 사람의 여덟 글자</h2>
         <div id="gh-persons"></div>
-        <p class="pillars__caption">작은 글씨가 십성(十星)입니다. 일주(日柱) 위 칸의 일간이 그 사람 자체를 뜻합니다.</p>
+        <p class="pillars__caption">작은 글씨는 다섯 기운의 이름(십성)이에요. 일주(日柱) 위 칸의 중심 글자(일간)가 그 사람 자체를 뜻합니다.</p>
       </div>
 
       <div class="card card--master">
@@ -329,7 +337,7 @@
         <p class="score__desc" id="gh-verdict"></p>
         <div class="score__bar" aria-hidden="true"><span id="gh-score-bar"></span></div>
         <div class="chips score__chips" id="gh-reasons"></div>
-        <p class="field__note">점수는 일간·일지·띠의 합충과 오행 보완을 더해 낸 값입니다. 좋고 나쁨을 가르는 성적표가 아니라, 어디가 맞고 어디를 조율하면 되는지 보는 지도로 봐 주세요.</p>
+        <p class="field__note">점수는 일간·일지·띠의 합충과 오행 보완을 더해 낸 값이에요. 이 점수는 서로를 평가하는 성적표가 아니에요. 둘이 만났을 때 어디가 편안하고, 어디서 서로 한 발 양보하면 더 좋아지는지 보여 주는 작은 지도예요.</p>
       </div>
 
       <div class="card card--fortune">
@@ -349,7 +357,7 @@
 
       <div class="card card--fortune">
         <p class="card__eyebrow">서로 채워 주는 기운</p>
-        <h2 class="card__title">오행·용신 시너지</h2>
+        <h2 class="card__title">서로 채워 주는 기운(오행·용신)</h2>
         <div class="fortune__ai" id="gh-ai-synergy"></div>
       </div>
 
@@ -404,7 +412,7 @@
         <div class="today-ganji" id="today-ganji"></div>
       </div>
 
-      <p class="section__lead">생년월일시를 넣으시면, 내 일간과 오늘 일진의 관계(십성·합충)로 오늘의 총운은 물론 재물·일, 사람·소통, 오늘의 행운 색과 방위, 주의할 점까지 풀어 드립니다.</p>
+      <p class="section__lead">생년월일시를 넣으시면, 내 중심 기운(일간)과 오늘 일진이 어떻게 만나는지로 오늘의 총운은 물론 재물·일, 사람·소통, 오늘의 행운 색과 방위, 조금 조심하면 좋을 점까지 다정하게 풀어 드립니다.</p>
 
       <form id="today-form" novalidate>
         <div class="person" id="today-person"></div>

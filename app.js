@@ -257,8 +257,8 @@ function render(ctx) {
     }
     pillarsEl.appendChild(div);
   });
-  $('pillars-caption').textContent = '큰 글자 위의 작은 글씨가 십성(十星)입니다. '
-    + '나를 뜻하는 일간(일주 위 칸)을 기준으로, 각 글자가 나에게 어떤 역할을 하는지 보여 줍니다.';
+  $('pillars-caption').textContent = '큰 글자 위의 작은 글씨가 다섯 기운의 이름(십성)이에요. '
+    + '나를 나타내는 중심 글자(일간, 일주 위 칸)를 기준으로, 각 글자가 나에게 어떤 역할을 해 주는지 보여 줍니다.';
 
   // 오행
   const counts = result.elements;
@@ -343,6 +343,18 @@ const GROUP_NOTE = {
   관성: '책임',
   인성: '도움',
 };
+const STRENGTH_PLAIN = {
+  신강: '든든한 편(신강)',
+  중화: '고른 편(중화)',
+  신약: '섬세한 편(신약)',
+};
+const GROUP_PLAIN = {
+  비겁: '내 힘으로 서는',
+  식상: '표현하고 만들어 내는',
+  재성: '돈과 사람을 움직이는',
+  관성: '자리와 책임을 지키는',
+  인성: '배우고 채우는',
+};
 
 function renderStructure(ctx) {
   const { analysis, result } = ctx;
@@ -355,16 +367,16 @@ function renderStructure(ctx) {
     const count = tg[group];
     const span = document.createElement('span');
     span.className = `chip${count === maxCount && count > 0 ? ' chip--strong' : ''}${count === 0 ? ' chip--weak' : ''}`;
-    span.innerHTML = `${group} <b>${count}</b> <em>${GROUP_NOTE[group]}</em>`;
+    span.innerHTML = `${GROUP_NOTE[group]} <b>${count}</b> <em>${group}</em>`;
     chipsEl.appendChild(span);
   });
 
   const many = GROUP_ORDER.filter((g) => tg[g] === maxCount && maxCount > 0);
   const few = GROUP_ORDER.filter((g) => tg[g] === Math.min(...Object.values(tg)));
   $('ten-god-note').textContent =
-    `${many.join('·')}이 가장 많고 ${few.join('·')}이 가장 적습니다. `
-    + `일간의 힘은 ${analysis.strength.verdict}(${analysis.strength.supportPct}%)이고, `
-    + `용신은 ${analysis.yongsin.yongsin.join('·')}, 기신은 ${analysis.yongsin.gisin.join('·') || '없음'}입니다. `
+    `${GROUP_PLAIN[many[0]]} 기운이 가장 넉넉하고 ${GROUP_PLAIN[few[0]]} 기운이 가장 적어요. `
+    + `내 중심 기운(일간)의 힘은 ${STRENGTH_PLAIN[analysis.strength.verdict] || analysis.strength.verdict}(${analysis.strength.supportPct}%)이고, `
+    + `나를 살려 주는 균형 기운(용신)은 ${analysis.yongsin.yongsin.join('·')}, 조금 덜 쓰면 좋은 기운(기신)은 ${analysis.yongsin.gisin.join('·') || '없음'}이에요. `
     + analysis.yongsin.note;
 
   // 신살
@@ -376,8 +388,10 @@ function renderStructure(ctx) {
   } else {
     shensha.forEach((s) => {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="shensha__name">${escapeHtml(s.name)}</span>`
-        + `<span class="shensha__at">${escapeHtml(s.at)}</span><br>`
+      li.innerHTML = (s.plain
+          ? `<span class="shensha__plain">${escapeHtml(s.plain)}</span><span class="shensha__at">${escapeHtml(s.name)} · ${escapeHtml(s.at)}</span>`
+          : `<span class="shensha__name">${escapeHtml(s.name)}</span><span class="shensha__at">${escapeHtml(s.at)}</span>`)
+        + `<br>`
         + `<span class="shensha__text">${escapeHtml(s.text)}</span>`;
       shenshaEl.appendChild(li);
     });
@@ -388,10 +402,10 @@ function renderStructure(ctx) {
   const now = analysis.daewun.current;
   const dir = analysis.daewun.forward ? '순행' : '역행';
   $('daewun-note').textContent = now
-    ? `대운은 ${dir}이라 ${analysis.daewun.startAge}세에 첫 대운이 들어와 10년마다 바뀝니다. `
+    ? `인생의 큰 계절(대운)은 ${dir}이라 ${analysis.daewun.startAge}세에 첫 계절이 들어와 10년마다 바뀝니다. `
       + `지금은 ${now.pillar.text} 대운(만 ${now.ageFrom}~${now.ageTo}세, ${now.yearFrom}~${now.yearTo}년) — `
       + `${now.stemTenGod}·${now.branchTenGod}의 때입니다.`
-    : `대운은 ${dir}으로 흐릅니다.`;
+    : `인생의 큰 계절(대운)은 ${dir}으로 흐릅니다.`;
   const daewunEl = $('daewun');
   daewunEl.innerHTML = '';
   rows.forEach((r) => {

@@ -806,6 +806,34 @@ body.has-install { padding-bottom: 6.2rem; }
   color: var(--ink-soft);
 }
 
+.glossary {
+  margin: 0.75rem 0 0;
+  padding: 0.7rem 0 0;
+  list-style: none;
+  border-top: 1px dotted var(--line);
+}
+
+.glossary li {
+  position: relative;
+  padding-left: 0.7rem;
+  margin: 0.3rem 0;
+  font-size: 0.86rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.glossary li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: var(--gold-deep);
+}
+
+.glossary b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -875,6 +903,14 @@ body.has-install { padding-bottom: 6.2rem; }
 .shensha li:first-child, .relations li:first-child { border-top: 0; }
 
 .shensha__name {
+  font-weight: 700;
+  color: var(--gold-deep);
+}
+
+.shensha__plain {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--gold-deep);
 }
