@@ -209,6 +209,42 @@
   }
   .chip.is-on{color:var(--ink);border-color:var(--gold-2);background:var(--gold-soft)}
 
+  /* ---------- ask card (맨 위 물어보기) ---------- */
+  .ask{
+    position:relative;margin:2px 0 12px;padding:17px 15px 15px;
+    border:1px solid var(--gold-2);border-radius:18px;
+    background:linear-gradient(168deg,var(--surface) 0%,var(--surface) 42%,var(--gold-soft) 100%);
+    box-shadow:var(--shadow);
+  }
+  .ask-eyebrow{
+    margin:0;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--gold);
+  }
+  .ask-title{
+    margin:5px 0 0;font-family:"Hahmlet",Georgia,serif;
+    font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.35;
+  }
+  .ask-sub{
+    margin:7px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-2);
+  }
+  .ask-sub b{color:var(--gold);font-weight:700}
+  .ask .q-input{margin-top:11px;background:var(--surface)}
+  .ask-btn{display:flex;width:100%;margin-top:11px}
+  .ask-hint{margin:9px 0 0;font-size:12.5px;font-weight:600;color:var(--danger);line-height:1.6}
+
+  /* 주제 메뉴는 선택 사항 — 접어 둔다 */
+  .topics{
+    margin:0 0 12px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);overflow:hidden;
+  }
+  .topics-head{
+    display:flex;align-items:center;gap:11px;cursor:pointer;list-style:none;
+    padding:12px 14px;min-height:56px;
+  }
+  .topics-head::-webkit-details-marker{display:none}
+  .topics-head::marker{content:""}
+  .topics .modes{margin:0;padding:2px 14px 14px;border-top:1px solid var(--line);padding-top:12px}
+  .topics[open] > .topics-head .drawer-chev{transform:rotate(180deg)}
+
   /* saju */
   .saju-badge{padding:12px 0 0}
   .sb{
@@ -1031,7 +1067,33 @@
 
   <main>
     <section class="view" id="viewRead">
-      <div class="modes" role="group" aria-label="타로 종류 고르기">
+      <section class="ask" id="askCard" aria-labelledby="askTitle">
+        <p class="ask-eyebrow">✦ 물어보기</p>
+        <h2 class="ask-title" id="askTitle">💬 무엇이든 물어보기</h2>
+        <p class="ask-sub">주제를 고르지 않아도 괜찮아요. 궁금한 것을 한 줄 적고 누르면 카드 세 장을 뽑아 <b>① 타로가 보는 운세 · ② 사주가 보는 운세 · ③ 통합 해석</b>까지 바로 풀어 드려요.</p>
+        <label class="sr" for="qInput">궁금한 것</label>
+        <textarea id="qInput" class="q-input" rows="2" maxlength="120" enterkeyhint="send"
+          placeholder="예: 지금 하는 일을 계속해도 될까요?"></textarea>
+        <div class="q-chips" role="group" aria-label="자주 있는 물음">
+          <button type="button" class="chip" data-q="요즘 결정해야 할 일이 있어요">요즘 결정해야 할 일</button>
+          <button type="button" class="chip" data-q="마음이 쓰이는 사람이 있어요">마음이 쓰이는 사람</button>
+          <button type="button" class="chip" data-q="돈과 일의 흐름이 궁금해요">돈·일 흐름</button>
+          <button type="button" class="chip" data-q="요즘 건강과 컨디션이 걱정이에요">건강과 컨디션</button>
+        </div>
+        <button type="button" class="btn btn-primary ask-btn" id="askBtn"><span class="ico">✦</span> 카드 뽑아서 물어보기</button>
+        <p class="ask-hint" id="askHint" role="status" hidden></p>
+      </section>
+
+      <details class="topics" id="topicsPanel">
+        <summary class="topics-head">
+          <span class="drawer-ico" aria-hidden="true">🃏</span>
+          <span class="drawer-main">
+            <span class="drawer-title">주제를 골라 한 장씩 뽑기 <em>선택</em></span>
+            <span class="drawer-sub">오늘·금전·직업·건강·쉼·사람관계 — 주제를 고르면 그 결로 풀어 드려요</span>
+          </span>
+          <span class="drawer-chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="modes" role="group" aria-label="타로 종류 고르기">
         <button type="button" class="mode is-active" data-mode="today">
           <span class="mode-name">오늘의 운세</span>
           <span class="mode-desc">한 장으로 보는 오늘</span>
@@ -1056,31 +1118,10 @@
           <span class="mode-name">사람관계</span>
           <span class="mode-desc">나 · 상대 · 흐름</span>
         </button>
-      </div>
+        </div>
+      </details>
 
       <div class="tools">
-        <details class="drawer" id="questionPanel">
-          <summary class="drawer-head">
-            <span class="drawer-ico" aria-hidden="true">✎</span>
-            <span class="drawer-main">
-              <span class="drawer-title">물음 적기 <em>선택</em></span>
-              <span class="drawer-sub" id="qPreview">마음에 걸린 것을 한 줄로 적어 두세요</span>
-            </span>
-            <span class="drawer-chev" aria-hidden="true">▾</span>
-          </summary>
-          <div class="drawer-body">
-            <label class="sr" for="qInput">오늘의 물음</label>
-            <textarea id="qInput" class="q-input" rows="2" maxlength="120" enterkeyhint="done"
-              placeholder="예: 요즘 고민인 그 일, 어떻게 풀어가면 좋을까요?"></textarea>
-            <div class="q-chips" role="group" aria-label="자주 있는 물음">
-              <button type="button" class="chip" data-q="요즘 결정해야 할 일이 있어요">요즘 결정해야 할 일</button>
-              <button type="button" class="chip" data-q="마음이 쓰이는 사람이 있어요">마음이 쓰이는 사람</button>
-              <button type="button" class="chip" data-q="돈과 일의 흐름이 궁금해요">돈·일 흐름</button>
-              <button type="button" class="chip" data-q="요즘 건강과 컨디션이 걱정이에요">건강과 컨디션</button>
-            </div>
-          </div>
-        </details>
-
         <section class="saju" id="saju">
           <button type="button" class="drawer-head saju-head" id="sajuToggle" aria-expanded="false" aria-controls="sajuBody">
             <span class="drawer-ico" aria-hidden="true">☾</span>
@@ -3361,7 +3402,14 @@ TOPIC_DEEP.relation = {
       positions:[{label:"나", note:"내가 서 있는 자리"},
                  {label:"상대", note:"그 사람의 자리"},
                  {label:"흐름", note:"둘 사이에 부는 바람"}],
-      hdr:["지금의 사이", "조심할 말과 태도", "오늘 해 볼 한 가지"] }
+      hdr:["지금의 사이", "조심할 말과 태도", "오늘 해 볼 한 가지"] },
+    /* 맨 위 ‘무엇이든 물어보기’ — 주제를 고르지 않고 물음만으로 세 장을 뽑는다.
+       풀이 문장은 reading.topic(물음에서 알아낸 주제)의 것을 빌려 쓴다. */
+    ask:{ key:"ask", label:"물음", line:"카드 세 장이 물음에 답하는 자리", count:3,
+      positions:[{label:"지금의 결", note:"물음이 놓인 자리"},
+                 {label:"막히는 곳", note:"발목을 잡는 지점"},
+                 {label:"나아갈 길", note:"한 걸음 나아갈 쪽"}],
+      hdr:["지금의 결", "막히기 쉬운 곳", "오늘 해 볼 한 가지"] }
   };
 
   /* 지난 기록에 남은 예전 주제도 그대로 열 수 있게 둔다. */
@@ -3383,6 +3431,13 @@ TOPIC_DEEP.relation = {
   };
 
   function modeOf(k){ return MODES[k] || LEGACY_MODES[k] || MODES.today; }
+
+  /* 풀이 문장을 고를 때 쓰는 주제 키 — ‘물어보기’는 물음에서 찾은 주제를 쓴다. */
+  function topicKeyOf(reading){
+    var m = modeOf(reading && reading.mode);
+    if(m.key === "ask") return (reading && reading.topic) || "today";
+    return m.key;
+  }
 
   /* ---------- 사주 해석에 쓰는 주제별 문장 ---------- */
   var TOPIC_SAJU = {
@@ -3761,6 +3816,7 @@ TOPIC_DEEP.relation = {
   var backBtn = el("backBtn");
   var detailBody = el("detailBody");
   var qInput = el("qInput");
+  var askBtn = el("askBtn");
   var choicePanel = el("choicePanel");
   var choiceA = el("choiceA");
   var choiceB = el("choiceB");
@@ -4078,7 +4134,7 @@ TOPIC_DEEP.relation = {
     var mode = modeOf(reading.mode);
     if(!mode || mode.count !== 3 || !reading.items || reading.items.length < 3) return "";
     if(reading.mode === "choice" || reading.mode === "mind") return "";
-    var pos = FLOW_POS[reading.mode] || [];
+    var pos = FLOW_POS[reading.mode] || FLOW_POS[topicKeyOf(reading)] || [];
     var steps = "", i, c, d, th, r;
     for(i = 0; i < reading.items.length; i++){
       r = reading.items[i];
@@ -4108,7 +4164,7 @@ TOPIC_DEEP.relation = {
       ? "그 물음에 대한 카드의 대답은 <b>" + (c3 ? c3.ko : "세 번째 카드") + "</b> 쪽에 있습니다. 그 카드의 ‘오늘 바로 해 볼 한 가지’부터 해 보세요."
       : "가장 먼저 손댈 일은 <b>" + (c3 ? c3.ko : "세 번째 카드") + "</b>의 ‘오늘 바로 해 볼 한 가지’예요.";
     var c1n = c1 ? c1.ko : "첫 카드", c2n = c2 ? c2.ko : "둘째 카드", c3n = c3 ? c3.ko : "세 번째 카드";
-    var close = (FLOW_CLOSE[reading.mode] || "") + " " + tail;
+    var close = (FLOW_CLOSE[reading.mode] || FLOW_CLOSE[topicKeyOf(reading)] || "") + " " + tail;
     return '<section class="flow">' +
       '<p class="flow-eyebrow">📜 세 장이 이어지는 전체 흐름</p>' +
       qLead +
@@ -4547,6 +4603,7 @@ TOPIC_DEEP.relation = {
       else pos = { label:(reading && reading.birth) ? "사주 · 타로 종합 추천" : "종합 추천", note:"두 길 사이에서" };
     }
     var texts = item.rev ? c.rev : c.up;
+    var tk = topicKeyOf(reading);
     var keys = item.rev ? c.revKeys : c.upKeys;
     var elIdx = TAROT_TO_ELEM[TAROT_EL[item.n]];
     var elLine = opts.withEl
@@ -4556,7 +4613,7 @@ TOPIC_DEEP.relation = {
     var keyHTML = "";
     var i;
     for(i = 0; i < keys.length; i++) keyHTML += "<li>" + keys[i] + "</li>";
-    var part = deepPart(item.n, !!item.rev, mode.key);
+    var part = deepPart(item.n, !!item.rev, tk);
     var pb;
     if(mode.key === "choice") pb = choicePart(idx, item, reading || {}, opts);
     else if(mode.key === "mind") pb = mindPart(idx, item, reading || {});
@@ -4576,7 +4633,7 @@ TOPIC_DEEP.relation = {
     }
     var gistHTML = pb
       ? ""
-      : '<p class="reading">' + texts[mode.key] + '</p>';
+      : '<p class="reading">' + texts[tk] + '</p>';
     return '<article class="draw' + (opts.animate ? " is-anim" : "") + '">' +
         '<div class="draw-top">' +
           '<div class="card-slot">' +
@@ -4642,7 +4699,7 @@ TOPIC_DEEP.relation = {
         ((d && d.th) ? (it.rev ? d.th.rev : d.th.up) : (it.rev ? c.revKeys[0] : c.upKeys[0])) + '. ' +
         ((mode.positions[i] && mode.positions[i].note) ? mode.positions[i].note + '이에요.' : '') + '</p></li>';
     }
-    var close = (TOPIC_SAJU.TAROT_CLOSE[mode.key] || {})[toneOfReading(reading)] || "";
+    var close = (TOPIC_SAJU.TAROT_CLOSE[topicKeyOf(reading)] || {})[toneOfReading(reading)] || "";
     return '<div class="flow">' +
       '<p class="flow-eyebrow">📜 카드가 말하는 ' + mode.label + '</p>' +
       '<ol class="fsteps">' + steps + '</ol>' +
@@ -4667,7 +4724,7 @@ TOPIC_DEEP.relation = {
   }
 
   function sajuStageHTML(b, reading){
-    var mode = modeOf(reading.mode), topic = mode.key;
+    var mode = modeOf(reading.mode), topic = topicKeyOf(reading);
     var head = '<section class="rstage rstage--saju">' +
       stageHead("②", "사주가 보는 운세", "만세력으로 보는 " + mode.label, b ? "내 사주" : "생년월일 필요");
     if(!b){
@@ -4720,7 +4777,7 @@ TOPIC_DEEP.relation = {
   }
 
   function fusionStageHTML(b, reading){
-    var mode = modeOf(reading.mode), topic = mode.key;
+    var mode = modeOf(reading.mode), topic = topicKeyOf(reading);
     var head = '<section class="rstage rstage--fuse">' +
       stageHead("③", "타로 × 사주 통합 해석", mode.label + ' — 지금 어떻게 판단하고 움직일까', "결론");
     var tClose = (TOPIC_SAJU.TAROT_CLOSE[topic] || {})[toneOfReading(reading)] || "";
@@ -4925,6 +4982,7 @@ TOPIC_DEEP.relation = {
   }
 
   function startShuffle(){
+    if(state.mode === "ask" && (state.question || "").trim()){ runAsk(state.question); return; }
     if(state.phase === "shuffling" || state.phase === "revealing") return;
     state.phase = "shuffling";
     state.lastReading = null;
@@ -4976,6 +5034,7 @@ TOPIC_DEEP.relation = {
     };
     var q = (state.question || "").replace(/\s+/g, " ").trim();
     if(q) reading.q = q.slice(0, 120);
+    if(reading.mode === "ask") reading.topic = detectTopic(q);
     if(reading.mode === "choice"){
       var oa = (state.optA || "").replace(/\s+/g, " ").trim().slice(0, 24);
       var ob = (state.optB || "").replace(/\s+/g, " ").trim().slice(0, 24);
@@ -5360,6 +5419,86 @@ TOPIC_DEEP.relation = {
       var t = state.question.replace(/\s+/g, " ").trim();
       qp.textContent = t ? (t.length > 34 ? t.slice(0, 34) + "…" : t) : "마음에 걸린 것을 한 줄로 적어 두세요";
     }
+    var hint = el("askHint");
+    if(hint && !hint.hidden) hint.hidden = true;
+  }
+
+  /* 물음에 나온 낱말로 주제를 알아낸다 — 고른 주제가 없어도 그 결로 풀어 주기 위해서. */
+  var TOPIC_WORDS = [
+    ["money", /(돈|월급|수입|지출|수익|재물|재산|투자|주식|대출|빚|카드값|용돈|판매|매출|장사|사업비|목돈|적금|연금|보험|세금)/],
+    ["job", /(일|직장|회사|사업|이직|진급|승진|면접|상사|동료|부하|거래처|부업|알바|커리어|퇴사|복직|계약|업무|프로젝트|공부|시험|논문|학업)/],
+    ["health", /(건강|아프|병원|치료|수면|불면|잠|피로|몸|통증|혈압|당뇨|운동|다이어트|검진|수술|회복)/],
+    ["relation", /(사랑|연애|연인|애인|남자|여자|친구|가족|부모|아버지|어머니|자녀|아들|딸|배우자|남편|아내|형제|자매|그 사람|상대|관계|만남|이별|고백|결혼|동창)/],
+    ["rest", /(쉼|휴식|쉬고|번아웃|지침|힘들|지치|피곤|여행|마음이 복잡|정리하고 싶)/]
+  ];
+
+  function detectTopic(q){
+    var s = String(q || "");
+    var i;
+    for(i = 0; i < TOPIC_WORDS.length; i++){
+      if(TOPIC_WORDS[i][1].test(s)) return TOPIC_WORDS[i][0];
+    }
+    return "today";
+  }
+
+  /* 맨 위 ‘무엇이든 물어보기’ — 카드를 바로 세 장 뽑아 3단 결과까지 바로 보여 준다. */
+  function runAsk(forcedQ){
+    var raw = (typeof forcedQ === "string") ? forcedQ : (qInput.value || "");
+    var q = raw.replace(/\s+/g, " ").trim();
+    var hint = el("askHint");
+    if(!q){
+      if(hint){ hint.hidden = false; hint.textContent = "궁금한 것을 한 줄 먼저 적어 주세요. 주제는 고르지 않아도 됩니다."; }
+      try{ qInput.focus(); }catch(e){}
+      return;
+    }
+    if(state.phase === "shuffling") return;
+
+    state.question = q;
+    state.mode = "ask";
+    state.phase = "shuffling";
+    state.lastReading = null;
+    state.picked = [];
+    if(hint) hint.hidden = true;
+    result.hidden = true;
+    result.innerHTML = "";
+    var staticFoot = el("resultStaticFoot");
+    if(staticFoot) staticFoot.hidden = true;
+    spreadArea.hidden = true;
+    stage.hidden = false;
+    stack.classList.add("is-shuffling");
+    stageHint.textContent = "물음에 카드 세 장을 맞추고 있어요. 잠시만 기다려 주세요.";
+    askBtn.disabled = true;
+    askBtn.innerHTML = '<span class="ico">✦</span> 카드 뽑는 중…';
+
+    window.setTimeout(function(){
+      stack.classList.remove("is-shuffling");
+      askBtn.disabled = false;
+      askBtn.innerHTML = '<span class="ico">✦</span> 카드 뽑아서 물어보기';
+      var deck = shuffle(CARDS.map(function(c){ return c.n; }));
+      var items = [];
+      var i;
+      for(i = 0; i < 3; i++) items.push({ n: deck[i], rev: Math.random() < REV_CHANCE });
+      var reading = {
+        id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        ts: Date.now(),
+        mode: "ask",
+        topic: detectTopic(q),
+        items: items,
+        q: q.slice(0, 120)
+      };
+      var prof = loadBirth(), bsnap = prof ? birthOf(prof) : null;
+      if(bsnap) reading.birth = bsnap;
+      state.lastReading = reading;
+      saveReading(reading);
+      state.phase = "done";
+      stage.hidden = true;
+      renderResult(reading, { animate:true });
+      refreshHistoryCount();
+      window.setTimeout(function(){
+        var top = result.getBoundingClientRect().top + (window.pageYOffset || 0) - 12;
+        try{ window.scrollTo({ top: top, behavior:"smooth" }); }catch(e){ window.scrollTo(0, top); }
+      }, 300);
+    }, 900);
   }
 
   /* ---------- init ---------- */
@@ -5375,6 +5514,13 @@ TOPIC_DEEP.relation = {
 
     if(qInput){
       qInput.addEventListener("input", onQInput);
+      /* 모바일 키보드의 ‘전송/완료’와 PC 엔터 모두 바로 물어보기로 이어진다. */
+      qInput.addEventListener("keydown", function(e){
+        if(e.key === "Enter" && !e.shiftKey && !e.isComposing){
+          e.preventDefault();
+          runAsk();
+        }
+      });
       var chips = document.querySelectorAll(".chip");
       var ci;
       for(ci = 0; ci < chips.length; ci++){
@@ -5386,6 +5532,7 @@ TOPIC_DEEP.relation = {
         });
       }
     }
+    if(askBtn) askBtn.addEventListener("click", function(){ runAsk(); });
 
     fillSelects();
     renderSaju();
