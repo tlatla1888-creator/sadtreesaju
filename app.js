@@ -375,7 +375,7 @@ function renderStructure(ctx) {
   const few = GROUP_ORDER.filter((g) => tg[g] === Math.min(...Object.values(tg)));
   $('ten-god-note').textContent =
     `${GROUP_PLAIN[many[0]]} 기운이 가장 넉넉하고 ${GROUP_PLAIN[few[0]]} 기운이 가장 적어요. `
-    + `내 중심 기운(일간)의 힘은 ${STRENGTH_PLAIN[analysis.strength.verdict] || analysis.strength.verdict}(${analysis.strength.supportPct}%)이고, `
+    + `내 중심 기운(일간)의 힘은 ${STRENGTH_PLAIN[analysis.strength.verdict] || analysis.strength.verdict} ${analysis.strength.supportPct}%이고, `
     + `나를 살려 주는 균형 기운(용신)은 ${analysis.yongsin.yongsin.join('·')}, 조금 덜 쓰면 좋은 기운(기신)은 ${analysis.yongsin.gisin.join('·') || '없음'}이에요. `
     + analysis.yongsin.note;
 
@@ -469,8 +469,8 @@ function renderMonths(ctx) {
         <p class="month__period">${m.period.from.month}월 ${m.period.from.day}일 ~ ${m.period.to.month}월 ${m.period.to.day}일</p>
         <p class="month__advice" data-advice>${escapeHtml(defaultMonthText(m))}</p>
         <div class="month__actions">
-          ${actions.goodFor.length ? `<p class="month__act month__act--good"><b>하면 좋은 일</b>${escapeHtml(actions.goodFor.join(' · '))}</p>` : ''}
-          ${actions.avoid.length ? `<p class="month__act month__act--bad"><b>피할 일</b>${escapeHtml(actions.avoid.join(' · '))}</p>` : ''}
+          ${actions.goodFor.length ? `<p class="month__act month__act--good"><b>하기 좋은 일</b>${escapeHtml(actions.goodFor.join(' · '))}</p>` : ''}
+          ${actions.avoid.length ? `<p class="month__act month__act--bad"><b>하루쯤 미뤄 두면 좋은 일</b>${escapeHtml(actions.avoid.join(' · '))}</p>` : ''}
         </div>
       </div>`;
     wrap.appendChild(details);
@@ -544,8 +544,8 @@ function renderDays(ctx) {
         <div class="day__body">
           <ul class="day__reasons">${d.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
           <div class="month__actions">
-            ${d.good.length ? `<p class="month__act month__act--good"><b>하면 좋은 일</b>${escapeHtml(d.good.join(' · '))}</p>` : ''}
-            ${d.avoid.length ? `<p class="month__act month__act--bad"><b>피할 일</b>${escapeHtml(d.avoid.join(' · '))}</p>` : ''}
+            ${d.good.length ? `<p class="month__act month__act--good"><b>하기 좋은 일</b>${escapeHtml(d.good.join(' · '))}</p>` : ''}
+            ${d.avoid.length ? `<p class="month__act month__act--bad"><b>하루쯤 미뤄 두면 좋은 일</b>${escapeHtml(d.avoid.join(' · '))}</p>` : ''}
           </div>
         </div>`;
       el.appendChild(details);
@@ -561,8 +561,8 @@ function renderDays(ctx) {
     ...days.softBad.sort((a, b) => a.score - b.score).slice(0, 3),
   ].sort((a, b) => (a.date.year - b.date.year) || (a.date.month - b.date.month) || (a.date.day - b.date.day));
 
-  fill($('days-good'), goodList, '이 기간에는 크게 길한 날이 없습니다. 평범한 날 중에서 고르세요.');
-  fill($('days-bad'), badList, '이 기간에는 크게 조심할 날이 없습니다. 마음 편히 지내셔도 됩니다.');
+  fill($('days-good'), goodList, '이 기간에는 크게 길한 날이 없어요. 평범한 날 중에서 마음이 편한 날을 골라 보세요.');
+  fill($('days-bad'), badList, '이 기간에는 크게 조심할 날이 없어요. 마음 편히 지내셔도 괜찮습니다.');
 
   // 달력에서 날짜를 누르면 그날의 이유를 펼쳐 보여 준다.
   wrap.onclick = (event) => {
@@ -586,8 +586,8 @@ function showDayDetail(d) {
     <p class="day-detail__meta">천간 ${d.stemTenGod} · 지지 ${d.branchTenGod}</p>
     <ul class="day__reasons">${d.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
     <div class="month__actions">
-      ${d.good.length ? `<p class="month__act month__act--good"><b>하면 좋은 일</b>${escapeHtml(d.good.join(' · '))}</p>` : ''}
-      ${d.avoid.length ? `<p class="month__act month__act--bad"><b>피할 일</b>${escapeHtml(d.avoid.join(' · '))}</p>` : ''}
+      ${d.good.length ? `<p class="month__act month__act--good"><b>하기 좋은 일</b>${escapeHtml(d.good.join(' · '))}</p>` : ''}
+      ${d.avoid.length ? `<p class="month__act month__act--bad"><b>하루쯤 미뤄 두면 좋은 일</b>${escapeHtml(d.avoid.join(' · '))}</p>` : ''}
     </div>`;
   if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
@@ -1542,7 +1542,7 @@ function renderToday(ctx) {
     { label: '사주와의 합·충', value: relations.length ? relations.join(' / ') : '여덟 글자와 크게 부딪히는 합충은 없습니다.' },
     { label: '오늘의 흐름', value: `${d.level} (${d.score}점)` },
     { label: '하면 좋은 일', value: d.good.length ? d.good.join(' · ') : '새 일을 벌이기보다 하던 일을 매듭짓는 쪽이 좋습니다.' },
-    { label: '피할 일', value: d.avoid.length ? d.avoid.join(' · ') : '크게 피할 일은 없습니다.' },
+    { label: '하루쯤 미뤄 두면 좋은 일', value: d.avoid.length ? d.avoid.join(' · ') : '크게 미뤄 둘 일은 없어요.' },
     { label: '행운의 색·방위', value: `${places.color || '-'} / ${places.direction || '-'} (내 용신 ${person.analysis.yongsin.yongsin.join('·') || '-'} 기준)` },
   ];
   renderFacts($('today-facts'), facts);

@@ -775,7 +775,7 @@ function fallbackMonthText(month) {
   const actions = monthActions(month);
   return `${month.pillar.text}月은 ${month.stemTenGod}과 ${month.branchTenGod}이 함께 오는 달입니다. ${relText}. ${grade}`
     + (actions.goodFor.length ? ` 하면 좋은 일: ${actions.goodFor.join('·')}.` : '')
-    + (actions.avoid.length ? ` 피할 일: ${actions.avoid.join('·')}.` : '');
+    + (actions.avoid.length ? ` 하루쯤 미뤄 두면 좋은 일: ${actions.avoid.join('·')}.` : '');
 }
 
 export function buildSampleReading({ result, analysis, seun, months, love, career, companion }) {
@@ -1125,7 +1125,7 @@ const TODAY_GRADE_LINE = {
   길: '흐름이 열린 날',
   '조금 좋음': '기운이 무난히 붙는 날',
   평범: '평온하게 흐르는 날',
-  '약간 주의': '매듭을 살짝 조심할 날',
+  '약간 주의': '매듭을 살짝 살펴보면 좋은 날',
   조심: '한 박자 늦춰 가는 날',
 };
 
@@ -1189,7 +1189,7 @@ export function buildTodaySample({ day, result, analysis, name, places }) {
   ].join(' ');
 
   const caution = [
-    day.avoid.length ? `오늘 피할 일은 ${day.avoid.join(' · ')}입니다.` : '크게 피할 일은 없지만 서두른 결정은 한 번 더 보시면 어떨까요.',
+    day.avoid.length ? `오늘은 ${day.avoid.join(' · ')}만 하루쯤 미뤄 두시면 좋아요.` : '크게 피할 일은 없지만 서두른 결정은 한 번 더 보시면 어떨까요.',
     day.grade === '조심'
       ? '계산된 흐름이 조심인 날입니다. 큰 계약·먼 길·수술 같은 일은 가능하면 다음 길한 날로 미루고, 오늘은 정리와 준비에 쓰시면 좋아요.'
       : day.grade === '약간 주의'
