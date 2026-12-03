@@ -563,8 +563,8 @@ def build_gunghap_prompt(payload: dict) -> str:
 - 두 사주를 합친 삼합: {triad_text}
 {_gh_fill_text("A의 용신을 B가 채우는 정도", fill.get("aToB") or {})}
 {_gh_fill_text("B의 용신을 A가 채우는 정도", fill.get("bToA") or {})}
-- B에게 깔린 A의 기신: {gisin_a_text} (적힌 오행과 글자 수만 씁니다 — 다른 오행을 더하지 않습니다)
-- A에게 깔린 B의 기신: {gisin_b_text} (적힌 오행과 글자 수만 씁니다 — 다른 오행을 더하지 않습니다)
+- B의 사주에 깔린 A의 기신(피하는 기운): {gisin_a_text} — B에게는 이 오행만 깔려 있고, 다른 오행은 깔려 있지 않습니다.
+- A의 사주에 깔린 B의 기신(피하는 기운): {gisin_b_text} — A에게는 이 오행만 깔려 있고, 다른 오행은 깔려 있지 않습니다.
 - 인연의 별: {stars_text}
 - 화면에 표시되는 계산 점수: {g.get('score')}점 / 100 ({band_ko}) — 이 점수는 이미 화면에 있으니 새로 매기지 말고, 점수 대신 어떤 글자 때문에 그렇게 나왔는지를 설명합니다.
 
