@@ -6,7 +6,7 @@
     {
       "source": "/",
       "has": [{ "type": "query", "key": "mode", "value": "tarot" }],
-      "destination": "/tarot",
+      "destination": "/tarot?",
       "permanent": false
     }
   ],
