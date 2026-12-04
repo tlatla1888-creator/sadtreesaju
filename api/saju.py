@@ -36,7 +36,7 @@ GEMINI_TIMEOUT = float(os.environ.get("GEMINI_TIMEOUT", "30"))
 # 한 요청이 쓸 수 있는 전체 시간(초). Vercel maxDuration 60초 안에서 여유를 둔다.
 GENERATION_BUDGET = float(os.environ.get("SAJU_BUDGET", "52"))
 # 타로 세 단 — 띄어쓰기를 뺀 글자 수가 이보다 짧으면 한 번 더 늘려 쓴다.
-TAROT_MIN_CHARS = int(os.environ.get("SAJU_TAROT_MIN", "520"))
+TAROT_MIN_CHARS = int(os.environ.get("SAJU_TAROT_MIN", "560"))
 # 보정 호출을 시작할 최소 남은 시간(초)
 EXPAND_MIN_REMAINING = 14.0
 MAX_OUTPUT_TOKENS = 8192
