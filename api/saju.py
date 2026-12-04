@@ -1166,12 +1166,13 @@ def gemini_keys() -> list[str]:
     return keys
 
 
-def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT) -> tuple[str, str, int]:
+def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT,
+                keys: list[str] | None = None) -> tuple[str, str, int]:
     """Gemini 호출. 키가 여럿이면 한도(429)·권한(403)에서 다음 키로 자동 전환한다.
 
     반환: (응답 텍스트, 쓴 모델, 쓴 키 번호 1부터)
     """
-    keys = gemini_keys()
+    keys = list(keys) if keys else gemini_keys()
     if not keys:
         raise RuntimeError("Gemini 키가 설정되어 있지 않습니다")
     models = [GEMINI_MODEL] + [m for m in GEMINI_FALLBACK_MODELS if m != GEMINI_MODEL]
@@ -1456,7 +1457,9 @@ def generate_tarot_staged(payload: dict, system: str, keys: list, deadline: floa
     """세 단을 각각 따로 호출해 하나로 합친다. 두 단 이상 성공해야 채택한다."""
     from concurrent.futures import ThreadPoolExecutor
 
-    def one(stage: str, fix: bool = False):
+    all_keys = gemini_keys() or [""]
+
+    def one(stage: str, fix: bool = False, turn: int = 0):
         prompt = build_tarot_stage_prompt(payload, stage)
         if fix:
             prompt += (
@@ -1465,7 +1468,8 @@ def generate_tarot_staged(payload: dict, system: str, keys: list, deadline: floa
                 "카드 그림의 장면 묘사와 그 질문의 생활 장면을 더 넣고, 같은 말은 되풀이하지 않습니다.\n"
             )
         try:
-            text, model, key_index = call_gemini(prompt, deadline, system)
+            spread = all_keys[turn % len(all_keys):] + all_keys[:turn % len(all_keys)]
+            text, model, key_index = call_gemini(prompt, deadline, system, keys=spread)
             data = extract_json(text)
             secs, _ = normalize(data, [(stage, TAROT_STAGE_TITLE.get(stage, stage))])
             if not secs:
@@ -1475,15 +1479,15 @@ def generate_tarot_staged(payload: dict, system: str, keys: list, deadline: floa
             return stage, None, f"err:{exc}", None, None
 
     with ThreadPoolExecutor(max_workers=len(TAROT_STAGES)) as pool:
-        results = list(pool.map(one, TAROT_STAGES))
+        results = list(pool.map(lambda st, tm: one(st, False, tm), TAROT_STAGES, range(len(TAROT_STAGES))))
 
     # 한 번에 짧게 나온 단은 그 단만 다시 채운다(생성이 빠르면 남은 시간에 두 번까지).
     for _round in range(2):
-        short = [r[0] for r in results if r[1] and _body_len(r[1]) < TAROT_MIN_CHARS]
+        short = [r[0] for r in results if r[1] is None or _body_len(r[1]) < TAROT_MIN_CHARS]
         if not short or deadline - time.monotonic() <= EXPAND_MIN_REMAINING:
             break
         with ThreadPoolExecutor(max_workers=len(short)) as pool:
-            retried = list(pool.map(lambda st: one(st, fix=True), short))
+            retried = list(pool.map(lambda st, tm: one(st, True, tm), short, range(len(short))))
         better = {r[0]: r for r in retried if r[1]}
         results = [
             (r if not (r[0] in better and _body_len(better[r[0]][1]) > _body_len(r[1] or {})) else better[r[0]])
