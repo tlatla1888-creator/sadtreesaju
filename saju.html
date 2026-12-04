@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마음을 읽는 사주타로 — 내 사주 풀이 · 2인 궁합 · 오늘의 운세</title>
+<meta name="description" content="생년월일시로 만세력에 맞춰 사주팔자 여덟 글자·십성·대운을 계산하고, 재물운·건강운·연애·배우자운·맞는 직업과 진급운·곁에 두면 좋은 사람(귀인)·월별 운세를 풀어 드립니다. 두 사람의 생년월일시로 2인 궁합도, 오늘 날짜의 일진(日辰)으로 오늘의 운세도, 카드로 보는 사주·타로도 무료로 봐 드립니다.">
+<link rel="canonical" href="https://sadtreesaju.vercel.app/saju">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="늘 슬픈 나무 · 마음을 읽는 사주타로">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="마음을 읽는 사주타로 — 내 사주 풀이 · 2인 궁합 · 오늘의 운세">
+<meta property="og:description" content="만세력으로 여덟 글자와 십성·대운을 계산해 재물운·건강운·연애·직업까지 풀어 드립니다. 두 사람의 궁합도, 오늘 일진으로 보는 오늘의 운세도 무료로 봐 드립니다.">
+<meta property="og:url" content="https://sadtreesaju.vercel.app/saju">
+<meta property="og:image" content="https://sadtreesaju.vercel.app/og-image.png">
+<meta property="og:image:secure_url" content="https://sadtreesaju.vercel.app/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="한지 바탕에 먹과 금빛으로 쓴 마음을 읽는 사주타로 — 내 사주 풀이·2인 궁합·오늘의 운세">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="마음을 읽는 사주타로 — 내 사주 풀이 · 2인 궁합 · 오늘의 운세">
+<meta name="twitter:description" content="만세력으로 여덟 글자와 십성·대운을 계산해 재물운·건강운·연애·직업·오늘의 운세까지 풀어 드립니다.">
+<meta name="twitter:image" content="https://sadtreesaju.vercel.app/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b2119">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="사주타로">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%232b2119'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%23e8c86a' font-family='serif'%3E%E5%9B%9B%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hanji" aria-hidden="true"></div>
+
+<main class="page">
+
+  <nav class="sitenav" aria-label="화면 이동">
+    <a class="sitenav__link" href="./">🔮 사주·타로</a>
+    <button class="sitenav__link is-on" type="button" id="tab-solo" aria-current="page" aria-controls="panel-solo">📜 내 사주 풀이</button>
+    <button class="sitenav__link" type="button" id="tab-gunghap" aria-controls="panel-gunghap">💕 2인 궁합</button>
+    <button class="sitenav__link" type="button" id="tab-today" aria-controls="panel-today">📅 오늘의 운세</button>
+  </nav>
+
+  <header class="hero">
+    <div class="bgm-slot" data-bgm-slot></div>
+    <p class="hero__eyebrow">늘 슬픈 나무 · 내 사주 풀이</p>
+    <h1 class="hero__title">마음을 읽는 사주타로</h1>
+    <p class="hero__lead">생년월일시만 넣으시면, 여덟 글자와 오행·대운으로<br>재물·건강·연애·직업운과 오늘의 흐름까지 따뜻하게 풀어 드려요.</p>
+  </header>
+
+  <div class="panel" id="panel-solo" role="region" aria-labelledby="tab-solo" tabindex="0">
+
+  <section class="card form-card" aria-labelledby="form-title">
+    <h2 id="form-title" class="card__title">생년월일시를 적어 주세요</h2>
+
+    <form id="saju-form" novalidate>
+
+      <div class="saved" id="saved-solo" hidden>
+        <p class="saved__title">저장해 둔 생년월일시</p>
+        <p class="saved__value" id="saved-solo-value"></p>
+        <div class="saved__actions">
+          <button class="button button--mini" type="button" id="saved-solo-load">이 정보 불러오기</button>
+          <button class="button button--mini-ghost" type="button" id="saved-solo-clear">지우기</button>
+        </div>
+        <p class="saved__note" id="saved-solo-note" role="status" hidden></p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="name">이름 <span class="field__hint">(안 적으셔도 됩니다)</span></label>
+        <input class="input" id="name" name="name" type="text" inputmode="text"
+               placeholder="예) 홍길동" autocomplete="name" maxlength="20">
+      </div>
+
+      <div class="field">
+        <span class="field__label">성별</span>
+        <div class="segment" role="radiogroup" aria-label="성별">
+          <label class="segment__item"><input type="radio" name="gender" value="male" checked><span>남성</span></label>
+          <label class="segment__item"><input type="radio" name="gender" value="female"><span>여성</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field__label">달력</span>
+        <div class="segment" role="radiogroup" aria-label="달력 종류">
+          <label class="segment__item"><input type="radio" name="calendar" value="solar" checked><span>양력</span></label>
+          <label class="segment__item"><input type="radio" name="calendar" value="lunar"><span>음력</span></label>
+        </div>
+        <label class="check" id="leap-wrap" hidden>
+          <input type="checkbox" id="is-leap">
+          <span>음력 윤달입니다</span>
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="field__label" id="birth-label">생년월일</span>
+        <div class="selects selects--birth" role="group" aria-labelledby="birth-label">
+          <select class="select" id="birth-year" aria-label="태어난 해"></select>
+          <select class="select" id="birth-month" aria-label="태어난 달"></select>
+          <select class="select" id="birth-day" aria-label="태어난 날"></select>
+        </div>
+        <p class="field__note" id="lunar-note" hidden></p>
+      </div>
+
+      <div class="field">
+        <span class="field__label">태어난 시각</span>
+        <div class="selects selects--time" role="group" aria-label="태어난 시각">
+          <select class="select" id="birth-hour" aria-label="태어난 시"></select>
+          <select class="select" id="birth-minute" aria-label="태어난 분"></select>
+        </div>
+        <p class="field__note">시각을 모르시면 ‘모름’을 골라 주세요. 시주(時柱)만 빠지고 나머지는 그대로 봐 드립니다.</p>
+      </div>
+
+      <button class="button button--primary" type="submit" id="submit-btn">내 사주 보기</button>
+      <button class="button button--ghost" type="button" id="example-btn">예시로 먼저 볼까요?</button>
+
+      <details class="advanced">
+        <summary><span class="advanced__q">밤 11시~새벽 1시에 태어나셨나요?</span><span class="advanced__a">자시 기준 (보통은 그대로 두세요)</span></summary>
+        <div class="advanced__body">
+          <p class="field__note">밤 11시 이후 출생이라면 일진이 바뀌는 기준을 골라 주세요. 보통은 ‘조자시’로 봅니다.</p>
+          <label class="radio"><input type="radio" name="jasi" value="josi" checked><span>조자시(밤 11시부터 다음 날 일진으로 봄) — 일반적</span></label>
+          <label class="radio"><input type="radio" name="jasi" value="yaja"><span>야자시(자정이 지나야 일진이 바뀜)</span></label>
+        </div>
+      </details>
+
+      <p class="form__error" id="form-error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section class="result" id="result" hidden aria-live="polite">
+
+    <div class="result__head">
+      <p class="result__flag" id="result-example" hidden>예시로 채운 생년월일시로 본 결과예요 · 내 생일로 보려면 ‘다시 보기’</p>
+      <p class="result__owner" id="result-owner"></p>
+      <p class="result__dates" id="result-dates"></p>
+    </div>
+
+    <nav class="rtoc" aria-label="이 풀이의 목차">
+      <p class="rtoc__label">한 줄 요약</p>
+      <p class="rtoc__summary" id="solo-summary"></p>
+      <div class="rtoc__links">
+        <a class="rtoc__link" href="#card-pillars" data-target="#card-pillars">여덟 글자</a>
+        <a class="rtoc__link" href="#card-elements" data-target="#card-elements">오행</a>
+        <a class="rtoc__link" href="#card-master" data-target="#card-master">내 중심 기운</a>
+        <a class="rtoc__link" href="#card-lifetime" data-target="#card-lifetime">평생의 흐름</a>
+        <a class="rtoc__link" href="#card-wealth" data-target="#card-wealth">재물·건강</a>
+        <a class="rtoc__link" href="#card-love" data-target="#card-love">연애·직업</a>
+        <a class="rtoc__link" href="#card-structure" data-target="#card-structure">뼈대·대운</a>
+        <a class="rtoc__link" href="#card-months" data-target="#card-months">월별 운세</a>
+        <a class="rtoc__link" href="#card-days" data-target="#card-days">날마다의 길흉</a>
+      </div>
+    </nav>
+
+    <div class="card" id="card-pillars">
+      <h2 class="card__title">사주팔자 여덟 글자</h2>
+      <div class="pillars" id="pillars"></div>
+      <p class="pillars__caption" id="pillars-caption">위쪽 큰 글자는 겉으로 드러나는 하늘 기운(천간), 아래 글자는 속마음과 현실의 바탕인 땅 기운(지지)이에요.</p>
+    </div>
+
+    <div class="card" id="card-elements">
+      <h2 class="card__title">오행의 분포</h2>
+      <div class="elements" id="elements"></div>
+      <p class="elements__summary" id="elements-summary"></p>
+    </div>
+
+    <div class="card card--master" id="card-master">
+      <p class="card__eyebrow">나를 나타내는 중심 기운 · 일간(日干)</p>
+      <h2 class="master" id="master"></h2>
+      <p class="master__sub" id="master-sub"></p>
+      <p class="master__text" id="master-text"></p>
+    </div>
+
+    <div class="card card--ai" id="card-lifetime">
+      <div class="ai__head">
+        <h2 class="card__title">평생의 큰 흐름</h2>
+        <span class="badge" id="ai-badge">미리보기</span>
+      </div>
+      <p class="ai__note" id="ai-note"></p>
+      <div id="lifetime-body" class="ai__sections"></div>
+    </div>
+
+    <div class="card card--fortune" id="card-wealth">
+      <p class="card__eyebrow">재물운 · 財</p>
+      <h2 class="card__title">돈이 붙는 자리, 돈이 새는 자리</h2>
+      <dl class="facts" id="wealth-facts"></dl>
+      <div class="fortune__ai" id="wealth-ai"></div>
+    </div>
+
+    <div class="card card--fortune" id="card-health">
+      <p class="card__eyebrow">건강운 · 身</p>
+      <h2 class="card__title">조심할 몸의 자리</h2>
+      <dl class="facts" id="health-facts"></dl>
+      <div class="fortune__ai" id="health-ai"></div>
+    </div>
+
+    <div class="card card--fortune" id="card-love">
+      <p class="card__eyebrow">연애·배우자운 · 緣</p>
+      <h2 class="card__title">인연의 자리, 배우자와의 결</h2>
+      <dl class="facts" id="love-facts"></dl>
+      <div class="fortune__ai" id="love-ai"></div>
+    </div>
+
+    <div class="card card--fortune" id="card-career">
+      <p class="card__eyebrow">직업·진급운 · 職</p>
+      <h2 class="card__title">맞는 일, 힘이 붙는 때</h2>
+      <dl class="facts" id="career-facts"></dl>
+      <div class="fortune__ai" id="career-ai"></div>
+    </div>
+
+    <div class="card card--fortune" id="card-companion">
+      <p class="card__eyebrow">귀인 · 함께하면 좋은 사주</p>
+      <h2 class="card__title">곁에 두면 좋은 사람</h2>
+      <div class="chips chips--zodiac" id="companion-chips"></div>
+      <dl class="facts" id="companion-facts"></dl>
+      <div class="fortune__ai" id="companion-ai"></div>
+    </div>
+
+    <div class="card" id="card-structure">
+      <h2 class="card__title">사주의 뼈대 — 쉬운 말로 풀어 보면</h2>
+      <p class="section__lead">여덟 글자가 서로 어떻게 얽혀 있는지 봅니다. 같은 사주라도 이 얽힘에 따라 풀이가 달라집니다. 어려운 이름은 괄호 안에 두고, 먼저 일상어로 읽어 보세요.</p>
+      <div class="struct__block">
+        <h3 class="struct__title">다섯 기운의 균형(십성)</h3>
+        <div class="chips" id="ten-god-chips"></div>
+        <p class="struct__note" id="ten-god-note"></p>
+        <ul class="glossary">
+          <li><b>내 힘으로 서는 기운(비겁)</b> — 스스로 밀고 나가는 힘, 경쟁심과 독립심</li>
+          <li><b>표현하고 만들어 내는 기운(식상)</b> — 말재주, 아이디어, 손으로 무언가를 빚어내는 힘</li>
+          <li><b>돈과 사람을 움직이는 기운(재성)</b> — 재물을 다루는 감각, 현실적인 성과와 인연</li>
+          <li><b>자리와 책임을 지키는 기운(관성)</b> — 규칙, 명예, 맡은 역할을 해내는 힘</li>
+          <li><b>배우고 채우는 기운(인성)</b> — 생각의 깊이, 공부, 주변에서 들어오는 도움</li>
+        </ul>
+      </div>
+      <div class="struct__block">
+        <h3 class="struct__title">내 사주에 담긴 특별한 재능과 결(신살)</h3>
+        <ul class="shensha" id="shensha"></ul>
+      </div>
+      <div class="struct__block">
+        <h3 class="struct__title">10년마다 바뀌는 인생의 큰 계절(대운)</h3>
+        <p class="struct__note" id="daewun-note"></p>
+        <div class="daewun" id="daewun"></div>
+      </div>
+      <div class="struct__block">
+        <h3 class="struct__title">서로 손잡는 기운(합)과 부딪히는 기운(충)</h3>
+        <p class="struct__note">충은 나쁜 뜻이 아니라, 고여 있던 것을 흔들어 새 길을 내는 힘이기도 해요. 겁내지 않고 참고로만 봐 주세요.</p>
+        <ul class="relations" id="relations"></ul>
+      </div>
+    </div>
+
+    <div class="card" id="card-months">
+      <p class="card__eyebrow" id="months-eyebrow">다음 해 · 월별 운세</p>
+      <h2 class="card__title">월별 운세 1월~12월</h2>
+      <p class="section__lead" id="seun-summary"></p>
+      <div class="months" id="months"></div>
+    </div>
+
+    <div class="card" id="card-days">
+      <p class="card__eyebrow">날마다의 길흉</p>
+      <h2 class="card__title">힘을 쓰기 좋은 날 · 조금 쉬어 갈 날</h2>
+      <p class="section__lead" id="days-range"></p>
+      <div class="calendar-wrap" id="calendar-wrap"></div>
+      <div class="day-detail" id="day-detail" hidden></div>
+      <div class="day-legend">
+        <span class="day-legend__item"><i class="dot dot--good"></i>힘을 쓰기 좋은 날</span>
+        <span class="day-legend__item"><i class="dot dot--soft"></i>무난한 날</span>
+        <span class="day-legend__item"><i class="dot dot--bad"></i>조금 쉬어 갈 날</span>
+      </div>
+      <h3 class="days__title">힘을 쓰기 좋은 날</h3>
+      <div class="days" id="days-good"></div>
+      <h3 class="days__title days__title--bad">조금 쉬어 갈 날</h3>
+      <div class="days" id="days-bad"></div>
+      <p class="days__note">조심할 날은 무서워하라고 알려 드리는 게 아니에요. 큰 결정이나 급한 약속만 하루쯤 미루고, 조금 더 쉬어 가라는 신호로 봐 주세요. 날짜를 누르면 그날의 이유와 하기 좋은 일, 하루쯤 미뤄 둘 일이 펼쳐집니다.</p>
+    </div>
+
+    <div class="share" data-share data-mode="solo">
+      <p class="share__title">마음에 드셨다면 가족·친구에게 보내 보세요</p>
+      <p class="share__desc">카카오톡으로 보내면 미리보기 카드가 뜨고, 받는 분도 바로 자기 사주를 볼 수 있습니다.</p>
+      <div class="share__actions">
+        <button class="button button--gold share__btn" type="button" data-share-native>📤 공유하기</button>
+        <button class="button button--ghost share__btn" type="button" data-share-copy>🔗 링크 복사</button>
+      </div>
+      <p class="share__note" hidden></p>
+    </div>
+
+    <button class="again" id="again-btn" type="button">다른 생년월일로 다시 보기</button>
+
+    <div class="cta">
+      <p class="cta__eyebrow">더 알고 싶으시다면</p>
+      <p class="cta__title">책자로 묶어 드리거나, 직접 뵙고 말씀 나누겠습니다</p>
+      <p class="cta__desc">여덟 글자만으로는 다 담기지 않는 이야기를<br>‘늘 슬픈 나무’ 안내 페이지에서 이어서 나눌 수 있어요.</p>
+      <a class="cta__link" href="https://litt.ly/sadtree" target="_blank" rel="noopener">사주·상담 안내 페이지 보기</a>
+      <p class="cta__note">‘늘 슬픈 나무’ 안내 페이지(다른 사이트)로 이동합니다</p>
+    </div>
+
+    <p class="disclaimer">
+      <span class="disclaimer__mark" aria-hidden="true">ⓘ</span>
+      사주는 태어난 때의 하늘 기운을 옛사람의 방식으로 읽는 것입니다. 입춘과 24절기(한국 표준시)를 기준으로 계산하며, 즐거운 마음으로 참고해 주세요.
+    </p>
+  </section>
+
+  </div>
+
+  <div class="panel" id="panel-gunghap" role="region" aria-labelledby="tab-gunghap" tabindex="0" hidden>
+
+    <section class="card form-card" aria-labelledby="gh-form-title">
+      <h2 id="gh-form-title" class="card__title">두 사람의 생년월일시를 적어 주세요</h2>
+
+      <form id="gunghap-form" novalidate>
+
+        <div class="saved" id="saved-gunghap" hidden>
+          <p class="saved__title">저장해 둔 내 생년월일시 <span class="saved__hint">(아래 ‘나’ 칸에 넣어 드려요)</span></p>
+          <p class="saved__value" id="saved-gunghap-value"></p>
+          <div class="saved__actions">
+            <button class="button button--mini" type="button" id="saved-gunghap-load">이 정보 불러오기</button>
+            <button class="button button--mini-ghost" type="button" id="saved-gunghap-clear">지우기</button>
+          </div>
+          <p class="saved__note" id="saved-gunghap-note" role="status" hidden></p>
+        </div>
+
+        <div class="person" id="person-a"></div>
+        <p class="person__divider" aria-hidden="true">💞</p>
+        <div class="person" id="person-b"></div>
+
+        <div class="field">
+          <span class="field__label">두 사람의 관계</span>
+          <div class="segment segment--three" role="radiogroup" aria-label="두 사람의 관계">
+            <label class="segment__item"><input type="radio" name="relation" value="love" checked><span>연인·부부</span></label>
+            <label class="segment__item"><input type="radio" name="relation" value="work"><span>동업·일</span></label>
+            <label class="segment__item"><input type="radio" name="relation" value="family"><span>가족·친구</span></label>
+          </div>
+          <p class="field__note">관계에 따라 조언의 결이 달라집니다.</p>
+        </div>
+
+        <p class="field__note">시각을 모르시면 ‘모름’을 골라 주세요. 밤 11시 이후 출생은 조자시(밤 11시부터 다음 날 일진)로 계산합니다.</p>
+
+        <button class="button button--primary" type="submit" id="gunghap-submit">💞 두 사람의 궁합 보기</button>
+        <button class="button button--ghost" type="button" id="gunghap-example">예시로 먼저 볼까요?</button>
+
+        <p class="form__error" id="gunghap-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section class="result" id="gunghap-result" hidden aria-live="polite">
+
+      <div class="result__head">
+        <p class="result__flag" id="gh-example-flag" hidden>예시로 채운 생년월일시로 본 결과예요 · 내 생일로 보려면 ‘다시 보기’</p>
+        <p class="result__owner" id="gh-owner"></p>
+        <p class="result__dates" id="gh-dates"></p>
+      </div>
+
+      <nav class="rtoc" aria-label="이 궁합 풀이의 목차">
+        <p class="rtoc__label">한 줄 요약</p>
+        <p class="rtoc__summary" id="gh-summary"></p>
+        <div class="rtoc__links">
+          <a class="rtoc__link" href="#gh-card-pillars" data-target="#gh-card-pillars">두 사람의 글자</a>
+          <a class="rtoc__link" href="#gh-card-score" data-target="#gh-card-score">궁합 점수</a>
+          <a class="rtoc__link" href="#gh-card-facts" data-target="#gh-card-facts">맞고 틀리는 곳</a>
+          <a class="rtoc__link" href="#gh-card-total" data-target="#gh-card-total">총평</a>
+          <a class="rtoc__link" href="#gh-card-synergy" data-target="#gh-card-synergy">채워 주는 기운</a>
+          <a class="rtoc__link" href="#gh-card-conflict" data-target="#gh-card-conflict">조율할 자리</a>
+          <a class="rtoc__link" href="#gh-card-advice" data-target="#gh-card-advice">맞춤 조언</a>
+        </div>
+      </nav>
+
+      <div class="card" id="gh-card-pillars">
+        <h2 class="card__title">두 사람의 여덟 글자</h2>
+        <div id="gh-persons"></div>
+        <p class="pillars__caption">작은 글씨는 다섯 기운의 이름(십성)이에요. 일주(日柱) 위 칸의 중심 글자(일간)가 그 사람 자체를 뜻합니다.</p>
+      </div>
+
+      <div class="card card--master" id="gh-card-score">
+        <p class="card__eyebrow">명리 계산으로 본 두 사람의 결</p>
+        <div class="score">
+          <div class="score__num"><span id="gh-score">0</span><em>점</em></div>
+          <p class="score__band" id="gh-band"></p>
+        </div>
+        <p class="score__desc" id="gh-verdict"></p>
+        <div class="score__bar" aria-hidden="true"><span id="gh-score-bar"></span></div>
+        <div class="chips score__chips" id="gh-reasons"></div>
+        <p class="field__note">점수는 일간·일지·띠의 합충과 오행 보완을 더해 낸 값이에요. 이 점수는 서로를 평가하는 성적표가 아니에요. 둘이 만났을 때 어디가 편안하고, 어디서 서로 한 발 양보하면 더 좋아지는지 보여 주는 작은 지도예요.</p>
+      </div>
+
+      <div class="card card--fortune" id="gh-card-facts">
+        <p class="card__eyebrow">두 사주의 만남</p>
+        <h2 class="card__title">어디가 맞고, 어디를 조율할까요</h2>
+        <dl class="facts" id="gh-facts"></dl>
+      </div>
+
+      <div class="card card--ai" id="gh-card-total">
+        <div class="ai__head">
+          <h2 class="card__title">궁합 총평과 조화 포인트</h2>
+          <span class="badge" id="gh-ai-badge">미리보기</span>
+        </div>
+        <p class="ai__note" id="gh-ai-note"></p>
+        <div id="gh-ai-total" class="ai__sections"></div>
+      </div>
+
+      <div class="card card--fortune" id="gh-card-synergy">
+        <p class="card__eyebrow">서로 채워 주는 기운</p>
+        <h2 class="card__title">서로 채워 주는 기운(오행·용신)</h2>
+        <div class="fortune__ai" id="gh-ai-synergy"></div>
+      </div>
+
+      <div class="card card--fortune" id="gh-card-conflict">
+        <p class="card__eyebrow">조율할 자리</p>
+        <h2 class="card__title">주의할 갈등 패턴과 대처법</h2>
+        <div class="fortune__ai" id="gh-ai-conflict"></div>
+      </div>
+
+      <div class="card card--fortune" id="gh-card-advice">
+        <p class="card__eyebrow">관계 유형별 조언</p>
+        <h2 class="card__title" id="gh-advice-title">맞춤 조언</h2>
+        <div class="fortune__ai" id="gh-ai-advice"></div>
+      </div>
+
+      <div class="share" data-share data-mode="gunghap">
+        <p class="share__title">두 사람의 궁합, 가까운 분께도 보여 주세요</p>
+        <p class="share__desc">링크를 받은 분도 자기 생년월일시로 바로 궁합을 볼 수 있습니다.</p>
+        <div class="share__actions">
+          <button class="button button--gold share__btn" type="button" data-share-native>📤 공유하기</button>
+          <button class="button button--ghost share__btn" type="button" data-share-copy>🔗 링크 복사</button>
+        </div>
+        <p class="share__note" hidden></p>
+      </div>
+
+      <button class="again" id="gh-again-btn" type="button">다른 생년월일로 다시 보기</button>
+
+      <div class="cta">
+        <p class="cta__eyebrow">더 알고 싶으시다면</p>
+        <p class="cta__title">두 분의 이야기를 더 나누고 싶으시다면</p>
+        <p class="cta__desc">사주로 다 담기지 않는 속사정을<br>‘늘 슬픈 나무’ 안내 페이지에서 이어서 나눌 수 있어요.</p>
+        <a class="cta__link" href="https://litt.ly/sadtree" target="_blank" rel="noopener">사주·상담 안내 페이지 보기</a>
+        <p class="cta__note">‘늘 슬픈 나무’ 안내 페이지(다른 사이트)로 이동합니다</p>
+      </div>
+
+      <p class="disclaimer">
+        <span class="disclaimer__mark" aria-hidden="true">ⓘ</span>
+        두 사람의 사주를 나란히 놓고 합·충과 오행의 보완을 본 것입니다. 사람을 가르는 잣대가 아니라 서로를 이해하는 참고로 써 주세요.
+      </p>
+    </section>
+
+  </div>
+
+  <div class="panel" id="panel-today" role="region" aria-labelledby="tab-today" tabindex="0" hidden>
+
+    <section class="card form-card" aria-labelledby="today-form-title">
+      <p class="card__eyebrow">오늘의 일진 · 日辰</p>
+      <h2 id="today-form-title" class="card__title">오늘은 어떤 날인가요</h2>
+
+      <div class="today-now">
+        <p class="today-now__date" id="today-date"></p>
+        <div class="today-ganji" id="today-ganji"></div>
+      </div>
+
+      <p class="section__lead">생년월일시를 넣으시면, 내 중심 기운(일간)과 오늘 일진이 어떻게 만나는지로 오늘의 총운은 물론 재물·일, 사람·소통, 오늘의 행운 색과 방위, 조금 조심하면 좋을 점까지 다정하게 풀어 드립니다.</p>
+
+      <form id="today-form" novalidate>
+        <div class="saved" id="saved-today" hidden>
+          <p class="saved__title">저장해 둔 내 생년월일시</p>
+          <p class="saved__value" id="saved-today-value"></p>
+          <div class="saved__actions">
+            <button class="button button--mini" type="button" id="saved-today-load">이 정보 불러오기</button>
+            <button class="button button--mini-ghost" type="button" id="saved-today-clear">지우기</button>
+          </div>
+          <p class="saved__note" id="saved-today-note" role="status" hidden></p>
+        </div>
+
+        <div class="person" id="today-person"></div>
+
+        <button class="button button--primary" type="submit" id="today-submit">📅 오늘의 운세 보기</button>
+        <button class="button button--ghost" type="button" id="today-example">예시로 먼저 볼까요?</button>
+
+        <p class="form__error" id="today-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section class="result" id="today-result" hidden aria-live="polite">
+
+      <div class="result__head">
+        <p class="result__flag" id="today-example-flag" hidden>예시로 채운 생년월일시로 본 결과예요 · 내 생일로 보려면 ‘다시 보기’</p>
+        <p class="result__owner" id="today-owner"></p>
+        <p class="result__dates" id="today-dates"></p>
+      </div>
+
+      <nav class="rtoc" aria-label="오늘의 운세 목차">
+        <p class="rtoc__label">한 줄 요약</p>
+        <p class="rtoc__summary" id="today-summary"></p>
+        <div class="rtoc__links">
+          <a class="rtoc__link" href="#today-card-iljin" data-target="#today-card-iljin">오늘의 일진</a>
+          <a class="rtoc__link" href="#today-card-facts" data-target="#today-card-facts">오늘의 결</a>
+          <a class="rtoc__link" href="#today-card-total" data-target="#today-card-total">오늘의 총운</a>
+          <a class="rtoc__link" href="#today-card-money" data-target="#today-card-money">돈과 일</a>
+          <a class="rtoc__link" href="#today-card-people" data-target="#today-card-people">사람·소통</a>
+          <a class="rtoc__link" href="#today-card-luck" data-target="#today-card-luck">행운</a>
+          <a class="rtoc__link" href="#today-card-caution" data-target="#today-card-caution">주의할 점</a>
+        </div>
+      </nav>
+
+      <div class="card card--master today-card" id="today-card-iljin">
+        <p class="card__eyebrow">오늘의 일진</p>
+        <div class="pillar today-pillar" id="today-pillar"></div>
+        <p class="today-headline" id="today-headline"></p>
+        <p class="today-mindline" id="today-mindline" hidden></p>
+      </div>
+
+      <div class="card card--fortune" id="today-card-facts">
+        <p class="card__eyebrow">계산으로 본 오늘</p>
+        <h2 class="card__title">오늘의 결</h2>
+        <dl class="facts" id="today-facts"></dl>
+      </div>
+
+      <div class="card card--ai" id="today-card-total">
+        <div class="ai__head">
+          <h2 class="card__title">오늘의 총운</h2>
+          <span class="badge" id="today-ai-badge">미리보기</span>
+        </div>
+        <p class="ai__note" id="today-ai-note"></p>
+        <div id="today-ai-total" class="ai__sections"></div>
+      </div>
+
+      <div class="card card--fortune" id="today-card-money">
+        <p class="card__eyebrow">재물 · 財</p>
+        <h2 class="card__title">오늘의 돈과 일</h2>
+        <div class="fortune__ai" id="today-ai-money"></div>
+      </div>
+
+      <div class="card card--fortune" id="today-card-people">
+        <p class="card__eyebrow">사람 · 緣</p>
+        <h2 class="card__title">오늘의 사람과 소통</h2>
+        <div class="fortune__ai" id="today-ai-people"></div>
+      </div>
+
+      <div class="card card--fortune" id="today-card-luck">
+        <p class="card__eyebrow">행운 · 運</p>
+        <h2 class="card__title">오늘의 행운 — 색과 방위</h2>
+        <div class="fortune__ai" id="today-ai-luck"></div>
+      </div>
+
+      <div class="card card--fortune" id="today-card-caution">
+        <p class="card__eyebrow">주의 · 慎</p>
+        <h2 class="card__title">오늘 주의할 점</h2>
+        <div class="fortune__ai" id="today-ai-caution"></div>
+      </div>
+
+      <div class="share" data-share data-mode="today">
+        <p class="share__title">오늘의 운세를 가족·친구에게도</p>
+        <p class="share__desc">링크를 받은 분도 자기 생년월일시로 오늘의 운세를 볼 수 있습니다.</p>
+        <div class="share__actions">
+          <button class="button button--gold share__btn" type="button" data-share-native>📤 공유하기</button>
+          <button class="button button--ghost share__btn" type="button" data-share-copy>🔗 링크 복사</button>
+        </div>
+        <p class="share__note" hidden></p>
+      </div>
+
+      <button class="again" id="today-again-btn" type="button">다른 생년월일로 다시 보기</button>
+
+      <p class="disclaimer">
+        <span class="disclaimer__mark" aria-hidden="true">ⓘ</span>
+        오늘의 일진은 한국 표준시 날짜를 기준으로 계산합니다. 무서운 날을 알려 주는 것이 아니라, 미루면 되는 일을 알려 드리는 것입니다.
+      </p>
+    </section>
+
+  </div>
+
+  <footer class="footer">
+    <p>© 늘 슬픈 나무 · 마음을 읽는 사주타로</p>
+  </footer>
+</main>
+
+<aside class="install" id="install-banner" hidden aria-live="polite">
+  <div class="install__text">
+    <p class="install__title">홈 화면에 앱으로 추가</p>
+    <p class="install__desc" id="install-desc">한 번 추가해 두면 아이콘을 눌러 바로 열 수 있습니다.</p>
+  </div>
+  <div class="install__actions">
+    <button class="button button--gold install__btn" type="button" id="install-btn">추가하기</button>
+    <button class="install__close" type="button" id="install-close" aria-label="설치 안내 닫기">×</button>
+  </div>
+</aside>
+
+<script type="module" src="app.js"></script>
+<!-- 배경음악 「빗방울 연습곡」 (tarot.html과 같은 파일) -->
+<script src="bgm.js" defer></script>
+</body>
+</html>

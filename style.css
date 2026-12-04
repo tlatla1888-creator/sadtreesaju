@@ -1335,56 +1335,54 @@ body.has-install { padding-bottom: 6.2rem; }
 
 .day > summary { grid-template-rows: auto auto; }
 
-/* ---------- 탭 (내 사주 / 2인 궁합 / 오늘의 운세 / 사주·타로) ---------- */
-.tabs {
+/* ---------- 사이트 메뉴 (사주·타로 / 내 사주 풀이 / 2인 궁합 / 오늘의 운세) ---------- */
+/* 첫 화면(홈)의 네 탭 바와 같은 모양·같은 크기로 맞춘다 */
+.sitenav {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.4rem;
-  margin: 0 0 1.1rem;
+  margin: 0 auto 1.1rem;
   padding: 0.35rem;
+  max-width: 38rem;
   background: var(--paper-deep);
   border: 1px solid var(--line);
   border-radius: 16px;
 }
 
-.tab {
+.sitenav__link {
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--ink-soft);
   background: transparent;
   border: 0;
   border-radius: 12px;
   padding: 0.8rem 0.2rem;
-  min-height: 3.2rem;
+  min-height: 3.4rem;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-/* 타로는 다른 화면으로 이어지는 탭이라 링크로 만든다 */
-.tab--link {
-  text-decoration: none;
-  color: var(--ink-soft);
-}
+.sitenav__link:hover { color: var(--ink); }
 
-.tab--link:hover { color: var(--gold-deep); }
-
-@media (min-width: 640px) {
-  .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .tab { font-size: 0.86rem; padding: 0.8rem 0.15rem; }
-}
-
-.tab.is-active {
+.sitenav__link.is-active {
   background: #fffdf7;
   color: var(--gold-deep);
   box-shadow: var(--shadow);
 }
 
-.tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.sitenav__link:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+@media (min-width: 640px) {
+  .sitenav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sitenav__link { font-size: 0.9rem; }
+}
 
 .panel:focus { outline: none; }
 
