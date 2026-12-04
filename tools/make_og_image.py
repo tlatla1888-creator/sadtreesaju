@@ -95,23 +95,23 @@ def main() -> None:
     tracked(draw, (left, 82), "늘 슬픈 나무", eyebrow, GOLD_DEEP, tracking=5)
     dot_x = left + eyebrow.getlength("늘 슬픈 나무") + 5 * 5
     draw.text((dot_x + 16, 84), "·", font=eyebrow, fill=GOLD)
-    tracked(draw, (dot_x + 44, 82), "사주명리", eyebrow, GOLD_DEEP, tracking=5)
+    tracked(draw, (dot_x + 44, 82), "사주타로", eyebrow, GOLD_DEEP, tracking=5)
 
     draw.line([left, 138, left + 72, 138], fill=GOLD + (210,), width=3)
 
     # --- 제목 ---
-    title = "내 사주 풀이"
+    title = "마음을 읽는 사주타로"
     tf = fit(title, 88, max_left - left)
     draw.text((left, 168), title, font=tf, fill=INK, stroke_width=1, stroke_fill=INK)
 
-    sub = "2인 궁합 · 오늘의 운세"
+    sub = "내 사주 풀이 · 2인 궁합 · 오늘의 운세"
     sf = fit(sub, 58, max_left - left)
     draw.text((left, 286), sub, font=sf, fill=GOLD)
 
     # --- 설명 ---
     lines = [
-        "만세력으로 여덟 글자와 십성·대운을 계산해",
-        "재물·건강·인연·직업과 오늘의 흐름까지 풀어 드립니다",
+        "고민을 한 줄 적으면 카드 세 장으로 타로와 사주를",
+        "함께 겹쳐 읽어, 오늘 무엇을 하면 좋을지 풀어 드립니다",
     ]
     y = 392
     for line in lines:
