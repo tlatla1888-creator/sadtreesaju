@@ -1032,10 +1032,33 @@
     min-height:42px;border-bottom:1px solid var(--line);
   }
 
+  /* ---------- 결과 화면 위·아래 ‘다른 질문·메뉴로 돌아가기’ ---------- */
+  /* 풀이가 길어도 언제든 첫 화면(12칸 주제)으로 나갈 수 있게 위쪽 줄은 스크롤을 따라붙는다. */
+  .result-topnav{
+    position:sticky;top:0;z-index:20;
+    margin:26px 0 0;padding:10px 0 10px;background:var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  .result-back{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:13.5px;font-weight:700;color:var(--gold);letter-spacing:-.01em;
+    background:var(--surface);border:1px solid var(--gold-2);border-radius:999px;
+    padding:8px 15px;min-height:42px;box-shadow:var(--shadow);
+  }
+  .result-back:active{background:var(--gold-soft)}
+  .result-back .arw{font-size:14px;line-height:1}
+
   /* ---------- result foot ---------- */
   .result-foot{margin-top:32px;display:flex;flex-direction:column;gap:9px;align-items:stretch}
   .result-foot .foot-row{display:flex;flex-direction:column;gap:9px}
   .result-foot .foot-row .btn{width:100%}
+  .btn-back{
+    width:100%;min-height:52px;padding:14px 20px;
+    background:var(--gold-soft);border:1px solid var(--gold-2);color:var(--ink);
+    font-size:15px;font-weight:700;letter-spacing:-.01em;
+  }
+  .btn-back:active{background:var(--gold-2);color:#231b31}
+  .back-note{margin:0;text-align:center;font-size:12px;line-height:1.65;color:var(--ink-3)}
   .prompt-link{
     display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;
     background:transparent;color:var(--gold);
@@ -1229,6 +1252,7 @@
     .flow,.combined{padding:24px 24px 20px}
     .result-foot{flex-direction:row;flex-wrap:wrap;justify-content:center;max-width:720px;margin-left:auto;margin-right:auto}
     .result-foot .prompt-link{flex:1 1 100%}
+    .result-foot .btn-back,.result-foot .back-note{flex:1 1 100%}
     .result-foot .foot-row{flex:1 1 100%;justify-content:center}
     .result-foot .foot-row .btn{flex:0 1 auto;padding-left:30px;padding-right:30px}
     .iljin{padding:17px 18px 16px}
@@ -1406,12 +1430,21 @@
         </div>
       </div>
 
+      <div class="result-topnav" id="resultTopNav" hidden>
+        <button type="button" class="btn result-back" id="resultBackTop">
+          <span class="arw" aria-hidden="true">←</span> 다른 질문·메뉴로 돌아가기
+        </button>
+      </div>
       <div class="result" id="result" hidden></div>
       <div class="result-foot" id="resultStaticFoot" hidden>
         <div class="foot-row">
           <button type="button" class="btn btn-primary" id="amuletBtn">🖼️ 부적 카드 저장</button>
           <button type="button" class="btn btn-ghost" id="againBtn">다시 뽑기</button>
         </div>
+        <button type="button" class="btn btn-back" id="resultBackBottom">
+          <span class="arw" aria-hidden="true">←</span> 다른 질문·메뉴로 돌아가기
+        </button>
+        <p class="back-note">첫 화면의 12가지 주제에서 다른 물음을 고르거나 새 카드를 뽑을 수 있어요. 저장해 둔 생년월일시는 그대로 남습니다.</p>
         <a class="prompt-link" id="staticPromptLink" href="./saju">내 사주 풀이 더 자세히 보기 →</a>
         <div class="amulet-msg" id="amuletMsg" hidden></div>
       </div>
@@ -5943,6 +5976,7 @@ TOPIC_DEEP.relation = {
     state.picked = [];
     result.hidden = true;
     result.innerHTML = "";
+    setResultChrome(false);
     spreadArea.hidden = true;
     stage.hidden = false;
     stack.classList.add("is-shuffling");
@@ -5967,6 +6001,7 @@ TOPIC_DEEP.relation = {
     stage.hidden = true;
     result.hidden = true;
     result.innerHTML = "";
+    setResultChrome(false);
     spreadArea.hidden = false;
     buildFan();
     updateGuide();
@@ -6013,10 +6048,16 @@ TOPIC_DEEP.relation = {
     spreadArea.hidden = true;
     renderResult(reading, { animate:true });
     refreshHistoryCount();
-    window.setTimeout(function(){
-      var top = result.getBoundingClientRect().top + (window.pageYOffset || 0) - 12;
-      try{ window.scrollTo({ top: top, behavior:"smooth" }); }catch(e){ window.scrollTo(0, top); }
-    }, 300);
+    window.setTimeout(scrollToResult, 300);
+  }
+
+  /* 결과가 나오면 결과 맨 위로 데려간다.
+     위 ‘돌아가기’ 줄이 화면에 붙어 있으므로, 그 줄이 가리지 않게 줄의 자리로 맞춘다. */
+  function scrollToResult(){
+    var nav = el("resultTopNav");
+    var anchor = (nav && !nav.hidden) ? nav : result;
+    var top = anchor.getBoundingClientRect().top + (window.pageYOffset || 0);
+    try{ window.scrollTo({ top: top, behavior:"smooth" }); }catch(e){ window.scrollTo(0, top); }
   }
 
   /* ---------- 부적 카드 (PNG) ---------- */
@@ -6211,9 +6252,10 @@ TOPIC_DEEP.relation = {
     state.lastReading = reading;
     result.innerHTML = readingBodyHTML(reading, opts);
     result.hidden = false;
-    if(amuletMsg){ amuletMsg.hidden = true; amuletMsg.innerHTML = ""; }
-    var staticFoot = el("resultStaticFoot");
-    if(staticFoot) staticFoot.hidden = false;
+    setResultChrome(true);
+    /* 같은 판에서 ‘다시 뽑기’가 무엇을 하는지 버튼 글자로 알려 준다. */
+    var againEl = el("againBtn");
+    if(againEl) againEl.textContent = reading.q ? "↻ 같은 물음으로 다시 뽑기" : "↻ 카드 다시 뽑기";
     bindSajuInvites(result);
     if(opts.animate) revealCards();
     /* 정적 3단 풀이를 먼저 보여 주고, AI 답이 오면 그 위에 덧붙인다. */
@@ -6265,14 +6307,81 @@ TOPIC_DEEP.relation = {
     spreadArea.hidden = true;
     result.hidden = true;
     result.innerHTML = "";
-    var staticFoot = el("resultStaticFoot");
-    if(staticFoot) staticFoot.hidden = true;
-    if(amuletMsg){ amuletMsg.hidden = true; amuletMsg.innerHTML = ""; }
+    setResultChrome(false);
     stage.hidden = false;
     stack.classList.remove("is-shuffling");
     shuffleBtn.disabled = false;
     shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드 섞기';
     stageHint.textContent = "마음을 가라앉히고 숨을 한 번 고른 뒤, 카드를 섞어 보세요.";
+    try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){ window.scrollTo(0, 0); }
+  }
+
+  /* 결과 화면에만 붙는 것들(위 돌아가기 줄 · 아래 버튼 줄)을 함께 보이거나 숨긴다. */
+  function setResultChrome(show){
+    var topNav = el("resultTopNav");
+    if(topNav) topNav.hidden = !show;
+    var staticFoot = el("resultStaticFoot");
+    if(staticFoot) staticFoot.hidden = !show;
+    if(!show && amuletMsg){ amuletMsg.hidden = true; amuletMsg.innerHTML = ""; }
+  }
+
+  /* 결과 화면에서 첫 화면(12칸 주제 메뉴)으로 돌아간다.
+     내 생년월일시(localStorage의 tarot_birth_profile · saju_profile_v1)는 건드리지 않고,
+     이번에 뽑은 카드 3장·적은 물음·고른 주제·해석 결과만 깨끗이 비운다. */
+  function backToStart(){
+    aiSeq++;                              /* 아직 오는 중인 AI 응답은 버린다 */
+    state.phase = "idle";
+    state.lastReading = null;
+    state.picked = [];
+    state.fanCards = [];
+    state.fanEls = [];
+    state.partner = null;
+    state.gunghap = false;
+    state.ghAutoQ = false;
+    state.question = "";
+    state.topicKey = "";
+    state.topicLabel = "";
+    state.topicStatic = "";
+    state.topicQ = "";
+    state.optA = "";
+    state.optB = "";
+    state.mode = "today";
+
+    if(qInput) qInput.value = "";
+    if(choiceA) choiceA.value = "";
+    if(choiceB) choiceB.value = "";
+    if(ghName) ghName.value = "";
+    if(ghYear) ghYear.value = "";
+    if(ghMonth) ghMonth.value = "";
+    if(ghDay) ghDay.value = "";
+    if(ghHour) ghHour.value = "";
+    if(ghCalendar) ghCalendar.value = "solar";
+    if(ghGender) ghGender.value = "";
+    if(ghLeap){ ghLeap.value = ""; ghLeap.disabled = true; }
+    setGunghapOpen(false);
+    syncChips();
+
+    result.hidden = true;
+    result.innerHTML = "";
+    setResultChrome(false);
+    spreadArea.hidden = true;
+    stage.hidden = false;
+    stack.classList.remove("is-shuffling");
+    shuffleBtn.disabled = false;
+    shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드 섞기';
+    stageHint.textContent = "마음을 가라앉히고 숨을 한 번 고른 뒤, 카드를 섞어 보세요.";
+
+    /* 물어보기 칸에 돌아왔다는 안내를 잠시 띄운다. */
+    var hint = el("askHint");
+    if(hint){
+      hint.hidden = false;
+      hint.classList.add("is-info");
+      hint.textContent = "첫 화면으로 돌아왔어요. 다른 주제를 고르거나 새 물음을 적어 보세요. 저장해 둔 생년월일시는 그대로예요.";
+      window.setTimeout(function(){
+        if(hint.classList.contains("is-info") && hint.textContent.indexOf("첫 화면으로 돌아왔어요") === 0) hint.hidden = true;
+      }, 6000);
+    }
+
     try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){ window.scrollTo(0, 0); }
   }
 
@@ -6461,8 +6570,7 @@ TOPIC_DEEP.relation = {
     if(hint){ hint.hidden = true; hint.classList.remove("is-info"); }
     result.hidden = true;
     result.innerHTML = "";
-    var staticFoot = el("resultStaticFoot");
-    if(staticFoot) staticFoot.hidden = true;
+    setResultChrome(false);
     spreadArea.hidden = true;
     stage.hidden = false;
     stack.classList.add("is-shuffling");
@@ -6502,10 +6610,7 @@ TOPIC_DEEP.relation = {
       stage.hidden = true;
       renderResult(reading, { animate:true });
       refreshHistoryCount();
-      window.setTimeout(function(){
-        var top = result.getBoundingClientRect().top + (window.pageYOffset || 0) - 12;
-        try{ window.scrollTo({ top: top, behavior:"smooth" }); }catch(e){ window.scrollTo(0, top); }
-      }, 300);
+      window.setTimeout(scrollToResult, 300);
     }, 900);
   }
 
@@ -6519,6 +6624,11 @@ TOPIC_DEEP.relation = {
     reshuffleBtn.addEventListener("click", startShuffle);
     var againBtn = el("againBtn");
     if(againBtn) againBtn.addEventListener("click", startShuffle);
+    /* 결과 화면 위·아래의 ‘돌아가기’ — 첫 화면(12칸 주제)으로 */
+    var backTop = el("resultBackTop");
+    if(backTop) backTop.addEventListener("click", backToStart);
+    var backBottom = el("resultBackBottom");
+    if(backBottom) backBottom.addEventListener("click", backToStart);
 
     if(qInput){
       qInput.addEventListener("input", onQInput);
