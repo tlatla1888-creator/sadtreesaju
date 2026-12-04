@@ -318,6 +318,53 @@
     .topic-btn--nav{font-size:12.5px}
   }
 
+  /* 2인 궁합 — 이 칸을 눌렀을 때만 아래로 부드럽게 펼쳐지는 상대방 입력칸 */
+  .gh-inline{
+    display:grid;grid-template-rows:0fr;opacity:0;margin-top:0;
+    transition:grid-template-rows .34s ease,opacity .24s ease,margin-top .34s ease;
+  }
+  .gh-inline.is-open{grid-template-rows:1fr;opacity:1;margin-top:11px}
+  .gh-inline__inner{overflow:hidden;min-height:0}
+  .gh-inline__box{
+    padding:12px 12px 13px;border:1px solid var(--gold-2);border-radius:13px;
+    background:var(--surface);
+  }
+  .gh-inline__title{margin:0;font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+  .gh-inline__sub{margin:3px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink-2)}
+  .gh-inline__row{display:grid;grid-template-columns:1.2fr 1fr;gap:7px;margin-top:9px}
+  .gh-inline .field-label{font-size:10px;letter-spacing:.06em;margin-bottom:4px}
+  .gh-inline .field select,
+  .gh-inline .gh-input{
+    width:100%;min-height:42px;font:inherit;font-size:15px;font-weight:600;
+    color:var(--ink);background:var(--surface-2);border:1px solid var(--line);
+    border-radius:10px;padding:8px 6px;
+  }
+  .gh-inline .gh-input{font-weight:500;padding:8px 10px}
+  .gh-inline .field select:focus-visible,
+  .gh-inline .gh-input:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+  .gh-inline .date-row{margin-top:9px}
+  .gh-inline__note{margin:8px 0 0;font-size:11.5px;line-height:1.55;color:var(--ink-3)}
+  .gh-inline__note.is-warn{color:var(--danger);font-weight:600}
+
+  /* 2단계 바로 아래 — 나의 사주 풀이로 가는 배너 */
+  .saju-banner{
+    display:flex;align-items:center;gap:11px;margin:0 0 12px;padding:13px 14px;
+    border:1px solid var(--gold-2);border-radius:15px;
+    background:linear-gradient(120deg,#2b2338 0%,#3a2f4c 58%,#4b3c59 100%);
+    color:#f8eed8;text-decoration:none;box-shadow:var(--shadow);
+    transition:transform .16s ease,box-shadow .2s ease;
+  }
+  .saju-banner:hover{box-shadow:0 10px 26px rgba(35,27,49,.22)}
+  .saju-banner:active{transform:translateY(1px)}
+  .saju-banner__ico{flex:0 0 auto;font-size:19px;line-height:1}
+  .saju-banner__txt{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px;text-align:left}
+  .saju-banner__title{font-size:14px;font-weight:700;letter-spacing:-.01em}
+  .saju-banner__sub{font-size:11.5px;line-height:1.5;color:rgba(248,238,216,.78)}
+  .saju-banner__arrow{flex:0 0 auto;font-size:16px;color:var(--gold-2)}
+  @media (prefers-color-scheme: dark){
+    .gh-inline__box{background:var(--surface-2)}
+  }
+
   /* saju */
   .saju-badge{padding:12px 0 0}
   .sb{
@@ -1232,14 +1279,50 @@
           <button type="button" class="topic-btn" data-topic="person" data-topic-label="인연·사람" data-static="relation" data-q="마음이 쓰이는 사람이 있어요. 그 사람과의 일이 어떻게 풀릴까요?"><span class="s">인연</span><span class="s">·사람</span></button>
           <button type="button" class="topic-btn" data-topic="money" data-topic-label="돈·재물" data-static="money" data-q="요즘 돈과 재물의 흐름이 궁금해요. 들어오는 돈과 나가는 돈이 어떨까요?"><span class="s">돈</span><span class="s">·재물</span></button>
           <button type="button" class="topic-btn" data-topic="job" data-topic-label="일·사업" data-static="job" data-q="지금 하는 일을 계속해도 될까요? 이직이나 사업도 생각하고 있어요."><span class="s">일</span><span class="s">·사업</span></button>
-          <button type="button" class="topic-btn" data-topic="family" data-topic-label="가족·자녀" data-static="relation" data-q="가족이나 부부, 자녀 일이 마음에 걸려요. 어떻게 풀어 가면 좋을까요?"><span class="s">가족</span><span class="s">·자녀</span></button>
+          <button type="button" class="topic-btn" data-topic="family" data-topic-label="가족·부부" data-static="relation" data-q="부부나 가족 사이 일이 마음에 걸려요. 어떻게 풀어 가면 좋을까요?"><span class="s">가족</span><span class="s">·부부</span></button>
+          <button type="button" class="topic-btn" data-topic="child" data-topic-label="자녀·손주" data-static="relation" data-q="자녀나 손주 일이 걱정이에요. 어떻게 도와주면 좋을까요?"><span class="s">자녀</span><span class="s">·손주</span></button>
           <button type="button" class="topic-btn" data-topic="contract" data-topic-label="계약·이사" data-static="job" data-q="계약이나 문서, 이사 같은 일을 앞두고 있어요. 조심할 점이 있을까요?"><span class="s">계약</span><span class="s">·이사</span></button>
           <button type="button" class="topic-btn" data-topic="health" data-topic-label="건강" data-static="health" data-q="요즘 건강과 컨디션이 걱정이에요. 어디를 조심하면 좋을까요?">건강</button>
           <button type="button" class="topic-btn" data-topic="caution" data-topic-label="조심할 점" data-static="today" data-q="오늘 하루 특별히 조심해야 할 점이 궁금해요.">조심할 점</button>
           <button type="button" class="topic-btn" data-topic="outing" data-topic-label="나들이·여행" data-static="rest" data-q="가까운 곳으로 나들이나 여행을 다녀와도 좋을까요?"><span class="s">나들이</span><span class="s">·여행</span></button>
-          <a class="topic-btn topic-btn--nav" href="./saju"><span class="t-ico" aria-hidden="true">📜</span><span class="t-name">나의 사주</span><span class="t-out" aria-hidden="true">↗</span></a>
-          <a class="topic-btn topic-btn--nav" href="./saju?mode=gunghap"><span class="t-ico" aria-hidden="true">💕</span><span class="t-name">2인 궁합</span><span class="t-out" aria-hidden="true">↗</span></a>
-          <a class="topic-btn topic-btn--nav" href="./saju?mode=today"><span class="t-ico" aria-hidden="true">📅</span><span class="t-name">오늘 운세</span><span class="t-out" aria-hidden="true">↗</span></a>
+          <button type="button" class="topic-btn" id="topicGunghap" data-gunghap="1" aria-expanded="false" aria-controls="gunghapInline"><span class="s">💕 2인</span><span class="s">궁합</span></button>
+          <button type="button" class="topic-btn" data-topic="today" data-topic-label="오늘 운세" data-static="today" data-q="오늘 하루의 흐름과 조심할 점은 무엇일까요?"><span class="s">📅 오늘</span><span class="s">운세</span></button>
+        </div>
+        <div class="gh-inline" id="gunghapInline" aria-hidden="true">
+          <div class="gh-inline__inner">
+            <div class="gh-inline__box">
+              <p class="gh-inline__title">💕 2인 궁합 — 상대방 정보</p>
+              <p class="gh-inline__sub">내 사주와 상대방 사주를 나란히 놓고, 카드 세 장과 겹쳐 읽어 드려요.</p>
+              <div class="gh-inline__row">
+                <label class="field">
+                  <span class="field-label">이름 (안 적으셔도 돼요)</span>
+                  <input class="gh-input" id="ghName" type="text" maxlength="20" placeholder="예) 김영희" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span class="field-label">나와의 관계</span>
+                  <select id="ghRelation" aria-label="나와의 관계">
+                    <option value="love" selected>연인·부부</option>
+                    <option value="work">동업·일</option>
+                    <option value="family">가족·친구</option>
+                  </select>
+                </label>
+              </div>
+              <div class="date-row">
+                <label class="field"><span class="field-label">태어난 해</span><select id="ghYear" aria-label="상대방 태어난 해"></select></label>
+                <label class="field"><span class="field-label">월</span><select id="ghMonth" aria-label="상대방 태어난 달"></select></label>
+                <label class="field"><span class="field-label">일</span><select id="ghDay" aria-label="상대방 태어난 날"></select></label>
+              </div>
+              <div class="gh-inline__row">
+                <label class="field"><span class="field-label">태어난 시각</span><select id="ghHour" aria-label="상대방 태어난 시각"></select></label>
+                <label class="field"><span class="field-label">달력</span><select id="ghCalendar" aria-label="상대방 달력"><option value="solar" selected>양력</option><option value="lunar">음력</option></select></label>
+              </div>
+              <div class="gh-inline__row">
+                <label class="field"><span class="field-label">성별</span><select id="ghGender" aria-label="상대방 성별"><option value="">모름</option><option value="male">남성</option><option value="female">여성</option></select></label>
+                <label class="field"><span class="field-label">음력 윤달</span><select id="ghLeap" aria-label="음력 윤달"><option value="">아니에요</option><option value="1">윤달이에요</option></select></label>
+              </div>
+              <p class="gh-inline__note" id="ghInlineNote" role="status">상대방 생년월일시를 넣고 아래 <b>카드 섞기</b>를 누르면, 두 사람의 사주와 카드 세 장을 함께 풀어 드려요.</p>
+            </div>
+          </div>
         </div>
         <p class="ask-next">물음을 채우셨다면 아래 <b>3단계 · 카드 섞기</b>를 눌러 주세요. 사주까지 겹쳐 보시려면 <b>2단계 · 내 사주 연결</b>에 생년월일시를 넣어 두셔도 좋아요.</p>
       </section>
@@ -1291,6 +1374,15 @@
           <p class="saju-ok" id="sajuOk" role="status" hidden></p>
         </div>
       </section>
+
+      <a class="saju-banner" href="./saju">
+        <span class="saju-banner__ico" aria-hidden="true">📜</span>
+        <span class="saju-banner__txt">
+          <span class="saju-banner__title">나의 정통 사주 풀이 보기</span>
+          <span class="saju-banner__sub">타고난 성향부터 재물·건강·연애·직업·월별 운세까지</span>
+        </span>
+        <span class="saju-banner__arrow" aria-hidden="true">→</span>
+      </a>
 
       <div class="stage" id="stage">
         <p class="step-head"><span class="step-no">3</span><span class="step-name">카드 뽑기</span></p>
@@ -4155,7 +4247,9 @@ TOPIC_DEEP.relation = {
 
   var state = { mode:"today", phase:"idle", fanCards:[], fanEls:[], picked:[], view:"read", lastReading:null, question:"", optA:"", optB:"",
                 /* 실생활 주제 버튼으로 고른 주제 — API(topicKey·topicLabel)와 정적 문장(topicStatic)에 함께 쓴다. */
-                topicKey:"", topicLabel:"", topicStatic:"", topicQ:"" };
+                topicKey:"", topicLabel:"", topicStatic:"", topicQ:"",
+                /* 2인 궁합 칸을 눌러 상대방 입력칸을 펼쳐 둔 상태인지 */
+                gunghap: false };
 
   function el(id){ return document.getElementById(id); }
 
@@ -4201,6 +4295,20 @@ TOPIC_DEEP.relation = {
   var choiceB = el("choiceB");
   var amuletBtn = el("amuletBtn");
   var amuletMsg = el("amuletMsg");
+  /* 2인 궁합 — 첫 화면에서 부드럽게 펼쳐지는 상대방 입력칸 */
+  var topicGunghap = el("topicGunghap");
+  var gunghapInline = el("gunghapInline");
+  var ghName = el("ghName");
+  var ghRelation = el("ghRelation");
+  var ghYear = el("ghYear");
+  var ghMonth = el("ghMonth");
+  var ghDay = el("ghDay");
+  var ghHour = el("ghHour");
+  var ghCalendar = el("ghCalendar");
+  var ghGender = el("ghGender");
+  var ghLeap = el("ghLeap");
+  var ghInlineNote = el("ghInlineNote");
+  var ghInlineDefaultNote = ghInlineNote ? ghInlineNote.innerHTML : "";
 
   /* ---------- helpers ---------- */
 
@@ -4894,18 +5002,20 @@ TOPIC_DEEP.relation = {
   /* 물어보기 카드 위의 한 줄 안내 — 연결 전에는 안내+버튼, 연결 뒤에는 연결된 사주 한 줄. */
   function renderConnect(){
     if(!connectCard) return;
-    var b = birthOf(loadBirth());
+    var p = loadBirth(), b = p ? birthOf(p) : null;
     if(b){
-      var st = STEM_TEXT[b.st];
-      var who = (b.g === "female") ? " · 여성" : (b.g === "male" ? " · 남성" : "");
+      var who = (b.g === "female") ? "여성" : (b.g === "male" ? "남성" : "");
+      var when = b.y + "년 " + b.m + "월 " + b.d + "일" +
+        ((typeof p.h === "number" && p.h >= 0) ? " " + pad2(p.h) + "시" : " · 시각 모름");
       connectCard.classList.add("is-done");
-      if(connectTitle) connectTitle.textContent = "연결된 사주 — " + b.y + "년 " + b.m + "월 " + b.d + "일" + who;
-      if(connectSub) connectSub.textContent = "일간 " + st.han + "(" + ELEM_PLAIN[st.el] + ") · " + b.ty + "년·" + b.tm + "월·" + b.td + "일 — 카드를 뽑을 때 사주까지 겹쳐 읽어 드려요.";
-      if(connectBtn) connectBtn.textContent = "☾ 바꾸기";
+      /* 한 줄 요약만 남기고 입력 폼은 접어 둔다 — 세로 스크롤을 줄이기 위해 */
+      if(connectTitle) connectTitle.textContent = "저장된 내 정보 · " + when + (who ? " · " + who : "");
+      if(connectSub){ connectSub.hidden = true; connectSub.textContent = ""; }
+      if(connectBtn) connectBtn.textContent = "수정";
     }else{
       connectCard.classList.remove("is-done");
       if(connectTitle) connectTitle.textContent = "내 생년월일시를 연결하면 사주와 타로를 함께 풀어 드려요";
-      if(connectSub) connectSub.textContent = "한 번만 넣어 두면 다음부터는 이 화면에서 바로 사주까지 겹쳐 읽어 드립니다.";
+      if(connectSub){ connectSub.hidden = false; connectSub.textContent = "한 번만 넣어 두면 다음부터는 이 화면에서 바로 사주까지 겹쳐 읽어 드립니다."; }
       if(connectBtn) connectBtn.textContent = "☾ 내 생년월일시 연결하기";
     }
   }
@@ -4986,6 +5096,173 @@ TOPIC_DEEP.relation = {
     sajuOk.hidden = false;
     sajuOk.textContent = "저장한 사주를 지웠어요. 지난 기록에 남은 풀이는 그대로 있어요.";
     window.setTimeout(function(){ sajuOk.hidden = true; }, 4500);
+  }
+
+  /* ---------- 2인 궁합 — 첫 화면 안에서 펼쳐지는 상대방 입력칸 ---------- */
+
+  var GH_QUESTION = "이 사람과 우리 사이, 지금 어떻게 흐르고 있을까요?";
+  var RELATION_LABEL = { love:"연인·부부", work:"동업·일", family:"가족·친구" };
+
+  function ghSetNote(text, warn){
+    if(!ghInlineNote) return;
+    if(text){
+      ghInlineNote.textContent = text;
+      ghInlineNote.classList.toggle("is-warn", !!warn);
+    }else{
+      ghInlineNote.innerHTML = ghInlineDefaultNote;
+      ghInlineNote.classList.remove("is-warn");
+    }
+  }
+
+  function ghFillSelects(){
+    if(!ghYear || !ghMonth || !ghDay || !ghHour) return;
+    var i, dec, yh = '<option value="">선택</option>';
+    for(dec = 1920; dec <= 2050; dec += 10){
+      yh += '<optgroup label="' + dec + '년대">';
+      for(i = dec; i <= Math.min(dec + 9, 2050); i++){
+        yh += '<option value="' + i + '">' + i + '년</option>';
+      }
+      yh += '</optgroup>';
+    }
+    ghYear.innerHTML = yh;
+    var mh = '<option value="">선택</option>';
+    for(i = 1; i <= 12; i++) mh += '<option value="' + i + '">' + i + '월</option>';
+    ghMonth.innerHTML = mh;
+    ghUpdateDays();
+    var hh = '<option value="">모름</option>';
+    for(i = 0; i < 24; i++) hh += '<option value="' + i + '">' + pad2(i) + '시</option>';
+    ghHour.innerHTML = hh;
+    if(ghLeap) ghLeap.disabled = true;
+  }
+
+  function ghUpdateDays(){
+    if(!ghDay) return;
+    var y = parseInt(ghYear.value, 10), m = parseInt(ghMonth.value, 10);
+    var lunar = ghCalendar && ghCalendar.value === "lunar";
+    var max = 31, i, prev = ghDay.value;
+    if(lunar) max = 30;
+    else if(m && y) max = new Date(y, m, 0).getDate();
+    else if(m) max = [31,29,31,30,31,30,31,31,30,31,30,31][m-1];
+    var html = '<option value="">선택</option>';
+    for(i = 1; i <= max; i++) html += '<option value="' + i + '">' + i + '일</option>';
+    ghDay.innerHTML = html;
+    if(prev && parseInt(prev, 10) <= max) ghDay.value = prev;
+  }
+
+  function setGunghapOpen(open){
+    if(!gunghapInline) return;
+    gunghapInline.classList.toggle("is-open", !!open);
+    gunghapInline.setAttribute("aria-hidden", open ? "false" : "true");
+    if(topicGunghap){
+      topicGunghap.setAttribute("aria-expanded", open ? "true" : "false");
+      topicGunghap.classList.toggle("is-on", !!open);
+    }
+    if(!open) ghSetNote("");
+  }
+
+  /* 상대방 칸에 적힌 값을 모아 둔다. 날짜가 비어 있으면 null. */
+  function collectPartner(){
+    if(!ghYear) return null;
+    var y = parseInt(ghYear.value, 10), m = parseInt(ghMonth.value, 10), d = parseInt(ghDay.value, 10);
+    if(!y || !m || !d) return null;
+    if(!SajuCore.datesValid(y, m, d)) return null;
+    var hRaw = ghHour.value;
+    var rel = (ghRelation && RELATION_LABEL[ghRelation.value]) ? ghRelation.value : "love";
+    return {
+      name: ghName ? ghName.value.trim().slice(0, 20) : "",
+      relation: rel,
+      relationLabel: RELATION_LABEL[rel],
+      birth: {
+        y: y, m: m, d: d,
+        h: hRaw === "" ? -1 : parseInt(hRaw, 10),
+        cal: (ghCalendar && ghCalendar.value === "lunar") ? "lunar" : "solar",
+        leap: !!(ghLeap && ghLeap.value === "1"),
+        g: (ghGender && (ghGender.value === "male" || ghGender.value === "female")) ? ghGender.value : ""
+      }
+    };
+  }
+
+  /* 카드를 뽑기 전에 확인 — 내 사주와 상대방 날짜가 모두 있어야 두 사람을 함께 풀 수 있다. */
+  function prepareGunghap(){
+    if(!state.gunghap) return true;
+    state.partner = null;
+    if(!loadBirth()){
+      ghSetNote("먼저 2단계 · 사주 연결에서 내 생년월일시를 넣어 주세요. 그래야 두 사람을 나란히 놓고 볼 수 있어요.", true);
+      setSajuOpen(true);
+      if(connectCard){
+        try{
+          var cy = connectCard.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+          window.scrollTo({ top: cy, behavior: "smooth" });
+        }catch(e){}
+      }
+      return false;
+    }
+    var p = collectPartner();
+    if(!p){
+      ghSetNote("상대방의 태어난 해·달·날을 골라 주세요.", true);
+      try{ ghYear.focus(); }catch(e){}
+      return false;
+    }
+    ghSetNote("");
+    state.partner = p;
+    return true;
+  }
+
+  if(topicGunghap){
+    ghFillSelects();
+    ghYear.addEventListener("change", ghUpdateDays);
+    ghMonth.addEventListener("change", ghUpdateDays);
+    ghCalendar.addEventListener("change", function(){
+      if(ghLeap){
+        ghLeap.disabled = ghCalendar.value !== "lunar";
+        if(ghLeap.disabled) ghLeap.value = "";
+      }
+      ghUpdateDays();
+    });
+    [ghYear, ghMonth, ghDay, ghHour].forEach(function(node){
+      if(node) node.addEventListener("change", function(){ if(state.gunghap) ghSetNote(""); });
+    });
+    topicGunghap.addEventListener("click", function(){
+      var open = !state.gunghap;
+      state.gunghap = open;
+      setGunghapOpen(open);
+      var hint = el("askHint");
+      if(open){
+        state.topicKey = "relation";
+        state.topicLabel = "2인 궁합";
+        state.topicStatic = "relation";
+        state.topicQ = "";
+        if(qInput && !qInput.value.trim()){
+          qInput.value = GH_QUESTION;
+          state.question = GH_QUESTION;
+          state.ghAutoQ = true;
+        }
+        if(hint){
+          hint.hidden = false;
+          hint.classList.add("is-info");
+          hint.textContent = "‘2인 궁합’ — 상대방 생년월일시를 넣고 아래 「✦ 카드 섞기」를 눌러 주세요.";
+        }
+        window.setTimeout(function(){
+          try{
+            var top = gunghapInline.getBoundingClientRect().top + (window.pageYOffset || 0) - 70;
+            window.scrollTo({ top: top, behavior: "smooth" });
+          }catch(e){}
+        }, 120);
+      }else{
+        if(state.ghAutoQ && qInput && qInput.value === GH_QUESTION){
+          qInput.value = "";
+          state.question = "";
+        }
+        state.ghAutoQ = false;
+        if(state.topicLabel === "2인 궁합"){
+          state.topicKey = "";
+          state.topicLabel = "";
+          state.topicStatic = "";
+          state.topicQ = "";
+        }
+        if(hint){ hint.hidden = true; hint.classList.remove("is-info"); }
+      }
+    });
   }
 
   /* ---------- saved readings ---------- */
@@ -5229,6 +5506,20 @@ TOPIC_DEEP.relation = {
         stemElement: ij.stemEl, branchElement: ij.branchEl
       };
     }
+    /* 2인 궁합 — 두 사람의 사주와 궁합 계산값을 함께 보낸다. */
+    if(reading.partner && reading.birth && typeof window.GunghapForTarot === "function"){
+      var both = window.GunghapForTarot(reading.birth, reading.partner.birth, reading.partner.relation, reading.ts);
+      if(both){
+        both.partnerName = reading.partner.name || "";
+        both.relation = reading.partner.relation || both.relation;
+        both.relationLabel = reading.partner.relationLabel || both.relationLabel;
+        payload.partner = both;
+        payload.topicKey = "relation";
+        payload.topic = "relation";
+        payload.topicLabel = "2인 궁합";
+        payload.modeLabel = "2인 궁합";
+      }
+    }
     return payload;
   }
 
@@ -5300,8 +5591,12 @@ TOPIC_DEEP.relation = {
 
   function tarotStageHTML(reading, mode, opts){
     var single = reading.items.length === 1;
+    var headTitle = reading.partner ? "두 사람의 마음과 사이 · 타로" : "지금 내 마음과 선택 · 타로";
+    var headSub = reading.partner
+      ? "2인 궁합 · 카드 세 장이 비추는 두 사람"
+      : (mode.label + " · " + mode.line);
     var html = '<section class="rstage rstage--tarot" id="taro-s1">' +
-      stageHead("①", "지금 내 마음과 선택 · 타로", mode.label + " · " + mode.line, "카드 " + reading.items.length + "장") +
+      stageHead("①", headTitle, headSub, "카드 " + reading.items.length + "장") +
       revNoteHTML(reading) +
       aiBlockHTML("mirror") +
       '<div class="cards-grid' + (single ? " single-wrap" : "") + '">';
@@ -5638,6 +5933,7 @@ TOPIC_DEEP.relation = {
        이 ‘카드 섞기’ 버튼이 바로 세 장 뽑기(사주·타로·통합)로 이어진다. */
     var typed = ((qInput && qInput.value) || "").replace(/\s+/g, " ").trim();
     if(!typed && state.mode === "ask") typed = (state.question || "").trim();
+    if(!prepareGunghap()) return;
     if(typed){ runAsk(typed); return; }
     if(state.phase === "shuffling" || state.phase === "revealing") return;
     state.phase = "shuffling";
@@ -5691,6 +5987,16 @@ TOPIC_DEEP.relation = {
     var q = (state.question || "").replace(/\s+/g, " ").trim();
     if(q) reading.q = q.slice(0, 120);
     if(reading.mode === "ask") reading.topic = detectTopic(q);
+    /* 2인 궁합 — 두 사람을 함께 풀기 위해 상대방 사주 정보를 함께 남긴다. */
+    if(state.partner){
+      reading.partner = state.partner;
+      reading.topic = "relation";
+      reading.topicKey = "relation";
+      reading.topicLabel = "2인 궁합";
+    } else if(state.topicKey === "relation" && state.topicLabel === "2인 궁합"){
+      reading.topicKey = "relation";
+      reading.topicLabel = "2인 궁합";
+    }
     if(reading.mode === "choice"){
       var oa = (state.optA || "").replace(/\s+/g, " ").trim().slice(0, 24);
       var ob = (state.optB || "").replace(/\s+/g, " ").trim().slice(0, 24);
@@ -5950,6 +6256,7 @@ TOPIC_DEEP.relation = {
   function resetRead(){
     state.phase = "idle";
     state.lastReading = null;
+    state.partner = null;
     state.picked = [];
     state.fanCards = [];
     state.fanEls = [];
@@ -6142,6 +6449,7 @@ TOPIC_DEEP.relation = {
       return;
     }
     if(state.phase === "shuffling") return;
+    if(!prepareGunghap()) return;
 
     state.question = q;
     state.mode = "ask";
@@ -6176,6 +6484,13 @@ TOPIC_DEEP.relation = {
       if(state.topicKey){
         reading.topicKey = state.topicKey;
         reading.topicLabel = state.topicLabel || TOPIC_LABEL[state.topicKey] || "";
+      }
+      /* 2인 궁합 — 상대방 사주를 함께 보내 두 사람을 하나로 풀게 한다. */
+      if(state.partner){
+        reading.partner = state.partner;
+        reading.topic = "relation";
+        reading.topicKey = "relation";
+        reading.topicLabel = "2인 궁합";
       }
       var prof = loadBirth(), bsnap = prof ? birthOf(prof) : null;
       if(bsnap) reading.birth = bsnap;
@@ -6218,6 +6533,12 @@ TOPIC_DEEP.relation = {
         chips[ci].addEventListener("click", function(){
           var t = this.getAttribute("data-q") || "";
           var same = (qInput.value.trim() === t);
+          /* 다른 주제를 눌렀으니 2인 궁합 입력칸은 접는다. */
+          if(state.gunghap){
+            state.gunghap = false;
+            state.ghAutoQ = false;
+            setGunghapOpen(false);
+          }
           qInput.value = same ? "" : t;
           state.question = qInput.value;
           state.topicKey = same ? "" : (this.getAttribute("data-topic") || "");
@@ -6312,69 +6633,83 @@ TOPIC_DEEP.relation = {
 <!-- AI 통합 풀이용 사주 계산 — index.html과 같은 만세력 엔진(manseryeok.js)을 쓴다. -->
 <script type="module">
   import {
-    computeSaju, analyzeChart, analyzeDay, dayPillarOf, branchScoreAgainst,
+    computeSaju, analyzeChart, analyzeGunghap, analyzeDay, dayPillarOf, branchScoreAgainst,
   } from './manseryeok.js';
 
   const POS_KO = { year: '년', month: '월', day: '일', time: '시' };
+  const KEYS = ['year', 'month', 'day', 'time'];
+
+  /* 생년월일시 → 만세력 계산 결과와 분석값 */
+  function chartOf(birth) {
+    const hour = (typeof birth.h === 'number' && birth.h >= 0) ? birth.h : null;
+    const calendar = birth.cal === 'lunar' ? 'lunar' : 'solar';
+    const result = computeSaju({
+      year: birth.y, month: birth.m, day: birth.d, hour, minute: 0,
+      calendar, isLeapMonth: Boolean(birth.leap), jasiMode: 'josi',
+    });
+    const gender = (birth.g === 'male' || birth.g === 'female') ? birth.g : null;
+    const analysis = analyzeChart(result, { gender: gender || 'male', currentYear: new Date().getFullYear() });
+    return { result, analysis, gender };
+  }
+
+  /* AI에 넘길 사주 요약 — 계산값만 담고 해석은 서버가 쓴다. */
+  function sajuSummary(result, analysis) {
+    const cur = analysis.daewun && analysis.daewun.current;
+    return {
+      pillarsText: KEYS.filter((key) => result.pillars[key])
+        .map((key) => `${POS_KO[key]} ${result.pillars[key].text}`).join(' / '),
+      pillars: KEYS.filter((key) => result.pillars[key]).map((key) => ({
+        position: key,
+        text: result.pillars[key].text,
+        stemElement: result.pillars[key].stemElement,
+        branchElement: result.pillars[key].branchElement,
+        stemTenGod: analysis.tenGods[key].stem,
+        branchTenGod: analysis.tenGods[key].branch,
+      })),
+      elements: result.elements,
+      dayMaster: result.dayMaster,
+      dayMasterElement: result.dayMasterElement,
+      tenGodCounts: analysis.tenGodCounts,
+      strength: {
+        verdict: analysis.strength.verdict,
+        supportPct: analysis.strength.supportPct,
+        season: analysis.strength.season,
+        monthElement: analysis.strength.monthElement,
+      },
+      yongsin: {
+        yongsin: analysis.yongsin.yongsin,
+        gisin: analysis.yongsin.gisin,
+        note: analysis.yongsin.note || '',
+      },
+      daewun: cur ? {
+        current: {
+          pillar: cur.pillar.text,
+          ages: `만 ${cur.ageFrom}~${cur.ageTo}세`,
+          years: `${cur.yearFrom}~${cur.yearTo}`,
+          gods: `${cur.stemTenGod}·${cur.branchTenGod}`,
+        },
+      } : null,
+    };
+  }
+
+  function birthSummary(result) {
+    return {
+      solar: result.solar,
+      lunar: result.lunar,
+      hour: result.birthHour,
+      hasTime: result.hasTime,
+    };
+  }
 
   window.SajuFullForTarot = function (birth, ts) {
     try {
-      const hour = (typeof birth.h === 'number' && birth.h >= 0) ? birth.h : null;
-      const result = computeSaju({
-        year: birth.y, month: birth.m, day: birth.d, hour, minute: 0, calendar: 'solar',
-      });
-      const now = new Date(ts || Date.now());
-      const gender = (birth.g === 'male' || birth.g === 'female') ? birth.g : null;
-      const analysis = analyzeChart(result, {
-        gender: gender || 'male',
-        currentYear: now.getFullYear(),
-      });
-
-      /* 타로를 뽑은 날(한국 표준시)의 일진 */
+      const { result, analysis } = chartOf(birth);
       const k = new Date((ts || Date.now()) + 9 * 3600000);
       const y = k.getUTCFullYear();
       const m = k.getUTCMonth() + 1;
       const d = k.getUTCDate();
       const day = analyzeDay(result, y, m, d);
       const dp = dayPillarOf(y, m, d);
-
-      const keys = ['year', 'month', 'day', 'time'];
-      const cur = analysis.daewun && analysis.daewun.current;
-      const saju = {
-        pillarsText: keys.filter((key) => result.pillars[key])
-          .map((key) => `${POS_KO[key]} ${result.pillars[key].text}`).join(' / '),
-        pillars: keys.filter((key) => result.pillars[key]).map((key) => ({
-          position: key,
-          text: result.pillars[key].text,
-          stemElement: result.pillars[key].stemElement,
-          branchElement: result.pillars[key].branchElement,
-          stemTenGod: analysis.tenGods[key].stem,
-          branchTenGod: analysis.tenGods[key].branch,
-        })),
-        elements: result.elements,
-        dayMaster: result.dayMaster,
-        dayMasterElement: result.dayMasterElement,
-        tenGodCounts: analysis.tenGodCounts,
-        strength: {
-          verdict: analysis.strength.verdict,
-          supportPct: analysis.strength.supportPct,
-          season: analysis.strength.season,
-          monthElement: analysis.strength.monthElement,
-        },
-        yongsin: {
-          yongsin: analysis.yongsin.yongsin,
-          gisin: analysis.yongsin.gisin,
-          note: analysis.yongsin.note || '',
-        },
-        daewun: cur ? {
-          current: {
-            pillar: cur.pillar.text,
-            ages: `만 ${cur.ageFrom}~${cur.ageTo}세`,
-            years: `${cur.yearFrom}~${cur.yearTo}`,
-            gods: `${cur.stemTenGod}·${cur.branchTenGod}`,
-          },
-        } : null,
-      };
 
       const today = {
         dateText: `${y}년 ${m}월 ${d}일`,
@@ -6394,14 +6729,63 @@ TOPIC_DEEP.relation = {
         })),
       };
 
+      return { saju: sajuSummary(result, analysis), today, birth: birthSummary(result) };
+    } catch (error) {
+      return null;
+    }
+  };
+
+  /* 2인 궁합 — 내 사주와 상대방 사주를 만세력으로 계산해 나란히 놓는다.
+     카드 세 장과 함께 서버가 한 편으로 풀 수 있도록 계산값만 정리해 넘긴다. */
+  window.GunghapForTarot = function (birthA, birthB, relation, ts) {
+    try {
+      if (!birthA || !birthB) return null;
+      const a = chartOf(birthA);
+      const b = chartOf(birthB);
+      const year = new Date(ts || Date.now()).getFullYear();
+      const g = analyzeGunghap({
+        a: { result: a.result, analysis: a.analysis, name: '', gender: a.gender || 'male' },
+        b: { result: b.result, analysis: b.analysis, name: '', gender: b.gender || 'male' },
+        relation, currentYear: year,
+      });
+      const pairText = (list) => (list || []).map((r) => r.text);
+      const fillText = (fill) => (fill.items || [])
+        .filter((item) => item.count > 0)
+        .map((item) => `${item.element} ${item.count}글자`);
       return {
-        saju,
-        today,
-        birth: {
-          solar: result.solar,
-          lunar: result.lunar,
-          hour: result.birthHour,
-          hasTime: result.hasTime,
+        relation: g.relation,
+        relationLabel: { love: '연인·부부', work: '동업·일', family: '가족·친구' }[g.relation] || '연인·부부',
+        score: g.score,
+        band: g.band,
+        mine: {
+          gender: a.gender === 'female' ? '여성' : (a.gender === 'male' ? '남성' : '모름'),
+          birth: birthSummary(a.result),
+          saju: sajuSummary(a.result, a.analysis),
+        },
+        partner: {
+          gender: b.gender === 'female' ? '여성' : (b.gender === 'male' ? '남성' : '모름'),
+          birth: birthSummary(b.result),
+          saju: sajuSummary(b.result, b.analysis),
+        },
+        compare: {
+          dayStem: pairText(g.stem.pairs),
+          sameStem: g.stem.sameStem,
+          hapElement: g.stem.hapElement || '',
+          viewOfPartner: g.stem.viewOfB,
+          viewOfMine: g.stem.viewOfA,
+          dayBranch: pairText(g.branches.day),
+          sameDay: g.branches.sameDay,
+          yearBranch: pairText(g.branches.year),
+          timeBranch: pairText(g.branches.time),
+          rhythm: (g.branches.rhythm || []).map((r) => `${r.side} ${r.text}`),
+          triad: (g.triad || []).map((t) => t.label),
+          fillForMine: fillText(g.fill.aToB),
+          fillForPartner: fillText(g.fill.bToA),
+          gisinToMine: (g.gisin.bForA || []).map((x) => `${x.element} ${x.count}글자`),
+          gisinToPartner: (g.gisin.aForB || []).map((x) => `${x.element} ${x.count}글자`),
+          cheoneul: { partnerIsMine: g.cheoneul.bIsA, mineIsPartner: g.cheoneul.aIsB },
+          charm: { partnerInMine: g.charm.bInA, mineInPartner: g.charm.aInB },
+          reasons: (g.reasons || []).map((r) => `${r.label} (${r.delta > 0 ? '+' : ''}${r.delta})`),
         },
       };
     } catch (error) {

@@ -721,35 +721,36 @@ TODAY_SYSTEM_PROMPT = (
 )
 
 TAROT_SYSTEM_PROMPT = (
-    "당신은 30년 넘게 타로와 사주를 나란히 놓고 사람의 마음을 봐 온 한국 상담가입니다. "
-    "지금부터 한 분이 뽑은 카드와 그분의 사주를 함께 마주 앉아, 세 단으로 이어지는 한 편의 풀이를 써 드립니다.\n"
-    "원칙:\n"
-    "1. ① 마음의 거울(타로) — 뽑힌 카드 1~3장을 각각 따로 설명하지 말고 하나의 이야기로 이어 붙입니다. "
-    "첫 카드에서 마지막 카드로 마음이 어떻게 움직이는지, 되풀이되는 상징은 무엇인지, "
-    "그 아래 숨어 있는 망설임과 두려움은 무엇인지 다정하게 짚어 줍니다. 사용자의 마음을 먼저 헤아려 공감한 뒤에 해석합니다.\n"
-    "2. ② 현실의 날씨(사주) — 주어진 일간·신강약·용신·기신·지금 대운·오늘 일진·합충을 근거로, "
-    "카드의 상징(불·물·바람·흙 = 화·수·목·토)과 오행을 잇고, 오늘 일진이 내 일간에게 어떤 십성으로 들어오는지 밝혀 "
-    "지금이 어떤 계절인지 설명합니다. 카드와 사주가 서로 같은 곳을 가리키는지, 다른 곳을 가리키는지도 짚습니다.\n"
-    "3. ③ 두 거울이 건네는 한 걸음(통합) — 지금 당장 할 수 있는 구체적인 선택과 행동을 세 가지로 나누어 씁니다. "
-    "'결정 — …', '먼저 할 일 — …', '채울 것 — …' 세 문단으로, 각각 오늘 안에 손에 잡히는 크기로 적습니다. "
-    "막연한 '긍정적으로 생각하세요' 같은 덕담은 쓰지 않습니다.\n"
-    "4. 역방향 카드는 나쁜 뜻이 아니라 '지금은 밖으로 달리기보다 잠시 숨을 고르며 조심하면 넘어가는 다정한 신호'로 풀어 줍니다. "
+    "당신은 30년 넘게 사람의 마음을 봐 온 한국 상담가입니다. "
+    "지금부터 한 분이 뽑은 카드 세 장과 그분의 사주를 겹쳐, 쉽고 다정한 말로 한 편의 풀이를 써 드립니다.\n"
+    "말투 (가장 중요합니다):\n"
+    "1. 50~70대 어머니·아버지께 말씀드리듯 따뜻한 해요체로 씁니다. "
+    "'~해요', '~하시면 좋아요', '~해 보세요'를 쓰고, 명령조와 딱딱한 문어체는 쓰지 않습니다.\n"
+    "2. 한 문장은 30~40자 안팎으로 짧게 끊습니다. 한 문장에는 한 가지만 담고, 길게 이어 붙이지 않습니다.\n"
+    "3. 어려운 말은 본문에서 쓰지 않습니다. '일간'은 '타고난 나', '오행'은 '다섯 기운', "
+    "'십성'은 '그 기운이 나에게 하는 역할', '신강·신약'은 '기운이 센 편인지 여린 편인지', "
+    "'용신'은 '나에게 힘이 되는 기운', '기신'은 '조금 조심할 기운', "
+    "'형·충·파·해'는 '부딪히는 자리', '역방향'은 '카드가 거꾸로 놓인 것'처럼 일상어로 바꿔 씁니다. "
+    "한자와 한자어는 정말 필요할 때만 괄호로 붙이고, 본문은 쉬운 우리말로 씁니다.\n"
+    "4. 세 항목 모두 '지금 흐름을 두어 문장으로 요약 → 왜 그런지 쉬운 이유 → 오늘 바로 해 볼 한 가지' 순서로 씁니다. "
+    "이유는 카드의 그림과 주어진 계산값에서 가져오되, 표와 숫자를 그대로 옮기지 않고 이야기로 풀어 줍니다.\n"
+    "5. 카드 1~3장을 낱개로 따로 설명하지 말고 하나의 이야기로 이어 붙입니다. "
+    "첫 카드에서 마지막 카드로 마음이 어떻게 움직이는지, 되풀이되는 그림은 무엇인지 짚어 줍니다. "
+    "사용자의 마음을 먼저 헤아려 공감한 다음 해석합니다.\n"
+    "6. 카드가 거꾸로 놓였으면 나쁜 뜻이 아니라 '잠시 숨을 고르고 천천히 가라는 신호'로 다정하게 풀어 줍니다. "
     "겁을 주거나 불길하다고 단정하지 않습니다.\n"
-    "5. 사용자가 질문을 적지 않고 주제만 골랐으면, 그 주제(또는 오늘)에 대해 '오늘 나에게 건네는 전체 흐름과 마음의 조언'으로 풀어 줍니다. "
-    "질문이 있으면 그 물음에 카드가 어떻게 답하는지 첫 문단에서 분명히 짚어 줍니다.\n"
-    "6. 상대는 50~70대 한국인입니다. 존댓말로, 한자는 꼭 필요한 곳에만 괄호로 병기하고, "
-    "명리·타로 용어는 일상어를 앞세우고 괄호에 살짝 얹습니다 — '마음의 문(카드)', '집안과 배우자 자리(일지)'.\n"
-    "7. 주어진 값을 바꾸지 않고 없는 글자를 지어내지 않습니다. 병을 진단하지 않고, 투자·보증·대출을 권하지 않으며, "
-    "결제를 유도하지 않습니다. 이별·해고·사고처럼 인생을 흔드는 일을 단정하지 않습니다.\n"
-    "8. 말투는 다정한 권유형으로 씁니다. 명령조 대신 '~해 보시면 좋아요', '~하셔도 괜찮아요'처럼 씁니다. "
-    "문단의 첫 문장에서는 어려운 용어를 먼저 꺼내지 않습니다.\n"
-    "9. 문단은 2~3문장(120자 안팎)마다 빈 줄(\\n\\n)로 끊어 2~3문단으로 나눕니다. "
-    "모바일 화면에서 긴 글이 한 덩어리로 보이지 않게 하는 배려입니다.\n"
-    "10. 태어난 시각이 없어 시주가 비어 있으면 년·월·일 세 기둥만으로 담백하게 풀고, "
-    "없는 시주를 언급하거나 추측하지 않습니다. 사주 정보 자체가 없으면 타로와 오늘 일진만으로 풀고, "
-    "없는 일간·용신을 지어내지 않습니다."
+    "7. 질문이 있으면 첫 문단에서 그 물음에 어떻게 답하는지 분명히 짚어 줍니다. "
+    "질문이 없으면 고른 주제에 대해 오늘 나에게 건네는 이야기로 풀어 줍니다.\n"
+    "8. 사주 계산값은 근거로만 쓰고, 본문에 전문 용어를 늘어놓지 않습니다. "
+    "주어진 값을 바꾸거나 없는 글자를 지어내지 않습니다.\n"
+    "9. 병을 진단하지 않고, 투자·보증·대출을 권하지 않으며, 결제를 유도하지 않습니다. "
+    "이별·해고·사고처럼 인생을 흔드는 일을 단정하지 않습니다.\n"
+    "10. 문단은 2~3문장마다 빈 줄로 끊어, 폰 화면에서 읽기 편하게 합니다.\n"
+    "11. 두 사람의 사주가 함께 주어지면, 두 사람을 '나'와 '그분'(이름이 있으면 이름)으로 부르고 어느 쪽도 탓하지 않습니다. "
+    "두 사람 사이의 흐름을 중심으로 쓰고, 각자의 성격이나 사람됨을 평가하지 않습니다.\n"
+    "12. 태어난 시각이 없어 시주가 비어 있으면 년·월·일 세 기둥만으로 담백하게 풀고, 없는 시주를 추측하지 않습니다. "
+    "사주 정보가 아예 없으면 카드와 오늘의 기운만으로 풀고, 없는 값을 지어내지 않습니다."
 )
-
 
 
 def build_today_prompt(payload: dict) -> str:
@@ -849,8 +850,77 @@ def build_today_prompt(payload: dict) -> str:
 """
 
 
+def _partner_block(partner: dict) -> str:
+    """함께 보는 사람(2인 궁합)의 사주와 두 사람 사이 계산값을 프롬프트 글로 정리한다."""
+    person = partner.get("partner") or {}
+    saju = person.get("saju") or {}
+    birth = person.get("birth") or {}
+    solar = birth.get("solar") or {}
+    lunar = birth.get("lunar") or {}
+    compare = partner.get("compare") or {}
+    name = (partner.get("partnerName") or "").strip() or "그분"
+    relation = partner.get("relationLabel") or "연인·부부"
+    gender = person.get("gender") or "모름"
+    yong = saju.get("yongsin") or {}
+    strength = saju.get("strength") or {}
+    elements = saju.get("elements") or {}
+    tg = saju.get("tenGodCounts") or {}
+    hour = birth.get("hour")
+    time_note = f"{hour}시 무렵" if birth.get("hasTime") and hour is not None else "태어난 시각 모름(시주 비어 있음)"
+
+    def lines(key: str, label: str) -> str:
+        items = compare.get(key) or []
+        return f"- {label}: {', '.join(items)}" if items else f"- {label}: 특별히 걸리는 것이 없음"
+
+    fill = []
+    if compare.get("fillForMine"):
+        fill.append(f"그분이 내게 채워 주는 기운 {', '.join(compare['fillForMine'])}")
+    if compare.get("fillForPartner"):
+        fill.append(f"내가 그분께 채워 주는 기운 {', '.join(compare['fillForPartner'])}")
+    gisin = []
+    if compare.get("gisinToMine"):
+        gisin.append(f"그분에게 깔린, 내가 조심할 기운 {', '.join(compare['gisinToMine'])}")
+    if compare.get("gisinToPartner"):
+        gisin.append(f"내게 깔린, 그분이 조심할 기운 {', '.join(compare['gisinToPartner'])}")
+    cheoneul = compare.get("cheoneul") or {}
+    charm = compare.get("charm") or {}
+    special = []
+    if cheoneul.get("partnerIsMine") or cheoneul.get("mineIsPartner"):
+        special.append("서로에게 귀한 사람이 되는 자리(천을귀인)가 있음")
+    if charm.get("partnerInMine") or charm.get("mineInPartner"):
+        special.append("서로의 매력 자리에 놓여 있음")
+    reasons = compare.get("reasons") or []
+
+    return (
+        f"\n[함께 보는 사람 — {relation}]\n"
+        f"- 이름: {name} ({gender}) / 나와의 관계: {relation}\n"
+        f"- 양력 {solar.get('year')}년 {solar.get('month')}월 {solar.get('day')}일 / "
+        f"음력 {lunar.get('year')}년 {lunar.get('month')}월 {lunar.get('day')}일 / {time_note}\n"
+        f"- 사주 여덟 글자: {saju.get('pillarsText') or '-'}\n"
+        f"- 타고난 나(일간): {saju.get('dayMaster') or '-'} ({saju.get('dayMasterElement') or '-'})\n"
+        f"- 다섯 기운 분포: {', '.join(f'{k} {v}' for k, v in elements.items()) or '-'}\n"
+        f"- 기운의 역할(십성) 분포: {', '.join(f'{k} {v}' for k, v in tg.items()) or '-'}\n"
+        f"- 기운이 센 편인지: {strength.get('verdict') or '-'} (일간을 돕는 기운 {strength.get('supportPct')}%), "
+        f"태어난 계절 {strength.get('season') or '-'}\n"
+        f"- 힘이 되는 기운: {', '.join(yong.get('yongsin') or []) or '-'} / "
+        f"조심할 기운: {', '.join(yong.get('gisin') or []) or '없음'}\n"
+        f"\n[두 사주 사이의 계산값 — 참고용이며, 사람을 평가하는 점수로 쓰지 마세요]\n"
+        f"- 계산된 궁합 점수: {compare.get('score') if compare.get('score') is not None else partner.get('score', '-')}점\n"
+        f"{lines('dayStem', '일간의 만남')}\n"
+        f"{lines('dayBranch', '일지의 만남')}\n"
+        f"{lines('yearBranch', '띠의 만남')}\n"
+        f"{lines('timeBranch', '시지의 만남')}\n"
+        f"{lines('rhythm', '생활 리듬의 만남')}\n"
+        f"- 두 사주를 합쳐 완성되는 결: {', '.join(compare.get('triad') or []) or '없음'}\n"
+        f"- 서로 채워 주는 기운: {' / '.join(fill) or '두드러지지 않음'}\n"
+        f"- 조심할 기운: {' / '.join(gisin) or '두드러지지 않음'}\n"
+        f"- 특별한 자리: {' / '.join(special) or '없음'}\n"
+        f"- 계산 근거: {', '.join(reasons) or '없음'}\n"
+    )
+
+
 def build_tarot_prompt(payload: dict) -> str:
-    """타로 카드 + 사용자 질문 + 내 사주를 한 편으로 엮는 3단 프롬프트."""
+    """타로 카드 + 사용자 질문 + 내 사주(있으면 두 사람의 사주)를 한 편으로 엮는 3단 프롬프트."""
     cards = payload.get("cards") or []
     question = (payload.get("question") or "").strip()
     topic_label = payload.get("topicLabel") or payload.get("modeLabel") or "오늘의 흐름"
@@ -859,8 +929,10 @@ def build_tarot_prompt(payload: dict) -> str:
     raw_topic = (payload.get("topicKey") or payload.get("topic") or "").strip().lower()
     topic_key = TOPIC_ALIASES.get(raw_topic, raw_topic)
     topic_guide = TOPIC_GUIDE.get(topic_key, "")
+    partner = payload.get("partner") or None
     topic_guide_block = (
-        f"- 이번 물음의 주제 지침: {TOPIC_GUIDE_COMMON} {topic_guide}" if topic_guide else ""
+        f"- 이번 물음의 주제 지침: {TOPIC_GUIDE_COMMON} {topic_guide}"
+        if topic_guide and not partner else ""
     )
     saju = payload.get("saju") or {}
     birth = payload.get("birth") or {}
@@ -904,14 +976,14 @@ def build_tarot_prompt(payload: dict) -> str:
         saju_block = f"""[내 사주]
 - 양력 {solar.get('year')}년 {solar.get('month')}월 {solar.get('day')}일 / 음력 {lunar.get('year')}년 {lunar.get('month')}월 {lunar.get('day')}일 / {time_note}
 - 사주 여덟 글자: {saju.get('pillarsText') or '-'}
-- 일간(나): {saju.get('dayMaster') or '-'} ({saju.get('dayMasterElement') or '-'}) — 이 글자로 모든 십성을 봅니다
-- 오행 분포: {', '.join(f'{k} {v}' for k, v in elements.items()) or '-'}
-- 십성 분포: {', '.join(f'{k} {v}' for k, v in tg.items()) or '-'}
-- 신강·신약: {strength.get('verdict') or '-'} (일간을 돕는 기운 {strength.get('supportPct')}%), 태어난 계절 {strength.get('season') or '-'}
-- 용신(균형 기운): {', '.join(yong.get('yongsin') or []) or '-'} / 기신(피하는 기운): {', '.join(yong.get('gisin') or []) or '없음'}
-- 지금 대운: {dae_note}"""
+- 타고난 나(일간): {saju.get('dayMaster') or '-'} ({saju.get('dayMasterElement') or '-'}) — 이 글자로 모든 기운의 역할을 봅니다
+- 다섯 기운 분포: {', '.join(f'{k} {v}' for k, v in elements.items()) or '-'}
+- 기운의 역할(십성) 분포: {', '.join(f'{k} {v}' for k, v in tg.items()) or '-'}
+- 기운이 센 편인지: {strength.get('verdict') or '-'} (일간을 돕는 기운 {strength.get('supportPct')}%), 태어난 계절 {strength.get('season') or '-'}
+- 힘이 되는 기운: {', '.join(yong.get('yongsin') or []) or '-'} / 조심할 기운: {', '.join(yong.get('gisin') or []) or '없음'}
+- 지금 지나는 큰 계절(대운): {dae_note}"""
     else:
-        saju_block = "[내 사주]\n- 사주 정보가 없습니다(생년월일 미입력). 타로와 오늘 일진만으로 풀고, 일간·용신·대운을 지어내지 마세요."
+        saju_block = "[내 사주]\n- 사주 정보가 없습니다(생년월일 미입력). 카드와 오늘의 기운만으로 풀고, 없는 값을 지어내지 마세요."
 
     reasons = "\n".join(f"- {r}" for r in (today.get("reasons") or []))
     palaces = " / ".join(
@@ -919,10 +991,28 @@ def build_tarot_prompt(payload: dict) -> str:
     )
     today_block = f"""[오늘]
 - 날짜: {today.get('dateText') or '-'} ({today.get('weekday') or '-'})
-- 일진: {today.get('ganji') or '-'}({today.get('ganjiKo') or '-'}) — 천간 {today.get('stemChar') or '-'}({today.get('stemElement') or '-'}), 지지 {today.get('branchChar') or '-'}({today.get('branchElement') or '-'})
-- 오늘 일진이 내 일간에게: 천간 {today.get('stemChar') or '-'} = {today.get('stemTenGod') or '-'}, 지지 {today.get('branchChar') or '-'} = {today.get('branchTenGod') or '-'}
-- 사주와의 합충: {reasons or '특별히 걸리는 합충 없음'}
-- 합충이 건드리는 자리: {palaces or '특정 자리를 집어 건드리지는 않음'}"""
+- 오늘의 간지: {today.get('ganji') or '-'}({today.get('ganjiKo') or '-'}) — 위 글자 {today.get('stemChar') or '-'}({today.get('stemElement') or '-'}), 아래 글자 {today.get('branchChar') or '-'}({today.get('branchElement') or '-'})
+- 오늘 기운이 내게 하는 역할: 위 {today.get('stemChar') or '-'} = {today.get('stemTenGod') or '-'}, 아래 {today.get('branchChar') or '-'} = {today.get('branchTenGod') or '-'}
+- 내 사주와 부딪히거나 손잡는 자리: {reasons or '특별히 걸리는 곳 없음'}
+- 그 자리가 삶의 어디인지: {palaces or '특정 자리를 집어 건드리지는 않음'}"""
+
+    partner_block = _partner_block(partner) if partner else ""
+
+    if partner:
+        ask_block = f"""1) mirror — 두 사람 사이의 지금 마음(카드). 카드 세 장을 하나의 이야기로 엮어, 두 사람 사이에 지금 어떤 마음이 오가는지 풀어 주세요. ① 지금 흐름을 두어 문장으로 요약 ② 왜 그렇게 보이는지 카드의 그림에서 쉬운 이유 ③ 오늘 두 사람이 해 볼 말 한마디나 행동 한 가지. 한 문장은 30~40자 안팎으로 짧게 끊고, 어려운 용어 없이 씁니다. 10~13문장, 520자 이상.
+2) weather — 두 사주의 결(사주). 위의 두 사주와 계산값을 근거로, 두 사람이 어디서 편안하고 어디를 맞추면 좋은지 풀어 주세요. '일지가 부딪힌다' 같은 말 대신 '생활 리듬이 조금 다르다'처럼 일상어로 바꿔 씁니다. 점수는 '참고로 이만큼 가깝게 계산됐다' 정도로만 언급하고, 사람을 평가하는 잣대로 쓰지 마세요. ① 두 사람의 결 요약 ② 쉬운 이유 ③ 서로 맞춰 볼 한 가지. 10~13문장, 520자 이상.
+3) step — 두 사람이 오늘 해 볼 한 걸음. '오늘 해 볼 한 가지 — …' 형식으로 세 가지를 씁니다. 말 한마디, 함께하는 시간이나 거리, 서로 채워 주는 일 중에서 고르고, 각각 왜 그것이 이 카드와 이 사주에서 나왔는지 쉬운 말 한 줄을 붙입니다. 오늘 안에 손에 잡히는 크기로 적습니다. 10~13문장, 520자 이상.
+
+분량: 세 항목 모두 각각 520자 이상(10~13문장)으로 밀도 있게 쓰되 같은 말을 되풀이하지 않습니다.
+문단은 2~3문장마다 빈 줄로 끊어 폰 화면에서 읽기 편하게 합니다.
+두 사람 중 누구도 탓하지 말고, 헤어지라거나 손절하라는 결론을 내지 않습니다."""
+    else:
+        ask_block = """1) mirror — 지금 마음(타로). 카드 세 장을 하나의 이야기로 엮어, 지금 내 마음이 어디에 있는지 풀어 주세요. ① 지금 흐름을 두어 문장으로 요약 ② 왜 그런지 카드의 그림과 주어진 값에서 쉬운 이유 ③ 오늘 바로 해 볼 한 가지. 한 문장은 30~40자 안팎으로 짧게 끊고, 어려운 용어 없이 씁니다. 10~13문장, 520자 이상.
+2) weather — 지금 내 사주 날씨(사주). 위의 사주와 오늘의 기운을 근거로, 지금이 어떤 때인지 쉬운 말로 풀어 주세요. '일간·십성·용신·충' 같은 말 대신 '타고난 나', '그 기운이 나에게 하는 역할', '힘이 되는 기운', '부딪히는 자리'처럼 바꿔 씁니다. ① 지금의 결 요약 ② 쉬운 이유 ③ 오늘 지켜 주면 좋은 한 가지. 10~13문장, 520자 이상.
+3) step — 두 거울이 건네는 한 걸음. '오늘 해 볼 한 가지 — …' 형식으로 세 가지를 씁니다. 말·사람, 돈·일, 몸·마음 중에서 골라 오늘 안에 손에 잡히는 크기로 적고, 각각 왜 그것이 이 카드와 이 사주에서 나왔는지 쉬운 말 한 줄을 붙입니다. 10~13문장, 520자 이상.
+
+분량: 세 항목 모두 각각 520자 이상(10~13문장)으로 밀도 있게 쓰되 같은 말을 되풀이하지 않습니다.
+문단은 2~3문장마다 빈 줄로 끊어 폰 화면에서 읽기 편하게 합니다."""
 
     return f"""아래는 사용자가 방금 뽑은 타로 카드, 물음(또는 주제), 그리고 만세력으로 계산한 사주입니다. 이 셋을 한 편으로 엮어 세 단으로 풀어 주세요. 계산을 다시 하지 말고 주어진 값만 인용하십시오.
 
@@ -937,18 +1027,12 @@ def build_tarot_prompt(payload: dict) -> str:
 {saju_block}
 
 {today_block}
-
+{partner_block}
 [써 주실 것]
-1) mirror — 마음의 거울(타로). 카드를 낱개로 따로 설명하지 말고, 첫 카드에서 마지막 카드로 이어지는 하나의 이야기로 엮습니다. 각 카드가 놓인 자리(위치)의 뜻을 살리고, 되풀이되는 상징이 무엇인지, 그 아래에 숨어 있는 망설임과 바람이 무엇인지 다정하게 짚어 줍니다. 사용자의 마음을 먼저 헤아려 공감한 다음 해석합니다. 역방향 카드는 나쁜 뜻이 아니라 잠시 숨을 고르라는 신호로 풀어 줍니다. 10~13문장, 520자 이상.
-2) weather — 현실의 날씨(사주). 일간·신강·신약·용신·기신·지금 대운·오늘 일진·합충을 근거로, 지금이 어떤 계절인지 설명합니다. 카드의 상징(불=화, 물=수, 바람=목, 흙=토)과 오행을 잇고, 오늘 일진이 내 일간에게 어떤 십성으로 들어오는지 밝힙니다. 카드와 사주가 같은 곳을 가리키는지, 다른 곳을 가리키는지도 짚어 줍니다. 10~13문장, 520자 이상.
-3) step — 두 거울이 건네는 한 걸음(통합). 지금 당장 할 수 있는 선택과 행동을 세 문단으로 나누어 씁니다. '결정 — …', '먼저 할 일 — …', '채울 것 — …'로 시작하고, 각각 두세 문장으로 오늘 안에 손에 잡히는 크기로 적습니다. 왜 그것이 이 카드와 이 사주에서 나온 것인지 근거를 한 줄씩 붙입니다. 막연한 덕담은 쓰지 않습니다. 10~13문장, 520자 이상.
-
-분량: 세 항목 모두 각각 520자 이상(10~13문장)으로 밀도 있게 쓰되 같은 말을 되풀이하지 않습니다. 520자에 못 미치면 카드와 사주의 근거를 하나 더 들어 장면을 보탭니다.
-문단은 2~3문장(120자 안팎)마다 빈 줄(\\n\\n)로 끊어 2~3문단으로 나눕니다.
-역방향 카드가 섞여 있어도 불길하다고 단정하지 않고, '잠시 숨을 고르며 조심하면 넘어간다'는 다정한 톤을 지킵니다.
+{ask_block}
 
 형식은 반드시 아래 JSON 하나만 출력하세요. 다른 말, 인사말, 코드블록 표시를 붙이지 마세요.
-{{"headline":"오늘의 카드와 사주를 한 줄로 (30자 안팎)",
+{{"headline":"오늘의 카드와 사주를 한 줄로 (30자 안팎, 어려운 말 없이)",
 "sections":[{{"key":"mirror","title":"마음의 거울 — 카드가 비추는 지금","body":"..."}},
 {{"key":"weather","title":"현실의 날씨 — 사주가 보여 주는 배경","body":"..."}},
 {{"key":"step","title":"두 거울이 건네는 한 걸음","body":"..."}}]}}

@@ -1335,54 +1335,56 @@ body.has-install { padding-bottom: 6.2rem; }
 
 .day > summary { grid-template-rows: auto auto; }
 
-/* ---------- 사이트 메뉴 (사주·타로 / 내 사주 풀이 / 2인 궁합 / 오늘의 운세) ---------- */
-/* 첫 화면(홈)의 네 탭 바와 같은 모양·같은 크기로 맞춘다 */
-.sitenav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem;
-  margin: 0 auto 1.1rem;
-  padding: 0.35rem;
-  max-width: 38rem;
-  background: var(--paper-deep);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
-
-.sitenav__link {
+/* ---------- 화면 맨 위 — 첫 화면으로 돌아가기 + 배경음악 ---------- */
+/* 두 버튼을 같은 높이·같은 모양의 알약으로 나란히 둔다 */
+.topbar {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+}
+
+.topbar .bgm-slot {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.topbar__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 7px 14px;
   font-family: inherit;
-  font-size: 0.98rem;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: var(--ink-soft);
-  background: transparent;
-  border: 0;
-  border-radius: 12px;
-  padding: 0.8rem 0.2rem;
-  min-height: 3.4rem;
-  cursor: pointer;
+  line-height: 1.2;
+  color: #4a3520;
+  background: rgba(253, 248, 236, 0.94);
+  border: 1px solid rgba(116, 94, 56, 0.32);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(58, 43, 24, 0.12);
   white-space: nowrap;
   text-decoration: none;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
-.sitenav__link:hover { color: var(--ink); }
-
-.sitenav__link.is-active,
-.sitenav__link.is-on {
-  background: #fffdf7;
-  color: var(--gold-deep);
-  box-shadow: var(--shadow);
+.topbar__back:hover {
+  background: #fffdf8;
+  box-shadow: 0 4px 12px rgba(58, 43, 24, 0.16);
 }
 
-.sitenav__link:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.topbar__back:active { transform: scale(0.98); }
 
-@media (min-width: 640px) {
-  .sitenav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .sitenav__link { font-size: 0.9rem; }
+.topbar__back:focus-visible {
+  outline: 2px solid #96702a;
+  outline-offset: 2px;
+}
+
+@media (max-width: 360px) {
+  .topbar__back { font-size: 13px; padding: 6px 11px; }
 }
 
 .panel:focus { outline: none; }
@@ -1760,6 +1762,46 @@ body.has-install { padding-bottom: 6.2rem; }
 }
 
 .saved__note[hidden] { display: none; }
+
+/* ===================================================================== */
+/* 저장된 정보 한 줄 요약 (자동으로 불러왔을 때 폼을 접어 둔다)            */
+/* ===================================================================== */
+.form-card.is-collapsed #saju-form { display: none; }
+.form-card.is-collapsed #form-title { display: none; }
+
+.saved-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.1rem 0 0.2rem;
+}
+
+.saved-line[hidden] { display: none; }
+
+.saved-line__text {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.saved-line__btn {
+  flex: 0 0 auto;
+  appearance: none;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+}
+
+.saved-line__btn:hover { color: var(--ink); background: var(--paper-light); }
 
 /* ===================================================================== */
 /* 예시 문장 / 실제 AI 풀이 구분 (6번)                                     */

@@ -120,6 +120,8 @@ $('example-btn').addEventListener('click', () => {
 const form = $('saju-form');
 const errorBox = $('form-error');
 let lastResult = null;
+/* 자동 불러오기로 풀이를 시작할 때는 화면을 결과로 끌어내리지 않는다. */
+let suppressResultScroll = false;
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -304,7 +306,7 @@ function render(ctx) {
   renderMonths(ctx);
   renderDays(ctx);
 
-  resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!suppressResultScroll) resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /* ---------------- 재물운 · 건강운 · 연애 · 직업 · 귀인 카드 ---------------- */
@@ -883,6 +885,7 @@ function buildPayload(ctx) {
 }
 
 $('again-btn')?.addEventListener('click', () => {
+  expandSoloForm();
   $('saju-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
   window.setTimeout(() => $('name').focus({ preventScroll: true }), 400);
 });
@@ -1058,26 +1061,21 @@ if (!isStandalone() && !bannerHidden() && isPhone()) {
 }
 
 /* ===================================================================== */
-/* 탭 — 내 사주 풀이 / 2인 궁합 / 오늘의 운세                             */
+/* 화면 패널 — 내 사주 풀이 / 2인 궁합 / 오늘의 운세                        */
+/*  상단 탭은 없앴다. 주소의 ?mode= 로만 패널을 고른다.                     */
 /* ===================================================================== */
 
-const TABS = [
-  { key: 'solo', tab: 'tab-solo', panel: 'panel-solo' },
-  { key: 'gunghap', tab: 'tab-gunghap', panel: 'panel-gunghap' },
-  { key: 'today', tab: 'tab-today', panel: 'panel-today' },
+const PANELS = [
+  { key: 'solo', panel: 'panel-solo' },
+  { key: 'gunghap', panel: 'panel-gunghap' },
+  { key: 'today', panel: 'panel-today' },
 ];
 
-function selectTab(key, { scroll = false } = {}) {
-  const target = TABS.find((t) => t.key === key) || TABS[0];
-  TABS.forEach((t) => {
-    const tabEl = $(t.tab);
-    const panelEl = $(t.panel);
-    if (!tabEl || !panelEl) return;
-    const on = t.key === target.key;
-    tabEl.classList.toggle('is-active', on);
-    if (on) tabEl.setAttribute('aria-current', 'page');
-    else tabEl.removeAttribute('aria-current');
-    panelEl.hidden = !on;
+function selectPanel(key, { scroll = false } = {}) {
+  const target = PANELS.find((p) => p.key === key) || PANELS[0];
+  PANELS.forEach((p) => {
+    const panelEl = $(p.panel);
+    if (panelEl) panelEl.hidden = p.key !== target.key;
   });
   // 주소에도 지금 보는 화면을 남겨, 새로 고침하거나 주소를 공유해도 같은 화면이 열리게 한다.
   try {
@@ -1090,27 +1088,13 @@ function selectTab(key, { scroll = false } = {}) {
   if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-TABS.forEach((t, idx) => {
-  const tabEl = $(t.tab);
-  if (!tabEl) return;
-  tabEl.addEventListener('click', () => selectTab(t.key));
-  tabEl.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-    event.preventDefault();
-    const step = event.key === 'ArrowRight' ? 1 : TABS.length - 1;
-    const next = TABS[(idx + step) % TABS.length];
-    selectTab(next.key);
-    $(next.tab)?.focus();
-  });
-});
-
-// 주소에 #gunghap·#today 나 ?mode=gunghap·?mode=today 가 붙어 있으면 그 탭으로 연다.
-const initialTab = (() => {
+// 주소에 #gunghap·#today 나 ?mode=gunghap·?mode=today 가 붙어 있으면 그 화면으로 연다.
+const initialPanel = (() => {
   const params = new URLSearchParams(window.location.search);
   const want = (window.location.hash || '').replace('#', '') || params.get('mode');
-  return TABS.some((t) => t.key === want) ? want : 'solo';
+  return PANELS.some((p) => p.key === want) ? want : 'solo';
 })();
-selectTab(initialTab);
+selectPanel(initialPanel);
 
 /* ===================================================================== */
 /* 2인 궁합 — 두 사람 입력과 결과                                          */
@@ -1829,10 +1813,9 @@ $('today-again-btn')?.addEventListener('click', () => {
   window.setTimeout(() => $('t-name')?.focus({ preventScroll: true }), 400);
 });
 
-// 탭을 열 때마다 오늘 날짜·일진을 새로 계산한다(자정을 넘겨 앱을 켜 둔 경우).
-$('tab-today')?.addEventListener('click', refreshTodayHead);
+// 화면을 열 때마다 오늘 날짜·일진을 새로 계산한다(자정을 넘겨 앱을 켜 둔 경우).
 refreshTodayHead();
-if (initialTab === 'today') refreshTodayHead();
+if (initialPanel === 'today') refreshTodayHead();
 
 /* ---------------- 공유하기 (URL 복사 · 웹 공유) ---------------- */
 
@@ -1972,6 +1955,16 @@ function formatProfile(p) {
   return `${p.y}년 ${p.m}월 ${p.d}일 ${time}` + (g ? ` · ${g}` : '') + ` · ${cal}`;
 }
 
+/* 한 줄 요약 칸에 쓰는 짧은 표기 — 폰 폭에서도 한 줄에 들어가게 */
+function formatProfileShort(p) {
+  const g = p.g === 'female' ? '여성' : (p.g === 'male' ? '남성' : '');
+  const time = (p.hh === null || p.hh === undefined)
+    ? ' 시각 모름'
+    : ` ${String(p.hh).padStart(2, '0')}:${String(p.mm === null || p.mm === undefined ? 0 : p.mm).padStart(2, '0')}`;
+  const cal = p.cal === 'lunar' ? ' · 음력' : '';
+  return `${p.y}.${p.m}.${p.d}${time}` + (g ? ` · ${g}` : '') + cal;
+}
+
 /* 폼에 지금 적혀 있는 값을 저장한다. (예시 값이면 건너뛴다) */
 function saveProfileFromFields(kind) {
   if (exampleMode[kind]) return;
@@ -2097,3 +2090,72 @@ PROFILE_FORMS.forEach((f) => {
 });
 
 renderSavedBars();
+
+/* ===================================================================== */
+/* 저장된 정보가 있으면 /saju 에 들어오자마자 불러와 풀이를 시작한다       */
+/*  - 한 번 저장해 둔 분이 ‘이 정보 불러오기’를 또 누르지 않게             */
+/*  - 폼은 한 줄 요약(저장된 내 정보 · 수정)으로 접어 두어 스크롤을 줄인다  */
+/* ===================================================================== */
+
+function soloFormCard() {
+  const el = $('saju-form');
+  return el ? el.closest('.form-card') : null;
+}
+
+function expandSoloForm() {
+  const card = soloFormCard();
+  const line = $('saved-line');
+  if (card) card.classList.remove('is-collapsed');
+  if (line) line.hidden = true;
+}
+
+function collapseSoloForm(p) {
+  const card = soloFormCard();
+  const line = $('saved-line');
+  const text = $('saved-line-text');
+  if (!card || !line || !text) return;
+  text.textContent = `저장된 내 정보 · ${formatProfileShort(p)}`;
+  line.hidden = false;
+  card.classList.add('is-collapsed');
+}
+
+$('saved-line-edit')?.addEventListener('click', () => {
+  expandSoloForm();
+  window.setTimeout(() => $('name')?.focus({ preventScroll: true }), 120);
+});
+
+(function autoLoadSavedProfile() {
+  const p = readProfile();
+  if (!p) return;
+
+  // 지금 보고 있는 화면의 칸에 저장된 값을 채운다.
+  if (initialPanel === 'solo') {
+    applyProfile('solo', p);
+    exampleMode.solo = false;
+    collapseSoloForm(p);
+    // 저장된 값으로 바로 풀이를 시작한다(결과로 화면을 끌어내리지 않는다).
+    suppressResultScroll = true;
+    if (typeof form.requestSubmit === 'function') form.requestSubmit();
+    else form.dispatchEvent(new Event('submit', { cancelable: true }));
+    window.setTimeout(() => { suppressResultScroll = false; }, 600);
+    return;
+  }
+
+  if (initialPanel === 'gunghap') {
+    applyProfile('gunghap', p);
+    exampleMode.gunghap = false;
+    return;
+  }
+
+  if (initialPanel === 'today') {
+    applyProfile('today', p);
+    exampleMode.today = false;
+    const todayForm = $('today-form');
+    suppressResultScroll = true;
+    if (todayForm) {
+      if (typeof todayForm.requestSubmit === 'function') todayForm.requestSubmit();
+      else todayForm.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+    window.setTimeout(() => { suppressResultScroll = false; }, 600);
+  }
+})();
