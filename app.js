@@ -16,7 +16,7 @@ import {
 } from './contents.js';
 
 const $ = (id) => document.getElementById(id);
-const JIJIN = ['자시', '축시', '인시', '묘시', '진시', '오시', '미시', '신시', '유시', '술시', '해시'];
+const JIJIN = ['자시', '축시', '인시', '묘시', '진시', '사시', '오시', '미시', '신시', '유시', '술시', '해시'];
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const NOW = new Date();
 const READING_YEAR = NOW.getFullYear() + 1;
@@ -1075,10 +1075,18 @@ function selectTab(key, { scroll = false } = {}) {
     if (!tabEl || !panelEl) return;
     const on = t.key === target.key;
     tabEl.classList.toggle('is-active', on);
-    tabEl.setAttribute('aria-selected', String(on));
-    tabEl.tabIndex = on ? 0 : -1;
+    if (on) tabEl.setAttribute('aria-current', 'page');
+    else tabEl.removeAttribute('aria-current');
     panelEl.hidden = !on;
   });
+  // 주소에도 지금 보는 화면을 남겨, 새로 고침하거나 주소를 공유해도 같은 화면이 열리게 한다.
+  try {
+    const url = new URL(window.location.href);
+    url.hash = '';
+    if (target.key === 'solo') url.searchParams.delete('mode');
+    else url.searchParams.set('mode', target.key);
+    window.history.replaceState(null, '', url.pathname + url.search);
+  } catch (error) { /* 주소를 못 바꿔도 화면은 그대로 동작한다 */ }
   if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1828,7 +1836,7 @@ if (initialTab === 'today') refreshTodayHead();
 
 /* ---------------- 공유하기 (URL 복사 · 웹 공유) ---------------- */
 
-const SHARE_TEXT = '늘 슬픈 나무 — 내 사주 풀이 · 2인 궁합 · 오늘의 운세';
+const SHARE_TEXT = '마음을 읽는 사주타로 — 내 사주 풀이 · 2인 궁합 · 오늘의 운세';
 
 function shareUrlFor(mode) {
   const base = `${window.location.origin}${window.location.pathname}`;
@@ -1897,7 +1905,7 @@ document.querySelectorAll('[data-share]').forEach((box) => {
 /* ===================================================================== */
 
 const PROFILE_KEY = 'saju_profile_v1';
-const TAROT_BIRTH_KEY = 'tarot_birth_profile';   // tarot.html과 맞춘 키
+const TAROT_BIRTH_KEY = 'tarot_birth_profile';   // 첫 화면(사주·타로)과 맞춘 키
 
 /* 예시 버튼으로 채운 값인지 (예시 값은 저장하지 않고, 결과에도 표시한다) */
 const exampleMode = { solo: false, gunghap: false, today: false };

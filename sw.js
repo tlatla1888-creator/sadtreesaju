@@ -4,11 +4,11 @@
  * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 같은 주소의 캐시 → 첫 화면 순서로 준다.
  */
 
-const CACHE_NAME = 'saju-web-v15';
+const CACHE_NAME = 'saju-web-v16';
 
 const PRECACHE_URLS = [
   './',
-  './tarot',
+  './saju',
   './style.css',
   './app.js',
   './bgm.js',
@@ -56,7 +56,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/audio/') || request.headers.has('range')) return;
 
   // 화면 문서: 네트워크 우선, 실패하면 그 주소의 캐시 → 첫 화면 순서로 준다.
-  // (?mode=tarot 으로 들어온 타로 화면이 첫 화면 캐시를 덮어쓰지 않도록 주소별로 담는다)
+  // (예전 타로 주소(/tarot)는 첫 화면으로 넘어가므로, 첫 화면 캐시를 끝까지 남긴다)
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {

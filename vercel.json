@@ -4,9 +4,31 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/tarot",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/",
-      "has": [{ "type": "query", "key": "mode", "value": "tarot" }],
-      "destination": "/tarot",
+      "has": [{ "type": "query", "key": "mode", "value": "gunghap" }],
+      "destination": "/saju?mode=gunghap",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "mode", "value": "today" }],
+      "destination": "/saju?mode=today",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "mode", "value": "solo" }],
+      "destination": "/saju",
+      "permanent": false
+    },
+    {
+      "source": "/tarot.html",
+      "destination": "/",
       "permanent": false
     }
   ],
