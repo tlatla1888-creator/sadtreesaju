@@ -1453,9 +1453,16 @@ def generate_tarot_staged(payload: dict, system: str, keys: list, deadline: floa
     """세 단을 각각 따로 호출해 하나로 합친다. 두 단 이상 성공해야 채택한다."""
     from concurrent.futures import ThreadPoolExecutor
 
-    def one(stage: str):
+    def one(stage: str, fix: bool = False):
+        prompt = build_tarot_stage_prompt(payload, stage)
+        if fix:
+            prompt += (
+                "\n[보정 — 이번 답이 짧았습니다]\n"
+                f"{stage} 단 body를 띄어쓰기를 뺀 글자 수로 600~700자, 16~18문장으로 더 채워 다시 씁니다. "
+                "카드 그림의 장면 묘사와 그 질문의 생활 장면을 더 넣고, 같은 말은 되풀이하지 않습니다.\n"
+            )
         try:
-            text, model, key_index = call_gemini(build_tarot_stage_prompt(payload, stage), deadline, system)
+            text, model, key_index = call_gemini(prompt, deadline, system)
             data = extract_json(text)
             secs, _ = normalize(data, [(stage, TAROT_STAGE_TITLE.get(stage, stage))])
             if not secs:
@@ -1466,6 +1473,17 @@ def generate_tarot_staged(payload: dict, system: str, keys: list, deadline: floa
 
     with ThreadPoolExecutor(max_workers=len(TAROT_STAGES)) as pool:
         results = list(pool.map(one, TAROT_STAGES))
+
+    # 한 번에 짧게 나온 단은 그 단만 한 번 더 채운다(생성이 빠르면 남은 시간에 충분하다).
+    short = [r[0] for r in results if r[1] and _body_len(r[1]) < TAROT_MIN_CHARS]
+    if short and deadline - time.monotonic() > EXPAND_MIN_REMAINING:
+        with ThreadPoolExecutor(max_workers=len(short)) as pool:
+            retried = list(pool.map(lambda st: one(st, fix=True), short))
+        better = {r[0]: r for r in retried if r[1]}
+        results = [
+            (r if not (r[0] in better and _body_len(better[r[0]][1]) > _body_len(r[1] or {})) else better[r[0]])
+            for r in results
+        ]
 
     got = {r[0]: r for r in results if r[1]}
     if len(got) < 2:
