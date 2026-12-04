@@ -272,45 +272,49 @@
     margin:7px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-2);
   }
   .ask-sub b{color:var(--gold);font-weight:700}
-  .ask .q-input{margin-top:11px;background:var(--surface)}
-  .ask-btn{display:flex;width:100%;margin-top:11px}
-  .ask-hint{margin:9px 0 0;font-size:12.5px;font-weight:600;color:var(--danger);line-height:1.6}
+  .ask .q-input{margin-top:10px;background:var(--surface)}
+  .ask-hint{margin:8px 0 0;font-size:12.5px;font-weight:600;color:var(--danger);line-height:1.6}
   .ask-hint.is-info{color:var(--ink-2);font-weight:600}
 
-  /* 실생활 주제 메뉴 — 누르면 물음이 채워진다 */
+  /* 실생활 주제 메뉴 — 한 줄에 4칸씩 3줄(주제 9 + 화면 이동 3). 누르면 물음이 채워진다 */
   .ask-side-label{
-    margin:0 0 7px;font-size:11.5px;font-weight:700;letter-spacing:.03em;
+    margin:0 0 6px;font-size:11.5px;font-weight:700;letter-spacing:.03em;
     color:var(--ink-3);line-height:1.5;
   }
-  .ask-topics__label{margin-top:13px}
-  .ask-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .ask-topics__label{margin-top:10px}
+  .ask-topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .topic-btn{
-    appearance:none;font:inherit;font-size:13px;font-weight:600;line-height:1.35;
-    cursor:pointer;text-align:left;color:var(--ink-2);background:var(--surface);
-    border:1px solid var(--line);border-radius:11px;padding:9px 11px;min-height:44px;
-    word-break:keep-all;
+    appearance:none;font:inherit;font-size:12px;font-weight:600;line-height:1.28;
+    letter-spacing:-.03em;
+    cursor:pointer;text-align:center;color:var(--ink-2);background:var(--surface);
+    border:1px solid var(--line);border-radius:10px;padding:7px 2px;min-height:48px;
+    display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;
+    word-break:keep-all;overflow-wrap:normal;text-decoration:none;
     transition:background .18s ease,border-color .18s ease,color .18s ease;
   }
+  /* ‘·’ 앞뒤가 어색하게 쪼개지지 않도록 낱말 덩어리마다 묶어 둔다 */
+  .topic-btn > .s{display:inline-block}
   .topic-btn:hover{background:var(--surface-2);border-color:var(--line-2);color:var(--ink)}
   .topic-btn.is-on{
     color:var(--ink);border-color:var(--gold-2);background:var(--gold-soft);
     box-shadow:inset 0 0 0 1px var(--gold-2);
   }
-  /* 다른 화면 바로 가기 — 지운 네 탭을 대신하는 세 버튼 */
-  .ask-nav-wrap{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line)}
-  .ask-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-  .ask-nav__btn{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    min-height:58px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;
-    background:var(--surface);color:var(--ink-2);text-decoration:none;text-align:center;
-    font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
-    transition:background .18s ease,border-color .18s ease,color .18s ease;
+  /* 화면 이동 3칸 — 질문 버튼과 구분되게 연한 금빛 바탕 + 아이콘 + 작은 ↗ */
+  .topic-btn--nav{
+    position:relative;flex-direction:column;flex-wrap:nowrap;gap:2px;
+    font-size:11.5px;font-weight:700;letter-spacing:-.02em;
+    color:var(--gold);border-color:var(--gold-2);background:var(--gold-soft);
   }
-  .ask-nav__btn:hover{background:var(--surface-2);border-color:var(--line-2);color:var(--ink)}
-  .ask-nav__ico{font-size:16px;line-height:1}
+  .topic-btn--nav:hover{background:var(--surface-2);border-color:var(--gold-2);color:var(--gold)}
+  .topic-btn--nav .t-ico{font-size:14px;line-height:1.1}
+  .topic-btn--nav .t-name{display:inline-block}
+  .topic-btn--nav .t-out{
+    position:absolute;top:2px;right:5px;font-size:9px;line-height:1;
+    color:var(--gold);opacity:.7;
+  }
   @media (min-width:620px){
-    .topic-btn{font-size:13.5px;min-height:46px}
-    .ask-nav__btn{font-size:13.5px;min-height:62px}
+    .topic-btn{font-size:12.5px;min-height:52px}
+    .topic-btn--nav{font-size:12.5px}
   }
 
   /* saju */
@@ -1221,30 +1225,22 @@
         <textarea id="qInput" class="q-input" rows="2" maxlength="120" enterkeyhint="send"
           placeholder="예: 지금 하는 일을 계속해도 될까요?"></textarea>
         <p class="ask-hint" id="askHint" role="status" hidden></p>
-        <button type="button" class="btn btn-primary ask-btn" id="askBtn"><span class="ico">✦</span> 이 물음으로 카드 뽑기</button>
         <p class="ask-side-label ask-topics__label" id="topicMenuLabel">실생활 주제로 묻기 — 누르면 물음이 채워져요</p>
         <div class="ask-topics" role="group" aria-labelledby="topicMenuLabel">
-          <button type="button" class="topic-btn" data-topic="decision" data-topic-label="결정·선택" data-static="today" data-q="요즘 결정해야 할 일이 있어요. 어느 쪽으로 가야 할까요?">결정·선택</button>
-          <button type="button" class="topic-btn" data-topic="person" data-topic-label="마음이 쓰이는 사람" data-static="relation" data-q="마음이 쓰이는 사람이 있어요. 그 사람과의 일이 어떻게 풀릴까요?">마음이 쓰이는 사람</button>
-          <button type="button" class="topic-btn" data-topic="money" data-topic-label="돈·재물 흐름" data-static="money" data-q="요즘 돈과 재물의 흐름이 궁금해요. 들어오는 돈과 나가는 돈이 어떨까요?">돈·재물 흐름</button>
-          <button type="button" class="topic-btn" data-topic="job" data-topic-label="일·사업·이직" data-static="job" data-q="지금 하는 일을 계속해도 될까요? 이직이나 사업도 생각하고 있어요.">일·사업·이직</button>
-          <button type="button" class="topic-btn" data-topic="family" data-topic-label="가족·부부" data-static="relation" data-q="가족 사이의 일이 마음에 걸려요. 어떻게 풀어 가면 좋을까요?">가족·부부</button>
-          <button type="button" class="topic-btn" data-topic="contract" data-topic-label="계약·문서·이사" data-static="job" data-q="계약이나 문서, 이사 같은 일을 앞두고 있어요. 조심할 점이 있을까요?">계약·문서·이사</button>
-          <button type="button" class="topic-btn" data-topic="health" data-topic-label="건강·컨디션" data-static="health" data-q="요즘 건강과 컨디션이 걱정이에요. 어디를 조심하면 좋을까요?">건강·컨디션</button>
-          <button type="button" class="topic-btn" data-topic="caution" data-topic-label="오늘 조심할 점" data-static="today" data-q="오늘 하루 특별히 조심해야 할 점이 궁금해요.">오늘 조심할 점</button>
-          <button type="button" class="topic-btn" data-topic="child" data-topic-label="자녀·손주" data-static="relation" data-q="자녀(손주) 일이 마음에 걸려요. 어떻게 도와주면 좋을까요?">자녀·손주</button>
-          <button type="button" class="topic-btn" data-topic="outing" data-topic-label="나들이·여행" data-static="rest" data-q="가까운 곳으로 나들이나 여행을 다녀와도 좋을까요?">나들이·여행</button>
+          <button type="button" class="topic-btn" data-topic="decision" data-topic-label="결정·선택" data-static="today" data-q="요즘 결정해야 할 일이 있어요. 어느 쪽으로 가야 할까요?"><span class="s">결정</span><span class="s">·선택</span></button>
+          <button type="button" class="topic-btn" data-topic="person" data-topic-label="인연·사람" data-static="relation" data-q="마음이 쓰이는 사람이 있어요. 그 사람과의 일이 어떻게 풀릴까요?"><span class="s">인연</span><span class="s">·사람</span></button>
+          <button type="button" class="topic-btn" data-topic="money" data-topic-label="돈·재물" data-static="money" data-q="요즘 돈과 재물의 흐름이 궁금해요. 들어오는 돈과 나가는 돈이 어떨까요?"><span class="s">돈</span><span class="s">·재물</span></button>
+          <button type="button" class="topic-btn" data-topic="job" data-topic-label="일·사업" data-static="job" data-q="지금 하는 일을 계속해도 될까요? 이직이나 사업도 생각하고 있어요."><span class="s">일</span><span class="s">·사업</span></button>
+          <button type="button" class="topic-btn" data-topic="family" data-topic-label="가족·자녀" data-static="relation" data-q="가족이나 부부, 자녀 일이 마음에 걸려요. 어떻게 풀어 가면 좋을까요?"><span class="s">가족</span><span class="s">·자녀</span></button>
+          <button type="button" class="topic-btn" data-topic="contract" data-topic-label="계약·이사" data-static="job" data-q="계약이나 문서, 이사 같은 일을 앞두고 있어요. 조심할 점이 있을까요?"><span class="s">계약</span><span class="s">·이사</span></button>
+          <button type="button" class="topic-btn" data-topic="health" data-topic-label="건강" data-static="health" data-q="요즘 건강과 컨디션이 걱정이에요. 어디를 조심하면 좋을까요?">건강</button>
+          <button type="button" class="topic-btn" data-topic="caution" data-topic-label="조심할 점" data-static="today" data-q="오늘 하루 특별히 조심해야 할 점이 궁금해요.">조심할 점</button>
+          <button type="button" class="topic-btn" data-topic="outing" data-topic-label="나들이·여행" data-static="rest" data-q="가까운 곳으로 나들이나 여행을 다녀와도 좋을까요?"><span class="s">나들이</span><span class="s">·여행</span></button>
+          <a class="topic-btn topic-btn--nav" href="./saju"><span class="t-ico" aria-hidden="true">📜</span><span class="t-name">나의 사주</span><span class="t-out" aria-hidden="true">↗</span></a>
+          <a class="topic-btn topic-btn--nav" href="./saju?mode=gunghap"><span class="t-ico" aria-hidden="true">💕</span><span class="t-name">2인 궁합</span><span class="t-out" aria-hidden="true">↗</span></a>
+          <a class="topic-btn topic-btn--nav" href="./saju?mode=today"><span class="t-ico" aria-hidden="true">📅</span><span class="t-name">오늘 운세</span><span class="t-out" aria-hidden="true">↗</span></a>
         </div>
-        <p class="ask-next">사주까지 겹쳐 보시려면, 아래 <b>2단계 · 내 사주 연결</b>에서 생년월일시를 먼저 넣어 두셔도 좋아요. 건너뛰어도 괜찮습니다.</p>
-
-        <div class="ask-nav-wrap">
-          <p class="ask-side-label" id="askNavLabel">다른 화면 바로 가기</p>
-          <div class="ask-nav" role="group" aria-labelledby="askNavLabel">
-            <a class="ask-nav__btn" href="./saju"><span class="ask-nav__ico" aria-hidden="true">📜</span><span>내 사주 풀이</span></a>
-            <a class="ask-nav__btn" href="./saju?mode=gunghap"><span class="ask-nav__ico" aria-hidden="true">💕</span><span>2인 궁합</span></a>
-            <a class="ask-nav__btn" href="./saju?mode=today"><span class="ask-nav__ico" aria-hidden="true">📅</span><span>오늘의 운세</span></a>
-          </div>
-        </div>
+        <p class="ask-next">물음을 채우셨다면 아래 <b>3단계 · 카드 섞기</b>를 눌러 주세요. 사주까지 겹쳐 보시려면 <b>2단계 · 내 사주 연결</b>에 생년월일시를 넣어 두셔도 좋아요.</p>
       </section>
 
       <section class="connect" id="connectCard">
@@ -4199,7 +4195,6 @@ TOPIC_DEEP.relation = {
   var backBtn = el("backBtn");
   var detailBody = el("detailBody");
   var qInput = el("qInput");
-  var askBtn = el("askBtn");
   var choicePanel = el("choicePanel");
   var choiceA = el("choiceA");
   var choiceB = el("choiceB");
@@ -5638,7 +5633,11 @@ TOPIC_DEEP.relation = {
   }
 
   function startShuffle(){
-    if(state.mode === "ask" && (state.question || "").trim()){ runAsk(state.question); return; }
+    /* 위쪽 ‘이 물음으로 카드 뽑기’ 버튼을 없앴으니, 물어보기 칸에 적은 물음이 있으면
+       이 ‘카드 섞기’ 버튼이 바로 세 장 뽑기(사주·타로·통합)로 이어진다. */
+    var typed = ((qInput && qInput.value) || "").replace(/\s+/g, " ").trim();
+    if(!typed && state.mode === "ask") typed = (state.question || "").trim();
+    if(typed){ runAsk(typed); return; }
     if(state.phase === "shuffling" || state.phase === "revealing") return;
     state.phase = "shuffling";
     state.lastReading = null;
@@ -6062,7 +6061,7 @@ TOPIC_DEEP.relation = {
   /* ---------- question ---------- */
 
   function syncChips(){
-    var chips = document.querySelectorAll(".topic-btn");
+    var chips = document.querySelectorAll(".topic-btn[data-q]");
     var v = (qInput.value || "").trim();
     var i;
     for(i = 0; i < chips.length; i++){
@@ -6082,7 +6081,7 @@ TOPIC_DEEP.relation = {
     }
     /* 대표 질문을 그대로 붙여 넣은 경우에도 그 주제로 이어 준다. */
     if(!state.topicKey){
-      var tbtns = document.querySelectorAll(".topic-btn");
+      var tbtns = document.querySelectorAll(".topic-btn[data-q]");
       var ti, tv = state.question.trim();
       for(ti = 0; ti < tbtns.length; ti++){
         if(tbtns[ti].getAttribute("data-q") === tv){
@@ -6157,13 +6156,9 @@ TOPIC_DEEP.relation = {
     stage.hidden = false;
     stack.classList.add("is-shuffling");
     stageHint.textContent = "물음에 카드 세 장을 맞추고 있어요. 잠시만 기다려 주세요.";
-    askBtn.disabled = true;
-    askBtn.innerHTML = '<span class="ico">✦</span> 카드 뽑는 중…';
 
     window.setTimeout(function(){
       stack.classList.remove("is-shuffling");
-      askBtn.disabled = false;
-      askBtn.innerHTML = '<span class="ico">✦</span> 이 물음으로 카드 뽑기';
       var deck = shuffle(CARDS.map(function(c){ return c.n; }));
       var items = [];
       var i;
@@ -6216,7 +6211,7 @@ TOPIC_DEEP.relation = {
           runAsk();
         }
       });
-      var chips = document.querySelectorAll(".topic-btn");
+      var chips = document.querySelectorAll(".topic-btn[data-q]");
       var ci;
       for(ci = 0; ci < chips.length; ci++){
         chips[ci].addEventListener("click", function(){
@@ -6237,13 +6232,12 @@ TOPIC_DEEP.relation = {
             }else{
               hintEl.hidden = false;
               hintEl.classList.add("is-info");
-              hintEl.textContent = "‘" + (state.topicLabel || this.textContent) + "’ 물음을 채웠어요. 위의 「이 물음으로 카드 뽑기」를 눌러 주세요.";
+              hintEl.textContent = "‘" + (state.topicLabel || this.textContent) + "’ 물음을 채웠어요. 아래 「✦ 카드 섞기」를 눌러 주세요.";
             }
           }
         });
       }
     }
-    if(askBtn) askBtn.addEventListener("click", function(){ runAsk(); });
 
     fillSelects();
     renderSaju();
