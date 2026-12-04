@@ -1258,7 +1258,12 @@ def extract_json(text: str) -> dict:
     try:
         return json.loads(text)
     except json.JSONDecodeError:
-        return json.loads(_repair_json(text))
+        pass
+    # 문자열 안에 줄바꿈 같은 제어문자가 섞여 오면 strict=False로 다시 읽는다.
+    try:
+        return json.loads(text, strict=False)
+    except json.JSONDecodeError:
+        return json.loads(_repair_json(text), strict=False)
 
 
 def _repair_json(text: str) -> str:
