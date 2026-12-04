@@ -4,11 +4,10 @@
  * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 같은 주소의 캐시 → 첫 화면 순서로 준다.
  */
 
-const CACHE_NAME = 'saju-web-v14';
+const CACHE_NAME = 'saju-web-v15';
 
 const PRECACHE_URLS = [
   './',
-  './index.html',
   './tarot',
   './style.css',
   './app.js',
@@ -66,9 +65,7 @@ self.addEventListener('fetch', (event) => {
         cache.put(request, response.clone()).catch(() => {});
         return response;
       } catch (error) {
-        const cached = await caches.match(request);
-        if (cached) return cached;
-        return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
+        return (await caches.match(request)) || (await caches.match('./')) || Response.error();
       }
     })());
     return;

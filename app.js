@@ -112,6 +112,7 @@ $('example-btn').addEventListener('click', () => {
   $('birth-minute').value = '0';
   window.scrollTo({ top: 0, behavior: 'smooth' });
   $('submit-btn').focus();
+  exampleMode.solo = true;
 });
 
 /* ---------------- 계산과 그리기 ---------------- */
@@ -183,6 +184,7 @@ form.addEventListener('submit', (event) => {
     career,
     companion,
   };
+  saveProfileFromFields('solo');
   render(lastResult);
   requestReading(lastResult);
 });
@@ -218,12 +220,15 @@ function render(ctx) {
   resultEl.hidden = false;
 
   $('result-owner').textContent = ctx.name ? `${ctx.name} 님의 사주` : '사주의 여덟 글자';
+  if ($('result-example')) $('result-example').hidden = !exampleMode.solo;
 
   const lunar = result.lunar;
   const lunarText = `${lunar.year}년 ${lunar.isLeapMonth ? '윤' : ''}${lunar.month}월 ${lunar.day}일`;
   $('result-dates').innerHTML = ''
     + `양력 ${formatDate(result.solar)} · 음력 ${lunarText}<br>`
     + `입춘 ${formatTerm(result.yearTerm)} · ${result.monthTerm.name} ${formatTerm(result.monthTerm)} 기준`;
+
+  $('solo-summary').textContent = soloSummaryLine(result, analysis);
 
   // 여덟 글자 (+ 십성)
   const pillarDefs = [
@@ -694,8 +699,8 @@ async function requestReading(ctx) {
   const badge = $('ai-badge');
   const note = $('ai-note');
 
-  badge.textContent = '풀이 중';
-  badge.classList.remove('badge--live');
+  badge.textContent = 'AI가 쓰는 중';
+  badge.classList.remove('badge--live', 'badge--sample');
   note.textContent = '여덟 글자와 십성, 대운과 세운을 함께 놓고 재물·건강·연애·직업·귀인까지 풀고 있습니다. 40초쯤 걸립니다.';
   setLoading($('lifetime-body'), '평생의 큰 흐름을 쓰고 있습니다…');
   setLoading($('wealth-ai'), '재물운을 쓰고 있습니다…');
@@ -731,18 +736,20 @@ async function requestReading(ctx) {
   }
 
   if (reading && reading.sections) {
-    badge.textContent = 'AI 실시간 풀이';
+    badge.textContent = 'AI가 쓴 실시간 풀이';
+    badge.classList.remove('badge--sample');
     badge.classList.add('badge--live');
-    note.textContent = '여덟 글자·십성·합충·대운·세운을 근거로 쓴 풀이입니다. 사람마다 사주가 달라 근거도 달라집니다.';
+    note.textContent = '방금 AI가 새로 쓴 풀이입니다. 여덟 글자·십성·합충·대운·세운이 근거이고, 사람마다 사주가 달라 풀이도 달라집니다.';
     fillSections(reading, sample);
     applyMonths(reading);
     return;
   }
 
   // 샘플 풀이
-  badge.textContent = '미리보기 샘플';
+  badge.textContent = '예시 문장으로 보는 중';
   badge.classList.remove('badge--live');
-  note.textContent = 'AI 풀이가 지금은 닿지 않아(잠시 한도·응답 지연), 계산된 사주에 맞춰 준비해 둔 예시 문장을 보여 드립니다. 잠시 뒤 다시 보시면 실시간 풀이로 바뀝니다.';
+  badge.classList.add('badge--sample');
+  note.textContent = '지금은 AI가 새로 쓴 글이 아니라, 미리 준비해 둔 예시 문장입니다. 사주 계산은 정확하지만 글은 예시예요. 잠시 뒤 다시 보시면 AI가 쓴 풀이로 바뀝니다.';
   fillSections(sample, sample);
   applyMonths(sample);
 }
@@ -887,6 +894,63 @@ function escapeHtml(text) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+/* ---------------- 결과 상단: 한 줄 요약 + 목차 ----------------
+ * 결과 카드 맨 위에서 "전체를 한 줄로" 먼저 보여 주고,
+ * 보고 싶은 섹션으로 바로 건너갈 수 있게 한다.
+ * 링크는 href(#id)를 그대로 두어 JS가 없어도 동작하고,
+ * 지난 기록처럼 같은 화면에 결과가 둘 이상 그려져도
+ * 자기 결과 상자 안에서만 찾아가도록 스크립트로 한 번 더 받쳐 준다. */
+
+const ELEMENT_NAME = { 목: '나무(木)', 화: '불(火)', 토: '흙(土)', 금: '쇠(金)', 수: '물(水)' };
+
+/** 긴 문장에서 첫 문장만 (문장 부호가 없으면 max자에서 끊는다) */
+function firstSentence(text, max = 70) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  const cut = s.search(/[.!?](\s|$)/);
+  const one = cut > 0 ? s.slice(0, cut + 1) : s;
+  return one.length > max ? `${one.slice(0, max).trim()}…` : one;
+}
+
+/** 사주: 중심 기운과 그 힘, 나를 채우는 기운을 한 줄로 */
+function soloSummaryLine(result, analysis) {
+  const day = result.pillars.day;
+  const head = `${day.stemKo}${day.branchKo}일 · 중심 기운 ${ELEMENT_NAME[result.dayMasterElement]}`;
+  const strength = (analysis && analysis.strength)
+    ? (STRENGTH_PLAIN[analysis.strength.verdict] || '') : '';
+  const yongsin = (analysis && analysis.yongsin && analysis.yongsin.yongsin) ? analysis.yongsin.yongsin : [];
+  const yong = yongsin.map((el) => ELEMENT_NAME[el]).join('·');
+  if (strength && yong) return `${head} · ${strength} · 나를 채우는 기운 ${yong}`;
+
+  // 해석값이 없을 때를 대비한 예비 문장 — 있는 기운만으로
+  const counts = result.elements;
+  const order = ELEMENTS.slice().sort((a, b) => counts[b] - counts[a]);
+  return `${head} · ${ELEMENT_NAME[order[0]]} ${counts[order[0]]}개로 가장 많아요`;
+}
+
+/** 궁합: 점수·제목과 총평 첫 문장 */
+function gunghapSummaryLine(g, verdict) {
+  return `${verdict.title} · ${g.score}점 — ${firstSentence(verdict.summary, 60)}`;
+}
+
+/** 오늘: 일진과 오늘의 흐름, 머리글 첫 문장 */
+function todaySummaryLine(d, headline) {
+  return `${d.ganjiKo}일 · 오늘의 흐름 ${d.level}(${d.score}점) — ${firstSentence(headline, 60)}`;
+}
+
+/* 목차 링크 — 자기 결과 상자(#result 계열) 안에서만 찾아 스크롤한다 */
+document.addEventListener('click', (event) => {
+  const link = event.target.closest ? event.target.closest('.rtoc__link') : null;
+  if (!link) return;
+  const selector = link.getAttribute('data-target');
+  if (!selector) return;
+  const root = link.closest('.result') || document;
+  const target = root.querySelector(selector);
+  if (!target) return;
+  event.preventDefault();
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+});
 
 /* ---------------- PWA: 홈 화면에 앱으로 추가 ---------------- */
 
@@ -1172,6 +1236,7 @@ $('gunghap-example')?.addEventListener('click', () => {
   document.querySelector('input[name="relation"][value="love"]').checked = true;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   $('gunghap-submit')?.focus();
+  exampleMode.gunghap = true;
 });
 
 function readGunghapPerson(prefix, label) {
@@ -1227,6 +1292,7 @@ $('gunghap-form')?.addEventListener('submit', (event) => {
   const relation = document.querySelector('input[name="relation"]:checked').value;
   const g = analyzeGunghap({ a, b, relation, currentYear: NOW.getFullYear() });
   lastGunghap = { a, b, g, relation };
+  saveProfileFromFields('gunghap');
   renderGunghap(lastGunghap);
   requestGunghapReading(lastGunghap);
 });
@@ -1285,6 +1351,7 @@ function renderGunghap(ctx) {
   const nameA = a.name || 'A';
   const nameB = b.name || 'B';
   $('gh-owner').textContent = `${nameA} · ${nameB}의 궁합`;
+  if ($('gh-example-flag')) $('gh-example-flag').hidden = !exampleMode.gunghap;
   $('gh-dates').innerHTML = `${escapeHtml(personDateText(a, nameA))}<br>${escapeHtml(personDateText(b, nameB))}`;
 
   $('gh-persons').innerHTML = ghPersonCard(g.A, 'A') + ghPersonCard(g.B, 'B');
@@ -1294,6 +1361,8 @@ function renderGunghap(ctx) {
   $('gh-band').textContent = verdict.title;
   $('gh-verdict').textContent = verdict.summary;
   $('gh-score-bar').style.width = `${Math.max(6, Math.min(100, g.score))}%`;
+
+  $('gh-summary').textContent = gunghapSummaryLine(g, verdict);
 
   renderGunghapChips($('gh-reasons'), g.reasons);
 
@@ -1465,8 +1534,8 @@ async function requestGunghapReading(ctx) {
   };
   const sample = buildGunghapSample(ctx.g);
 
-  badge.textContent = '풀이 중';
-  badge.classList.remove('badge--live');
+  badge.textContent = 'AI가 쓰는 중';
+  badge.classList.remove('badge--live', 'badge--sample');
   note.textContent = '두 사람의 여덟 글자와 합충·오행 보완을 겹쳐 놓고 궁합을 풀고 있습니다. 30초쯤 걸립니다.';
   setLoading(targets.total, '두 사람의 궁합 총평을 쓰고 있습니다…');
   setLoading(targets.synergy, '오행·용신 시너지를 쓰고 있습니다…');
@@ -1493,13 +1562,15 @@ async function requestGunghapReading(ctx) {
   ((mine ? reading.sections : sample.sections) || []).forEach((s) => { byKey[s.key] = s; });
 
   if (mine) {
-    badge.textContent = 'AI 실시간 풀이';
+    badge.textContent = 'AI가 쓴 실시간 풀이';
+    badge.classList.remove('badge--sample');
     badge.classList.add('badge--live');
-    note.textContent = '두 사주의 간지·십성·합충과 오행 보완을 근거로 쓴 풀이입니다. 사람마다 사주가 달라 근거도 달라집니다.';
+    note.textContent = '방금 AI가 새로 쓴 궁합 풀이입니다. 두 사주의 간지·십성·합충과 오행 보완이 근거입니다.';
   } else {
-    badge.textContent = '미리보기 샘플';
+    badge.textContent = '예시 문장으로 보는 중';
     badge.classList.remove('badge--live');
-    note.textContent = 'AI 풀이가 지금은 닿지 않아(잠시 한도·응답 지연), 계산된 두 사주에 맞춰 준비해 둔 예시 문장을 보여 드립니다. 잠시 뒤 다시 보시면 실시간 풀이로 바뀝니다.';
+    badge.classList.add('badge--sample');
+    note.textContent = '지금은 AI가 새로 쓴 글이 아니라 미리 준비해 둔 예시 문장입니다. 두 사주 계산은 정확하지만, 글은 예시예요. 잠시 뒤 다시 보시면 AI가 쓴 풀이로 바뀝니다.';
   }
 
   fillGhSection(targets.total, byKey.total, mine);
@@ -1558,6 +1629,7 @@ $('today-example')?.addEventListener('click', () => {
   fillExamplePerson('t', { name: '최성민', gender: 'male', year: 1967, month: 3, day: 8, hour: 12, minute: 0 });
   window.scrollTo({ top: 0, behavior: 'smooth' });
   $('today-submit')?.focus();
+  exampleMode.today = true;
 });
 
 $('today-form')?.addEventListener('submit', (event) => {
@@ -1579,6 +1651,7 @@ $('today-form')?.addEventListener('submit', (event) => {
   const d = analyzeDay(person.result, year, month, day);
   const places = yongsinPlaces(person.analysis.yongsin);
   lastToday = { person, date: { year, month, day, weekday }, dp, day: d, places };
+  saveProfileFromFields('today');
   renderToday(lastToday);
   requestTodayReading(lastToday);
 });
@@ -1590,6 +1663,7 @@ function renderToday(ctx) {
 
   const name = person.name || '';
   $('today-owner').textContent = name ? `${name} 님의 오늘` : '오늘의 운세';
+  if ($('today-example-flag')) $('today-example-flag').hidden = !exampleMode.today;
   $('today-dates').textContent = `${date.year}년 ${date.month}월 ${date.day}일 (${date.weekday}) · ${d.ganji}(${d.ganjiKo})일`;
 
   $('today-pillar').innerHTML = `
@@ -1623,6 +1697,7 @@ function renderToday(ctx) {
     day: d, result: person.result, analysis: person.analysis, name: person.name, places,
   });
   $('today-headline').textContent = sample.headline;
+  $('today-summary').textContent = todaySummaryLine(d, sample.headline);
   const mindEl = $('today-mindline');
   if (mindEl) {
     mindEl.textContent = sample.mindline || '';
@@ -1646,8 +1721,8 @@ async function requestTodayReading(ctx) {
     caution: $('today-ai-caution'),
   };
 
-  badge.textContent = '풀이 중';
-  badge.classList.remove('badge--live');
+  badge.textContent = 'AI가 쓰는 중';
+  badge.classList.remove('badge--live', 'badge--sample');
   note.textContent = '오늘의 일진과 내 사주를 겹쳐 놓고 오늘 하루를 풀고 있습니다. 20초쯤 걸립니다.';
   setLoading(targets.total, '오늘의 총운을 쓰고 있습니다…');
   setLoading(targets.money, '재물·일을 쓰고 있습니다…');
@@ -1710,10 +1785,12 @@ async function requestTodayReading(ctx) {
 
   const mine = Boolean(reading && reading.sections && reading.sections.length);
   if (mine) {
-    badge.textContent = 'AI 실시간 풀이';
+    badge.textContent = 'AI가 쓴 실시간 풀이';
+    badge.classList.remove('badge--sample');
     badge.classList.add('badge--live');
-    note.textContent = '오늘 일진의 간지·오행·십성과 내 사주와의 합충, 지금 대운을 겹쳐 근거로 쓴 풀이입니다. 날마다 일진이 달라 풀이도 달라집니다.';
+    note.textContent = '방금 AI가 새로 쓴 오늘의 풀이입니다. 오늘 일진의 간지·오행·십성과 내 사주의 합충, 지금 대운이 근거입니다.';
     if (reading.headline) $('today-headline').textContent = reading.headline;
+    $('today-summary').textContent = todaySummaryLine(d, reading.headline || sample.headline);
     const mindEl = $('today-mindline');
     if (mindEl) {
       const line = reading.mindline || sample.mindline || '';
@@ -1721,9 +1798,10 @@ async function requestTodayReading(ctx) {
       mindEl.hidden = !line;
     }
   } else {
-    badge.textContent = '미리보기 샘플';
+    badge.textContent = '예시 문장으로 보는 중';
     badge.classList.remove('badge--live');
-    note.textContent = 'AI 풀이가 지금은 닿지 않아(잠시 한도·응답 지연), 계산된 오늘 일진에 맞춰 준비해 둔 예시 문장을 보여 드립니다. 잠시 뒤 다시 보시면 실시간 풀이로 바뀝니다.';
+    badge.classList.add('badge--sample');
+    note.textContent = '지금은 AI가 새로 쓴 글이 아니라 미리 준비해 둔 예시 문장입니다. 오늘 일진 계산은 정확하지만, 글은 예시예요. 잠시 뒤 다시 보시면 AI가 쓴 풀이로 바뀝니다.';
   }
 
   const byKey = {};
@@ -1811,3 +1889,203 @@ document.querySelectorAll('[data-share]').forEach((box) => {
     say(ok ? '링크를 복사했습니다. 카카오톡·문자에 붙여 넣어 주세요.' : `아래 주소를 복사해 보내 주세요: ${url}`);
   });
 });
+
+/* ===================================================================== */
+/* 생년월일시 저장·불러오기 (5번)                                          */
+/*  - 이 기기에 저장해, 탭을 옮기거나 타로 화면에 가도 다시 넣지 않게 한다   */
+/*  - 예시 버튼으로 채운 값은 저장하지 않는다. (‘예시’ 표시로 구분)          */
+/* ===================================================================== */
+
+const PROFILE_KEY = 'saju_profile_v1';
+const TAROT_BIRTH_KEY = 'tarot_birth_profile';   // tarot.html과 맞춘 키
+
+/* 예시 버튼으로 채운 값인지 (예시 값은 저장하지 않고, 결과에도 표시한다) */
+const exampleMode = { solo: false, gunghap: false, today: false };
+
+const PROFILE_FORMS = [
+  { kind: 'solo', value: 'saved-solo-value', load: 'saved-solo-load', clear: 'saved-solo-clear', note: 'saved-solo-note' },
+  { kind: 'gunghap', value: 'saved-gunghap-value', load: 'saved-gunghap-load', clear: 'saved-gunghap-clear', note: 'saved-gunghap-note' },
+  { kind: 'today', value: 'saved-today-value', load: 'saved-today-load', clear: 'saved-today-clear', note: 'saved-today-note' },
+];
+
+function readProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && Number(p.y) && Number(p.m) && Number(p.d)) return p;
+    }
+  } catch (error) { /* 저장소를 못 쓰는 브라우저(사생활 보호 모드 등) */ }
+
+  // 타로 화면에서 먼저 저장해 둔 값이 있으면 그것도 쓴다(양력으로만 저장되어 있다).
+  try {
+    const raw = localStorage.getItem(TAROT_BIRTH_KEY);
+    if (!raw) return null;
+    const t = JSON.parse(raw);
+    if (!t || !Number(t.y) || !Number(t.m) || !Number(t.d)) return null;
+    return {
+      v: 1, y: Number(t.y), m: Number(t.m), d: Number(t.d),
+      hh: (typeof t.h === 'number' && t.h >= 0) ? t.h : null,
+      mm: null,
+      g: (t.g === 'male' || t.g === 'female') ? t.g : '',
+      cal: 'solar', leap: false, jasi: 'josi', name: '',
+    };
+  } catch (error) { return null; }
+}
+
+function writeProfile(p) {
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...p, v: 1, savedAt: new Date().toISOString() }));
+  } catch (error) { /* 저장 못 해도 화면은 그대로 동작한다 */ }
+
+  // tarot ‘내 사주 연결’도 같은 값을 쓰게, 양력일 때만 타로 키도 맞춰 둔다.
+  if (p.cal !== 'lunar') {
+    try {
+      localStorage.setItem(TAROT_BIRTH_KEY, JSON.stringify({
+        y: p.y, m: p.m, d: p.d,
+        h: (p.hh === null || p.hh === undefined) ? -1 : p.hh,
+        ...(p.g ? { g: p.g } : {}),
+      }));
+    } catch (error) { /* 무시 */ }
+  }
+}
+
+function clearProfile() {
+  try { localStorage.removeItem(PROFILE_KEY); } catch (error) { /* 무시 */ }
+  try { localStorage.removeItem(TAROT_BIRTH_KEY); } catch (error) { /* 무시 */ }
+}
+
+function formatProfile(p) {
+  const g = p.g === 'female' ? '여성' : (p.g === 'male' ? '남성' : '');
+  const cal = p.cal === 'lunar' ? `음력${p.leap ? ' 윤달' : ''}` : '양력';
+  const time = (p.hh === null || p.hh === undefined)
+    ? '태어난 시각 모름'
+    : `${String(p.hh).padStart(2, '0')}:${String(p.mm === null || p.mm === undefined ? 0 : p.mm).padStart(2, '0')}`;
+  return `${p.y}년 ${p.m}월 ${p.d}일 ${time}` + (g ? ` · ${g}` : '') + ` · ${cal}`;
+}
+
+/* 폼에 지금 적혀 있는 값을 저장한다. (예시 값이면 건너뛴다) */
+function saveProfileFromFields(kind) {
+  if (exampleMode[kind]) return;
+
+  const val = (id) => { const el = $(id); return el ? el.value : ''; };
+  const checked = (sel) => { const el = document.querySelector(sel); return el ? el.value : ''; };
+  let p;
+
+  if (kind === 'solo') {
+    p = {
+      y: Number(val('birth-year')), m: Number(val('birth-month')), d: Number(val('birth-day')),
+      hh: val('birth-hour') === '' ? null : Number(val('birth-hour')),
+      mm: val('birth-minute') === '' ? null : Number(val('birth-minute')),
+      g: checked('input[name="gender"]:checked'),
+      cal: checked('input[name="calendar"]:checked') || 'solar',
+      leap: Boolean($('is-leap') && $('is-leap').checked),
+      jasi: checked('input[name="jasi"]:checked') || 'josi',
+      name: ($('name') && $('name').value.trim()) || '',
+    };
+  } else {
+    const prefix = kind === 'today' ? 't' : 'a';   // 궁합은 ‘나’(A) 칸만 저장
+    p = {
+      y: Number(val(`${prefix}-year`)), m: Number(val(`${prefix}-month`)), d: Number(val(`${prefix}-day`)),
+      hh: val(`${prefix}-hour`) === '' ? null : Number(val(`${prefix}-hour`)),
+      mm: val(`${prefix}-minute`) === '' ? null : Number(val(`${prefix}-minute`)),
+      g: checked(`input[name="${prefix}-gender"]:checked`),
+      cal: checked(`input[name="${prefix}-calendar"]:checked`) || 'solar',
+      leap: Boolean($(`${prefix}-leap`) && $(`${prefix}-leap`).checked),
+      jasi: 'josi',
+      name: ($(`${prefix}-name`) && $(`${prefix}-name`).value.trim()) || '',
+    };
+  }
+
+  if (!p.y || !p.m || !p.d) return;
+  writeProfile(p);
+  renderSavedBars();
+}
+
+/* 저장된 값을 각 폼에 채운다 */
+function applyProfile(kind, p) {
+  const pick = (sel, v) => { const el = document.querySelector(sel); if (el) el.checked = v; };
+
+  if (kind === 'solo') {
+    $('name').value = p.name || '';
+    pick(`input[name="gender"][value="${p.g === 'female' ? 'female' : 'male'}"]`, true);
+    const cal = p.cal === 'lunar' ? 'lunar' : 'solar';
+    pick(`input[name="calendar"][value="${cal}"]`, true);
+    $('leap-wrap').hidden = cal !== 'lunar';
+    $('is-leap').checked = cal === 'lunar' && Boolean(p.leap);
+    $('lunar-note').hidden = cal !== 'lunar';
+    $('lunar-note').textContent = cal === 'lunar'
+      ? '음력 날짜를 고르시면 만세력으로 양력 날짜를 함께 계산해 드립니다.' : '';
+    $('birth-year').value = String(p.y);
+    $('birth-month').value = String(p.m);
+    refreshDays();
+    $('birth-day').value = String(p.d);
+    $('birth-hour').value = (p.hh === null || p.hh === undefined) ? '' : String(p.hh);
+    $('birth-minute').value = (p.mm === null || p.mm === undefined) ? '' : String(p.mm);
+    pick(`input[name="jasi"][value="${p.jasi === 'yaja' ? 'yaja' : 'josi'}"]`, true);
+    return;
+  }
+
+  const prefix = kind === 'today' ? 't' : 'a';
+  $(`${prefix}-name`).value = p.name || '';
+  pick(`input[name="${prefix}-gender"][value="${p.g === 'female' ? 'female' : 'male'}"]`, true);
+  const cal = p.cal === 'lunar' ? 'lunar' : 'solar';
+  pick(`input[name="${prefix}-calendar"][value="${cal}"]`, true);
+  $(`${prefix}-leap-wrap`).hidden = cal !== 'lunar';
+  $(`${prefix}-leap`).checked = cal === 'lunar' && Boolean(p.leap);
+  $(`${prefix}-year`).value = String(p.y);
+  $(`${prefix}-month`).value = String(p.m);
+  refreshPersonDays(prefix);
+  $(`${prefix}-day`).value = String(p.d);
+  $(`${prefix}-hour`).value = (p.hh === null || p.hh === undefined) ? '' : String(p.hh);
+  $(`${prefix}-minute`).value = (p.mm === null || p.mm === undefined) ? '' : String(p.mm);
+}
+
+function renderSavedBars() {
+  const p = readProfile();
+  PROFILE_FORMS.forEach((f) => {
+    const box = $(f.value);
+    if (!box) return;
+    const host = box.closest('.saved');
+    if (!p) { if (host) host.hidden = true; return; }
+    box.textContent = formatProfile(p);
+    if (host) host.hidden = false;
+  });
+}
+
+function sayProfileNote(id, text) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = text;
+  el.hidden = false;
+  window.setTimeout(() => { el.hidden = true; }, 6000);
+}
+
+PROFILE_FORMS.forEach((f) => {
+  $(f.load)?.addEventListener('click', () => {
+    const p = readProfile();
+    if (!p) { renderSavedBars(); return; }
+    applyProfile(f.kind, p);
+    exampleMode[f.kind] = false;   // 저장해 둔 내 값이므로 ‘예시’ 표시를 끈다
+    sayProfileNote(f.note, '생년월일시를 채웠어요. 아래 버튼을 눌러 결과를 보세요.');
+    const form = document.querySelector(f.kind === 'solo' ? '#saju-form'
+      : f.kind === 'gunghap' ? '#gunghap-form' : '#today-form');
+    if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $(f.clear)?.addEventListener('click', () => {
+    clearProfile();
+    renderSavedBars();
+    sayProfileNote(f.note, '저장한 생년월일시를 지웠어요. 지난 타로 기록은 그대로 남습니다.');
+  });
+});
+
+/* 사용자가 직접 값을 건드리면 ‘예시’ 표시를 끈다 */
+[['saju-form', 'solo'], ['gunghap-form', 'gunghap'], ['today-form', 'today']].forEach(([id, kind]) => {
+  const form = $(id);
+  if (!form) return;
+  form.addEventListener('input', () => { exampleMode[kind] = false; });
+  form.addEventListener('change', () => { exampleMode[kind] = false; });
+});
+
+renderSavedBars();

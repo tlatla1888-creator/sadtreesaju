@@ -534,6 +534,45 @@
     content:"";flex:1 1 auto;height:1px;background:var(--line);
   }
 
+  /* ---------- 입력 동선 — 1 질문/주제 → 2 사주(선택) → 3 카드 ---------- */
+  .flow-or{
+    display:flex;align-items:center;gap:10px;
+    margin:12px 0;color:var(--ink-3);font-size:11.5px;letter-spacing:.08em;
+  }
+  .flow-or::before,.flow-or::after{content:"";flex:1 1 auto;height:1px;background:var(--line)}
+  .step-head{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 6px}
+  .step-no{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:50%;flex:0 0 auto;
+    background:var(--gold-soft);border:1px solid var(--gold-2);color:var(--gold);
+    font-size:12px;font-weight:700;
+  }
+  .step-name{font-size:13.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.01em}
+  .ask-next{margin:10px 0 0;font-size:12px;line-height:1.65;color:var(--ink-3)}
+  .ask-next b{color:var(--ink-2);font-weight:600}
+
+  /* ---------- 결과 상단 한 줄 요약 + 목차 ---------- */
+  .rtoc{
+    margin:0 0 18px;padding:15px 14px 12px;border-radius:16px;
+    border:1px solid var(--gold-2);
+    background:linear-gradient(180deg,var(--surface) 0%,var(--gold-soft) 100%);
+    box-shadow:var(--shadow);
+  }
+  .rtoc__label{margin:0;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--gold)}
+  .rtoc__summary{margin:5px 0 10px;font-size:15px;font-weight:700;line-height:1.65;color:var(--ink)}
+  .rtoc__links{
+    display:flex;gap:7px;margin:0 -2px;padding:0 2px 2px;overflow-x:auto;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .rtoc__links::-webkit-scrollbar{display:none}
+  .rtoc__link{
+    flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:7px 12px;
+    border:1px solid var(--line);border-radius:999px;background:var(--surface);
+    color:var(--ink-2);font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap;
+  }
+  .rtoc__link:active{background:var(--gold-soft);border-color:var(--gold-2)}
+  .rstage,.letter{scroll-margin-top:10px}
+
   /* ---------- 3단 융합 결과 ---------- */
   .rstage{
     margin:30px 0 0;padding:19px 16px 18px;border-radius:18px;
@@ -873,17 +912,27 @@
 
   /* ---------- result foot ---------- */
   .result-foot{margin-top:32px;display:flex;flex-direction:column;gap:9px;align-items:stretch}
+  .result-foot .foot-row{display:flex;flex-direction:column;gap:9px}
+  .result-foot .foot-row .btn{width:100%}
   .prompt-link{
     display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;
-    background:linear-gradient(165deg,#382a4c 0%,#231b31 72%);
-    color:#f8eed8;border:1px solid rgba(214,180,116,.45);
-    font-size:15px;font-weight:700;padding:14px 18px;min-height:52px;border-radius:13px;
-    box-shadow:0 12px 26px rgba(35,27,49,.2);
+    background:transparent;color:var(--gold);
+    border:1px dashed var(--line-2);
+    font-size:14px;font-weight:700;padding:12px 18px;min-height:48px;border-radius:13px;
+    box-shadow:none;
   }
   .foot-note{
-    margin:30px 0 0;text-align:center;font-size:11.5px;color:var(--ink-3);line-height:1.8;
+    margin:26px 0 0;padding-top:14px;border-top:1px solid var(--line);
+    text-align:left;font-size:13px;color:var(--ink-2);line-height:1.8;
     letter-spacing:.01em;
   }
+  .foot-note__mark{color:var(--gold);font-weight:700;margin-right:2px}
+  .ai-howto{
+    margin:0 0 14px;padding:10px 12px;border-radius:12px;
+    border:1px dashed var(--line-2);background:var(--gold-soft);
+    font-size:13.5px;line-height:1.7;color:var(--ink-2);
+  }
+  .ai-howto b{color:var(--gold)}
 
   /* ---------- history ---------- */
   .view-title{
@@ -1044,7 +1093,7 @@
     .modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
     .mode{padding:14px 15px;min-height:66px}
     .mode-name{font-size:15px}
-    .tools{grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+    .tools{grid-template-columns:1fr;gap:10px;align-items:start}
     .draw .card{--w:112px}
     .cards-grid{max-width:720px;margin:0 auto}
     .cards-grid.single-wrap{max-width:600px}
@@ -1075,22 +1124,28 @@
     *{animation-duration:.001s !important;transition-duration:.001s !important}
   }
 
-  /* ---------- 사이트 메뉴 (사주 사이트의 네 탭과 이어짐) ---------- */
+  /* ---------- 사이트 메뉴: 메인(index.html)의 네 탭 바와 같은 모양·같은 크기 ---------- */
   .sitenav{
-    display:flex;flex-wrap:wrap;gap:4px;
-    max-width:520px;margin:0 auto 6px;padding:4px;
-    border:1px solid var(--line);border-radius:14px;background:var(--surface-2);
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;max-width:604px;margin:0 auto 16px;padding:6px;
+    border:1px solid var(--line);border-radius:16px;background:var(--surface-2);
   }
   .sitenav__link{
-    flex:1 1 46%;display:inline-flex;align-items:center;justify-content:center;
-    min-height:42px;padding:7px 6px;border-radius:10px;
-    font-size:13.5px;font-weight:700;letter-spacing:-.01em;
-    color:var(--ink-3);text-decoration:none;white-space:nowrap;
+    display:flex;align-items:center;justify-content:center;
+    min-height:58px;padding:12px 4px;border-radius:12px;
+    font-size:17px;font-weight:700;letter-spacing:-.01em;
+    color:var(--ink-2);text-decoration:none;white-space:nowrap;
     transition:background .2s ease,color .2s ease;
   }
   .sitenav__link:hover{color:var(--ink)}
-  .sitenav__link.is-on{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(50,36,20,.1)}
-  @media (min-width:620px){ .sitenav__link{flex:1 1 0} }
+  .sitenav__link.is-on{
+    background:var(--surface);color:var(--gold);
+    box-shadow:0 1px 4px rgba(50,36,20,.1);
+  }
+  @media (min-width:620px){
+    .sitenav{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .sitenav__link{font-size:16.3px}
+  }
   .site-foot{margin:34px 0 0;text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.02em}
 </style>
 </head>
@@ -1098,7 +1153,7 @@
 
 <div class="app">
 
-  <nav class="sitenav" aria-label="사이트 메뉴">
+  <nav class="sitenav" aria-label="다른 화면으로 이동">
     <a class="sitenav__link" href="./">🔮 내 사주 풀이</a>
     <a class="sitenav__link" href="./?mode=gunghap">💞 2인 궁합</a>
     <a class="sitenav__link" href="./?mode=today">📅 오늘의 운세</a>
@@ -1120,7 +1175,7 @@
   <main>
     <section class="view" id="viewRead">
       <section class="ask" id="askCard" aria-labelledby="askTitle">
-        <p class="ask-eyebrow">✦ 물어보기</p>
+        <p class="ask-eyebrow">1단계 · 물어보기</p>
         <h2 class="ask-title" id="askTitle">💬 무엇이든 물어보기</h2>
         <p class="ask-sub">마음속에 맴도는 고민을 편하게 적어 보세요. 거창한 질문이 아니어도 괜찮아요. 궁금한 것을 한 줄 적고 누르면 카드 세 장을 뽑아 <b>① 지금 내 마음(타로) · ② 오늘의 날씨(사주) · ③ 통합 해석</b>까지 바로 풀어 드려요.</p>
         <label class="sr" for="qInput">궁금한 것</label>
@@ -1132,15 +1187,18 @@
           <button type="button" class="chip" data-q="돈과 일의 흐름이 궁금해요">돈·일 흐름</button>
           <button type="button" class="chip" data-q="요즘 건강과 컨디션이 걱정이에요">건강과 컨디션</button>
         </div>
-        <button type="button" class="btn btn-primary ask-btn" id="askBtn"><span class="ico">✦</span> 카드 뽑아서 물어보기</button>
+        <button type="button" class="btn btn-primary ask-btn" id="askBtn"><span class="ico">✦</span> 이 물음으로 카드 뽑기</button>
         <p class="ask-hint" id="askHint" role="status" hidden></p>
+        <p class="ask-next">사주까지 겹쳐 보시려면, 이 버튼을 누르기 전에 아래 <b>2단계 · 내 사주 연결</b>을 먼저 열어 주세요. 건너뛰어도 괜찮습니다.</p>
       </section>
+
+      <p class="flow-or"><span>또는</span></p>
 
       <details class="topics" id="topicsPanel">
         <summary class="topics-head">
           <span class="drawer-ico" aria-hidden="true">🃏</span>
           <span class="drawer-main">
-            <span class="drawer-title">주제를 골라 한 장씩 뽑기 <em>선택</em></span>
+            <span class="drawer-title">주제를 골라 한 장씩 뽑기 <em>1단계 · 선택</em></span>
             <span class="drawer-sub">오늘·금전·직업·건강·쉼·사람관계 — 주제를 고르면 그 결로 풀어 드려요</span>
           </span>
           <span class="drawer-chev" aria-hidden="true">▾</span>
@@ -1178,7 +1236,7 @@
           <button type="button" class="drawer-head saju-head" id="sajuToggle" aria-expanded="false" aria-controls="sajuBody">
             <span class="drawer-ico" aria-hidden="true">☾</span>
             <span class="drawer-main">
-              <span class="drawer-title">내 사주 연결 <em>선택</em></span>
+              <span class="drawer-title">내 사주 연결 <em>2단계 · 선택</em></span>
               <span class="drawer-sub" id="sajuSub">생년월일을 넣으면 타로와 겹쳐 풀어 드려요</span>
             </span>
             <span class="drawer-chev" aria-hidden="true">▾</span>
@@ -1224,6 +1282,7 @@
       </div>
 
       <div class="stage" id="stage">
+        <p class="step-head"><span class="step-no">3</span><span class="step-name">카드 뽑기</span></p>
         <div class="stack" id="stack" aria-hidden="true">
           <div class="stack-card"><img src="cards/back.jpg" alt=""></div>
           <div class="stack-card"><img src="cards/back.jpg" alt=""></div>
@@ -1244,15 +1303,15 @@
 
       <div class="result" id="result" hidden></div>
       <div class="result-foot" id="resultStaticFoot" hidden>
-        <a class="prompt-link" id="staticPromptLink" href="./?mode=solo">내 사주 풀이 더 자세히 보기 →</a>
         <div class="foot-row">
-          <button type="button" class="btn btn-ghost" id="amuletBtn">🖼️ 부적 카드 저장</button>
+          <button type="button" class="btn btn-primary" id="amuletBtn">🖼️ 부적 카드 저장</button>
           <button type="button" class="btn btn-ghost" id="againBtn">다시 뽑기</button>
         </div>
+        <a class="prompt-link" id="staticPromptLink" href="./?mode=solo">내 사주 풀이 더 자세히 보기 →</a>
         <div class="amulet-msg" id="amuletMsg" hidden></div>
       </div>
 
-      <p class="foot-note">타로는 앞일을 정해 주기보다, 지금 마음을 비추는 거울이에요.<br>편안한 마음으로 읽어 주세요.</p>
+      <p class="foot-note"><span class="foot-note__mark" aria-hidden="true">ⓘ</span> 타로는 앞일을 정해 주기보다, 지금 마음을 비추는 거울이에요. 편안한 마음으로 읽어 주세요.</p>
     </section>
 
     <section class="view" id="viewHistory" hidden>
@@ -4068,7 +4127,18 @@ TOPIC_DEEP.relation = {
   }
 
   function saveBirth(p){
-    try{ localStorage.setItem(BIRTH_KEY, JSON.stringify(p)); return true; }catch(e){ return false; }
+    try{ localStorage.setItem(BIRTH_KEY, JSON.stringify(p)); }catch(e){ return false; }
+    /* 메인(index) 화면과 같은 값을 쓰도록 한 벌 더 저장한다(양력만). */
+    try{
+      localStorage.setItem("saju_profile_v1", JSON.stringify({
+        v:1, y:p.y, m:p.m, d:p.d,
+        hh:(typeof p.h === "number" && p.h >= 0) ? p.h : null,
+        mm:null, g:(p.g === "male" || p.g === "female") ? p.g : "",
+        cal:"solar", leap:false, jasi:"josi", name:"",
+        savedAt:new Date().toISOString()
+      }));
+    }catch(e){}
+    return true;
   }
 
   function birthOf(p){
@@ -4472,7 +4542,7 @@ TOPIC_DEEP.relation = {
     var hold = emo ? emo.hold : "오늘은 마음이 가는 쪽으로 아주 작은 일 하나만 해 보셔도 좋아요.";
     var seed = hashStr(reading.id || String(reading.ts || "")) + (emo ? hashStr(emo.k) : 0);
     var small = SMALL_STEPS[seed % SMALL_STEPS.length];
-    return '<section class="letter">' +
+    return '<section class="letter" id="taro-letter">' +
       '<p class="letter-eyebrow">💌 오늘 당신에게 건네는 편지</p>' +
       '<p class="lh">오늘도 이 자리에 앉아, 마음 한쪽을 꺼내 보여 주셔서 고마워요.</p>' +
       '<p class="lp">' + echo + '</p>' +
@@ -4593,6 +4663,7 @@ TOPIC_DEEP.relation = {
 
   function onSajuClear(){
     try{ localStorage.removeItem(BIRTH_KEY); }catch(e){}
+    try{ localStorage.removeItem("saju_profile_v1"); }catch(e){}
     sajuError.hidden = true;
     sajuOk.hidden = true;
     selYear.value = "";
@@ -4914,7 +4985,7 @@ TOPIC_DEEP.relation = {
 
   function tarotStageHTML(reading, mode, opts){
     var single = reading.items.length === 1;
-    var html = '<section class="rstage rstage--tarot">' +
+    var html = '<section class="rstage rstage--tarot" id="taro-s1">' +
       stageHead("①", "지금 내 마음과 선택 · 타로", mode.label + " · " + mode.line, "카드 " + reading.items.length + "장") +
       revNoteHTML(reading) +
       aiBlockHTML("mirror") +
@@ -4932,7 +5003,7 @@ TOPIC_DEEP.relation = {
 
   function sajuStageHTML(b, reading){
     var mode = modeOf(reading.mode), topic = topicKeyOf(reading);
-    var head = '<section class="rstage rstage--saju">' +
+    var head = '<section class="rstage rstage--saju" id="taro-s2">' +
       stageHead("②", "오늘의 날씨와 타고난 결 · 사주", "만세력으로 보는 " + mode.label, b ? "내 사주" : "생년월일 필요") +
       '<p class="stage-bridge"><span class="stage-bridge__ico" aria-hidden="true">🌦️</span>방금 뽑으신 카드의 마음을, 오늘 내 사주에 부는 날씨와 겹쳐 보면 이런 결이 보여요.</p>';
     if(!b){
@@ -4987,7 +5058,7 @@ TOPIC_DEEP.relation = {
 
   function fusionStageHTML(b, reading){
     var mode = modeOf(reading.mode), topic = topicKeyOf(reading);
-    var head = '<section class="rstage rstage--fuse">' +
+    var head = '<section class="rstage rstage--fuse" id="taro-s3">' +
       stageHead("③", "둘을 겹쳐 보면 · 통합 해석", mode.label + ' — 지금 어떻게 판단하고 움직일까', "결론") +
       '<p class="stage-bridge stage-bridge--fuse"><span class="stage-bridge__ico" aria-hidden="true">🤝</span>지금 내 손에 들린 선택지(타로)와 오늘의 배경(사주)을 나란히 놓고 보면 이렇게 이어집니다.</p>';
     var tClose = (TOPIC_SAJU.TAROT_CLOSE[topic] || {})[toneOfReading(reading)] || "";
@@ -5088,6 +5159,47 @@ TOPIC_DEEP.relation = {
     '</section>';
   }
 
+  /* 결과 맨 위 — 한 줄 요약과 단계 목차
+     긴 3단 풀이에서도 보고 싶은 데로 바로 건너갈 수 있게 한다. */
+  function resultTocHTML(reading){
+    var items = reading.items || [], names = [], i, revN = 0, c, n = items.length;
+    for(i = 0; i < n; i++){
+      c = BY_N[items[i].n];
+      if(!c) continue;
+      names.push(c.ko + (items[i].rev ? " 역" : ""));
+      if(items[i].rev) revN++;
+    }
+    if(!names.length) return "";
+    var tone = revN === 0 ? (n === 1 ? "카드가 앞을 향하고 있어요" : "모두 앞을 향하고 있어요")
+      : (revN === n ? (n === 1 ? "카드가 안쪽을 향하고 있어요" : "모두 안쪽을 향하고 있어요") : "반은 나아가고 반은 쉬어 가는 흐름이에요");
+    var links =
+      '<a class="rtoc__link" href="#taro-s1" data-target="#taro-s1">① 타로 풀이</a>' +
+      '<a class="rtoc__link" href="#taro-s2" data-target="#taro-s2">② 사주' + (reading.birth ? "" : " · 생년월일 넣기") + '</a>' +
+      '<a class="rtoc__link" href="#taro-s3" data-target="#taro-s3">③ 통합 해석</a>' +
+      '<a class="rtoc__link" href="#taro-letter" data-target="#taro-letter">💌 편지</a>';
+    return '<nav class="rtoc" aria-label="이 풀이의 목차">' +
+      '<p class="rtoc__label">한 줄 요약</p>' +
+      '<p class="rtoc__summary">' + esc(names.join(" · ")) + ' — ' + tone + '</p>' +
+      '<div class="rtoc__links">' + links + '</div>' +
+    '</nav>';
+  }
+
+  /* 지난 기록처럼 같은 화면에 결과가 둘 이상 그려져도
+     누른 목차의 결과 상자(#result · 상세 기록) 안에서만 찾아간다. */
+  document.addEventListener("click", function(e){
+    var a = (e.target && e.target.closest) ? e.target.closest(".rtoc__link") : null;
+    if(!a) return;
+    var sel = a.getAttribute("data-target");
+    if(!sel) return;
+    var root = a.closest(".result") || document;
+    var target = root.querySelector(sel);
+    if(!target) return;
+    e.preventDefault();
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try{ target.scrollIntoView({behavior: calm ? "auto" : "smooth", block:"start"}); }
+    catch(err){ target.scrollIntoView(); }
+  });
+
   function readingBodyHTML(reading, opts){
     opts = opts || {};
     var mode = modeOf(reading.mode);
@@ -5095,7 +5207,9 @@ TOPIC_DEEP.relation = {
     opts.optA = optLabel(reading, "A");
     opts.optB = optLabel(reading, "B");
     var html = readingHeadHTML(reading, mode, opts) +
-      '<div class="result-sep" aria-hidden="true">✦</div>';
+      '<div class="result-sep" aria-hidden="true">✦</div>' +
+      '<p class="ai-howto"><b>✦ AI 통합 풀이</b>라고 표시된 부분만 AI가 새로 쓴 글이에요. ①~③은 뽑은 카드와 사주 계산으로 바로 엮은 기본 풀이입니다.</p>';
+    html += resultTocHTML(reading);
     html += tarotStageHTML(reading, mode, opts);
     html += sajuStageHTML(reading.birth || null, reading);
     html += fusionStageHTML(reading.birth || null, reading);
@@ -5698,7 +5812,7 @@ TOPIC_DEEP.relation = {
     window.setTimeout(function(){
       stack.classList.remove("is-shuffling");
       askBtn.disabled = false;
-      askBtn.innerHTML = '<span class="ico">✦</span> 카드 뽑아서 물어보기';
+      askBtn.innerHTML = '<span class="ico">✦</span> 이 물음으로 카드 뽑기';
       var deck = shuffle(CARDS.map(function(c){ return c.n; }));
       var items = [];
       var i;

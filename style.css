@@ -245,17 +245,38 @@ summary:focus-visible {
 }
 
 .advanced {
-  margin: 0 0 1.4rem;
+  margin: 1.1rem 0 0;
   border-top: 1px dashed var(--line);
-  padding-top: 0.8rem;
+  padding-top: 0.7rem;
 }
 
 .advanced summary {
-  font-size: 0.95rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.4rem;
+  font-size: 0.9rem;
   color: var(--ink-soft);
   cursor: pointer;
   padding: 0.3rem 0;
+  list-style: none;
 }
+
+.advanced summary::-webkit-details-marker { display: none; }
+
+.advanced__q { font-weight: 700; }
+.advanced__a { color: var(--ink-faint); }
+.advanced__a::before { content: "·"; margin-right: 0.35rem; }
+
+.advanced summary::after {
+  content: "▾";
+  margin-left: auto;
+  font-size: 0.78em;
+  color: var(--gold);
+  transition: transform 0.2s ease;
+}
+
+.advanced[open] summary::after { transform: rotate(180deg); }
 
 .advanced__body { padding-top: 0.4rem; }
 
@@ -339,6 +360,70 @@ summary:focus-visible {
   font-size: 0.9rem;
   color: var(--ink-faint);
   line-height: 1.6;
+}
+
+/* ---------- 결과 상단 · 한 줄 요약 + 섹션 목차 ---------- */
+.rtoc {
+  margin: 0 0 1.15rem;
+  padding: 1rem 0.95rem 0.85rem;
+  border: 1px solid #e3cf9f;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #fdf7e6 0%, #fbf1d9 100%);
+  box-shadow: var(--shadow);
+}
+
+.rtoc__label {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--gold-deep);
+}
+
+.rtoc__summary {
+  margin: 0.35rem 0 0.85rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.rtoc__links {
+  display: flex;
+  gap: 0.45rem;
+  margin: 0 -0.2rem;
+  padding: 0 0.2rem 0.3rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rtoc__links::-webkit-scrollbar { display: none; }
+
+.rtoc__link {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.8rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fffdf7;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rtoc__link:active { background: var(--gold-soft); border-color: var(--gold); }
+
+/* 목차에서 건너뛴 카드가 화면 맨 위에 바짝 붙지 않게 */
+.card[id], .share {
+  scroll-margin-top: 0.9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
 /* 여덟 글자 표 */
@@ -1602,4 +1687,244 @@ body.has-install { padding-bottom: 6.2rem; }
 @media (max-width: 400px) {
   .share__actions { grid-template-columns: 1fr; }
   .today-ganji__chars { font-size: 2.6rem; }
+}
+
+/* ===================================================================== */
+/* 저장해 둔 생년월일시 (5번)                                             */
+/*  - 이 기기에 저장해, 탭을 옮기거나 타로 화면에 가도 다시 넣지 않게 한다  */
+/* ===================================================================== */
+.saved {
+  margin: 0 0 1.2rem;
+  padding: 0.9rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-light);
+}
+
+.saved[hidden] { display: none; }
+
+.saved__title {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--gold-deep);
+}
+
+.saved__hint { font-weight: 400; color: var(--ink-faint); }
+
+.saved__value {
+  margin: 0.3rem 0 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.saved__actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+/* .button 기본값(높이 3.7rem·글자 1.15rem)을 이 줄에서만 작게 */
+.button--mini,
+.button--mini-ghost {
+  min-height: 3.1rem;
+  margin-top: 0;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.98rem;
+  border-radius: 12px;
+}
+
+.button--mini {
+  background: linear-gradient(180deg, #3c2f22 0%, #2a2018 100%);
+  color: #fdf6e6;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(43, 33, 25, 0.22);
+}
+
+.button--mini-ghost {
+  width: auto;
+  min-width: 4.6rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.saved__note {
+  margin: 0.55rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.saved__note[hidden] { display: none; }
+
+/* ===================================================================== */
+/* 예시 문장 / 실제 AI 풀이 구분 (6번)                                     */
+/* ===================================================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.badge--live { background: #e3efdd; border-color: #8fb37c; color: #2f5827; }   /* 실제 AI */
+.badge--sample { background: #fbe9e5; border-color: #e2b1a6; color: #7d2f22; } /* 예시 문장 */
+
+.ai__note {
+  font-size: 0.9rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+/* 카드마다 붙는 예시 표시 (JS가 이미 클래스를 붙이고 있다) */
+.fortune__ai--sample {
+  border-left: 3px dashed #dcc283;
+  padding-left: 0.85rem;
+}
+
+.fortune__ai--sample::before {
+  content: "예시 문장";
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--gold-deep);
+}
+
+.fortune__ai--sample p { color: var(--ink-soft); }
+
+/* 예시로 채운 생년월일시로 본 결과 표시 */
+.result__flag {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.32rem 0.75rem;
+  border-radius: 999px;
+  background: #fbe9e5;
+  border: 1px solid #e2b1a6;
+  color: #7d2f22;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.result__flag[hidden] { display: none; }
+
+/* ===================================================================== */
+/* 결과 하단 위계 (7번): ① 공유 ② 다시 보기 ③ 상담·안내 링크 ④ ⓘ 면책     */
+/* ===================================================================== */
+.again {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3.3rem;
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: var(--paper-light);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.again::before {
+  content: "↺";
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.again:hover { color: var(--gold-deep); border-color: var(--gold); }
+
+/* 상담·안내 링크: 주 행동(공유)보다 가볍게, 보조 버튼 위계로 */
+.cta {
+  margin: 1.2rem 0 0;
+  padding: 1.15rem 1.05rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-light);
+  color: var(--ink-soft);
+  text-align: center;
+  box-shadow: none;
+}
+
+.cta__eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--gold-deep);
+}
+
+.cta__title {
+  margin: 0 0 0.45rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.cta__desc {
+  margin: 0 0 0.9rem;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--ink-faint);
+}
+
+.cta__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.1rem;
+  padding: 0.7rem 1rem;
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+  background: #fffdf7;
+  color: var(--gold-deep);
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta__link:active { background: var(--gold-soft); }
+
+.cta__note {
+  margin: 0.6rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+/* 면책: 가장 아래, 구분선 위, 읽히는 크기로 */
+.disclaimer {
+  margin: 1.2rem 0 1.6rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+  line-height: 1.8;
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+.disclaimer__mark {
+  display: inline-block;
+  margin-right: 0.25rem;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+@media (min-width: 40rem) {
+  .disclaimer { text-align: center; }
 }
