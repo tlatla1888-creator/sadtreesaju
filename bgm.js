@@ -1,6 +1,6 @@
 /* bgm.js — 사주·타로 화면 공통 배경음악 「빗방울 연습곡」
  * - index.html(내 사주 풀이)와 tarot.html(사주·타로)에서 같이 쓴다.
- * - 처음에는 꺼진 채로 두고, 오른쪽 아래 작은 알약 버튼을 누르면 은은한 볼륨으로 반복 재생한다.
+ * - 처음에는 꺼진 채로 두고, 머리말 오른쪽의 작은 알약 버튼을 누르면 은은한 볼륨으로 반복 재생한다.
  * - 켜 둔 상태는 localStorage 에 남겨 페이지를 옮겨도(/ ↔ /tarot) 이어서 들을 수 있게 한다.
  *   (브라우저가 새 화면에서 자동 재생을 막으면, 첫 터치에 이어서 재생한다.)
  */
@@ -20,6 +20,7 @@
   var label = null;
   var intent = false;      // 사용자가 켜 두기로 한 상태
   var gestureArmed = false;
+  var failed = false;
 
   function readIntent() {
     try { return localStorage.getItem(STORE_KEY) === 'on'; } catch (e) { return false; }
@@ -41,12 +42,13 @@
     audio.hidden = true;          // 화면에는 보이지 않게 (컨트롤 없이 소리만)
     audio.style.display = 'none';
     audio.addEventListener('playing', function () {
+      failed = false;
       disarmGestureResume();   // 소리가 나면 첫 터치 감시는 끝
       render();
     });
     audio.addEventListener('pause', render);
     audio.addEventListener('error', function () {
-      if (btn) btn.dataset.state = 'error';
+      failed = true;
       render();
     });
     if (document.body) document.body.appendChild(audio);
@@ -119,8 +121,8 @@
   function render() {
     if (!btn) return;
     var playing = !!(audio && !audio.paused);
-    var waiting = intent && !playing;   // 켜 두었지만 아직 첫 터치를 기다리는 중
-    btn.dataset.state = playing ? 'playing' : (waiting ? 'waiting' : (btn.dataset.state === 'error' ? 'error' : 'off'));
+    var waiting = intent && !playing && !failed;   // 켜 두었지만 아직 첫 터치를 기다리는 중
+    btn.dataset.state = playing ? 'playing' : (waiting ? 'waiting' : (failed ? 'error' : 'off'));
     btn.setAttribute('aria-pressed', playing || waiting ? 'true' : 'false');
     ico.textContent = playing || waiting ? '🎵' : '🔇';
     if (playing) {
@@ -131,6 +133,10 @@
       label.textContent = '빗방울 연습곡';
       btn.setAttribute('aria-label', '배경음악 준비됨 — 화면을 한 번 누르면 이어서 재생됩니다');
       btn.title = '화면을 한 번 누르면 음악이 이어집니다';
+    } else if (failed) {
+      label.textContent = '음악';
+      btn.setAttribute('aria-label', '배경음악을 불러오지 못했습니다 — 다시 눌러 보기');
+      btn.title = '음악을 불러오지 못했습니다';
     } else {
       label.textContent = '음악';
       btn.setAttribute('aria-label', '배경음악 켜기 — 빗방울 연습곡');
@@ -138,9 +144,9 @@
     }
   }
 
-  /* 홈 화면 추가 배너가 올라오면 그만큼 위로 비켜선다 */
+  /* 화면 맨 위(머리말)에 자리가 있으면 거기에, 없으면 오른쪽 아래에 띄운다 */
   function syncBannerOffset() {
-    if (!btn) return;
+    if (!btn || !btn.classList.contains('bgm-btn--float')) return;
     var banner = document.getElementById('install-banner');
     var h = banner && !banner.hidden ? banner.offsetHeight : 0;
     btn.style.setProperty('--bgm-lift', h ? (h + 8) + 'px' : '0px');
@@ -151,20 +157,25 @@
     var style = document.createElement('style');
     style.id = 'bgm-style';
     style.textContent = [
+      '.bgm-slot{display:flex;justify-content:flex-end;align-items:center;margin:0 0 .35rem;min-height:0;text-align:right}',
       '.bgm-btn{',
-      '  position:fixed;right:max(12px,env(safe-area-inset-right,0px));',
-      '  bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--bgm-lift,0px));',
-      '  z-index:55;display:inline-flex;align-items:center;gap:6px;',
-      '  max-width:calc(100vw - 24px);min-height:44px;padding:7px 14px;',
+      '  display:inline-flex;align-items:center;gap:6px;',
+      '  max-width:100%;min-height:44px;padding:7px 14px;',
       '  font-family:inherit;font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.2;',
       '  color:#4a3520;background:rgba(253,248,236,.94);',
       '  border:1px solid rgba(116,94,56,.32);border-radius:999px;',
-      '  box-shadow:0 4px 14px rgba(58,43,24,.16);',
+      '  box-shadow:0 2px 8px rgba(58,43,24,.12);',
       '  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);',
       '  cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;',
+      '  transition:background .2s ease,box-shadow .2s ease;',
+      '}',
+      '.bgm-btn--float{',
+      '  position:fixed;right:max(12px,env(safe-area-inset-right,0px));',
+      '  bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--bgm-lift,0px));',
+      '  z-index:55;box-shadow:0 4px 14px rgba(58,43,24,.16);',
       '  transition:bottom .2s ease,background .2s ease,box-shadow .2s ease;',
       '}',
-      '.bgm-btn:hover{background:#fffdf8;box-shadow:0 6px 18px rgba(58,43,24,.2)}',
+      '.bgm-btn:hover{background:#fffdf8;box-shadow:0 4px 12px rgba(58,43,24,.16)}',
       '.bgm-btn:active{transform:scale(.97)}',
       '.bgm-btn:focus-visible{outline:2px solid #96702a;outline-offset:2px}',
       '.bgm-btn__ico{font-size:15px;line-height:1}',
@@ -206,6 +217,14 @@
       toggle();
     });
 
+    var slot = document.querySelector('[data-bgm-slot]');
+    if (slot) {
+      slot.appendChild(btn);
+      return;
+    }
+
+    /* 자리가 없는 화면은 오른쪽 아래에 띄운다 */
+    btn.classList.add('bgm-btn--float');
     document.body.appendChild(btn);
 
     var banner = document.getElementById('install-banner');
