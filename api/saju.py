@@ -1477,9 +1477,11 @@ def generate_tarot_staged(payload: dict, system: str, keys: list, deadline: floa
     with ThreadPoolExecutor(max_workers=len(TAROT_STAGES)) as pool:
         results = list(pool.map(one, TAROT_STAGES))
 
-    # 한 번에 짧게 나온 단은 그 단만 한 번 더 채운다(생성이 빠르면 남은 시간에 충분하다).
-    short = [r[0] for r in results if r[1] and _body_len(r[1]) < TAROT_MIN_CHARS]
-    if short and deadline - time.monotonic() > EXPAND_MIN_REMAINING:
+    # 한 번에 짧게 나온 단은 그 단만 다시 채운다(생성이 빠르면 남은 시간에 두 번까지).
+    for _round in range(2):
+        short = [r[0] for r in results if r[1] and _body_len(r[1]) < TAROT_MIN_CHARS]
+        if not short or deadline - time.monotonic() <= EXPAND_MIN_REMAINING:
+            break
         with ThreadPoolExecutor(max_workers=len(short)) as pool:
             retried = list(pool.map(lambda st: one(st, fix=True), short))
         better = {r[0]: r for r in retried if r[1]}
