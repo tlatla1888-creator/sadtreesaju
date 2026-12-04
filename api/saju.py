@@ -1362,6 +1362,30 @@ def normalize(data: dict, keys: list | None = None) -> tuple[list[dict], list[di
     return ordered, months
 
 
+TAROT_WORD_SWAP = [
+    (r"일지(?!도)", "태어난 날의 자리"),
+    (r"년지", "집안 자리"),
+    (r"월지", "일과 사회의 자리"),
+    (r"시지", "앞날의 자리"),
+    (r"대운", "큰 계절"),
+    (r"천간", "위 글자"),
+    (r"십성", "기운의 역할"),
+    (r"용신", "힘이 되는 기운"),
+    (r"기신", "조심할 기운"),
+    (r"형충파해|형충", "부딪히는 자리"),
+    (r"역방향", "거꾸로 놓인"),
+    (r"신살", "인연의 표시"),
+]
+
+
+def _plain_words(text: str) -> str:
+    """타로 본문에 남은 명리·타로 전문어를 일상어로 바꾼다(안전망)."""
+    out = text
+    for pat, rep in TAROT_WORD_SWAP:
+        out = re.sub(pat, rep, out)
+    return out
+
+
 def _body_len(section: dict) -> int:
     """띄어쓰기를 뺀 본문 글자 수."""
     return len(re.sub(r"\s", "", section.get("body") or ""))
@@ -1377,7 +1401,7 @@ def build_expand_prompt(prompt: str, sections: list[dict], short_keys: list[str]
 
 [다시 쓰기 — 분량 보정]
 위 지침대로 쓴 초안인데 {', '.join(short_keys)} 단이 너무 짧습니다. 읽는 분이 마주 앉아 충분히 이야기를 들었다고 느낄 만큼 늘려 주세요.
-- 지금 {', '.join(short_keys)} 단이 띄어쓰기를 뺀 글자 수로 550자에 못 미칩니다. 각 단을 550~650자(14~16문장)로 늘립니다.
+- 지금 {', '.join(short_keys)} 단이 짧습니다. 각 단을 띄어쓰기를 뺀 글자 수로 580~680자(16~18문장)로 늘립니다.
 - 초안에서 좋은 장면과 근거는 그대로 살리고, 카드 그림의 묘사·사주 계산값 근거·그 질문의 생활 장면을 더해 늘립니다.
 - 같은 말을 되풀이해 길이만 늘리지 말고, 질문한 그 일에 어떻게 작용하는지를 더 구체적으로 풀어 씁니다.
 - '~습니다'로 끝내지 말고 해요체로 씁니다. 번호나 목록 없이 이야기하듯 이어 씁니다.
@@ -1434,6 +1458,9 @@ def generate(payload: dict) -> dict:
                         expanded = True
                     except Exception as exc:  # noqa: BLE001 - 보정 실패는 초안으로 넘어간다
                         errors.append(f"expand: {exc}")
+            if sections and is_tarot:
+                for sec in sections:
+                    sec["body"] = _plain_words(sec.get("body") or "")
             if sections:
                 out = {
                     "source": "gemini",
