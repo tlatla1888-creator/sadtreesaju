@@ -1413,8 +1413,12 @@ def generate(payload: dict) -> dict:
             text, model, key_index = call_gemini(prompt, deadline, system)
             data = extract_json(text)
             sections, months = normalize(data, keys)
+            expanded = False
+            expand_skipped = ""
             if sections and is_tarot:
                 short = [s.get("key") for s in sections if _body_len(s) < TAROT_MIN_CHARS]
+                if short and deadline - time.monotonic() <= EXPAND_MIN_REMAINING:
+                    expand_skipped = "time"
                 if short and deadline - time.monotonic() > EXPAND_MIN_REMAINING:
                     try:
                         text2, model2, key_index2 = call_gemini(
@@ -1427,6 +1431,7 @@ def generate(payload: dict) -> dict:
                                 by_key[sec.get("key")] = sec
                         sections = [by_key[k] for k, _ in keys if k in by_key]
                         model, key_index = model2, key_index2
+                        expanded = True
                     except Exception as exc:  # noqa: BLE001 - 보정 실패는 초안으로 넘어간다
                         errors.append(f"expand: {exc}")
             if sections:
@@ -1444,6 +1449,10 @@ def generate(payload: dict) -> dict:
                     out["mindline"] = _clean_text(data.get("mindline") or "")[:120]
                 if is_tarot:
                     out["headline"] = _clean_text(data.get("headline") or "")[:80]
+                    out["expanded"] = expanded
+                    if expand_skipped:
+                        out["expandSkipped"] = expand_skipped
+                    out["lengths"] = {s.get("key"): _body_len(s) for s in sections}
                 return out
             errors.append("gemini: sections empty")
         except Exception as exc:  # noqa: BLE001 - 어떤 실패든 다음 공급자로 넘어간다
