@@ -4,7 +4,7 @@
  * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 같은 주소의 캐시 → 첫 화면 순서로 준다.
  */
 
-const CACHE_NAME = 'saju-web-v13';
+const CACHE_NAME = 'saju-web-v14';
 
 const PRECACHE_URLS = [
   './',
@@ -12,6 +12,7 @@ const PRECACHE_URLS = [
   './tarot',
   './style.css',
   './app.js',
+  './bgm.js',
   './manseryeok.js',
   './astro-data.js',
   './lunar-table.js',
@@ -50,6 +51,10 @@ self.addEventListener('fetch', (event) => {
   // 다른 곳(구글 폰트 등)과 /api/ 는 네트워크로 그대로 보낸다.
   if (url.origin !== self.location.origin) return;
   if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
+
+  // 배경음악(audio/)은 range 요청으로 조각조각 오가서 캐시에 담으면 깨질 수 있다.
+  // 서비스 워커가 손대지 않고 브라우저가 서버에서 그대로 받아 가게 둔다.
+  if (url.pathname.startsWith('/audio/') || request.headers.has('range')) return;
 
   // 화면 문서: 네트워크 우선, 실패하면 그 주소의 캐시 → 첫 화면 순서로 준다.
   // (?mode=tarot 으로 들어온 타로 화면이 첫 화면 캐시를 덮어쓰지 않도록 주소별로 담는다)
