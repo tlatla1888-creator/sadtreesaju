@@ -1429,6 +1429,70 @@ def build_expand_prompt(prompt: str, sections: list[dict], short_keys: list[str]
 """
 
 
+TAROT_STAGES = ("mirror", "weather", "step")
+TAROT_STAGE_TITLE = {k: t for k, t in TAROT_SECTION_KEYS}
+
+
+def build_tarot_stage_prompt(payload: dict, stage: str) -> str:
+    """타로 한 단(mirror·weather·step)만 따로 써 달라는 프롬프트."""
+    base = build_tarot_prompt(payload)
+    title = TAROT_STAGE_TITLE.get(stage, stage)
+    return base + f"""
+
+[이번 답 — {stage} 단 하나만]
+위 세 단 가운데 이번에는 {stage} 단 하나만 씁니다. 다른 두 단은 쓰지 않습니다.
+- {stage} 단 body는 띄어쓰기를 뺀 글자 수로 600~700자, 15~17문장, 다섯 문단으로 충분히 길게 씁니다.
+- 문장은 30~40자로 짧게 끊고, 한 단 안에서 카드 그림의 장면과 사주 근거를 질문의 일에 붙여 풀어 줍니다.
+- '~습니다'로 끝내지 말고 해요체로 씁니다. 번호나 목록 없이 이야기하듯 이어 씁니다.
+- 출력은 아래 JSON 하나만. sections에는 {stage} 단 하나만 넣습니다.
+{{"headline":"오늘의 카드와 사주를 한 줄로 (30자 안팎)","sections":[{{"key":"{stage}","title":"{title}","body":"..."}}]}}
+"""
+
+
+def generate_tarot_staged(payload: dict, system: str, keys: list, deadline: float) -> dict | None:
+    """세 단을 각각 따로 호출해 하나로 합친다. 두 단 이상 성공해야 채택한다."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(stage: str):
+        try:
+            text, model, key_index = call_gemini(build_tarot_stage_prompt(payload, stage), deadline, system)
+            data = extract_json(text)
+            secs, _ = normalize(data, [(stage, TAROT_STAGE_TITLE.get(stage, stage))])
+            if not secs:
+                return stage, None, "", model, key_index
+            return stage, secs[0], _clean_text(data.get("headline") or ""), model, key_index
+        except Exception as exc:  # noqa: BLE001 - 한 단이 실패해도 나머지로 답한다
+            return stage, None, f"err:{exc}", None, None
+
+    with ThreadPoolExecutor(max_workers=len(TAROT_STAGES)) as pool:
+        results = list(pool.map(one, TAROT_STAGES))
+
+    got = {r[0]: r for r in results if r[1]}
+    if len(got) < 2:
+        return None
+    sections = []
+    for stage, _title in TAROT_SECTION_KEYS:
+        row = got.get(stage)
+        if not row:
+            continue
+        sec = dict(row[1])
+        sec["body"] = _plain_words(sec.get("body") or "")
+        sections.append(sec)
+    headline = next((r[2] for r in results if r[1] and r[2]), "")
+    model = next((r[3] for r in results if r[1] and r[3]), GEMINI_MODEL)
+    model_used = model.split(":", 1)[0] if model.startswith("err") else model
+    return {
+        "source": "gemini",
+        "model": model_used,
+        "mode": "tarot",
+        "sections": sections,
+        "months": [],
+        "headline": headline[:80],
+        "lengths": {s.get("key"): _body_len(s) for s in sections},
+        "staged": True,
+    }
+
+
 def generate(payload: dict) -> dict:
     mode = payload.get("mode") or "saju"
     is_gunghap = mode == "gunghap"
@@ -1448,6 +1512,12 @@ def generate(payload: dict) -> dict:
 
     errors = []
     deadline = time.monotonic() + GENERATION_BUDGET
+
+    if is_tarot and gemini_keys():
+        staged = generate_tarot_staged(payload, system, keys, deadline)
+        if staged:
+            staged["keyCount"] = len(gemini_keys())
+            return staged
 
     if gemini_keys():
         try:
