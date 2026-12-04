@@ -1371,7 +1371,8 @@ body.has-install { padding-bottom: 6.2rem; }
 
 .sitenav__link:hover { color: var(--ink); }
 
-.sitenav__link.is-active {
+.sitenav__link.is-active,
+.sitenav__link.is-on {
   background: #fffdf7;
   color: var(--gold-deep);
   box-shadow: var(--shadow);
