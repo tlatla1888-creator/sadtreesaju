@@ -1789,13 +1789,19 @@ body.has-install { padding-bottom: 6.2rem; }
   padding-left: 0.85rem;
 }
 
-.fortune__ai--sample::before {
+.fortune__ai--sample::before,
+.gh-ai-sample::before {
   content: "예시 문장";
   display: block;
   margin-bottom: 0.35rem;
   font-size: 0.84rem;
   font-weight: 700;
   color: var(--gold-deep);
+}
+
+.gh-ai-sample {
+  border-left: 3px dashed #dcc283;
+  padding-left: 0.85rem;
 }
 
 .fortune__ai--sample p { color: var(--ink-soft); }

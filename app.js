@@ -645,16 +645,16 @@ function setLoading(el, text) {
   el.innerHTML = `<div class="ai-loading"><span class="spinner"></span><span>${escapeHtml(text)}</span></div>`;
 }
 
-function fillSections(reading, sample) {
+function fillSections(reading, sample, live = true) {
   const byKey = {};
   (reading.sections || []).forEach((s) => { byKey[s.key] = s; });
   const sampleByKey = {};
   ((sample && sample.sections) || []).forEach((s) => { sampleByKey[s.key] = s; });
 
-  const put = (el, section, mine) => {
+  const put = (el, section) => {
     if (!el) return;
     el.innerHTML = '';
-    el.classList.toggle('fortune__ai--sample', !mine && Boolean(section));
+    el.classList.toggle('fortune__ai--sample', !live && Boolean(section));
     if (!section || !section.body) return;
     const p = document.createElement('p');
     p.textContent = section.body;
@@ -677,11 +677,11 @@ function fillSections(reading, sample) {
     }
   }
 
-  put($('wealth-ai'), byKey.wealth || sampleByKey.wealth, Boolean(byKey.wealth));
-  put($('health-ai'), byKey.health || sampleByKey.health, Boolean(byKey.health));
-  put($('love-ai'), byKey.love || sampleByKey.love, Boolean(byKey.love));
-  put($('career-ai'), byKey.career || sampleByKey.career, Boolean(byKey.career));
-  put($('companion-ai'), byKey.companion || sampleByKey.companion, Boolean(byKey.companion));
+  put($('wealth-ai'), byKey.wealth || sampleByKey.wealth);
+  put($('health-ai'), byKey.health || sampleByKey.health);
+  put($('love-ai'), byKey.love || sampleByKey.love);
+  put($('career-ai'), byKey.career || sampleByKey.career);
+  put($('companion-ai'), byKey.companion || sampleByKey.companion);
 }
 
 function applyMonths(reading) {
@@ -750,7 +750,7 @@ async function requestReading(ctx) {
   badge.classList.remove('badge--live');
   badge.classList.add('badge--sample');
   note.textContent = '지금은 AI가 새로 쓴 글이 아니라, 미리 준비해 둔 예시 문장입니다. 사주 계산은 정확하지만 글은 예시예요. 잠시 뒤 다시 보시면 AI가 쓴 풀이로 바뀝니다.';
-  fillSections(sample, sample);
+  fillSections(sample, sample, false);
   applyMonths(sample);
 }
 
