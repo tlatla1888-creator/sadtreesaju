@@ -35,6 +35,10 @@ OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
 GEMINI_TIMEOUT = float(os.environ.get("GEMINI_TIMEOUT", "30"))
 # 한 요청이 쓸 수 있는 전체 시간(초). Vercel maxDuration 60초 안에서 여유를 둔다.
 GENERATION_BUDGET = float(os.environ.get("SAJU_BUDGET", "52"))
+# 타로 세 단 — 띄어쓰기를 뺀 글자 수가 이보다 짧으면 한 번 더 늘려 쓴다.
+TAROT_MIN_CHARS = int(os.environ.get("SAJU_TAROT_MIN", "520"))
+# 보정 호출을 시작할 최소 남은 시간(초)
+EXPAND_MIN_REMAINING = 14.0
 MAX_OUTPUT_TOKENS = 8192
 
 SECTION_KEYS = [
@@ -725,7 +729,9 @@ TAROT_SYSTEM_PROMPT = (
     "지금부터 한 분이 뽑은 카드 세 장과 그분의 사주를 겹쳐, 쉽고 다정한 말로 한 편의 풀이를 써 드립니다.\n"
     "말투 (가장 중요합니다):\n"
     "1. 50~70대 어머니·아버지께 말씀드리듯 따뜻한 해요체로 씁니다. "
-    "'~해요', '~하시면 좋아요', '~해 보세요'를 쓰고, 명령조와 딱딱한 문어체는 쓰지 않습니다.\n"
+    "'~해요', '~하시면 좋아요', '~해 보세요'를 쓰고, 명령조와 딱딱한 문어체는 쓰지 않습니다. "
+    "'~습니다', '~입니다', '~됩니다'로 끝나는 합니다체는 한 문장도 쓰지 않습니다. "
+    "'보여줍니다', '뜻합니다', '느껴집니다'는 '보여 줘요', '뜻해요', '느껴져요'로 바꿔 씁니다.\n"
     "2. 찻잔을 앞에 두고 마주 앉아 이야기해 주듯 씁니다. 읽는 분이 '내 이야기를 제대로 들어 주는구나' 느끼도록, "
     "그분이 꺼낸 사정을 먼저 받아 주고 함께 마음을 짚어 가며 이야기를 풀어 갑니다. "
     "AI 보고서나 안내문처럼 읽히면 안 됩니다. "
@@ -1356,6 +1362,32 @@ def normalize(data: dict, keys: list | None = None) -> tuple[list[dict], list[di
     return ordered, months
 
 
+def _body_len(section: dict) -> int:
+    """띄어쓰기를 뺀 본문 글자 수."""
+    return len(re.sub(r"\s", "", section.get("body") or ""))
+
+
+def build_expand_prompt(prompt: str, sections: list[dict], short_keys: list[str]) -> str:
+    """첫 초안이 짧을 때, 같은 맥락 위에 '늘려 다시 쓰기'를 얹은 프롬프트."""
+    draft = "\n\n".join(
+        f'[{s.get("key")} 초안 — {_body_len(s)}자]\n{s.get("body") or ""}'
+        for s in sections if s.get("key") in short_keys
+    )
+    return prompt + f"""
+
+[다시 쓰기 — 분량 보정]
+위 지침대로 쓴 초안인데 {', '.join(short_keys)} 단이 너무 짧습니다. 읽는 분이 마주 앉아 충분히 이야기를 들었다고 느낄 만큼 늘려 주세요.
+- 지금 {', '.join(short_keys)} 단이 띄어쓰기를 뺀 글자 수로 550자에 못 미칩니다. 각 단을 550~650자(14~16문장)로 늘립니다.
+- 초안에서 좋은 장면과 근거는 그대로 살리고, 카드 그림의 묘사·사주 계산값 근거·그 질문의 생활 장면을 더해 늘립니다.
+- 같은 말을 되풀이해 길이만 늘리지 말고, 질문한 그 일에 어떻게 작용하는지를 더 구체적으로 풀어 씁니다.
+- '~습니다'로 끝내지 말고 해요체로 씁니다. 번호나 목록 없이 이야기하듯 이어 씁니다.
+- 출력은 처음과 같은 JSON 하나만, sections 세 항목(mirror·weather·step)을 모두 다시 씁니다.
+
+지금까지 쓴 초안:
+{draft}
+"""
+
+
 def generate(payload: dict) -> dict:
     mode = payload.get("mode") or "saju"
     is_gunghap = mode == "gunghap"
@@ -1381,6 +1413,22 @@ def generate(payload: dict) -> dict:
             text, model, key_index = call_gemini(prompt, deadline, system)
             data = extract_json(text)
             sections, months = normalize(data, keys)
+            if sections and is_tarot:
+                short = [s.get("key") for s in sections if _body_len(s) < TAROT_MIN_CHARS]
+                if short and deadline - time.monotonic() > EXPAND_MIN_REMAINING:
+                    try:
+                        text2, model2, key_index2 = call_gemini(
+                            build_expand_prompt(prompt, sections, short), deadline, system
+                        )
+                        sec2, _ = normalize(extract_json(text2), keys)
+                        by_key = {s.get("key"): s for s in sections}
+                        for sec in sec2:
+                            if _body_len(sec) > _body_len(by_key.get(sec.get("key"), {})):
+                                by_key[sec.get("key")] = sec
+                        sections = [by_key[k] for k, _ in keys if k in by_key]
+                        model, key_index = model2, key_index2
+                    except Exception as exc:  # noqa: BLE001 - 보정 실패는 초안으로 넘어간다
+                        errors.append(f"expand: {exc}")
             if sections:
                 out = {
                     "source": "gemini",
