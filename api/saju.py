@@ -59,6 +59,98 @@ TAROT_SECTION_KEYS = [
     ("step", "두 거울이 건네는 한 걸음"),
 ]
 
+# 첫 화면의 실생활 주제 버튼(10종)이 보내는 topicKey — 다른 이름이 와도 500 없이 흡수한다.
+TOPIC_ALIASES = {
+    "decision": "decision", "choice": "decision", "select": "decision",
+    "결정": "decision", "선택": "decision", "결정·선택": "decision",
+    "person": "person", "love": "person", "relationship": "person",
+    "마음이 쓰이는 사람": "person", "인연": "person",
+    "money": "money", "cash": "money", "finance": "money",
+    "돈": "money", "재물": "money", "금전": "money", "돈·재물 흐름": "money",
+    "job": "job", "work": "job", "career": "job", "business": "job",
+    "일": "job", "직업": "job", "일·사업·이직": "job",
+    "family": "family", "spouse": "family", "couple": "family",
+    "가족": "family", "부부": "family", "가족·부부": "family",
+    "contract": "contract", "move": "contract", "house": "contract", "lease": "contract",
+    "계약": "contract", "이사": "contract", "계약·문서·이사": "contract",
+    "health": "health", "condition": "health", "건강": "health", "건강·컨디션": "health",
+    "caution": "caution", "careful": "caution", "조심": "caution", "오늘 조심할 점": "caution",
+    "child": "child", "children": "child", "자녀": "child", "손주": "child", "자녀·손주": "child",
+    "outing": "outing", "trip": "outing", "travel": "outing",
+    "나들이": "outing", "여행": "outing", "나들이·여행": "outing",
+    "rest": "rest", "쉼": "rest", "today": "today", "오늘": "today", "오늘의 흐름": "today",
+    "relation": "relation", "사람관계": "relation", "인간관계": "relation",
+}
+
+# 주제 지침은 세 단의 틀(mirror·weather·step, 각 520자 이상)을 바꾸지 않고 초점만 옮긴다.
+TOPIC_GUIDE_COMMON = (
+    "이 지침은 세 단의 구조와 분량(각 520자 이상, 10~13문장)을 바꾸지 않고 내용의 초점만 옮깁니다. "
+    "질문이 이 주제와 다르면 질문을 먼저 존중하고, 이 주제는 관점으로만 쓰세요."
+)
+
+TOPIC_GUIDE = {
+    "decision": (
+        "결정·선택 앞에서는 어느 쪽을 고르라고 재촉하지 마세요. "
+        "두 길이 각각 무엇을 요구하고 무엇을 내주는지 나란히 놓아 주세요. "
+        "오늘 다 정하지 않아도 된다고 안내하고, 작은 시험이나 하루 두기처럼 부담 없는 첫걸음을 제안하세요. "
+        "'정답은 하나'라는 말투를 피하세요."
+    ),
+    "person": (
+        "마음에 걸린 한 사람과의 자리입니다. "
+        "상대의 속마음을 단정하지 말고, 내가 어떤 말과 거리에서 편한지를 중심으로 풀어 주세요. "
+        "확인하는 말 한마디와 지킬 경계를 제안하고, 연락을 재촉하지 마세요. "
+        "그 사람의 인격이나 주변 사람을 평가하지 않습니다."
+    ),
+    "money": (
+        "돈은 들어오는 돈, 고정으로 나가는 돈, 큰 지출 순으로 짚어 주세요. "
+        "보증·빚·가족 간 돈 문제가 나오면 금액과 조건을 확인하게 하세요. "
+        "수익이나 종목을 보장하지 말고, 확인된 것 하나에만 움직이게 하세요. "
+        "마지막은 생활비와 비상금을 챙기는 작은 행동으로 끝내세요."
+    ),
+    "job": (
+        "지금 자리(맡은 일·관계·성과)를 먼저 비추고, 이직·사업·재취업은 조건과 시기로 나눠 보게 하세요. "
+        "50~70대 독자이므로 경력 전환·건강·가족 돌봄·은퇴 준비를 함께 고려하세요. "
+        "'이직하세요/사업하세요/그만두세요'라고 단정하지 말고, 작게 시험할 방법을 제안하세요. "
+        "회사나 상사의 사람됨을 평가하지 않습니다."
+    ),
+    "family": (
+        "배우자·자녀·부모·형제 중 누구와의 일인지 확인하고, 말투·거리·기대를 중심으로 풀어 주세요. "
+        "편을 들거나 누가 맞다/틀리다를 가르지 말고, 서로가 무엇을 서운해하는지 짚어 주세요. "
+        "이혼·단절·효도 강요 같은 단정을 피하고, 짧은 안부나 말로 확인하기를 제안하세요. "
+        "가족의 형편을 모르므로 훈육·부양을 지시하지 않습니다."
+    ),
+    "contract": (
+        "계약·문서·이사는 '문서와 조건', '시기', '주의점' 세 가지로 나눠 짚어 주세요. "
+        "특약·보증금·잔금·위약금·갱신과 해지, 등기부·건축물대장·하자·원상복구를 구체적으로 언급하세요. "
+        "법적 효력이나 권리관계를 단정하지 말고, 공인중개사·법무사 같은 전문가에게 한 번 확인해 보시라고 다정하게 권하세요. "
+        "서명은 하루 두고 보라는 안전장치를 넣으세요."
+    ),
+    "health": (
+        "질문에 나온 증상(수면·식사·통증·피로·검진·약)을 중심으로 오늘의 생활 리듬을 짚어 주세요. "
+        "병명을 말하거나 진단하지 말고, 약·보조제·식품을 추천하지 마세요. "
+        "무리한 일정 하나를 줄이고 물·수면·식사 기본을 지키게 하세요. "
+        "증상이 이어지면 병원에서 진료를 받아 보시라고 따뜻하게 안내하세요."
+    ),
+    "caution": (
+        "오늘 조심할 점은 겁주지 말고 '미루면 되는 일'로 안내하세요. "
+        "몸(과로·음주·운전)과 돈(충동 지출·보증)에서 무엇을 피하면 되는지 구체적으로 적으세요. "
+        "조심할 일 하나와 그래도 괜찮은 일 하나를 함께 짚어 균형을 잡으세요. "
+        "'큰일 난다' 같은 표현을 쓰지 않습니다."
+    ),
+    "child": (
+        "자녀·손주 걱정은 대신 정해 주지 말고, 곁에서 해 줄 수 있는 한 가지로 좁혀 주세요. "
+        "자녀의 속도와 형편을 존중하고, 조언보다 먼저 물어보게 하세요. "
+        "자녀를 평가하거나 부부·며느리·사위 사이를 편들지 마세요. "
+        "오늘 할 수 있는 작은 도움(안부, 식사, 짧은 연락)을 제안하세요."
+    ),
+    "outing": (
+        "나들이·여행은 날씨와 몸 상태, 동행, 준비물, 이동 거리 쪽으로 구체적으로 짚어 주세요. "
+        "사주에 기운이 낮게 나오면 멀리보다 가까운 곳·짧은 일정을 권하세요. "
+        "날씨와 교통은 확정된 정보가 아니므로 '확인해 보시라'고 안내하세요. "
+        "다녀오면 좋다는 보장이나 사고 예언을 하지 않습니다."
+    ),
+}
+
 TODAY_SECTION_KEYS = [
     ("total", "오늘의 총운"),
     ("money", "재물·일"),
@@ -763,6 +855,13 @@ def build_tarot_prompt(payload: dict) -> str:
     question = (payload.get("question") or "").strip()
     topic_label = payload.get("topicLabel") or payload.get("modeLabel") or "오늘의 흐름"
     mode_label = payload.get("modeLabel") or topic_label
+    # 실생활 주제 버튼의 topicKey(없으면 topic) → 주제별 지침. 모르는 값이면 지침 없이 기존대로.
+    raw_topic = (payload.get("topicKey") or payload.get("topic") or "").strip().lower()
+    topic_key = TOPIC_ALIASES.get(raw_topic, raw_topic)
+    topic_guide = TOPIC_GUIDE.get(topic_key, "")
+    topic_guide_block = (
+        f"- 이번 물음의 주제 지침: {TOPIC_GUIDE_COMMON} {topic_guide}" if topic_guide else ""
+    )
     saju = payload.get("saju") or {}
     birth = payload.get("birth") or {}
     today = payload.get("today") or {}
@@ -830,6 +929,7 @@ def build_tarot_prompt(payload: dict) -> str:
 [물음과 주제]
 - 주제: {topic_label} ({mode_label})
 - {question_block}
+{topic_guide_block}
 
 [뽑힌 카드]
 {card_text}

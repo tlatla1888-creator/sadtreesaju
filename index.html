@@ -248,6 +248,11 @@
     background:var(--surface);color:var(--gold);border-color:var(--gold-2);
     font-size:12.5px;box-shadow:none;
   }
+  .connect__step{
+    margin:0 0 3px;font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--gold);
+  }
+  /* 2단계 — 버튼을 누르면 이 안에서 생년월일시 폼이 열린다 */
+  .connect__body{margin-top:2px;padding-top:4px}
 
   /* ---------- ask card (맨 위 물어보기) ---------- */
   .ask{
@@ -270,20 +275,43 @@
   .ask .q-input{margin-top:11px;background:var(--surface)}
   .ask-btn{display:flex;width:100%;margin-top:11px}
   .ask-hint{margin:9px 0 0;font-size:12.5px;font-weight:600;color:var(--danger);line-height:1.6}
+  .ask-hint.is-info{color:var(--ink-2);font-weight:600}
 
-  /* 주제 메뉴는 선택 사항 — 접어 둔다 */
-  .topics{
-    margin:0 0 12px;border:1px solid var(--line);border-radius:14px;
-    background:var(--surface);overflow:hidden;
+  /* 실생활 주제 메뉴 — 누르면 물음이 채워진다 */
+  .ask-side-label{
+    margin:0 0 7px;font-size:11.5px;font-weight:700;letter-spacing:.03em;
+    color:var(--ink-3);line-height:1.5;
   }
-  .topics-head{
-    display:flex;align-items:center;gap:11px;cursor:pointer;list-style:none;
-    padding:12px 14px;min-height:56px;
+  .ask-topics__label{margin-top:13px}
+  .ask-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .topic-btn{
+    appearance:none;font:inherit;font-size:13px;font-weight:600;line-height:1.35;
+    cursor:pointer;text-align:left;color:var(--ink-2);background:var(--surface);
+    border:1px solid var(--line);border-radius:11px;padding:9px 11px;min-height:44px;
+    word-break:keep-all;
+    transition:background .18s ease,border-color .18s ease,color .18s ease;
   }
-  .topics-head::-webkit-details-marker{display:none}
-  .topics-head::marker{content:""}
-  .topics .modes{margin:0;padding:2px 14px 14px;border-top:1px solid var(--line);padding-top:12px}
-  .topics[open] > .topics-head .drawer-chev{transform:rotate(180deg)}
+  .topic-btn:hover{background:var(--surface-2);border-color:var(--line-2);color:var(--ink)}
+  .topic-btn.is-on{
+    color:var(--ink);border-color:var(--gold-2);background:var(--gold-soft);
+    box-shadow:inset 0 0 0 1px var(--gold-2);
+  }
+  /* 다른 화면 바로 가기 — 지운 네 탭을 대신하는 세 버튼 */
+  .ask-nav-wrap{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line)}
+  .ask-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .ask-nav__btn{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:58px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;
+    background:var(--surface);color:var(--ink-2);text-decoration:none;text-align:center;
+    font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
+    transition:background .18s ease,border-color .18s ease,color .18s ease;
+  }
+  .ask-nav__btn:hover{background:var(--surface-2);border-color:var(--line-2);color:var(--ink)}
+  .ask-nav__ico{font-size:16px;line-height:1}
+  @media (min-width:620px){
+    .topic-btn{font-size:13.5px;min-height:46px}
+    .ask-nav__btn{font-size:13.5px;min-height:62px}
+  }
 
   /* saju */
   .saju-badge{padding:12px 0 0}
@@ -1164,41 +1192,12 @@
     *{animation-duration:.001s !important;transition-duration:.001s !important}
   }
 
-  /* ---------- 사이트 메뉴: 메인(index.html)의 네 탭 바와 같은 모양·같은 크기 ---------- */
-  .sitenav{
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:6px;max-width:604px;margin:0 auto 16px;padding:6px;
-    border:1px solid var(--line);border-radius:16px;background:var(--surface-2);
-  }
-  .sitenav__link{
-    display:flex;align-items:center;justify-content:center;
-    min-height:58px;padding:12px 4px;border-radius:12px;
-    font-size:17px;font-weight:700;letter-spacing:-.01em;
-    color:var(--ink-2);text-decoration:none;white-space:nowrap;
-    transition:background .2s ease,color .2s ease;
-  }
-  .sitenav__link:hover{color:var(--ink)}
-  .sitenav__link.is-on,.sitenav__link.is-active{
-    background:var(--surface);color:var(--gold);
-    box-shadow:0 1px 4px rgba(50,36,20,.1);
-  }
-  @media (min-width:620px){
-    .sitenav{grid-template-columns:repeat(4,minmax(0,1fr))}
-    .sitenav__link{font-size:16.3px}
-  }
   .site-foot{margin:34px 0 0;text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.02em}
 </style>
 </head>
 <body>
 
 <div class="app">
-
-  <nav class="sitenav" aria-label="화면 이동">
-    <span class="sitenav__link is-on" aria-current="page">🔮 사주·타로</span>
-    <a class="sitenav__link" href="./saju">📜 내 사주 풀이</a>
-    <a class="sitenav__link" href="./saju?mode=gunghap">💕 2인 궁합</a>
-    <a class="sitenav__link" href="./saju?mode=today">📅 오늘의 운세</a>
-  </nav>
 
   <header class="masthead">
     <div class="bgm-slot" data-bgm-slot></div>
@@ -1214,17 +1213,6 @@
 
   <main>
     <section class="view" id="viewRead">
-      <section class="connect" id="connectCard" aria-live="polite">
-        <div class="connect__head">
-          <span class="connect__ico" aria-hidden="true">☾</span>
-          <div class="connect__text">
-            <p class="connect__title" id="connectTitle">내 생년월일시를 연결하면 사주와 타로를 함께 풀어 드려요</p>
-            <p class="connect__sub" id="connectSub">한 번만 넣어 두면 다음부터는 이 화면에서 바로 사주까지 겹쳐 읽어 드립니다.</p>
-          </div>
-        </div>
-        <button type="button" class="connect__btn" id="connectBtn" data-saju-open="1">☾ 내 생년월일시 연결하기</button>
-      </section>
-
       <section class="ask" id="askCard" aria-labelledby="askTitle">
         <p class="ask-eyebrow">1단계 · 물어보기</p>
         <h2 class="ask-title" id="askTitle">💬 무엇이든 물어보기</h2>
@@ -1232,105 +1220,80 @@
         <label class="sr" for="qInput">궁금한 것</label>
         <textarea id="qInput" class="q-input" rows="2" maxlength="120" enterkeyhint="send"
           placeholder="예: 지금 하는 일을 계속해도 될까요?"></textarea>
-        <div class="q-chips" role="group" aria-label="자주 있는 물음">
-          <button type="button" class="chip" data-q="요즘 결정해야 할 일이 있어요">요즘 결정해야 할 일</button>
-          <button type="button" class="chip" data-q="마음이 쓰이는 사람이 있어요">마음이 쓰이는 사람</button>
-          <button type="button" class="chip" data-q="돈과 일의 흐름이 궁금해요">돈·일 흐름</button>
-          <button type="button" class="chip" data-q="요즘 건강과 컨디션이 걱정이에요">건강과 컨디션</button>
-        </div>
-        <button type="button" class="btn btn-primary ask-btn" id="askBtn"><span class="ico">✦</span> 이 물음으로 카드 뽑기</button>
         <p class="ask-hint" id="askHint" role="status" hidden></p>
-        <p class="ask-next">사주까지 겹쳐 보시려면, 이 버튼을 누르기 전에 아래 <b>2단계 · 내 사주 연결</b>을 먼저 열어 주세요. 건너뛰어도 괜찮습니다.</p>
+        <button type="button" class="btn btn-primary ask-btn" id="askBtn"><span class="ico">✦</span> 이 물음으로 카드 뽑기</button>
+        <p class="ask-side-label ask-topics__label" id="topicMenuLabel">실생활 주제로 묻기 — 누르면 물음이 채워져요</p>
+        <div class="ask-topics" role="group" aria-labelledby="topicMenuLabel">
+          <button type="button" class="topic-btn" data-topic="decision" data-topic-label="결정·선택" data-static="today" data-q="요즘 결정해야 할 일이 있어요. 어느 쪽으로 가야 할까요?">결정·선택</button>
+          <button type="button" class="topic-btn" data-topic="person" data-topic-label="마음이 쓰이는 사람" data-static="relation" data-q="마음이 쓰이는 사람이 있어요. 그 사람과의 일이 어떻게 풀릴까요?">마음이 쓰이는 사람</button>
+          <button type="button" class="topic-btn" data-topic="money" data-topic-label="돈·재물 흐름" data-static="money" data-q="요즘 돈과 재물의 흐름이 궁금해요. 들어오는 돈과 나가는 돈이 어떨까요?">돈·재물 흐름</button>
+          <button type="button" class="topic-btn" data-topic="job" data-topic-label="일·사업·이직" data-static="job" data-q="지금 하는 일을 계속해도 될까요? 이직이나 사업도 생각하고 있어요.">일·사업·이직</button>
+          <button type="button" class="topic-btn" data-topic="family" data-topic-label="가족·부부" data-static="relation" data-q="가족 사이의 일이 마음에 걸려요. 어떻게 풀어 가면 좋을까요?">가족·부부</button>
+          <button type="button" class="topic-btn" data-topic="contract" data-topic-label="계약·문서·이사" data-static="job" data-q="계약이나 문서, 이사 같은 일을 앞두고 있어요. 조심할 점이 있을까요?">계약·문서·이사</button>
+          <button type="button" class="topic-btn" data-topic="health" data-topic-label="건강·컨디션" data-static="health" data-q="요즘 건강과 컨디션이 걱정이에요. 어디를 조심하면 좋을까요?">건강·컨디션</button>
+          <button type="button" class="topic-btn" data-topic="caution" data-topic-label="오늘 조심할 점" data-static="today" data-q="오늘 하루 특별히 조심해야 할 점이 궁금해요.">오늘 조심할 점</button>
+          <button type="button" class="topic-btn" data-topic="child" data-topic-label="자녀·손주" data-static="relation" data-q="자녀(손주) 일이 마음에 걸려요. 어떻게 도와주면 좋을까요?">자녀·손주</button>
+          <button type="button" class="topic-btn" data-topic="outing" data-topic-label="나들이·여행" data-static="rest" data-q="가까운 곳으로 나들이나 여행을 다녀와도 좋을까요?">나들이·여행</button>
+        </div>
+        <p class="ask-next">사주까지 겹쳐 보시려면, 아래 <b>2단계 · 내 사주 연결</b>에서 생년월일시를 먼저 넣어 두셔도 좋아요. 건너뛰어도 괜찮습니다.</p>
+
+        <div class="ask-nav-wrap">
+          <p class="ask-side-label" id="askNavLabel">다른 화면 바로 가기</p>
+          <div class="ask-nav" role="group" aria-labelledby="askNavLabel">
+            <a class="ask-nav__btn" href="./saju"><span class="ask-nav__ico" aria-hidden="true">📜</span><span>내 사주 풀이</span></a>
+            <a class="ask-nav__btn" href="./saju?mode=gunghap"><span class="ask-nav__ico" aria-hidden="true">💕</span><span>2인 궁합</span></a>
+            <a class="ask-nav__btn" href="./saju?mode=today"><span class="ask-nav__ico" aria-hidden="true">📅</span><span>오늘의 운세</span></a>
+          </div>
+        </div>
       </section>
 
-      <p class="flow-or"><span>또는</span></p>
-
-      <details class="topics" id="topicsPanel">
-        <summary class="topics-head">
-          <span class="drawer-ico" aria-hidden="true">🃏</span>
-          <span class="drawer-main">
-            <span class="drawer-title">주제를 골라 한 장씩 뽑기 <em>1단계 · 선택</em></span>
-            <span class="drawer-sub">오늘·금전·직업·건강·쉼·사람관계 — 주제를 고르면 그 결로 풀어 드려요</span>
-          </span>
-          <span class="drawer-chev" aria-hidden="true">▾</span>
-        </summary>
-        <div class="modes" role="group" aria-label="타로 종류 고르기">
-        <button type="button" class="mode is-active" data-mode="today">
-          <span class="mode-name">오늘의 운세</span>
-          <span class="mode-desc">한 장으로 보는 오늘</span>
-        </button>
-        <button type="button" class="mode" data-mode="money">
-          <span class="mode-name">금전</span>
-          <span class="mode-desc">흐름 · 기회 · 주의</span>
-        </button>
-        <button type="button" class="mode" data-mode="job">
-          <span class="mode-name">직업과 일</span>
-          <span class="mode-desc">현재 · 과제 · 방향</span>
-        </button>
-        <button type="button" class="mode" data-mode="health">
-          <span class="mode-name">건강</span>
-          <span class="mode-desc">몸 · 마음 · 관리</span>
-        </button>
-        <button type="button" class="mode" data-mode="rest">
-          <span class="mode-name">쉼</span>
-          <span class="mode-desc">쉼표 · 비움</span>
-        </button>
-        <button type="button" class="mode" data-mode="relation">
-          <span class="mode-name">사람관계</span>
-          <span class="mode-desc">나 · 상대 · 흐름</span>
-        </button>
-        </div>
-      </details>
-
-      <div class="tools">
-        <section class="saju" id="saju">
-          <button type="button" class="drawer-head saju-head" id="sajuToggle" aria-expanded="false" aria-controls="sajuBody">
-            <span class="drawer-ico" aria-hidden="true">☾</span>
-            <span class="drawer-main">
-              <span class="drawer-title">내 사주 연결 <em>2단계 · 선택</em></span>
-              <span class="drawer-sub" id="sajuSub">생년월일을 넣으면 타로와 겹쳐 풀어 드려요</span>
-            </span>
-            <span class="drawer-chev" aria-hidden="true">▾</span>
-          </button>
-
-          <div class="saju-body" id="sajuBody" hidden>
-            <div class="saju-badge" id="sajuBadge" hidden></div>
-            <p class="saju-note">달력에 적힌 <strong>양력</strong> 생년월일을 골라 주세요. 태어난 시각을 모르시면 ‘모름’ 그대로 두셔도 괜찮아요.</p>
-            <div class="date-row">
-              <label class="field">
-                <span class="field-label">태어난 해</span>
-                <select id="selYear" aria-label="태어난 해"></select>
-              </label>
-              <label class="field">
-                <span class="field-label">월</span>
-                <select id="selMonth" aria-label="태어난 달"></select>
-              </label>
-              <label class="field">
-                <span class="field-label">일</span>
-                <select id="selDay" aria-label="태어난 날"></select>
-              </label>
-            </div>
-            <label class="field field-wide">
-              <span class="field-label">태어난 시각</span>
-              <select id="selHour" aria-label="태어난 시각"></select>
-            </label>
-            <label class="field field-wide">
-              <span class="field-label">성별 <span class="field-hint">(대운의 방향을 정할 때 써요)</span></span>
-              <select id="selGender" aria-label="성별">
-                <option value="">모름 — 대운은 넣지 않아요</option>
-                <option value="male">남성</option>
-                <option value="female">여성</option>
-              </select>
-            </label>
-            <div class="saju-actions">
-              <button type="button" class="btn btn-saju" id="sajuSave">사주 저장하고 함께 보기</button>
-              <button type="button" class="link-clear" id="sajuClear" hidden>사주 지우기</button>
-            </div>
-            <p class="saju-error" id="sajuError" hidden></p>
-            <p class="saju-ok" id="sajuOk" role="status" hidden></p>
+      <section class="connect" id="connectCard">
+        <div class="connect__head">
+          <span class="connect__ico" aria-hidden="true">☾</span>
+          <div class="connect__text" aria-live="polite">
+            <p class="connect__step">2단계 · 사주 연결 (선택)</p>
+            <p class="connect__title" id="connectTitle">내 생년월일시를 연결하면 사주와 타로를 함께 풀어 드려요</p>
+            <p class="connect__sub" id="connectSub">한 번만 넣어 두면 다음부터는 이 화면에서 바로 사주까지 겹쳐 읽어 드립니다.</p>
           </div>
-        </section>
-      </div>
+        </div>
+        <button type="button" class="connect__btn" id="connectBtn" aria-expanded="false" aria-controls="sajuBody">☾ 내 생년월일시 연결하기</button>
+        <div class="connect__body" id="sajuBody" hidden>
+          <div class="saju-badge" id="sajuBadge" hidden></div>
+          <p class="saju-note">달력에 적힌 <strong>양력</strong> 생년월일을 골라 주세요. 태어난 시각을 모르시면 ‘모름’ 그대로 두셔도 괜찮아요.</p>
+          <div class="date-row">
+            <label class="field">
+              <span class="field-label">태어난 해</span>
+              <select id="selYear" aria-label="태어난 해"></select>
+            </label>
+            <label class="field">
+              <span class="field-label">월</span>
+              <select id="selMonth" aria-label="태어난 달"></select>
+            </label>
+            <label class="field">
+              <span class="field-label">일</span>
+              <select id="selDay" aria-label="태어난 날"></select>
+            </label>
+          </div>
+          <label class="field field-wide">
+            <span class="field-label">태어난 시각</span>
+            <select id="selHour" aria-label="태어난 시각"></select>
+          </label>
+          <label class="field field-wide">
+            <span class="field-label">성별 <span class="field-hint">(대운의 방향을 정할 때 써요)</span></span>
+            <select id="selGender" aria-label="성별">
+              <option value="">모름 — 대운은 넣지 않아요</option>
+              <option value="male">남성</option>
+              <option value="female">여성</option>
+            </select>
+          </label>
+          <div class="saju-actions">
+            <button type="button" class="btn btn-saju" id="sajuSave">사주 저장하고 함께 보기</button>
+            <button type="button" class="link-clear" id="sajuClear" hidden>사주 지우기</button>
+          </div>
+          <p class="saju-error" id="sajuError" hidden></p>
+          <p class="saju-ok" id="sajuOk" role="status" hidden></p>
+        </div>
+      </section>
 
       <div class="stage" id="stage">
         <p class="step-head"><span class="step-no">3</span><span class="step-name">카드 뽑기</span></p>
@@ -3609,6 +3572,15 @@ TOPIC_DEEP.relation = {
     return m.key;
   }
 
+  /* 정적 문장용 주제 키 — 실생활 주제 버튼(topicKey)이 그 주제 문장을 갖고 있으면 그 키를,
+     없으면 예전처럼 data-static(today·relation·job…) 키로 안전하게 돌아간다.
+     흐름 문장(FLOW_POS·FLOW_CLOSE)은 기존 키만 갖고 있으므로 topicKeyOf를 그대로 쓴다. */
+  function staticTopicOf(reading){
+    var key = reading && reading.topicKey;
+    if(key && TOPIC_SAJU.EL[0] && Object.prototype.hasOwnProperty.call(TOPIC_SAJU.EL[0], key)) return key;
+    return topicKeyOf(reading);
+  }
+
   /* ---------- 사주 해석에 쓰는 주제별 문장 ---------- */
   var TOPIC_SAJU = {
     EL:[
@@ -3782,6 +3754,242 @@ TOPIC_DEEP.relation = {
     }
   };
 
+  /* ---------- 실생활 주제 10종 — 정적 문장 확장 (2026-12-04) ----------
+     첫 화면의 주제 버튼(topicKey)이 그대로 정적 3단에 쓰이도록
+     EL·LACK·GOD·TAROT_CLOSE·FUSE·REL_TAIL 에 새 키 7종을 더한다.
+     기존 today·money·job·health·rest·relation 문장은 그대로 둔다. */
+  Object.assign(TOPIC_SAJU.TAROT_CLOSE, {
+    decision:{
+      up:"세 장이 앞을 향하고 있어요. 두 길 중 하나를 고를 준비가 된 결이에요. 오늘은 기준 세 가지를 적어 보고, 작은 쪽부터 시험해 보세요.",
+      rev:"세 장이 안쪽을 향하고 있어요. 지금은 답을 내리기보다 마음을 가라앉히는 때예요. 결정은 하루 두고, 아침에 다시 꺼내 보세요.",
+      mixed:"마음은 한쪽으로 기울었는데 머리는 아직 재고 있어요. 두 길이 각각 무엇을 요구하는지 적어 보면 답이 또렷해집니다."
+    },
+    person:{
+      up:"세 장이 앞을 향하고 있어요. 먼저 마음을 표현하면 풀리는 결이에요. 오늘은 짧은 안부 한마디면 충분해요.",
+      rev:"세 장이 안쪽을 향하고 있어요. 지금은 상대의 속도를 재기보다 내 마음을 먼저 돌보는 때예요. 연락은 하루 두고 보세요.",
+      mixed:"한쪽은 다가가고 싶고 한쪽은 지켜보고 싶은 마음이에요. 상대의 마음을 단정하지 말고, 확인하는 말 한마디를 건네 보세요."
+    },
+    family:{
+      up:"세 장이 앞을 향하고 있어요. 먼저 말을 건네면 풀리는 쪽이에요. 오늘은 짧은 안부 한마디면 충분해요.",
+      rev:"세 장이 안쪽을 향하고 있어요. 지금은 서로의 자리를 지켜 주는 편이 좋아요. 말을 아끼는 것도 다정함이 됩니다.",
+      mixed:"마음은 가까워지고 싶은데 말이 엇갈리는 때예요. 결론을 내기보다 서로가 무엇을 서운해하는지 한 번만 들어 보세요."
+    },
+    contract:{
+      up:"세 장이 앞을 향하고 있어요. 서류와 조건을 확인했다면 한 걸음 나아가도 좋아요. 서명 전에 특약과 날짜를 한 번 더 읽어 보세요.",
+      rev:"세 장이 안쪽을 향하고 있어요. 오늘은 서명보다 확인이 먼저예요. 날짜와 특약을 다시 보고 하루 두고 결정하셔도 늦지 않아요.",
+      mixed:"길은 열려 있지만 조건이 걸려 있어요. 보증금·잔금·날짜 세 가지만 적어 확인하면 마음이 놓입니다."
+    },
+    caution:{
+      up:"세 장이 앞을 향하고 있어요. 오늘은 조심할 것을 미리 알아 두면 가볍게 넘어가요. 서두르는 일 하나만 내일로 미뤄 보세요.",
+      rev:"세 장이 안쪽을 향하고 있어요. 몸과 마음이 쉬고 싶다고 말해요. 오늘은 약속 하나를 줄이고 일찍 누우세요.",
+      mixed:"주의할 점과 괜찮은 점이 함께 보여요. 돈이 나가는 일과 운전만 한 번 더 살피면 됩니다."
+    },
+    child:{
+      up:"세 장이 앞을 향하고 있어요. 곁에서 도와주면 기뻐할 결이에요. 오늘은 조언보다 안부 한마디를 먼저 건네 보세요.",
+      rev:"세 장이 안쪽을 향하고 있어요. 지금은 자녀의 자리를 존중하고 기다려 주는 때예요. 대신 결정해 주지 마세요.",
+      mixed:"도와주고 싶은 마음과 지켜봐야 하는 마음이 함께 있어요. 무엇을 원하는지 먼저 물어보세요."
+    },
+    outing:{
+      up:"세 장이 앞을 향하고 있어요. 가까운 곳이라면 다녀와도 좋아요. 날씨와 몸 상태만 확인하고 짧게 다녀오세요.",
+      rev:"세 장이 안쪽을 향하고 있어요. 오늘은 멀리보다 집 근처에서 쉬는 쪽이 맞아요. 여행은 다음으로 미뤄도 괜찮아요.",
+      mixed:"나가고 싶은 마음은 있는데 체력이 따라줄지가 관건이에요. 반나절짜리 가까운 나들이부터 해 보세요."
+    }
+  });
+
+  Object.assign(TOPIC_SAJU.FUSE, {
+    decision:{
+      open:"두 길이 모두 열려 있어요. 지금은 어느 쪽을 고르느냐보다, 고른 뒤에 무엇을 할지가 더 중요합니다. 기준 세 가지를 적고 작은 쪽부터 시험해 보세요.",
+      held:"결정이 잠시 머물러 있는 때예요. 오늘은 답을 내리지 않아도 괜찮아요. 두 길의 좋은 점과 걸리는 점만 적어 두고 내일 다시 보세요.",
+      surface:"마음은 이미 기울었는데 사주는 한 번 더 보라고 말해요. 오늘은 그 길의 조건과 비용만 확인해 두고, 결정은 하루 뒤로 미뤄 보세요.",
+      root:"겉으로는 막혀 보여도 사주는 준비하는 쪽을 받쳐 주고 있어요. 오늘은 정보를 모으고 물어볼 사람을 정해 두면 충분합니다."
+    },
+    person:{
+      open:"관계의 문이 열려 있는 날이에요. 먼저 안부를 건네고, 고마운 마음을 한마디 전해 보세요. 답을 재촉하지 않아도 됩니다.",
+      held:"상대도 나도 잠시 머물러 있는 때예요. 오늘은 연락을 하루 두고 내 마음을 먼저 가라앉히세요. 중요한 말은 내일 해도 늦지 않아요.",
+      surface:"먼저 다가가고 싶은 마음은 앞서는데, 사주는 상대의 속도를 살피라고 말해요. 짧은 안부 한마디부터 건네 보세요.",
+      root:"겉은 서먹해 보여도 사주는 신뢰를 쌓는 쪽을 받쳐 주고 있어요. 작은 약속 하나를 지키는 것만으로도 관계가 데워집니다."
+    },
+    family:{
+      open:"가족 쪽 문이 열려 있는 날이에요. 먼저 안부를 건네고, 고마운 마음을 한마디 전해 보세요. 오늘은 짧은 통화 한 번이면 충분해요.",
+      held:"서로 마음이 잠시 머물러 있는 때예요. 결론을 내려 하기보다 오늘은 조용히 자리를 지켜 주세요. 중요한 이야기는 내일로 미뤄도 괜찮아요.",
+      surface:"가까워지고 싶은 마음은 앞서는데, 사주는 서두르지 말라고 말해요. 오늘은 서운했던 일을 캐묻기보다 '요즘 어떠세요' 한마디부터 건네 보세요.",
+      root:"겉으로는 서먹해 보여도 사주는 정을 쌓는 쪽을 받쳐 주고 있어요. 작은 약속 하나를 지키는 것만으로도 관계가 데워집니다."
+    },
+    contract:{
+      open:"계약과 이사의 문이 열려 있는 날이에요. 서류와 조건을 확인했다면 진행해도 좋아요. 다만 서명 전에 특약과 날짜를 한 번 더 읽어 보세요.",
+      held:"계약이 잠시 머물러 있는 때예요. 오늘은 서명보다 확인이 먼저예요. 등기부·보증금·잔금·이사 날짜를 적어 보고 하루 두고 결정하셔도 늦지 않아요.",
+      surface:"마음은 서두르는데 사주는 조건을 보라고 말해요. 견적과 특약만 먼저 확인하고, 서명은 내일로 미뤄 두세요.",
+      root:"겉으로는 막혀 보여도 사주는 자리를 다지는 쪽을 받쳐 주고 있어요. 오늘은 서류를 모으고 현장을 한 번 더 보는 데 시간을 쓰시면 좋아요."
+    },
+    caution:{
+      open:"오늘은 조심할 것을 미리 알아 두면 가볍게 넘어가는 날이에요. 서두르는 일 하나만 내일로 미뤄 보세요.",
+      held:"몸과 마음이 쉬고 싶다고 말하는 날이에요. 약속 하나를 줄이고 일찍 누우세요. 오늘은 무리하지 않는 것이 가장 좋은 대비예요.",
+      surface:"하고 싶은 일은 많은데 사주는 몸을 아끼라고 말해요. 운전과 돈이 나가는 일만 한 번 더 살피고, 나머지는 천천히 하세요.",
+      root:"겉은 조심스러워 보여도 사주는 회복의 바탕을 받쳐 주고 있어요. 오늘은 무리한 약속만 피하면 됩니다."
+    },
+    child:{
+      open:"자녀와의 사이에 문이 열려 있어요. 먼저 안부를 건네고, 필요한 것이 무엇인지 물어보세요. 조언은 그다음에 해도 늦지 않아요.",
+      held:"자녀도 지금 자기 자리에서 애쓰고 있어요. 오늘은 대신 정해 주기보다 지켜봐 주세요. 연락은 짧게, 부담 없이 하세요.",
+      surface:"도와주고 싶은 마음은 큰데 사주는 자녀의 속도를 존중하라고 말해요. 무엇을 원하는지 먼저 물어보세요.",
+      root:"겉으로는 서먹해 보여도 사주는 정을 쌓는 쪽을 받쳐 주고 있어요. 작은 도움 하나를 조용히 건네 보세요."
+    },
+    outing:{
+      open:"나들이하기 좋은 날이에요. 가까운 곳으로 짧게 다녀오세요. 날씨와 교통만 확인하면 충분합니다.",
+      held:"오늘은 멀리 나가기보다 집 근처에서 쉬는 쪽이 맞아요. 여행은 다음으로 미뤄도 괜찮습니다.",
+      surface:"나가고 싶은 마음은 앞서는데 사주는 몸을 아끼라고 말해요. 반나절짜리 가까운 나들이로 줄여 보세요.",
+      root:"겉은 막혀 보여도 사주는 회복을 받쳐 주고 있어요. 오늘은 준비물만 챙겨 두고, 다음 날 가볍게 다녀오세요."
+    }
+  });
+
+  Object.assign(TOPIC_SAJU.REL_TAIL, {
+    decision:"특히 두 길의 조건과 비용을 비교할 때 이 관계가 드러납니다.",
+    person:"특히 그 사람과의 말과 거리에서 이 관계가 드러납니다.",
+    family:"특히 배우자·자녀·부모와의 말과 약속에서 이 관계가 드러납니다.",
+    contract:"특히 계약서의 조건과 이사 날짜를 정할 때 이 관계가 드러납니다.",
+    caution:"특히 오늘 몸과 돈이 나가는 자리에서 이 관계가 드러납니다.",
+    child:"특히 자녀·손주와의 말과 거리에서 이 관계가 드러납니다.",
+    outing:"특히 나들이의 날짜와 동행을 정할 때 이 관계가 드러납니다."
+  });
+
+  /* 오행별 — EL[0] 목 · [1] 화 · [2] 토 · [3] 금 · [4] 수 */
+  Object.assign(TOPIC_SAJU.EL[0], {
+    decision:"두 길을 모두 키워 보고 싶은 사주예요. 다만 하나를 고를 때는 자라듯 천천히 비교하셔도 좋아요.",
+    person:"먼저 다가가는 쪽이에요. 다만 상대의 속도를 재지 않고 밀면 부딪힙니다.",
+    family:"가족 사이에서 먼저 말을 꺼내는 쪽이에요. 다만 자라듯 천천히 풀리는 관계라, 조급해하지 않으셔도 좋아요.",
+    contract:"계약과 이사를 서두르기보다 자라듯 준비하는 사주예요. 서류를 하나씩 갖춰 두면 마음이 놓입니다.",
+    caution:"시작은 빠르지만 마무리가 늦어질 수 있어요. 오늘은 하나만 끝내 보세요.",
+    child:"자녀를 키우듯 기다려 주는 사주예요. 다만 조급해하면 아이가 위축됩니다.",
+    outing:"새로운 곳을 찾아 떠나는 사주예요. 다만 일정을 촘촘히 짜기보다 여유를 두세요."
+  });
+  Object.assign(TOPIC_SAJU.EL[1], {
+    decision:"결정이 빠른 사주예요. 다만 서두르면 놓치는 조건이 있으니, 하루만 두고 보세요.",
+    person:"마음을 표현하는 사주예요. 다만 말이 앞서면 상대가 지칠 수 있으니 한 박자 쉬세요.",
+    family:"가족을 향한 정이 뜨거운 사주예요. 다만 화가 오르면 말이 앞서니, 한 박자 쉬고 말하시면 마음이 편해져요.",
+    contract:"결정이 빠른 사주예요. 다만 계약은 서명 전에 한 번 더 읽고, 날짜를 확인하시면 좋아요.",
+    caution:"열정이 앞서기 쉬워요. 오늘은 흥분이 오래가면 잠이 얕아지니 저녁에 불을 낮추세요.",
+    child:"자녀에게 정이 뜨거운 사주예요. 다만 화가 오르면 말이 앞서니 한 박자 쉬세요.",
+    outing:"사람 많은 곳에서 기운을 얻는 사주예요. 다만 더위와 흥분에 지치지 않게 쉬어 가세요."
+  });
+  Object.assign(TOPIC_SAJU.EL[2], {
+    decision:"안정된 쪽을 고르는 사주예요. 다만 변화를 미루기 쉬우니, 작은 시험부터 해 보세요.",
+    person:"한번 정을 주면 오래가는 사주예요. 다만 속마음을 아껴 상대가 서운해할 수 있어요.",
+    family:"가족의 중심을 잡아 주는 사주예요. 다만 속마음을 잘 말하지 않아 서운함이 쌓일 수 있어요.",
+    contract:"자리를 오래 지키는 사주예요. 이사보다 지금 집을 정리하는 쪽이 맞을 수 있으니, 조건을 꼼꼼히 보세요.",
+    caution:"안정적이지만 변화를 미루기 쉬워요. 오늘은 미뤄 둔 일 하나만 처리하세요.",
+    child:"자녀의 중심을 잡아 주는 사주예요. 다만 속마음을 말하지 않아 서운함이 쌓일 수 있어요.",
+    outing:"익숙한 곳에서 편안함을 느끼는 사주예요. 가까운 곳부터 다녀오세요."
+  });
+  Object.assign(TOPIC_SAJU.EL[3], {
+    decision:"기준이 분명한 사주예요. 두 길을 표로 적어 비교하면 답이 또렷해집니다.",
+    person:"선이 분명한 사주예요. 다만 말이 날카로워지면 정이 상하니 부드럽게 꺼내세요.",
+    family:"가족 사이에도 선을 분명히 하는 편이에요. 다만 말이 날카로워지면 정이 상하니 부드럽게 꺼내 보세요.",
+    contract:"조건과 문서를 정확히 보는 사주예요. 특약과 숫자를 하나씩 확인하면 새는 곳을 막을 수 있어요.",
+    caution:"결단이 빠르지만 말이 날카로워질 수 있어요. 오늘은 말 한 번만 더 살피세요.",
+    child:"자녀에게 선을 분명히 하는 편이에요. 다만 말이 날카로워지면 정이 상합니다.",
+    outing:"계획대로 움직이는 사주예요. 교통과 준비물을 미리 확인하면 편합니다."
+  });
+  Object.assign(TOPIC_SAJU.EL[4], {
+    decision:"생각이 깊어 결정을 미루기 쉬운 사주예요. 기준 세 가지만 정해 두면 가벼워집니다.",
+    person:"상대의 마음을 잘 읽는 사주예요. 다만 혼자 생각이 깊어져 말을 아끼면 오해가 생깁니다.",
+    family:"가족의 마음을 잘 읽는 편이에요. 다만 혼자 생각이 깊어져 말을 아끼면 상대가 서운해할 수 있어요.",
+    contract:"생각이 깊어 결정을 미루기 쉬운 사주예요. 보증금·잔금·날짜 세 가지만 적어 두면 결정이 가벼워집니다.",
+    caution:"생각이 깊지만 결정을 미루기 쉬워요. 오늘은 운전과 밤길만 조심하세요.",
+    child:"자녀의 마음을 잘 읽는 편이에요. 다만 생각이 깊어져 말을 아끼면 오해가 생깁니다.",
+    outing:"조용한 물가나 길을 좋아하는 사주예요. 다만 생각이 많아지면 몸이 굳으니 가볍게 걷으세요."
+  });
+
+  Object.assign(TOPIC_SAJU.LACK[0], {
+    decision:"새로운 선택지를 하나 더 알아보는 것이 나무 기운을 채웁니다. 정보를 한 곳 더 찾아보세요.",
+    person:"새 사람을 만나거나 먼저 인사하는 것이 나무 기운을 채웁니다.",
+    family:"가족과 새로 대화를 시작하는 시간이 나무 기운을 채웁니다. 이번 주에 안부 전화 한 번을 해 보세요.",
+    contract:"계약 전에 서류를 하나씩 모으고 미리 답사를 다녀오는 것이 나무 기운을 채웁니다.",
+    caution:"아침 산책과 눈을 멀리 보는 시간이 나무 기운을 보합니다.",
+    child:"자녀와 새로 대화를 시작하는 시간이 나무 기운을 채웁니다.",
+    outing:"새로운 길을 걸어 보는 것이 나무 기운을 채웁니다."
+  });
+  Object.assign(TOPIC_SAJU.LACK[1], {
+    decision:"좋아하는 것을 하나 정해 보는 것이 불 기운을 채웁니다. 마음이 가는 쪽을 적어 보세요.",
+    person:"좋아하는 마음을 표현하는 것이 불 기운을 채웁니다. 짧은 안부를 보내 보세요.",
+    family:"가족과 웃으며 식사하는 시간이 불 기운을 채웁니다. 따뜻한 말 한마디를 먼저 건네 보세요.",
+    contract:"집안의 조명과 채광을 살피고, 가족과 이사 계획을 함께 이야기하는 것이 불 기운을 채웁니다.",
+    caution:"햇볕을 쬐고 몸을 따뜻하게 하면 불 기운이 채워집니다.",
+    child:"자녀와 웃으며 식사하는 시간이 불 기운을 채웁니다.",
+    outing:"햇볕 좋은 곳에서 사람과 웃는 시간이 불 기운을 채웁니다."
+  });
+  Object.assign(TOPIC_SAJU.LACK[2], {
+    decision:"기준을 세우고 표로 적는 것이 흙 기운을 채웁니다. 두 길의 좋은 점과 걸리는 점을 써 보세요.",
+    person:"약속을 지키고 자리를 만들어 주는 것이 흙 기운을 채웁니다.",
+    family:"가족과의 약속을 지키고 자리를 만들어 주는 것이 흙 기운을 채웁니다.",
+    contract:"이사 날짜와 잔금일을 달력에 적고, 집의 하자와 원상복구를 확인하는 것이 흙 기운을 채웁니다.",
+    caution:"끼니를 거르지 않고 발을 땅에 딛는 것이 흙 기운을 채웁니다.",
+    child:"자녀와의 약속을 지키는 것이 흙 기운을 채웁니다.",
+    outing:"가까운 산이나 공원을 천천히 걷는 것이 흙 기운을 채웁니다."
+  });
+  Object.assign(TOPIC_SAJU.LACK[3], {
+    decision:"미뤄 둔 결정 하나를 매듭짓는 것이 쇠 기운을 채웁니다. 작은 것부터 끝내 보세요.",
+    person:"선을 분명히 말하는 것이 쇠 기운을 채웁니다. 아닌 것은 담담히 말해 보세요.",
+    family:"가족 사이의 선과 역할을 분명히 말하는 것이 쇠 기운을 채웁니다. 아닌 것은 담담히 말해 보세요.",
+    contract:"특약·보증금·위약금 조항을 하나씩 확인하는 것이 쇠 기운을 채웁니다. 모르는 조항은 전문가에게 물어보세요.",
+    caution:"호흡을 깊게 하고 폐를 아끼는 것이 쇠 기운을 채웁니다.",
+    child:"자녀에게 선을 분명히 말하는 것이 쇠 기운을 채웁니다.",
+    outing:"준비물을 꼼꼼히 챙기고 일정을 적는 것이 쇠 기운을 채웁니다."
+  });
+  Object.assign(TOPIC_SAJU.LACK[4], {
+    decision:"하루를 두고 다시 보는 것이 물 기운을 채웁니다. 밤에 적고 아침에 읽어 보세요.",
+    person:"상대의 이야기를 끝까지 들어 주는 것이 물 기운을 채웁니다.",
+    family:"가족의 이야기를 끝까지 들어 주는 시간이 물 기운을 채웁니다. 조언보다 듣기부터 해 보세요.",
+    contract:"계약서를 소리 내어 읽고, 결정 전에 하루를 두는 것이 물 기운을 채웁니다.",
+    caution:"물을 자주 마시고 밤은 일찍 주무시는 것이 물 기운을 채웁니다.",
+    child:"자녀의 이야기를 끝까지 들어 주는 것이 물 기운을 채웁니다.",
+    outing:"물가나 조용한 길을 걷는 것이 물 기운을 채웁니다."
+  });
+
+  Object.assign(TOPIC_SAJU.GOD.self, {
+    decision:"내 기준이 앞서는 날이에요. 남의 답보다 내가 무엇을 원하는지 먼저 적어 보세요.",
+    person:"내 마음이 앞서는 날이에요. 말하기 전에 상대의 속도를 살피세요.",
+    family:"내 마음이 앞서는 날이에요. 가족에게 말하기 전에 상대의 속도를 한 번 살펴보세요.",
+    contract:"내 기준이 앞서는 날이에요. 계약 조건은 내 마음과 따로 적어 확인하세요.",
+    caution:"내 힘이 앞서는 날이에요. 무리하면 그대로 탈이 나니 일정을 줄이세요.",
+    child:"자녀에게 내 뜻을 앞세우기 쉬운 날이에요. 먼저 물어보세요.",
+    outing:"내 페이스대로 움직이는 날이에요. 무리한 일정은 줄이세요."
+  });
+  Object.assign(TOPIC_SAJU.GOD.output, {
+    decision:"말로 정리하는 날이에요. 두 길의 좋은 점을 소리 내어 읽어 보세요.",
+    person:"표현이 잘 되는 날이에요. 다만 말이 앞서지 않게 한 박자 쉬세요.",
+    family:"말이 잘 풀리는 날이에요. 다만 농담이 지나치면 상처가 되니, 다정한 말로 바꿔 보세요.",
+    contract:"말로 조건을 확인하기 좋은 날이에요. 다만 구두 약속은 서류로 남겨 두세요.",
+    caution:"말이 빨라지는 날이에요. 운전과 약속 시간을 한 번 더 확인하세요.",
+    child:"자녀와 말이 잘 통하는 날이에요. 다만 농담이 지나치지 않게 하세요.",
+    outing:"사람을 만나며 기운을 얻는 날이에요. 다만 말이 앞서지 않게 하세요."
+  });
+  Object.assign(TOPIC_SAJU.GOD.wealth, {
+    decision:"돈이 걸린 결정이라 숫자를 확인하는 날이에요. 비용과 기간을 적어 보세요.",
+    person:"이해관계와 마음을 구분하는 날이에요. 돈 이야기는 따로 꺼내세요.",
+    family:"가족과 돈 이야기가 오갈 수 있는 날이에요. 이해관계와 마음을 구분해 말하면 좋아요.",
+    contract:"돈이 오가는 계약이라 숫자를 눈으로 확인하는 날이에요. 보증금·잔금·이자 조건을 적어 보세요.",
+    caution:"돈이 움직이는 날이에요. 충동 지출과 보증을 피하세요.",
+    child:"자녀와 돈 이야기가 오갈 수 있어요. 조건과 마음을 구분하세요.",
+    outing:"나들이 비용이 새기 쉬운 날이에요. 예산을 정해 두세요."
+  });
+  Object.assign(TOPIC_SAJU.GOD.power, {
+    decision:"책임이 무거워지는 날이에요. 결정을 미루기보다 작은 것부터 정해 보세요.",
+    person:"상대에게 기대가 커지기 쉬운 날이에요. 기대를 말로 확인하세요.",
+    family:"가족에 대한 책임이 무겁게 느껴지는 날이에요. 혼자 다 하려 하지 말고 도움을 청해 보세요.",
+    contract:"책임이 무거워지는 날이에요. 서명은 서두르지 말고 꼭 필요한 조항만 정리해 보세요.",
+    caution:"긴장이 몸을 굳게 해요. 어깨와 목을 풀고 잠을 충분히 자세요.",
+    child:"자녀에 대한 책임이 무겁게 느껴지는 날이에요. 혼자 짊어지지 마세요.",
+    outing:"책임이 따르는 자리보다 가벼운 약속이 좋아요. 시간을 정해 두세요."
+  });
+  Object.assign(TOPIC_SAJU.GOD.resource, {
+    decision:"조언이 들어오는 날이에요. 경험자에게 한 번 물어보세요.",
+    person:"상대의 이야기를 듣기 좋은 날이에요. 조언보다 듣기부터 하세요.",
+    family:"가족에게서 위로와 조언을 받는 날이에요. 고맙다고 한마디 전하면 관계가 부드러워집니다.",
+    contract:"도움과 조언이 들어오는 날이에요. 부동산·법무 전문가에게 한 번 물어보시면 마음이 놓입니다.",
+    caution:"회복하는 기운이에요. 잘 먹고 잘 자는 기본을 지키세요.",
+    child:"자녀에게서 위로를 받는 날이에요. 고맙다고 전해 보세요.",
+    outing:"쉬며 채우는 날이에요. 아무것도 하지 않는 시간도 넉넉히 가지세요."
+  });
+
   function deepPart(n, rev, key){
     var d = DEEP[n];
     var p = d ? (rev ? d.rev : d.up) : null;
@@ -3948,7 +4156,9 @@ TOPIC_DEEP.relation = {
     health:"몸과 마음에서는 세 번째 카드가 가리키는 쉼표를 먼저 챙기면 나머지가 따라옵니다."
   };
 
-  var state = { mode:"today", phase:"idle", fanCards:[], fanEls:[], picked:[], view:"read", lastReading:null, question:"", optA:"", optB:"" };
+  var state = { mode:"today", phase:"idle", fanCards:[], fanEls:[], picked:[], view:"read", lastReading:null, question:"", optA:"", optB:"",
+                /* 실생활 주제 버튼으로 고른 주제 — API(topicKey·topicLabel)와 정적 문장(topicStatic)에 함께 쓴다. */
+                topicKey:"", topicLabel:"", topicStatic:"", topicQ:"" };
 
   function el(id){ return document.getElementById(id); }
 
@@ -3969,9 +4179,7 @@ TOPIC_DEEP.relation = {
   var clearConfirm = el("clearConfirm");
   var clearCancel = el("clearCancel");
   var clearOk = el("clearOk");
-  var saju = el("saju");
-  var sajuToggle = el("sajuToggle");
-  var sajuSub = el("sajuSub");
+  /* 2단계 사주 연결은 connectCard 안에서 열리므로 서랍 머리 버튼은 두지 않는다. */
   var sajuBadge = el("sajuBadge");
   var sajuBody = el("sajuBody");
   var sajuSave = el("sajuSave");
@@ -4146,7 +4354,7 @@ TOPIC_DEEP.relation = {
           SajuCore.JI[ij.b] + '(' + ELEM_PLAIN[ij.branchEl] + ')</b>의 날이에요. ' +
           (ij.s % 2 === 0 ? "양(陽)의 기운이 앞에 서 있어, 시작하는 일에 힘이 실립니다."
                           : "음(陰)의 기운이 앞에 서 있어, 마무리하고 정리하는 일이 잘 풀립니다.") + '</p>' +
-        '<p class="ij-say" style="color:var(--ink-2)">내 사주(태어난 날의 중심 기운)를 연결하시면, 오늘 이 일진이 <b>나에게 어떤 결로 들어오는지(십성)</b>까지 겹쳐 볼 수 있어요. 위의 ‘내 사주 연결’에서 생년월일을 넣어 주시면 바로 보여 드려요.</p>' +
+        '<p class="ij-say" style="color:var(--ink-2)">내 사주(태어난 날의 중심 기운)를 연결하시면, 오늘 이 일진이 <b>나에게 어떤 결로 들어오는지(십성)</b>까지 겹쳐 볼 수 있어요. 아래 ‘2단계 · 내 사주 연결’에서 생년월일을 넣어 주시면 바로 보여 드려요.</p>' +
       '</section>';
     }
 
@@ -4668,9 +4876,23 @@ TOPIC_DEEP.relation = {
   }
 
   function setSajuOpen(open){
+    if(!sajuBody) return;
     sajuBody.hidden = !open;
-    saju.classList.toggle("is-open", !!open);
-    sajuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if(connectCard) connectCard.classList.toggle("is-open", !!open);
+    if(connectBtn) connectBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  /* 연결 카드의 버튼 — 닫혀 있으면 폼을 열어 그 자리로 데려가고, 열려 있으면 접는다. */
+  function toggleSajuDrawer(){
+    var willOpen = !!(sajuBody && sajuBody.hidden);
+    setSajuOpen(willOpen);
+    if(!willOpen) return;
+    var target = connectCard || sajuBody;
+    try{
+      var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+      window.scrollTo({ top:y, behavior:"smooth" });
+    }catch(e){}
+    window.setTimeout(function(){ try{ selYear.focus(); }catch(e){} }, 320);
   }
 
   /* 물어보기 카드 위의 한 줄 안내 — 연결 전에는 안내+버튼, 연결 뒤에는 연결된 사주 한 줄. */
@@ -4699,7 +4921,6 @@ TOPIC_DEEP.relation = {
       var st = STEM_TEXT[b.st];
       sajuBadge.innerHTML = sajuBadgeHTML(b);
       sajuBadge.hidden = false;
-      sajuSub.textContent = "일간 " + st.han + "(" + ELEM_PLAIN[st.el] + ") · " + b.ty + "년 " + b.tm + "월 " + b.td + "일 — 눌러서 바꿀 수 있어요";
       sajuClear.hidden = false;
       selYear.value = String(p.y);
       selMonth.value = String(p.m);
@@ -4710,7 +4931,6 @@ TOPIC_DEEP.relation = {
     }else{
       sajuBadge.hidden = true;
       sajuBadge.innerHTML = "";
-      sajuSub.textContent = "생년월일을 넣으면 타로와 겹쳐 풀어 드려요";
       sajuClear.hidden = true;
     }
   }
@@ -4740,7 +4960,7 @@ TOPIC_DEEP.relation = {
     }
     renderSaju();
     setSajuOpen(false);
-    try{ sajuToggle.focus(); }catch(e){}
+    try{ if(connectBtn) connectBtn.focus(); }catch(e){}
     var b = birthOf(p);
     if(b && state.lastReading && state.phase === "done" && !result.hidden){
       state.lastReading.birth = b;
@@ -4929,7 +5149,7 @@ TOPIC_DEEP.relation = {
         ((d && d.th) ? (it.rev ? d.th.rev : d.th.up) : (it.rev ? c.revKeys[0] : c.upKeys[0])) + '. ' +
         ((mode.positions[i] && mode.positions[i].note) ? mode.positions[i].note + '이에요.' : '') + '</p></li>';
     }
-    var close = (TOPIC_SAJU.TAROT_CLOSE[topicKeyOf(reading)] || {})[toneOfReading(reading)] || "";
+    var close = (TOPIC_SAJU.TAROT_CLOSE[staticTopicOf(reading)] || {})[toneOfReading(reading)] || "";
     return '<div class="flow">' +
       '<p class="flow-eyebrow">📜 카드가 말하는 ' + mode.label + '</p>' +
       '<ol class="fsteps">' + steps + '</ol>' +
@@ -4952,7 +5172,10 @@ TOPIC_DEEP.relation = {
      늦거나 실패하면 정적 풀이가 그대로 남아 화면이 비거나 깨지지 않는다. */
   var AI_TIMEOUT = 45000;
   var aiSeq = 0;
-  var TOPIC_LABEL = { today:"오늘의 흐름", money:"금전", job:"직업과 일", health:"건강", rest:"쉼", relation:"사람관계" };
+  var TOPIC_LABEL = { today:"오늘의 흐름", money:"돈·재물 흐름", job:"일·사업·이직", health:"건강·컨디션", rest:"쉼", relation:"사람관계",
+    /* 실생활 주제 메뉴(첫 화면 버튼)의 키 — api/saju.py 가 주제별 프롬프트를 고를 때 쓴다. */
+    decision:"결정·선택", person:"마음이 쓰이는 사람", family:"가족·부부", contract:"계약·문서·이사",
+    caution:"오늘 조심할 점", child:"자녀·손주", outing:"나들이·여행" };
 
   function aiBlockHTML(stage){
     return '<div class="tr-ai" data-ai="' + stage + '" hidden>' +
@@ -4971,7 +5194,8 @@ TOPIC_DEEP.relation = {
   }
 
   function tarotAiPayload(reading){
-    var mode = modeOf(reading.mode), topic = topicKeyOf(reading);
+    /* reading.topicKey(실생활 주제 버튼) > 물음에서 찾은 주제 > 모드 순으로 고른다. */
+    var mode = modeOf(reading.mode), topic = reading.topicKey || topicKeyOf(reading);
     var cards = [], i, it, c, d, meaning;
     for(i = 0; i < reading.items.length; i++){
       it = reading.items[i]; c = BY_N[it.n]; d = DEEP[it.n];
@@ -4988,7 +5212,8 @@ TOPIC_DEEP.relation = {
       mode: "tarot",
       question: reading.q || "",
       topic: topic,
-      topicLabel: TOPIC_LABEL[topic] || mode.label,
+      topicKey: topic,
+      topicLabel: reading.topicLabel || TOPIC_LABEL[topic] || mode.label,
       modeLabel: mode.label,
       readingYear: new Date().getFullYear(),
       cards: cards
@@ -5096,7 +5321,7 @@ TOPIC_DEEP.relation = {
   }
 
   function sajuStageHTML(b, reading){
-    var mode = modeOf(reading.mode), topic = topicKeyOf(reading);
+    var mode = modeOf(reading.mode), topic = staticTopicOf(reading);
     var head = '<section class="rstage rstage--saju" id="taro-s2">' +
       stageHead("②", "오늘의 날씨와 타고난 결 · 사주", "만세력으로 보는 " + mode.label, b ? "내 사주" : "생년월일 필요") +
       '<p class="stage-bridge"><span class="stage-bridge__ico" aria-hidden="true">🌦️</span>방금 뽑으신 카드의 마음을, 오늘 내 사주에 부는 날씨와 겹쳐 보면 이런 결이 보여요.</p>';
@@ -5151,7 +5376,7 @@ TOPIC_DEEP.relation = {
   }
 
   function fusionStageHTML(b, reading){
-    var mode = modeOf(reading.mode), topic = topicKeyOf(reading);
+    var mode = modeOf(reading.mode), topic = staticTopicOf(reading);
     var head = '<section class="rstage rstage--fuse" id="taro-s3">' +
       stageHead("③", "둘을 겹쳐 보면 · 통합 해석", mode.label + ' — 지금 어떻게 판단하고 움직일까', "결론") +
       '<p class="stage-bridge stage-bridge--fuse"><span class="stage-bridge__ico" aria-hidden="true">🤝</span>지금 내 손에 들린 선택지(타로)와 오늘의 배경(사주)을 나란히 놓고 보면 이렇게 이어집니다.</p>';
@@ -5687,15 +5912,17 @@ TOPIC_DEEP.relation = {
     requestTarotAI(reading, result);
   }
 
-  /* 결과 안의 ‘생년월일 넣기’ 버튼 → 사주 서랍을 열고 바로 입력하게 한다. */
+  /* 결과 안의 ‘생년월일 넣기’ 버튼 → 아래 2단계 사주 연결 카드를 열고 바로 입력하게 한다. */
   function bindSajuInvites(scope){
     var btns = (scope || document).querySelectorAll("[data-saju-open]");
     var i;
     for(i = 0; i < btns.length; i++){
       btns[i].addEventListener("click", function(){
         setSajuOpen(true);
+        var target = connectCard || sajuBody;
+        if(!target) return;
         try{
-          var y = saju.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+          var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
           window.scrollTo({ top:y, behavior:"smooth" });
         }catch(e){}
         window.setTimeout(function(){ try{ selYear.focus(); }catch(e){} }, 320);
@@ -5786,7 +6013,7 @@ TOPIC_DEEP.relation = {
       clearConfirm.hidden = true;
       histList.innerHTML = '<div class="hist-empty">' +
         '<p>아직 뽑은 기록이 없어요.</p>' +
-        '<p>타로 보기에서 마음이 가는 카드를 한 장 뽑아 보세요.</p>' +
+        '<p>첫 화면의 「무엇이든 물어보기」에서 마음에 걸린 것을 적고 카드를 뽑아 보세요.</p>' +
         '<button type="button" class="btn btn-ghost" id="goRead">카드 뽑으러 가기</button>' +
         '</div>';
       var g = el("goRead");
@@ -5806,7 +6033,7 @@ TOPIC_DEEP.relation = {
         names += c.ko + '<span class="dir">' + (r.items[j].rev ? "↓" : "↑") + '</span>';
       }
       html += '<button type="button" class="hist-item" data-id="' + r.id + '">' +
-        '<span class="hist-top"><span class="hist-mode">' + mode.label + '</span>' +
+        '<span class="hist-top"><span class="hist-mode">' + (r.topicLabel || mode.label) + '</span>' +
         '<span class="hist-date">' + fmtDate(r.ts) + '</span></span>' +
         '<span class="hist-cards">' + names + (r.birth ? '<span class="hist-birth">사주 결합</span>' : '') + '</span>' +
         (r.mode === "choice" && (r.optA || r.optB)
@@ -5835,7 +6062,7 @@ TOPIC_DEEP.relation = {
   /* ---------- question ---------- */
 
   function syncChips(){
-    var chips = document.querySelectorAll(".chip");
+    var chips = document.querySelectorAll(".topic-btn");
     var v = (qInput.value || "").trim();
     var i;
     for(i = 0; i < chips.length; i++){
@@ -5846,6 +6073,27 @@ TOPIC_DEEP.relation = {
 
   function onQInput(){
     state.question = qInput.value || "";
+    /* 고른 주제의 대표 질문을 그대로 두었거나 뒤에 덧붙였을 때만 주제를 유지한다. */
+    if(state.topicKey){
+      var sel = state.topicQ || "";
+      if(sel && state.question.trim().indexOf(sel) !== 0){
+        state.topicKey = ""; state.topicLabel = ""; state.topicStatic = ""; state.topicQ = "";
+      }
+    }
+    /* 대표 질문을 그대로 붙여 넣은 경우에도 그 주제로 이어 준다. */
+    if(!state.topicKey){
+      var tbtns = document.querySelectorAll(".topic-btn");
+      var ti, tv = state.question.trim();
+      for(ti = 0; ti < tbtns.length; ti++){
+        if(tbtns[ti].getAttribute("data-q") === tv){
+          state.topicKey = tbtns[ti].getAttribute("data-topic") || "";
+          state.topicLabel = tbtns[ti].getAttribute("data-topic-label") || "";
+          state.topicStatic = tbtns[ti].getAttribute("data-static") || "";
+          state.topicQ = tv;
+          break;
+        }
+      }
+    }
     syncChips();
     var qp = el("qPreview");
     if(qp){
@@ -5857,12 +6105,21 @@ TOPIC_DEEP.relation = {
   }
 
   /* 물음에 나온 낱말로 주제를 알아낸다 — 고른 주제가 없어도 그 결로 풀어 주기 위해서. */
+  /* 구체적인 주제를 위에, 넓은 주제를 아래에 둔다 — ‘전세 계약’은 contract, ‘이직 고민’은 job,
+     ‘그 사람과의 일’은 person으로 가도록 순서가 중요하다. */
   var TOPIC_WORDS = [
-    ["money", /(돈|월급|수입|지출|수익|재물|재산|투자|주식|대출|빚|카드값|용돈|판매|매출|장사|사업비|목돈|적금|연금|보험|세금)/],
-    ["job", /(일|직장|회사|사업|이직|진급|승진|면접|상사|동료|부하|거래처|부업|알바|커리어|퇴사|복직|계약|업무|프로젝트|공부|시험|논문|학업)/],
-    ["health", /(건강|아프|병원|치료|수면|불면|잠|피로|몸|통증|혈압|당뇨|운동|다이어트|검진|수술|회복)/],
-    ["relation", /(사랑|연애|연인|애인|남자|여자|친구|가족|부모|아버지|어머니|자녀|아들|딸|배우자|남편|아내|형제|자매|그 사람|상대|관계|만남|이별|고백|결혼|동창)/],
-    ["rest", /(쉼|휴식|쉬고|번아웃|지침|힘들|지치|피곤|여행|마음이 복잡|정리하고 싶)/]
+    ["contract", /(계약|문서|이사|전세|월세|보증금|잔금|집주인|등기|부동산|매매|임대|입주|이사업체|원상복구|특약|위약금|대출)/],
+    ["child", /(자녀|아들|딸|손주|손자|손녀|아이|학교|학원|출산|육아|며느리|사위)/],
+    ["family", /(가족|부부|배우자|남편|아내|부모|아버지|어머니|형제|자매|친정|시댁|이혼|효도)/],
+    ["outing", /(나들이|여행|휴가|산행|드라이브|외출|캠핑|관광|당일치기)/],
+    ["caution", /(조심|주의|위험|사고 날|사고 위험|실수|큰일)/],
+    ["health", /(건강|아프|병원|치료|수면|불면|잠|피로|몸|통증|혈압|당뇨|운동|다이어트|검진|수술|회복|약)/],
+    ["money", /(돈|월급|수입|지출|수익|재물|재산|투자|주식|빚|카드값|용돈|판매|매출|장사|사업비|목돈|적금|연금|보험|세금)/],
+    ["job", /(일|직장|회사|사업|이직|진급|승진|면접|상사|동료|부하|거래처|부업|알바|커리어|퇴사|복직|취업|업무|프로젝트|공부|시험|논문|학업)/],
+    ["person", /(그 사람|마음이 쓰이는|좋아하는 사람|연애|연인|애인|짝사랑|썸|고백|이별|재회|결혼)/],
+    ["decision", /(결정|선택|어느 쪽|갈림길|고민|유학|두 길)/],
+    ["relation", /(친구|상대|관계|만남|동창|이웃|모임|동료|사람)/],
+    ["rest", /(쉼|휴식|쉬고|번아웃|지침|힘들|지치|피곤|마음이 복잡|정리하고 싶)/]
   ];
 
   function detectTopic(q){
@@ -5880,7 +6137,7 @@ TOPIC_DEEP.relation = {
     var q = raw.replace(/\s+/g, " ").trim();
     var hint = el("askHint");
     if(!q){
-      if(hint){ hint.hidden = false; hint.textContent = "궁금한 것을 한 줄 먼저 적어 주세요. 주제는 고르지 않아도 됩니다."; }
+      if(hint){ hint.hidden = false; hint.classList.remove("is-info"); hint.textContent = "궁금한 것을 한 줄 먼저 적어 주세요. 주제는 고르지 않아도 됩니다."; }
       try{ qInput.focus(); }catch(e){}
       return;
     }
@@ -5891,7 +6148,7 @@ TOPIC_DEEP.relation = {
     state.phase = "shuffling";
     state.lastReading = null;
     state.picked = [];
-    if(hint) hint.hidden = true;
+    if(hint){ hint.hidden = true; hint.classList.remove("is-info"); }
     result.hidden = true;
     result.innerHTML = "";
     var staticFoot = el("resultStaticFoot");
@@ -5915,10 +6172,15 @@ TOPIC_DEEP.relation = {
         id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         ts: Date.now(),
         mode: "ask",
-        topic: detectTopic(q),
+        /* 정적 3단 풀이는 기존 주제 문장(topic)을 빌려 쓰고, AI에는 고른 주제 키를 그대로 보낸다. */
+        topic: state.topicKey ? (state.topicStatic || state.topicKey) : detectTopic(q),
         items: items,
         q: q.slice(0, 120)
       };
+      if(state.topicKey){
+        reading.topicKey = state.topicKey;
+        reading.topicLabel = state.topicLabel || TOPIC_LABEL[state.topicKey] || "";
+      }
       var prof = loadBirth(), bsnap = prof ? birthOf(prof) : null;
       if(bsnap) reading.birth = bsnap;
       state.lastReading = reading;
@@ -5954,14 +6216,30 @@ TOPIC_DEEP.relation = {
           runAsk();
         }
       });
-      var chips = document.querySelectorAll(".chip");
+      var chips = document.querySelectorAll(".topic-btn");
       var ci;
       for(ci = 0; ci < chips.length; ci++){
         chips[ci].addEventListener("click", function(){
           var t = this.getAttribute("data-q") || "";
-          qInput.value = (qInput.value.trim() === t) ? "" : t;
+          var same = (qInput.value.trim() === t);
+          qInput.value = same ? "" : t;
           state.question = qInput.value;
+          state.topicKey = same ? "" : (this.getAttribute("data-topic") || "");
+          state.topicLabel = same ? "" : (this.getAttribute("data-topic-label") || "");
+          state.topicStatic = same ? "" : (this.getAttribute("data-static") || "");
+          state.topicQ = same ? "" : t;
           syncChips();
+          var hintEl = el("askHint");
+          if(hintEl){
+            if(same){
+              hintEl.hidden = true;
+              hintEl.classList.remove("is-info");
+            }else{
+              hintEl.hidden = false;
+              hintEl.classList.add("is-info");
+              hintEl.textContent = "‘" + (state.topicLabel || this.textContent) + "’ 물음을 채웠어요. 위의 「이 물음으로 카드 뽑기」를 눌러 주세요.";
+            }
+          }
         });
       }
     }
@@ -5969,8 +6247,7 @@ TOPIC_DEEP.relation = {
 
     fillSelects();
     renderSaju();
-    if(connectCard) bindSajuInvites(connectCard);
-    sajuToggle.addEventListener("click", function(){ setSajuOpen(sajuBody.hidden); });
+    if(connectBtn) connectBtn.addEventListener("click", function(){ toggleSajuDrawer(); });
     selYear.addEventListener("change", updateDays);
     selMonth.addEventListener("change", updateDays);
     sajuSave.addEventListener("click", onSajuSave);
