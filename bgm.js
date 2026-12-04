@@ -37,6 +37,9 @@
     audio.preload = 'auto';
     audio.volume = VOLUME;        // 은은하게
     audio.setAttribute('playsinline', '');
+    audio.setAttribute('aria-hidden', 'true');
+    audio.hidden = true;          // 화면에는 보이지 않게 (컨트롤 없이 소리만)
+    audio.style.display = 'none';
     audio.addEventListener('playing', function () {
       disarmGestureResume();   // 소리가 나면 첫 터치 감시는 끝
       render();
@@ -46,6 +49,7 @@
       if (btn) btn.dataset.state = 'error';
       render();
     });
+    if (document.body) document.body.appendChild(audio);
     return audio;
   }
 
