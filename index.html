@@ -763,6 +763,20 @@
     display:flex;align-items:center;gap:9px;
     font-size:13px;line-height:1.7;color:var(--ink-3);
   }
+  .tr-ai-note{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 16px;
+    padding:11px 13px;border-radius:12px;border:1px dashed rgba(150,112,42,.34);
+    background:rgba(246,232,200,.32);font-size:12.5px;line-height:1.7;color:var(--ink-2);
+  }
+  .tr-ai-note[hidden]{display:none}
+  .tr-ai-note__ico{flex:0 0 auto;color:var(--gold);font-size:12px;line-height:1.6}
+  .tr-ai-note__txt{flex:1 1 190px;min-width:0}
+  .tr-ai-note__btn{
+    flex:0 0 auto;padding:6px 12px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(150,112,42,.42);background:#fff;color:var(--gold);
+    font:inherit;font-size:12px;font-weight:700;
+  }
+  .tr-ai-note__btn:hover{background:rgba(150,112,42,.08)}
   .tr-ai__spin{
     flex:0 0 auto;width:14px;height:14px;border-radius:50%;
     border:2px solid rgba(150,112,42,.25);border-top-color:var(--gold);
@@ -5547,8 +5561,15 @@ TOPIC_DEEP.relation = {
   /* ---------- AI 통합 풀이 (api/saju · mode: "tarot") ----------
      화면은 언제나 정적 3단 풀이를 먼저 그려 두고, AI 답이 오면 그 위에 덧붙인다.
      늦거나 실패하면 정적 풀이가 그대로 남아 화면이 비거나 깨지지 않는다. */
-  var AI_TIMEOUT = 55000;
+  var AI_TIMEOUT = 50000;            /* 서버 함수 상한(60초)보다 짧게 — 넘기면 다시 부른다 */
+  var AI_MIN_BODY = 160;             /* 이보다 짧은 단은 '비어 있다'로 본다 */
+  var AI_RETRY_DELAY = 1400;         /* 한 번 더 시도하기 전에 쉬는 시간 */
+  var AI_TAP_DELAY = 420;            /* 주제를 연달아 누를 때 마지막 것만 부르도록 */
+  var AI_STAGES = ["mirror", "weather", "step"];
+  var AI_STAGE_NAME = { mirror:"① 마음의 거울", weather:"② 현실의 날씨", step:"③ 한 걸음" };
+  var AI_STORE = "tarot_ai_store_v1";
   var aiSeq = 0;
+  var aiCtrl = null;
   var TOPIC_LABEL = { today:"오늘의 흐름", money:"돈·재물 흐름", job:"일·사업·이직", health:"건강·컨디션", rest:"쉼", relation:"사람관계",
     /* 실생활 주제 메뉴(첫 화면 버튼)의 키 — api/saju.py 가 주제별 프롬프트를 고를 때 쓴다. */
     decision:"결정·선택", person:"마음이 쓰이는 사람", family:"가족·부부", contract:"계약·문서·이사",
@@ -5632,6 +5653,104 @@ TOPIC_DEEP.relation = {
     return root.querySelectorAll(".tr-ai");
   }
 
+  /* ---------- AI 풀이가 다 왔는지 / 어디가 비었는지 ---------- */
+  function aiBodyLen(sec){
+    return String((sec && sec.body) || "").replace(/\s+/g, "").length;
+  }
+
+  function aiMissing(data){
+    var have = {}, list = (data && data.sections) || [], i;
+    for(i = 0; i < list.length; i++){
+      if(list[i] && list[i].key && aiBodyLen(list[i]) >= AI_MIN_BODY) have[list[i].key] = true;
+    }
+    var miss = [];
+    for(i = 0; i < AI_STAGES.length; i++){ if(!have[AI_STAGES[i]]) miss.push(AI_STAGES[i]); }
+    return miss;
+  }
+
+  function aiComplete(data){
+    return !!data && aiMissing(data).length === 0;
+  }
+
+  /* 앞 시도에서 ①을, 다시 부른 답에서 ②③을 받았을 때 모두 살린다 — 단마다 더 긴 본문을 남긴다. */
+  function mergeAiData(a, b){
+    if(!a) return b;
+    if(!b) return a;
+    var byKey = {}, i, sec, cur, out = { sections: [], headline: a.headline || b.headline || "" };
+    var src = (a.sections || []).concat(b.sections || []);
+    for(i = 0; i < src.length; i++){
+      sec = src[i];
+      if(!sec || !sec.key) continue;
+      cur = byKey[sec.key];
+      if(!cur || aiBodyLen(sec) > aiBodyLen(cur)) byKey[sec.key] = sec;
+    }
+    for(i = 0; i < AI_STAGES.length; i++){
+      if(byKey[AI_STAGES[i]]) out.sections.push(byKey[AI_STAGES[i]]);
+    }
+    out.source = b.source || a.source;
+    if(a.quota || b.quota) out.quota = true;
+    return out;
+  }
+
+  /* ---------- 한 번 받은 완전한 풀이는 이 기기에 남겨 둔다 ----------
+     같은 카드·같은 주제로 다시 보면 AI를 부르지 않고 바로 채운다.
+     (오늘 무료 사용량이 떨어져도 이미 받아 둔 풀이는 그대로 보인다) */
+  function aiStoreRead(){
+    try{ return JSON.parse(window.localStorage.getItem(AI_STORE) || "{}") || {}; }catch(e){ return {}; }
+  }
+
+  function aiStoreGet(key){
+    if(!key) return null;
+    var row = aiStoreRead()[key];
+    return (row && row.d && aiComplete(row.d)) ? row.d : null;
+  }
+
+  function aiStorePut(key, data){
+    if(!key || !aiComplete(data)) return;
+    try{
+      var all = aiStoreRead(), keys;
+      all[key] = { t: Date.now(), d: data };
+      keys = Object.keys(all);
+      if(keys.length > 10){
+        keys.sort(function(x, y){ return (all[x].t || 0) - (all[y].t || 0); });
+        while(keys.length > 10) delete all[keys.shift()];
+      }
+      window.localStorage.setItem(AI_STORE, JSON.stringify(all));
+    }catch(e){}
+  }
+
+  function abortAi(){
+    if(aiCtrl){ try{ aiCtrl.abort(); }catch(e){} aiCtrl = null; }
+  }
+
+  /* ---------- 못 받은 단을 알리고 바로 다시 부를 수 있게 ---------- */
+  function aiNoteEl(scope){
+    return (scope || result).querySelector("[data-ai-note]");
+  }
+
+  function clearAiNote(scope){
+    var n = aiNoteEl(scope);
+    if(n){ n.hidden = true; n.innerHTML = ""; }
+  }
+
+  function showAiNote(scope, miss, data){
+    var n = aiNoteEl(scope);
+    if(!n) return;
+    var quota = !!(data && data.quota), why, names = [], i;
+    for(i = 0; i < (miss || []).length; i++) names.push(AI_STAGE_NAME[miss[i]] || miss[i]);
+    if(!miss || !miss.length || miss.length >= AI_STAGES.length){
+      why = quota
+        ? "지금은 무료 AI 작성량이 다 차서 AI 풀이를 받지 못했어요. 조금 지나 다시 불러오시면 채워집니다."
+        : "지금 AI가 잠시 붐비어 AI 풀이를 받지 못했어요. 받은 풀이는 위에 그대로 있으니 다시 불러와 보세요.";
+    }else{
+      why = names.join(" · ") + " 단을 받지 못했어요. 받은 풀이는 위에 그대로 있고, 다시 불러오면 못 받은 단만 채웁니다.";
+    }
+    n.hidden = false;
+    n.innerHTML = '<span class="tr-ai-note__ico" aria-hidden="true">✦</span>' +
+      '<span class="tr-ai-note__txt">' + esc(why) + '</span>' +
+      '<button type="button" class="tr-ai-note__btn" data-ai-retry="1">다시 불러오기</button>';
+  }
+
   function showAiLoading(scope){
     var boxes = aiBoxes(scope), i, body;
     for(i = 0; i < boxes.length; i++){
@@ -5661,7 +5780,7 @@ TOPIC_DEEP.relation = {
       body = box.querySelector("[data-ai-body]");
       sec = byKey[k];
       box.classList.remove("is-loading");
-      if(!sec || !sec.body){ box.hidden = true; continue; }
+      if(!sec || aiBodyLen(sec) < AI_MIN_BODY){ box.hidden = true; continue; }
       html = "";
       if(k === "mirror" && data.headline) html += '<p class="tr-ai__head">' + esc(data.headline) + '</p>';
       html += paragraphsHTML(sec.body);
@@ -5670,19 +5789,10 @@ TOPIC_DEEP.relation = {
     }
   }
 
-  async function requestTarotAI(reading, scope){
-    if(!reading || !reading.items || !reading.items.length) return;
-    /* 이미 이번 뽑기에서 같은 카드·같은 주제로 받아 둔 풀이가 있으면 부르지 않고 바로 채운다. */
-    var cacheKey = aiCacheKey(reading);
-    var run = ++aiSeq;
-    if(cacheKey && state.aiCache[cacheKey]){
-      hideAiBlocks(scope);
-      fillAiBlocks(scope, state.aiCache[cacheKey]);
-      return;
-    }
-    showAiLoading(scope);
-    var payload = tarotAiPayload(reading);
+  /* AI에게 한 번 묻는다. 시간이 넘으면 끊고 null을 돌려준다. */
+  async function aiCallOnce(payload){
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    aiCtrl = ctrl;
     var timer = ctrl ? window.setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, AI_TIMEOUT) : null;
     var data = null;
     try{
@@ -5695,11 +5805,68 @@ TOPIC_DEEP.relation = {
       if(res && res.ok) data = await res.json();
     }catch(e){ data = null; }
     if(timer) window.clearTimeout(timer);
-    /* 다른 주제로 넘어가 이 응답을 화면에 쓰지 않더라도, 그 주제의 답은 모아 둔다. */
-    if(cacheKey && data && data.sections && data.sections.length) state.aiCache[cacheKey] = data;
-    if(run !== aiSeq) return;                        /* 그새 다른 카드를 뽑았으면 이 응답은 버린다 */
-    if(!data || !data.sections || !data.sections.length){ hideAiBlocks(scope); return; }
-    fillAiBlocks(scope, data);
+    if(aiCtrl === ctrl) aiCtrl = null;
+    return data;
+  }
+
+  function aiWait(ms){
+    return new Promise(function(done){ window.setTimeout(done, ms); });
+  }
+
+  async function requestTarotAI(reading, scope, opts){
+    opts = opts || {};
+    if(!reading || !reading.items || !reading.items.length) return;
+    var cacheKey = aiCacheKey(reading);
+    var run = ++aiSeq;
+
+    /* 이미 받아 둔 같은 카드·같은 주제의 완전한 풀이가 있으면 부르지 않고 바로 채운다. */
+    if(!opts.force){
+      var saved = aiStoreGet(cacheKey) || (cacheKey ? state.aiCache[cacheKey] : null);
+      if(saved && aiComplete(saved)){
+        fillAiBlocks(scope, saved);
+        clearAiNote(scope);
+        return;
+      }
+    }
+
+    showAiLoading(scope);
+    clearAiNote(scope);
+
+    /* 주제를 연달아 누르면 마지막 것만 부른다 — 늦게 온 답이 덮지도 않고, 호출 수도 아낀다. */
+    await aiWait(AI_TAP_DELAY);
+    if(run !== aiSeq) return;
+
+    var payload = tarotAiPayload(reading);
+    var merged = null, attempt, got;
+    for(attempt = 1; attempt <= 2; attempt++){
+      got = await aiCallOnce(payload);
+      if(run !== aiSeq) return;                       /* 그새 다른 주제로 넘어갔으면 이 응답은 버린다 */
+      merged = mergeAiData(merged, got);
+      if(aiComplete(merged)) break;
+      if(got && got.quota) break;                     /* 무료 작성량 한도 — 더 부르지 않는다 */
+      if(attempt < 2){
+        await aiWait(AI_RETRY_DELAY);
+        if(run !== aiSeq) return;
+      }
+    }
+
+    var missing = aiMissing(merged);
+    var hasAny = !!(merged && merged.sections && merged.sections.length);
+    if(!hasAny){
+      /* 한 단도 못 받았을 때만 블록을 접고, 왜 비었는지와 다시 부를 버튼을 남긴다. */
+      hideAiBlocks(scope);
+      showAiNote(scope, AI_STAGES, merged);
+      return;
+    }
+    fillAiBlocks(scope, merged);
+    /* 완전한 답만 보관한다 — 빠진 단이 있는 답을 저장해 두면 그 주제가 계속 비어 보인다. */
+    if(!missing.length){
+      state.aiCache[cacheKey] = merged;
+      aiStorePut(cacheKey, merged);
+      clearAiNote(scope);
+    }else{
+      showAiNote(scope, missing, merged);
+    }
   }
 
   function tarotStageHTML(reading, mode, opts){
@@ -5712,6 +5879,7 @@ TOPIC_DEEP.relation = {
       stageHead("①", headTitle, headSub, "카드 " + reading.items.length + "장") +
       revNoteHTML(reading) +
       aiBlockHTML("mirror") +
+      '<div class="tr-ai-note" data-ai-note hidden></div>' +
       '<div class="cards-grid' + (single ? " single-wrap" : "") + '">';
     var i;
     for(i = 0; i < reading.items.length; i++){
@@ -6443,6 +6611,7 @@ TOPIC_DEEP.relation = {
      이번에 뽑은 카드 3장·적은 물음·고른 주제·해석 결과만 깨끗이 비운다. */
   function backToStart(){
     aiSeq++;                              /* 아직 오는 중인 AI 응답은 버린다 */
+    abortAi();
     state.phase = "idle";
     state.aiCache = {};
     state.lastReading = null;
@@ -6925,6 +7094,8 @@ TOPIC_DEEP.relation = {
     state.mode = "ask";
     state.phase = "shuffling";
     state.aiCache = {};            /* 새 카드를 뽑으면 지난 주제별 풀이는 버린다 */
+    aiSeq++;                       /* 아직 오는 중인 지난 AI 응답은 버린다 */
+    abortAi();
     state.lastReading = null;
     state.picked = [];
     if(hint){ hint.hidden = true; hint.classList.remove("is-info"); }
@@ -6998,6 +7169,14 @@ TOPIC_DEEP.relation = {
       });
     }
     if(shareBtn) shareBtn.addEventListener("click", onShareResult);
+    /* AI 풀이를 다 받지 못했을 때 — 바로 다시 부른다. */
+    if(result){
+      result.addEventListener("click", function(e){
+        var b = (e.target && e.target.closest) ? e.target.closest("[data-ai-retry]") : null;
+        if(!b || !state.lastReading) return;
+        requestTarotAI(state.lastReading, result, { force: true });
+      });
+    }
     /* 2인 궁합 입력칸의 ‘이 카드 그대로 궁합 보기’ */
     if(ghUseNow) ghUseNow.addEventListener("click", function(){
       if(state.phase !== "done" || !state.lastReading) return;

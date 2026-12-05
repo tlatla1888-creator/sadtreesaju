@@ -1166,10 +1166,44 @@ def gemini_keys() -> list[str]:
     return keys
 
 
+class GeminiError(RuntimeError):
+    """모든 모델·키를 시도했는데 답을 받지 못했을 때. 시도 기록을 함께 들고 다닌다."""
+
+    def __init__(self, tried: list[str], last_error: Exception | None):
+        self.tried = tried
+        self.last_error = last_error
+        shown = tried[:4] + (["…"] + tried[-3:] if len(tried) > 7 else tried[4:])
+        super().__init__(f"Gemini 호출 실패({len(tried)}회: {', '.join(shown)}): {last_error}")
+
+    @property
+    def quota(self) -> bool:
+        """한도(429)로만 끝났는지 — 화면에 '무료 작성량이 다 찼다'고 알릴 때 쓴다."""
+        return bool(self.tried) and all("/429" in t for t in self.tried)
+
+
+def _retry_delay(exc: Exception) -> float | None:
+    """429 응답이 알려 주는 '몇 초 뒤에 다시'(retryDelay)를 읽는다."""
+    try:
+        body = exc.read().decode("utf-8", "ignore")  # type: ignore[attr-defined]
+    except Exception:  # noqa: BLE001
+        body = ""
+    if not body:
+        return None
+    for pattern in (r'"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"', r"retry in ([\d.]+)\s*s"):
+        found = re.search(pattern, body, re.I)
+        if found:
+            try:
+                return float(found.group(1))
+            except ValueError:
+                return None
+    return None
+
+
 def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT,
                 keys: list[str] | None = None) -> tuple[str, str, int]:
-    """Gemini 호출. 키가 여럿이면 한도(429)·권한(403)에서 다음 키로 자동 전환한다.
+    """Gemini 호출. 한도(429)·권한(403)이면 다음 키로, 모델이 없으면(404) 다음 모델로 넘어간다.
 
+    한도 응답이 '몇 초 뒤에 다시'라고 알려 주면(분당 한도) 그만큼 쉬었다가 그 키로 한 번만 다시 부른다.
     반환: (응답 텍스트, 쓴 모델, 쓴 키 번호 1부터)
     """
     keys = list(keys) if keys else gemini_keys()
@@ -1178,6 +1212,16 @@ def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT,
     models = [GEMINI_MODEL] + [m for m in GEMINI_FALLBACK_MODELS if m != GEMINI_MODEL]
     tried: list[str] = []
     last_error: Exception | None = None
+
+    def once(url: str, headers: dict, thinking: bool) -> str:
+        remaining = max(5.0, deadline - time.monotonic())
+        data = http_json(
+            url,
+            _gemini_body(prompt, thinking, system),
+            headers,
+            timeout=min(GEMINI_TIMEOUT, remaining),
+        )
+        return data["candidates"][0]["content"]["parts"][0]["text"]
 
     for model in models:
         url = (
@@ -1190,27 +1234,36 @@ def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT,
                 next_model = True
                 break
             headers = {"Content-Type": "application/json", "x-goog-api-key": key}
+            quick_retry = True
             # thinkingConfig는 Gemini 3 계열에서만 받는다. 400이 오면 빼고 한 번 더 시도한다.
             for thinking in (True, False):
-                remaining = deadline - time.monotonic()
-                if remaining < 5:
+                if deadline - time.monotonic() < 5:
                     break
                 try:
-                    data = http_json(
-                        url,
-                        _gemini_body(prompt, thinking, system),
-                        headers,
-                        timeout=min(GEMINI_TIMEOUT, remaining),
-                    )
-                    text = data["candidates"][0]["content"]["parts"][0]["text"]
-                    return text, model, key_index
+                    return once(url, headers, thinking), model, key_index
                 except urllib.error.HTTPError as exc:
                     last_error = exc
                     tried.append(f"{model}/key{key_index}/{exc.code}")
                     if exc.code == 400 and thinking:
                         continue          # 파라미터 문제 — thinkingConfig를 빼고 같은 키로 재시도
-                    if exc.code in (429, 403):
-                        break             # 키 한도·권한 — 다음 키로
+                    if exc.code == 429:
+                        # 분당 한도처럼 곷 알려 주면 그만큼 쉬었다가 한 번만 다시 부른다.
+                        delay = _retry_delay(exc)
+                        if (delay is not None and 0 < delay <= 5 and quick_retry
+                                and deadline - time.monotonic() > delay + 8):
+                            quick_retry = False
+                            time.sleep(delay)
+                            try:
+                                return once(url, headers, False), model, key_index
+                            except urllib.error.HTTPError as exc2:
+                                last_error = exc2
+                                tried.append(f"{model}/key{key_index}/retry{exc2.code}")
+                            except Exception as exc2:  # noqa: BLE001
+                                last_error = exc2
+                                tried.append(f"{model}/key{key_index}/retry{type(exc2).__name__}")
+                        break             # 키 한도 — 다음 키로
+                    if exc.code == 403:
+                        break             # 키 권한 — 다음 키로
                     if exc.code in (400, 404):
                         next_model = True  # 모델이 없거나 요청이 맞지 않음 — 다음 모델로
                         break
@@ -1224,7 +1277,7 @@ def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT,
             if next_model:
                 break
 
-    raise RuntimeError(f"Gemini 호출 실패({', '.join(tried[-5:])}): {last_error}")
+    raise GeminiError(tried, last_error)
 
 
 def call_openai(prompt: str, deadline: float, system: str = SYSTEM_PROMPT) -> tuple[str, str]:
@@ -1453,15 +1506,24 @@ def build_tarot_stage_prompt(payload: dict, stage: str) -> str:
 """
 
 
-def generate_tarot_staged(payload: dict, system: str, keys: list, deadline: float) -> dict | None:
-    """세 단을 각각 따로 호출해 하나로 합친다. 두 단 이상 성공해야 채택한다."""
+def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
+    """타로 세 단(mirror·weather·step)을 채운다.
+
+    단마다 따로 부르면 분량과 질문 대입이 고르게 나오지만 호출이 세 번 드는 대신,
+    한도(429)·시간 때문에 모든 단을 받지 못하면 더 부르지 않고 그때까지 받은 단만 돌려준다.
+    화면은 받은 단을 그대로 보여 주고, 못 받은 단에만 '다시 불러오기'를 남긴다.
+    """
     from concurrent.futures import ThreadPoolExecutor
 
-    all_keys = gemini_keys() or [""]
+    stages = [k for k, _ in TAROT_SECTION_KEYS]
+    keys = gemini_keys()
+    got: dict[str, dict] = {}
+    errors: list[str] = []
+    state = {"headline": "", "model": "", "calls": 0, "quota": False}
+    min_chars = TAROT_MIN_CHARS
 
-    stage_deadline = min(deadline, time.monotonic() + 26)
-
-    def one(stage: str, fix: bool = False, turn: int = 0):
+    def ask(stage: str, fix: bool, seconds: float, key_offset: int) -> None:
+        state["calls"] += 1
         prompt = build_tarot_stage_prompt(payload, stage)
         if fix:
             prompt += (
@@ -1469,57 +1531,75 @@ def generate_tarot_staged(payload: dict, system: str, keys: list, deadline: floa
                 f"{stage} 단 body를 띄어쓰기를 뺀 글자 수로 600~700자, 16~18문장으로 더 채워 다시 씁니다. "
                 "카드 그림의 장면 묘사와 그 질문의 생활 장면을 더 넣고, 같은 말은 되풀이하지 않습니다.\n"
             )
+        # 단마다 다른 키로 시작한다 — 키가 다른 프로젝트면 한도를 나눠 쓸 수 있다.
+        ordered = keys[key_offset % len(keys):] + keys[:key_offset % len(keys)] if keys else keys
         try:
-            text, model, key_index = call_gemini(prompt, stage_deadline, system)
-            data = extract_json(text)
-            secs, _ = normalize(data, [(stage, TAROT_STAGE_TITLE.get(stage, stage))])
-            if not secs:
-                return stage, None, "", model, key_index
-            return stage, secs[0], _clean_text(data.get("headline") or ""), model, key_index
+            text, model, _key = call_gemini(
+                prompt, min(deadline, time.monotonic() + seconds), system, keys=ordered
+            )
+        except GeminiError as exc:
+            state["quota"] = state["quota"] or exc.quota
+            errors.append(f"{stage}: {exc}")
+            return
         except Exception as exc:  # noqa: BLE001 - 한 단이 실패해도 나머지로 답한다
-            return stage, None, f"err:{exc}", None, None
-
-    with ThreadPoolExecutor(max_workers=len(TAROT_STAGES)) as pool:
-        results = list(pool.map(lambda st, tm: one(st, False, tm), TAROT_STAGES, range(len(TAROT_STAGES))))
-
-    # 빠졌거나 짧게 나온 단은 그 단만 한 번 더 채운다(남은 시간 안에서).
-    for _round in range(1):
-        short = [r[0] for r in results if r[1] is None or _body_len(r[1]) < TAROT_MIN_CHARS]
-        if not short or deadline - time.monotonic() <= EXPAND_MIN_REMAINING:
-            break
-        stage_deadline = min(deadline, time.monotonic() + 14)
-        with ThreadPoolExecutor(max_workers=len(short)) as pool:
-            retried = list(pool.map(lambda st, tm: one(st, True, tm), short, range(len(short))))
-        better = {r[0]: r for r in retried if r[1]}
-        results = [
-            (r if not (r[0] in better and _body_len(better[r[0]][1]) > _body_len(r[1] or {})) else better[r[0]])
-            for r in results
-        ]
-
-    got = {r[0]: r for r in results if r[1]}
-    if len(got) < 2:
-        return None
-    sections = []
-    for stage, _title in TAROT_SECTION_KEYS:
-        row = got.get(stage)
-        if not row:
-            continue
-        sec = dict(row[1])
+            errors.append(f"{stage}: {exc}")
+            return
+        try:
+            data = extract_json(text)
+            secs, _months = normalize(data, [(stage, TAROT_STAGE_TITLE.get(stage, stage))])
+        except Exception as exc:  # noqa: BLE001 - 파싱 실패도 그 단만 비운다
+            errors.append(f"{stage}: parse {exc}")
+            return
+        if data.get("headline"):
+            head = _clean_text(data.get("headline") or "")
+            if head and not state["headline"]:
+                state["headline"] = head
+        state["model"] = state["model"] or model
+        if not secs:
+            errors.append(f"{stage}: 빈 답")
+            return
+        sec = dict(secs[0])
         sec["body"] = _plain_words(sec.get("body") or "")
-        sections.append(sec)
-    headline = next((r[2] for r in results if r[1] and r[2]), "")
-    model = next((r[3] for r in results if r[1] and r[3]), GEMINI_MODEL)
-    model_used = model.split(":", 1)[0] if model.startswith("err") else model
-    return {
-        "source": "gemini",
-        "model": model_used,
+        before = got.get(stage)
+        if before is None or _body_len(sec) > _body_len(before):
+            got[stage] = sec
+
+    # 1차 — 세 단을 나란히 (분량과 질문 대입을 고르게 받기 위해)
+    with ThreadPoolExecutor(max_workers=len(stages)) as pool:
+        list(pool.map(lambda st, i: ask(st, False, 26.0, i), stages, range(len(stages))))
+
+    # 2차 — 빠졌거나 짧은 단을 한 번 더. 한꺼번에 말고 하나씩(분당 한도에 다시 부딪히지 않게).
+    for _round in range(1):
+        short = [s for s in stages if s not in got or _body_len(got[s]) < min_chars]
+        if not short or state["quota"]:
+            break
+        if deadline - time.monotonic() <= EXPAND_MIN_REMAINING:
+            break
+        for i, stage in enumerate(short):
+            if deadline - time.monotonic() <= EXPAND_MIN_REMAINING or state["quota"]:
+                break
+            ask(stage, True, 20.0, i + 1)
+
+    sections = [got[s] for s in stages if s in got]
+    missing = [s for s in stages if s not in got or _body_len(got[s]) < min_chars]
+    out = {
+        "source": "gemini" if sections else "error",
+        "model": state["model"] or GEMINI_MODEL,
         "mode": "tarot",
         "sections": sections,
         "months": [],
-        "headline": headline[:80],
+        "headline": state["headline"][:80],
         "lengths": {s.get("key"): _body_len(s) for s in sections},
         "staged": True,
+        "complete": not missing,
+        "missing": missing,
+        "calls": state["calls"],
     }
+    if state["quota"]:
+        out["quota"] = True
+    if errors:
+        out["errors"] = errors[:6]
+    return out
 
 
 def generate(payload: dict) -> dict:
@@ -1542,41 +1622,38 @@ def generate(payload: dict) -> dict:
     errors = []
     deadline = time.monotonic() + GENERATION_BUDGET
 
-    if is_tarot and gemini_keys():
-        staged = generate_tarot_staged(payload, system, keys, deadline)
-        if staged:
-            staged["keyCount"] = len(gemini_keys())
-            return staged
+    if is_tarot:
+        # 타로는 단별 전용 경로 — 받은 단은 버리지 않고 그대로 화면에 넘긴다.
+        failed: dict = {"source": "error", "mode": "tarot", "sections": [], "months": []}
+        if gemini_keys():
+            failed = generate_tarot(payload, system, deadline)
+            failed["keyCount"] = len(gemini_keys())
+            if failed.get("sections"):
+                return failed
+        if os.environ.get("OPENAI_API_KEY") and deadline - time.monotonic() > 8:
+            try:
+                text, model = call_openai(prompt, deadline, system)
+                sections, months = normalize(extract_json(text), keys)
+                for sec in sections:
+                    sec["body"] = _plain_words(sec.get("body") or "")
+                if sections:
+                    have = {s.get("key") for s in sections}
+                    return {
+                        "source": "openai", "model": model, "mode": "tarot",
+                        "sections": sections, "months": months,
+                        "complete": all(k in have for k, _ in TAROT_SECTION_KEYS),
+                        "missing": [k for k, _ in TAROT_SECTION_KEYS if k not in have],
+                    }
+                failed.setdefault("errors", []).append("openai: sections empty")
+            except Exception as exc:  # noqa: BLE001
+                failed.setdefault("errors", []).append(f"openai: {exc}")
+        return failed
 
     if gemini_keys():
         try:
             text, model, key_index = call_gemini(prompt, deadline, system)
             data = extract_json(text)
             sections, months = normalize(data, keys)
-            expanded = False
-            expand_skipped = ""
-            if sections and is_tarot:
-                short = [s.get("key") for s in sections if _body_len(s) < TAROT_MIN_CHARS]
-                if short and deadline - time.monotonic() <= EXPAND_MIN_REMAINING:
-                    expand_skipped = "time"
-                if short and deadline - time.monotonic() > EXPAND_MIN_REMAINING:
-                    try:
-                        text2, model2, key_index2 = call_gemini(
-                            build_expand_prompt(prompt, sections, short), deadline, system
-                        )
-                        sec2, _ = normalize(extract_json(text2), keys)
-                        by_key = {s.get("key"): s for s in sections}
-                        for sec in sec2:
-                            if _body_len(sec) > _body_len(by_key.get(sec.get("key"), {})):
-                                by_key[sec.get("key")] = sec
-                        sections = [by_key[k] for k, _ in keys if k in by_key]
-                        model, key_index = model2, key_index2
-                        expanded = True
-                    except Exception as exc:  # noqa: BLE001 - 보정 실패는 초안으로 넘어간다
-                        errors.append(f"expand: {exc}")
-            if sections and is_tarot:
-                for sec in sections:
-                    sec["body"] = _plain_words(sec.get("body") or "")
             if sections:
                 out = {
                     "source": "gemini",
@@ -1590,12 +1667,6 @@ def generate(payload: dict) -> dict:
                 if is_today:
                     out["headline"] = _clean_text(data.get("headline") or "")[:80]
                     out["mindline"] = _clean_text(data.get("mindline") or "")[:120]
-                if is_tarot:
-                    out["headline"] = _clean_text(data.get("headline") or "")[:80]
-                    out["expanded"] = expanded
-                    if expand_skipped:
-                        out["expandSkipped"] = expand_skipped
-                    out["lengths"] = {s.get("key"): _body_len(s) for s in sections}
                 return out
             errors.append("gemini: sections empty")
         except Exception as exc:  # noqa: BLE001 - 어떤 실패든 다음 공급자로 넘어간다
