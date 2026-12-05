@@ -1177,8 +1177,16 @@ class GeminiError(RuntimeError):
 
     @property
     def quota(self) -> bool:
-        """한도(429)로만 끝났는지 — 화면에 '무료 작성량이 다 찼다'고 알릴 때 쓴다."""
-        return bool(self.tried) and all("/429" in t for t in self.tried)
+        """한도(429)로 끝났는지 — 화면에 '무료 작성량이 찼다'고 알릴 때 쓴다.
+
+        모델을 못 찾은 404는 한도와 상관없으니 함께 무시한다.
+        """
+        codes = []
+        for entry in self.tried:
+            found = re.search(r"/(?:retry)?(\d{3})", entry)
+            if found:
+                codes.append(found.group(1))
+        return bool(codes) and "429" in codes and all(c in ("429", "404") for c in codes)
 
 
 def _retry_delay(exc: Exception) -> float | None:
@@ -1249,6 +1257,8 @@ def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT,
                     if exc.code == 429:
                         # 분당 한도처럼 곷 알려 주면 그만큼 쉬었다가 한 번만 다시 부른다.
                         delay = _retry_delay(exc)
+                        if delay is not None:
+                            tried[-1] = f"{model}/key{key_index}/429+{delay:g}s"
                         if (delay is not None and 0 < delay <= 5 and quick_retry
                                 and deadline - time.monotonic() > delay + 8):
                             quick_retry = False
