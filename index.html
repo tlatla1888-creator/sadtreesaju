@@ -1037,7 +1037,7 @@
   /* 풀이가 길어도 언제든 첫 화면(12칸 주제)으로 나갈 수 있게 위쪽 줄은 스크롤을 따라붙는다. */
   .result-topnav{
     position:sticky;top:0;z-index:20;
-    margin:26px 0 0;padding:10px 0 10px;background:var(--bg);
+    margin:26px 0 0;padding:8px 0 8px;background:var(--bg);
     border-bottom:1px solid var(--line);
   }
   /* 줄 아래로 글자가 부드럽게 사라지도록 얇은 그라데이션을 둔다 */
@@ -1049,19 +1049,15 @@
     display:inline-flex;align-items:center;gap:7px;
     font-size:13.5px;font-weight:700;color:var(--gold);letter-spacing:-.01em;
     background:var(--surface);border:1px solid var(--gold-2);border-radius:999px;
-    padding:8px 15px;min-height:42px;box-shadow:var(--shadow);
+    padding:7px 15px;min-height:38px;box-shadow:var(--shadow);
   }
   .result-back:active{background:var(--gold-soft)}
   .result-back .arw{font-size:14px;line-height:1}
 
   /* 결과 위 주제 줄 — 뽑아 둔 카드는 그대로 두고 주제만 바꾼다 */
-  .result-switch__label{
-    margin:7px 0 3px;font-size:10px;font-weight:700;letter-spacing:.02em;
-    color:var(--ink-3);line-height:1.4;
-  }
   .result-switch{
     display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;
-    padding:1px 0 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    margin-top:7px;padding:1px 0 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   }
   .result-switch::-webkit-scrollbar{display:none}
   .switch-chip{
@@ -1480,7 +1476,6 @@
         <button type="button" class="btn result-back" id="resultBackTop">
           <span class="arw" aria-hidden="true">←</span> 다른 질문·메뉴로 돌아가기
         </button>
-        <p class="result-switch__label" id="resultSwitchLabel">이 카드 그대로, 주제만 바꿔 보기</p>
         <div class="result-switch" id="resultSwitch" role="group" aria-label="같은 카드로 다른 주제 보기"></div>
       </div>
       <div class="result" id="result" hidden></div>
@@ -4407,7 +4402,6 @@ TOPIC_DEEP.relation = {
   var shareBtn = el("shareBtn");
   var shareMsg = el("shareMsg");
   var resultSwitch = el("resultSwitch");
-  var resultSwitchLabel = el("resultSwitchLabel");
   var askTopicsLabel = el("topicMenuLabel");
   var askTopicsLabelDefault = askTopicsLabel ? askTopicsLabel.textContent : "";
   var askNext = el("askNext");
