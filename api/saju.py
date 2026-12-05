@@ -1433,40 +1433,113 @@ def normalize(data: dict, keys: list | None = None) -> tuple[list[dict], list[di
     return ordered, months
 
 
+# 명리 용어 뒤에 붙어도 되는 조사·어미. (긴 것부터 — 용어 뒤의 조사까지 함께 집어 낸다)
+# 이 목록에 없는 한글이 바로 이어지면 그 낱말의 일부로 본다 — '년지기'·'대운동'을 살린다.
+_TAIL_PARTICLES = (
+    "이에요", "예요", "입니다", "이지만", "이라는", "이라고", "이랑", "이야",
+    "이며", "이고", "인데", "이라", "라는", "라고", "라면", "라도",
+    "에서는", "에서도", "에게는", "에게서", "으로서", "으로써", "으로는",
+    "에서", "에게", "으로", "부터", "까지", "보다", "처럼", "께서",
+    "은", "는", "이", "가", "을", "를", "의", "에", "로", "와", "과", "도", "만", "랑", "야", "여",
+)
+_TAIL_OK = "|".join(_TAIL_PARTICLES)
+
+# 끝소리와 상관없이 그대로 붙는 조사·어미 - 받침에 맞춰 고쳐 쓰지 않는다.
+_INVARIANT_TAILS = (
+    "이며", "이고", "이지만", "이라는", "이라고", "이라", "인데", "입니다",
+    "에서", "에게", "부터", "까지", "보다", "처럼", "께서",
+)
+# 받침에 따라 짝이 되는 조사 - 앞이 받침 있을 때, 뒤가 받침 없을 때.
+_PARTICLE_PAIRS = (
+    ("이에요", "예요"), ("이랑", "랑"), ("이야", "야"), ("으로", "로"),
+    ("이", "가"), ("은", "는"), ("을", "를"), ("과", "와"),
+)
+
+# (찾을 말, 바꿀 말, 그 뒤에 이 말이 오면 용어가 아닌 것) — 예: '일지라도'·'일지도'·'편인가'
 TAROT_WORD_SWAP = [
-    (r"일지(?!도)", "태어난 날의 자리"),
-    (r"년지", "집안 자리"),
-    (r"월지", "일과 사회의 자리"),
-    (r"시지", "앞날의 자리"),
-    (r"대운", "큰 계절"),
-    (r"천간", "위 글자"),
-    (r"십성", "기운의 역할"),
-    (r"용신", "힘이 되는 기운"),
-    (r"기신", "조심할 기운"),
-    (r"형충파해|형충", "부딪히는 자리"),
-    (r"역방향으로", "거꾸로"),
-    (r"역방향이", "거꾸로 놓인 것이"),
-    (r"역방향은", "거꾸로 놓인 것은"),
-    (r"역방향", "거꾸로 놓인"),
-    (r"신살", "인연의 표시"),
-    (r"비견", "나와 같은 기운"),
-    (r"겁재", "겨루는 기운"),
-    (r"식신", "먹을 복과 여유의 기운"),
-    (r"상관(?!없)", "말과 재주가 밖으로 나가는 기운"),
-    (r"편재", "돌아다니는 돈의 기운"),
-    (r"정재", "고정된 재물의 기운"),
-    (r"편관", "나를 누르는 기운"),
-    (r"정관", "나를 바르게 잡아 주는 기운"),
-    (r"편인", "기발하게 트이는 기운"),
-    (r"정인(?!물)", "나를 받쳐 주는 기운"),
+    (r"일지의 자리", "태어난 날의 자리", ""),
+    (r"년지의 자리", "집안 자리", ""),
+    (r"월지의 자리", "일과 사회의 자리", ""),
+    (r"시지의 자리", "앞날의 자리", ""),
+    (r"일지", "태어난 날의 자리", "도|라"),
+    (r"년지", "집안 자리", "기"),
+    (r"월지", "일과 사회의 자리", ""),
+    (r"시지", "앞날의 자리", ""),
+    (r"대운", "큰 계절", ""),
+    (r"천간", "위 글자", ""),
+    (r"십성", "기운의 역할", ""),
+    (r"용신", "힘이 되는 기운", ""),
+    (r"기신", "조심할 기운", ""),
+    (r"형충파해|형충", "부딪히는 자리", ""),
+    (r"역방향으로", "거꾸로", ""),
+    (r"역방향이", "거꾸로 놓인 것이", ""),
+    (r"역방향은", "거꾸로 놓인 것은", ""),
+    (r"역방향", "거꾸로 놓인", ""),
+    (r"신살", "인연의 표시", ""),
+    (r"비견", "나와 같은 기운", ""),
+    (r"겁재", "겨루는 기운", ""),
+    (r"식신", "먹을 복과 여유의 기운", ""),
+    (r"상관", "말과 재주가 밖으로 나가는 기운", "없"),
+    (r"편재", "돌아다니는 돈의 기운", ""),
+    (r"정재", "고정된 재물의 기운", ""),
+    (r"편관", "나를 누르는 기운", ""),
+    (r"정관", "나를 바르게 잡아 주는 기운", ""),
+    (r"편인", "기발하게 트이는 기운", "가"),
+    (r"정인", "나를 받쳐 주는 기운", "물|가"),
 ]
+
+_SWAP_PATTERNS: list[tuple[re.Pattern, str]] | None = None
+
+
+def _swap_patterns() -> list[tuple[re.Pattern, str]]:
+    """치환 규칙을 낱말 경계 조건과 함께 한 번만 컴파일한다.
+
+    - 앞: 한글 음절이 바로 붙어 있으면 용어가 아니다.('메시지'·'마시지'·'하시지요')
+    - 뒤: 낱말이 끝나거나, 조사·어미가 붙거나, 한글이 아닌 글자가 올 때만 용어로 본다.
+      ('년지기'·'대운동'처럼 다른 낱말의 첫 글자로 이어지면 건드리지 않는다)
+    - 규칙마다 지정한 말이 뒤에 오면 용어가 아니다.('일지라도'·'일지도 모른다'·'편인가요')
+    조사는 함께 집어 내 치환한 낱말 끝소리에 맞춰 고쳐 쓴다.('정재는' → '기운은', '편재가' → '기운이')
+    """
+    global _SWAP_PATTERNS
+    if _SWAP_PATTERNS is not None:
+        return _SWAP_PATTERNS
+    built: list[tuple[re.Pattern, str]] = []
+    for term, rep, block in TAROT_WORD_SWAP:
+        guard = f"(?!(?:{block}))" if block else ""
+        pat = re.compile(rf"(?<![가-힣])(?:{term}){guard}({_TAIL_OK})?(?![가-힣])")
+        built.append((pat, rep))
+    _SWAP_PATTERNS = built
+    return built
+
+
+def _fit_particle(word: str, particle: str) -> str:
+    """치환어 끝소리에 맞춰 뒤 조사를 고쳐 쓴다 — 받침이 있으면 '이·은·을', 없으면 '가·는·를'."""
+    if not particle or not word:
+        return particle or ""
+    if particle.startswith(_INVARIANT_TAILS):
+        return particle
+    last = word[-1]
+    if not "가" <= last <= "힣":
+        return particle
+    final = (ord(last) - 0xAC00) % 28
+    vowel = final == 0
+    rieul = final == 8  # 'ㄹ' 받침은 '으로' 대신 '로'를 쓴다.
+    for after_consonant, after_vowel in _PARTICLE_PAIRS:
+        for form in (after_consonant, after_vowel):
+            if not particle.startswith(form):
+                continue
+            rest = particle[len(form):]
+            if after_consonant == "으로":
+                return ("로" if vowel or rieul else "으로") + rest
+            return (after_vowel if vowel else after_consonant) + rest
+    return particle
 
 
 def _plain_words(text: str) -> str:
     """타로 본문에 남은 명리·타로 전문어를 일상어로 바꾼다(안전망)."""
     out = text
-    for pat, rep in TAROT_WORD_SWAP:
-        out = re.sub(pat, rep, out)
+    for pat, rep in _swap_patterns():
+        out = pat.sub(lambda m, rep=rep: rep + _fit_particle(rep, m.group(1) or ""), out)
     return out
 
 

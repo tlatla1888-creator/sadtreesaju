@@ -4,7 +4,7 @@
  * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 같은 주소의 캐시 → 첫 화면 순서로 준다.
  */
 
-const CACHE_NAME = 'saju-web-v42';
+const CACHE_NAME = 'saju-web-v43';
 
 const PRECACHE_URLS = [
   './',
