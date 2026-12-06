@@ -188,6 +188,14 @@ summary:focus-visible {
   grid-template-columns: 1fr 1fr;
   gap: 0.55rem;
 }
+/* 남성·여성·모름처럼 세 칸인 선택 줄 */
+.segment--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.segment--3 .segment__item span {
+  font-size: 0.98rem;
+  min-height: 3.2rem;
+}
 
 .segment__item { position: relative; }
 

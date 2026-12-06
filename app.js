@@ -1133,7 +1133,7 @@ function personBlockHtml({ prefix, role, title, hint }) {
 
     <div class="field">
       <span class="field__label">성별</span>
-      <div class="segment" role="radiogroup" aria-label="${title} 성별">
+      <div class="segment segment--3" role="radiogroup" aria-label="${title} 성별">
         <label class="segment__item"><input type="radio" name="${prefix}-gender" value="male" checked><span>남성</span></label>
         <label class="segment__item"><input type="radio" name="${prefix}-gender" value="female"><span>여성</span></label>
         <label class="segment__item"><input type="radio" name="${prefix}-gender" value=""><span>모름</span></label>
