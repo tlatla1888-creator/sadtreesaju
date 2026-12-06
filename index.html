@@ -404,6 +404,8 @@
   .saju-note{margin:12px 0 12px;font-size:12px;color:var(--ink-3);line-height:1.65}
   .saju-note strong{color:var(--ink-2);font-weight:600}
   .date-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+  .cal-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+  .cal-row .field[hidden]{display:none}
   .field{display:block;min-width:0}
   .field-label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--gold);margin:0 0 5px 1px}
   .field select{
@@ -1424,7 +1426,23 @@
         <button type="button" class="connect__btn" id="connectBtn" aria-expanded="false" aria-controls="sajuBody">☾ 내 생년월일시 연결하기</button>
         <div class="connect__body" id="sajuBody" hidden>
           <div class="saju-badge" id="sajuBadge" hidden></div>
-          <p class="saju-note">달력에 적힌 <strong>양력</strong> 생년월일을 골라 주세요. 태어난 시각을 모르시면 ‘모름’ 그대로 두셔도 괜찮아요.</p>
+          <p class="saju-note" id="sajuCalNote">달력에 적힌 <strong>양력</strong> 생년월일을 골라 주세요. 음력이면 ‘달력’을 <strong>음력</strong>으로 바꾸시면 양력 날짜를 함께 계산해 드려요. 태어난 시각을 모르시면 ‘모름’ 그대로 두셔도 괜찮아요.</p>
+          <div class="cal-row">
+            <label class="field">
+              <span class="field-label">달력</span>
+              <select id="selCalendar" aria-label="달력 종류">
+                <option value="solar" selected>양력</option>
+                <option value="lunar">음력</option>
+              </select>
+            </label>
+            <label class="field" id="selLeapWrap" hidden>
+              <span class="field-label">음력 윤달</span>
+              <select id="selLeap" aria-label="음력 윤달">
+                <option value="">아니에요</option>
+                <option value="1">윤달이에요</option>
+              </select>
+            </label>
+          </div>
           <div class="date-row">
             <label class="field">
               <span class="field-label">태어난 해</span>
@@ -1548,6 +1566,8 @@
 <script>
 var CARDS = [];
 </script>
+<!-- 2단계 사주 연결의 양력/음력 입력용 — 만세력 모듈보다 먼저 읽힌다. -->
+<script src="lunar-convert.js"></script>
 <script>
 CARDS.push(
 {
@@ -4392,6 +4412,10 @@ TOPIC_DEEP.relation = {
   var selDay = el("selDay");
   var selHour = el("selHour");
   var selGender = el("selGender");
+  var selCalendar = el("selCalendar");
+  var selLeapWrap = el("selLeapWrap");
+  var selLeap = el("selLeap");
+  var sajuCalNote = el("sajuCalNote");
   var historyCount = el("historyCount");
   var backBtn = el("backBtn");
   var detailBody = el("detailBody");
@@ -4600,41 +4624,46 @@ TOPIC_DEEP.relation = {
   function loadBirth(){
     var raw = null, p = null;
     try{ raw = localStorage.getItem(BIRTH_KEY); }catch(e){ return null; }
-    /* 사주 풀이 화면에서 저장해 둔 값(saju_profile_v1)도 같은 내 사주로 본다. */
+    /* 사주 풀이 화면에서 저장해 둔 값(saju_profile_v1)도 같은 내 사주로 본다.
+       그 화면은 음력(음력 윤달)으로도 저장하므로 cal·leap를 그대로 살려 온다. */
     if(!raw){
       try{ raw = localStorage.getItem("saju_profile_v1"); }catch(e){ return null; }
       if(raw){
         try{
           var q = JSON.parse(raw);
-          if(q && q.cal !== "lunar" && SajuCore.datesValid(q.y, q.m, q.d)){
-            var conv = {
+          var conv = null;
+          if(q && Number(q.y) && Number(q.m) && Number(q.d)){
+            conv = {
               y:Number(q.y), m:Number(q.m), d:Number(q.d),
               h:(typeof q.hh === "number" && q.hh >= 0) ? q.hh : -1
             };
+            if(q.cal === "lunar"){ conv.cal = "lunar"; conv.leap = !!q.leap; }
             if(q.g === "male" || q.g === "female") conv.g = q.g;
-            raw = JSON.stringify(conv);
-          }else{
-            raw = null;
+            if(!solarDatesOf(conv)) conv = null;
           }
+          raw = conv ? JSON.stringify(conv) : null;
         }catch(e){ raw = null; }
       }
     }
     if(!raw) return null;
     try{ p = JSON.parse(raw); }catch(e){ return null; }
-    if(!p || !SajuCore.datesValid(p.y, p.m, p.d)) return null;
     if(typeof p.h !== "number" || p.h < 0 || p.h > 23) p.h = -1;
+    p.cal = (p.cal === "lunar") ? "lunar" : "solar";
+    p.leap = (p.cal === "lunar") ? !!p.leap : false;
+    if(!solarDatesOf(p)) return null;
     return p;
   }
 
   function saveBirth(p){
     try{ localStorage.setItem(BIRTH_KEY, JSON.stringify(p)); }catch(e){ return false; }
-    /* 메인(index) 화면과 같은 값을 쓰도록 한 벌 더 저장한다(양력만). */
+    /* 사주 풀이(/saju) 화면과 같은 값을 쓰도록 한 벌 더 저장한다 — 음력이면 양력·음력·윤달을 함께. */
     try{
       localStorage.setItem("saju_profile_v1", JSON.stringify({
         v:1, y:p.y, m:p.m, d:p.d,
         hh:(typeof p.h === "number" && p.h >= 0) ? p.h : null,
         mm:null, g:(p.g === "male" || p.g === "female") ? p.g : "",
-        cal:"solar", leap:false, jasi:"josi", name:"",
+        cal:(p.cal === "lunar") ? "lunar" : "solar", leap:(p.cal === "lunar") ? !!p.leap : false,
+        jasi:"josi", name:"",
         savedAt:new Date().toISOString()
       }));
     }catch(e){}
@@ -4643,10 +4672,14 @@ TOPIC_DEEP.relation = {
 
   function birthOf(p){
     if(!p) return null;
-    var pil = SajuCore.pillars(p.y, p.m, p.d, (typeof p.h === "number" ? p.h : -1));
+    /* 음력으로 넣었으면 만세력이 이해하는 양력 날짜로 바꿔서 사주를 세운다. */
+    var s = solarDatesOf(p);
+    if(!s) return null;
+    var h = (typeof p.h === "number") ? p.h : -1;
+    var pil = SajuCore.pillars(s.y, s.m, s.d, h);
     if(!pil) return null;
     return {
-      y:p.y, m:p.m, d:p.d, h:(typeof p.h === "number" ? p.h : -1),
+      y:s.y, m:s.m, d:s.d, h:h, cal:"solar",
       g:(p.g === "male" || p.g === "female") ? p.g : "",
       st:pil.dayStem, cnt:pil.count, lack:pil.lack, strong:pil.strong,
       hasHour:pil.hasHour, ty:pil.year.text, tm:pil.month.text, td:pil.day.text,
@@ -4969,7 +5002,7 @@ TOPIC_DEEP.relation = {
   /* ---------- 마음을 건네는 편지 ---------- */
 
   var EMOTIONS = [
-    { k:"blame", re:/(내가 못|후회|자책|멍정|한심|부족하|미워|잘못한|실수|왜 이러|창피)/,
+    { k:"blame", re:/(내가 못|후회|자책|멍청|한심|부족하|미워|잘못한|실수|왜 이러|창피)/,
       echo:"스스로를 탓하는 말이 마음에 맴도는 날이군요. 그 말은 당신이 그만큼 진심으로 애쓰고 있다는 뜻이기도 해요. 오늘만큼은 그 목소리를 조금 낮춰 주시면 좋아요.",
       hold:"오늘은 나를 심판하지 말고, 잘한 일 하나만 떠올려 보시면 어떨까요." },
     { k:"loss", re:/(떠나|죽음|상실|그리|장례|마지막|이별|헤어지)/,
@@ -4978,10 +5011,10 @@ TOPIC_DEEP.relation = {
     { k:"tired", re:/(지쳐|피곤|힘들|번아웃|무기력|우울|포기|버티|숨이|쉬고 싶|녹초|기진)/,
       echo:"요즘 얼마나 애쓰셨으면 ‘힘들다’는 말이 먼저 나올까요. 버티는 것도 큰 일인데, 그 일을 세어 주는 사람은 없었을 수 있어요. 오늘은 제가 당신 편에 서 볼게요.",
       hold:"오늘은 더 애쓰지 않으셔도 괜찮아요. 잘 쉬는 것도 오늘의 할 일입니다." },
-    { k:"heart", re:/(사람|그 사람|연애|썽|짝사랑|좋아하|부모|가족|친구|외로|혼자|결혼|남편|아내|아들|딸|상대|마음이 쓰)/,
+    { k:"heart", re:/(사람|그 사람|연애|썸|짝사랑|좋아하|부모|가족|친구|외로|혼자|결혼|남편|아내|아들|딸|상대|마음이 쓰|서운|섭섭|다퉜|다투|화가 나)/,
       echo:"누군가를 마음에 두고 사는 일은, 하루에도 몇 번씩 마음이 오가는 일이에요. 그 마음을 들고 하루를 보내셨다면, 그것만으로도 충분히 애쓰신 거예요.",
       hold:"그 사람의 마음을 맞히려 애쓰기보다, 오늘 내 마음이 어디쯤인지 먼저 살펴보시면 좋아요." },
-    { k:"work", re:/(돈|월급|재물|사업|직장|회사|이직|퇴사|면접|업무|수입|빗|투자|거래|계약|야근|일이)/,
+    { k:"work", re:/(돈|월급|재물|사업|직장|회사|이직|퇴사|면접|업무|수입|빗|투자|거래|계약|야근|장사|매출|알바)/,
       echo:"돈과 일은 마음처럼 말랑하지 않아서, 생각만 해도 어깨가 굳는 이야기예요. 오늘 그 지점을 꺼내 보신 것만으로도 용기가 필요했을 거예요.",
       hold:"오늘은 숫자 하나만 확인하고, 나머지는 내일로 넘겨도 됩니다." },
     { k:"health", re:/(건강|아프|병원|컨디션|통증|수면|잠을 못|잠이 안|약을|몸이 안)/,
@@ -4990,10 +5023,65 @@ TOPIC_DEEP.relation = {
     { k:"worry", re:/(걱정|불안|두려|무서|초조|조마|마음이 무거|어줘지|안 될까|잘못되|설레이)/,
       echo:"아직 일어나지 않은 일을 미리 마음으로 겪고 계신 것 같아요. 그건 당신이 게을러서가 아니라, 미리 살피는 사람이기 때문이에요.",
       hold:"오늘 걱정이 떠오르면, ‘지금 내가 할 수 있는 한 가지’만 적어 보시면 좋겠어요. 나머지는 내려놓아도 됩니다." },
-    { k:"choice", re:/(결정|선택|어떻게|할까|말까|갈까|망설|고를|택일|둘 중|고민)/,
+    { k:"choice", re:/(결정|선택|어떻게|할까|말까|갈까|망설|고를|택일|둘 중|두 길|어느 쪽|갈림길|고민)/,
       echo:"두 길 사이에서 마음이 오가는 시간은 참 지겹습니다. 어느 쪽도 틀리지 않았는데 마음을 정해야 한다는 것만으로도 부담이 되죠.",
       hold:"오늘은 결정을 미뤄도 괜찮아요. 대신 두 길 중 어느 쪽이 더 ‘나답게’ 느껴지는지만 적어 보셔도 좋아요." }
   ];
+
+  /* ---------- 주제별 편지 문구 — 첫 화면 12칸 주제와 예전 주제(모드) ----------
+     주제 버튼으로 뽑았을 때는 물음 속 낱말로 마음을 짐작하는 대신, 그 주제에 맞는 문구를 바로 쓴다.
+     (2026-12-06: '결정·선택'의 물음에 든 '일이' 때문에 돈·일 편지가 나오던 문제) */
+  var TOPIC_LETTER = {
+    decision:{
+      echo:"두 길 사이에서 마음이 오가는 시간은 참 지겹습니다. 어느 쪽도 틀리지 않았는데 마음을 정해야 한다는 것만으로도 부담이 되죠.",
+      hold:"오늘은 결정을 미뤄도 괜찮아요. 대신 두 길 중 어느 쪽이 더 ‘나답게’ 느껴지는지만 적어 보셔도 좋아요." },
+    person:{
+      echo:"한 사람을 마음에 두고 사는 일은, 하루에도 몇 번씩 마음이 오가는 일이에요. 그 마음을 들고 오늘을 보내신 것만으로도 충분히 애쓰신 거예요.",
+      hold:"그 사람의 마음을 맞히려 애쓰기보다, 오늘은 내가 건넬 한마디를 고르는 쪽이 낫겠어요." },
+    money:{
+      echo:"돈 이야기는 마음처럼 말랑하지 않아서, 꺼내는 것만으로도 어깨에 힘이 들어가죠. 오늘 그 자리에 서 계신 것만으로도 애쓰고 계신 거예요.",
+      hold:"오늘은 숫자 하나만 확인하고, 나머지는 이번 주 안으로 천천히 보셔도 됩니다." },
+    job:{
+      echo:"일은 하루를 채우지만, 때로는 마음까지 채워 버리죠. 지금 얼마나 애쓰고 계신지, 그 무게가 이 편지 한 장에 다 담기지 않을 정도예요.",
+      hold:"오늘 할 일을 하나만 골라 끝까지 해 두시면, 나머지는 내일의 당신이 조금 가벼워집니다." },
+    family:{
+      echo:"가까운 사이일수록 말은 짧아지고 마음은 길어지죠. 오늘 그 사이의 일을 꺼내 보신 것만으로도 마음이 많이 쓰이고 계신 거예요.",
+      hold:"오늘은 설명 대신 짧은 안부 한마디를 먼저 건네 보시면 어떨까요." },
+    child:{
+      echo:"자녀·손주 걱정은 아무리 말아도 끝이 없죠. 그 마음이 큰 것은, 그만큼 사랑이 깊다는 뜻이기도 해요.",
+      hold:"오늘은 조언 대신 ‘요즘 어떤 게 제일 힘들어?’ 한마디를 물어보시면 좋겠어요." },
+    contract:{
+      echo:"서류와 날짜가 얽힌 일은 마음을 조급하게 만들죠. 하나하나 살피고 계신 것만으로도 잘하고 계신 거예요.",
+      hold:"오늘은 서류 한 장만 다시 읽고, 서명은 하루 두고 정하셔도 늦지 않습니다." },
+    health:{
+      echo:"몸이 보내는 신호를 붙들고 계시는군요. 아픈 것을 참고 하루를 보내는 일은 생각보다 많은 기운을 씁니다.",
+      hold:"오늘은 물 한 잔과 따뜻한 자리 하나를 먼저 챙겨 주시면 좋아요." },
+    caution:{
+      echo:"미리 살피는 사람은 하루를 두 번 사는 셈이에요. 아직 오지 않은 일을 마음에 두고 계신 것도, 그 마음이 부지런하기 때문이에요.",
+      hold:"오늘은 한 박자 늦게 움직여 보세요. 서두르지 않는 것만으로도 대부분은 피해 갑니다." },
+    outing:{
+      echo:"어디론가 떠나고 싶은 마음은, 지금 하는 일이 그만큼 빽빽하다는 신호이기도 해요. 그 마음을 알아차리신 것만으로도 절반은 쉬어 가신 셈이에요.",
+      hold:"오늘은 멀리 가지 않아도 좋아요. 집에서 한 시간 거리, 가까운 곳 한 군데만 정해 보세요." },
+    relation:{
+      echo:"두 사람 사이는 한쪽의 마음만으로 정해지지 않죠. 오늘 그 사이를 들여다보고 계신 것만으로도, 이 관계를 아끼고 계신 거예요.",
+      hold:"오늘은 상대를 바꾸려는 말 대신, 내가 원하는 것을 한 문장으로만 전해 보세요." },
+    today:{
+      echo:"오늘 하루도 여러 가지 마음이 오갔을 거예요. 그중 하나를 골라 이 자리에 내려놓으신 것만으로도 잘하신 거예요.",
+      hold:"오늘은 크게 바꾸지 않아도 좋아요. 작은 하나만 오늘 안에 해 두세요." },
+    /* 예전 주제(모드) 키 */
+    rest:{
+      echo:"쉬고 싶다는 마음은 게으름이 아니라, 오래 애썼다는 증거이기도 해요. 오늘 그 마음을 알아차리신 것만으로 충분합니다.",
+      hold:"오늘은 아무것도 하지 않는 시간을 10분만 먼저 만들어 보세요." },
+    love:{
+      echo:"한 사람을 마음에 두고 사는 일은, 하루에도 몇 번씩 마음이 오가는 일이에요. 그 마음을 들고 오늘을 보내신 것만으로도 충분히 애쓰신 거예요.",
+      hold:"그 사람의 마음을 맞히려 애쓰기보다, 오늘은 내가 건넬 한마디를 고르는 쪽이 낫겠어요." },
+    mind:{
+      echo:"상대의 속마음을 짐작하며 하루를 보내는 일은, 생각보다 많은 기운을 씁니다. 오늘은 그 짐을 잠시 내려놓으셔도 괜찮아요.",
+      hold:"오늘은 그 사람의 마음을 단정하지 말고, 궁금한 것을 한 가지만 물어보세요." },
+    choice:{
+      echo:"두 길 사이에서 마음이 오가는 시간은 참 지겹습니다. 어느 쪽도 틀리지 않았는데 마음을 정해야 한다는 것만으로도 부담이 되죠.",
+      hold:"오늘은 결정을 미뤄도 괜찮아요. 대신 두 길 중 어느 쪽이 더 ‘나답게’ 느껴지는지만 적어 보셔도 좋아요." }
+  };
 
   var SMALL_STEPS = [
     "따뜻한 물 한 잔을 천천히 마셔 보시면 마음이 한결 편해요.",
@@ -5016,10 +5104,25 @@ TOPIC_DEEP.relation = {
     return null;
   }
 
+  /* 편지에 쓸 문구를 고른다 — 주제 버튼으로 뽑았으면 그 주제 문구를 먼저,
+     물음만 적은 경우에만 물음 속 마음(감정)을 읽고, 그것도 없으면 찾아낸 주제로 간다. */
+  function pickLetterTone(reading){
+    var key = (reading && reading.topicKey) || "";
+    if(key && TOPIC_LETTER[key]) return { k:key, tone:TOPIC_LETTER[key] };
+    var mode = (reading && reading.mode) || "";
+    if(mode && mode !== "ask" && TOPIC_LETTER[mode]) return { k:mode, tone:TOPIC_LETTER[mode] };
+    var emo = pickEmotion(reading && reading.q);
+    if(emo) return { k:emo.k, tone:emo };
+    var topic = (reading && reading.topic) || "";
+    if(topic && TOPIC_LETTER[topic]) return { k:topic, tone:TOPIC_LETTER[topic] };
+    return null;
+  }
+
   function letterHTML(reading){
     var items = reading.items || [];
     if(!items.length) return "";
-    var emo = pickEmotion(reading.q);
+    var picked = pickLetterTone(reading);
+    var emo = picked ? picked.tone : null;
     var i, revN = 0, names = [], c;
     for(i = 0; i < items.length; i++){
       c = BY_N[items[i].n];
@@ -5040,7 +5143,7 @@ TOPIC_DEEP.relation = {
          : "앞을 향한 장과 안으로 머문 장이 섞여 있어요. 반은 나아가고 반은 쉬어 가면 됩니다.");
     var echo = emo ? emo.echo : "말하지 않고 넘어가도 괜찮아요. 다만 마음이 자꾸 어딘가로 갔다면, 그건 당신이 그만큼 살아 있다는 뜻이에요.";
     var hold = emo ? emo.hold : "오늘은 마음이 가는 쪽으로 아주 작은 일 하나만 해 보셔도 좋아요.";
-    var seed = hashStr(reading.id || String(reading.ts || "")) + (emo ? hashStr(emo.k) : 0);
+    var seed = hashStr(reading.id || String(reading.ts || "")) + (picked ? hashStr(picked.k) : 0);
     var small = SMALL_STEPS[seed % SMALL_STEPS.length];
     return '<section class="letter" id="taro-letter">' +
       '<p class="letter-eyebrow">💌 오늘 당신에게 건네는 편지</p>' +
@@ -5085,12 +5188,62 @@ TOPIC_DEEP.relation = {
   function updateDays(){
     var y = parseInt(selYear.value, 10), m = parseInt(selMonth.value, 10);
     var max = 31, i, prev = selDay.value;
-    if(m && y) max = new Date(y, m, 0).getDate();
+    if(selIsLunar()){
+      /* 음력은 달마다 29일·30일이 달라 만세력 표로 센다. */
+      max = (m && y && typeof LunarConvert !== "undefined") ? LunarConvert.monthDays(y, m, !!(selLeap && selLeap.value === "1")) : 30;
+    }
+    else if(m && y) max = new Date(y, m, 0).getDate();
     else if(m) max = [31,29,31,30,31,30,31,31,30,31,30,31][m-1];
     var html = '<option value="">선택</option>';
     for(i = 1; i <= max; i++) html += '<option value="' + i + '">' + i + '일</option>';
     selDay.innerHTML = html;
     if(prev && parseInt(prev, 10) <= max) selDay.value = prev;
+  }
+
+  /* ---------- 2단계 내 생년월일시 — 양력/음력(음력 윤달) ---------- */
+
+  function selIsLunar(){
+    return !!(selCalendar && selCalendar.value === "lunar");
+  }
+
+  /* 저장한 내 정보를 만세력 계산에 넣을 양력 날짜로 바꾼다. 음력인데 없는 날짜면 null. */
+  function solarDatesOf(p){
+    if(!p) return null;
+    var y = Number(p.y), m = Number(p.m), d = Number(p.d);
+    if(!y || !m || !d) return null;
+    if(p.cal === "lunar"){
+      if(typeof LunarConvert === "undefined") return null;
+      var s = LunarConvert.toSolar(y, m, d, !!p.leap);
+      return s ? { y:s.year, m:s.month, d:s.day } : null;
+    }
+    return SajuCore.datesValid(y, m, d) ? { y:y, m:m, d:d } : null;
+  }
+
+  /* 저장된 내 정보의 날짜를 사람이 읽는 한 줄로 — 음력이면 양력 날짜를 함께 보인다. */
+  function birthDatesText(p){
+    var time = ((typeof p.h === "number" && p.h >= 0) ? " " + pad2(p.h) + "시" : " · 시각 모름");
+    if(p.cal !== "lunar") return p.y + "년 " + p.m + "월 " + p.d + "일" + time;
+    var s = solarDatesOf(p);
+    var lunarText = "음력 " + p.y + "년 " + (p.leap ? "윤" : "") + p.m + "월 " + p.d + "일";
+    var solarText = "";
+    if(s){
+      solarText = (s.y !== Number(p.y)) ? "양력 " + s.y + "년 " + s.m + "월 " + s.d + "일"
+                                        : "양력 " + s.m + "월 " + s.d + "일";
+    }
+    return lunarText + (solarText ? " (" + solarText + ")" : "") + time;
+  }
+
+  /* 달력 선택이 바뀔 때 — 음력이면 윤달 칸을 보이고, 날짜 칸 수를 다시 센다. */
+  function syncCalendarUI(){
+    var lunar = selIsLunar();
+    if(selLeapWrap) selLeapWrap.hidden = !lunar;
+    if(selLeap && !lunar) selLeap.value = "";
+    if(sajuCalNote){
+      sajuCalNote.innerHTML = lunar
+        ? '달력에 적힌 <strong>음력</strong> 생년월일을 골라 주세요. 만세력으로 양력을 함께 계산해 드리고, 윤달이면 ‘음력 윤달’도 골라 주세요.'
+        : '달력에 적힌 <strong>양력</strong> 생년월일을 골라 주세요. 음력이면 ‘달력’을 <strong>음력</strong>으로 바꾸시면 양력 날짜를 함께 계산해 드려요. 태어난 시각을 모르시면 ‘모름’ 그대로 두셔도 괜찮아요.';
+    }
+    updateDays();
   }
 
   function setSajuOpen(open){
@@ -5119,8 +5272,7 @@ TOPIC_DEEP.relation = {
     var p = loadBirth(), b = p ? birthOf(p) : null;
     if(b){
       var who = (b.g === "female") ? "여성" : (b.g === "male" ? "남성" : "");
-      var when = b.y + "년 " + b.m + "월 " + b.d + "일" +
-        ((typeof p.h === "number" && p.h >= 0) ? " " + pad2(p.h) + "시" : " · 시각 모름");
+      var when = birthDatesText(p);
       connectCard.classList.add("is-done");
       /* 한 줄 요약만 남기고 입력 폼은 접어 둔다 — 세로 스크롤을 줄이기 위해 */
       if(connectTitle) connectTitle.textContent = "저장된 내 정보 · " + when + (who ? " · " + who : "");
@@ -5142,6 +5294,9 @@ TOPIC_DEEP.relation = {
       sajuBadge.innerHTML = sajuBadgeHTML(b);
       sajuBadge.hidden = false;
       sajuClear.hidden = false;
+      if(selCalendar) selCalendar.value = (p.cal === "lunar") ? "lunar" : "solar";
+      if(selLeapWrap) selLeapWrap.hidden = (p.cal !== "lunar");
+      if(selLeap) selLeap.value = (p.cal === "lunar" && p.leap) ? "1" : "";
       selYear.value = String(p.y);
       selMonth.value = String(p.m);
       updateDays();
@@ -5157,6 +5312,7 @@ TOPIC_DEEP.relation = {
 
   function onSajuSave(){
     var y = parseInt(selYear.value, 10), m = parseInt(selMonth.value, 10), d = parseInt(selDay.value, 10);
+    var lunar = selIsLunar(), leap = !!(lunar && selLeap && selLeap.value === "1");
     sajuError.hidden = true;
     sajuOk.hidden = true;
     if(!y || !m || !d){
@@ -5164,14 +5320,36 @@ TOPIC_DEEP.relation = {
       sajuError.hidden = false;
       return;
     }
-    if(!SajuCore.datesValid(y, m, d)){
+    if(lunar){
+      if(typeof LunarConvert === "undefined"){
+        sajuError.textContent = "음력 계산을 불러오지 못했습니다. 화면을 새로 고친 뒤 다시 해 주세요.";
+        sajuError.hidden = false;
+        return;
+      }
+      if(leap && LunarConvert.leapMonth(y) && LunarConvert.leapMonth(y) !== m){
+        sajuError.textContent = y + "년 음력 " + m + "월에는 윤달이 없어요. ‘음력 윤달’을 ‘아니에요’로 바꿔 주세요.";
+        sajuError.hidden = false;
+        return;
+      }
+      if(leap && !LunarConvert.leapMonth(y)){
+        sajuError.textContent = y + "년 음력에는 윤달이 없어요. ‘음력 윤달’을 ‘아니에요’로 바꿔 주세요.";
+        sajuError.hidden = false;
+        return;
+      }
+      if(!LunarConvert.toSolar(y, m, d, leap)){
+        sajuError.textContent = "음력 " + y + "년 " + (leap ? "윤" : "") + m + "월 " + d + "일은 그 달에 없는 날짜예요. 날짜를 다시 골라 주세요.";
+        sajuError.hidden = false;
+        return;
+      }
+    }
+    else if(!SajuCore.datesValid(y, m, d)){
       sajuError.textContent = "달력에 있는 날짜로 다시 골라 주세요.";
       sajuError.hidden = false;
       return;
     }
     var hb = selHour.value === "" ? -1 : parseInt(selHour.value, 10);
     var h = hb < 0 ? -1 : hourValueOf(hb);
-    var p = { y:y, m:m, d:d, h:h };
+    var p = { y:y, m:m, d:d, h:h, cal:(lunar ? "lunar" : "solar"), leap:leap };
     if(selGender && (selGender.value === "male" || selGender.value === "female")) p.g = selGender.value;
     if(!saveBirth(p)){
       sajuError.textContent = "저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.";
@@ -5202,6 +5380,9 @@ TOPIC_DEEP.relation = {
     sajuOk.hidden = true;
     selYear.value = "";
     selMonth.value = "";
+    if(selCalendar) selCalendar.value = "solar";
+    if(selLeap) selLeap.value = "";
+    if(selLeapWrap) selLeapWrap.hidden = true;
     updateDays();
     selHour.value = "";
     if(selGender) selGender.value = "";
@@ -5254,7 +5435,10 @@ TOPIC_DEEP.relation = {
     var y = parseInt(ghYear.value, 10), m = parseInt(ghMonth.value, 10);
     var lunar = ghCalendar && ghCalendar.value === "lunar";
     var max = 31, i, prev = ghDay.value;
-    if(lunar) max = 30;
+    if(lunar){
+      var leap = !!(ghLeap && ghLeap.value === "1");
+      max = (y && m && typeof LunarConvert !== "undefined") ? LunarConvert.monthDays(y, m, leap) : 30;
+    }
     else if(m && y) max = new Date(y, m, 0).getDate();
     else if(m) max = [31,29,31,30,31,30,31,31,30,31,30,31][m-1];
     var html = '<option value="">선택</option>';
@@ -5276,12 +5460,14 @@ TOPIC_DEEP.relation = {
     if(!open) ghSetNote("");
   }
 
-  /* 상대방 칸에 적힌 값을 모아 둔다. 날짜가 비어 있으면 null. */
+  /* 상대방 칸에 적힌 값을 모아 둔다. 날짜가 비어 있거나 그 달에 없는 날짜면 null. */
   function collectPartner(){
     if(!ghYear) return null;
     var y = parseInt(ghYear.value, 10), m = parseInt(ghMonth.value, 10), d = parseInt(ghDay.value, 10);
     if(!y || !m || !d) return null;
-    if(!SajuCore.datesValid(y, m, d)) return null;
+    var cal = (ghCalendar && ghCalendar.value === "lunar") ? "lunar" : "solar";
+    var leap = !!(cal === "lunar" && ghLeap && ghLeap.value === "1");
+    if(!solarDatesOf({ y:y, m:m, d:d, cal:cal, leap:leap })) return null;
     var hRaw = ghHour.value;
     var rel = (ghRelation && RELATION_LABEL[ghRelation.value]) ? ghRelation.value : "love";
     return {
@@ -5291,8 +5477,8 @@ TOPIC_DEEP.relation = {
       birth: {
         y: y, m: m, d: d,
         h: hRaw === "" ? -1 : parseInt(hRaw, 10),
-        cal: (ghCalendar && ghCalendar.value === "lunar") ? "lunar" : "solar",
-        leap: !!(ghLeap && ghLeap.value === "1"),
+        cal: cal,
+        leap: leap,
         g: (ghGender && (ghGender.value === "male" || ghGender.value === "female")) ? ghGender.value : ""
       }
     };
@@ -5315,8 +5501,13 @@ TOPIC_DEEP.relation = {
     }
     var p = collectPartner();
     if(!p){
-      ghSetNote("상대방의 태어난 해·달·날을 골라 주세요.", true);
-      try{ ghYear.focus(); }catch(e){}
+      var gy = parseInt(ghYear.value, 10), gm = parseInt(ghMonth.value, 10), gd = parseInt(ghDay.value, 10);
+      if(gy && gm && gd){
+        ghSetNote("상대방의 날짜가 그 달에 없어요. 달력(양력·음력)과 윤달을 확인하고 다시 골라 주세요.", true);
+      }else{
+        ghSetNote("상대방의 태어난 해·달·날을 골라 주세요.", true);
+        try{ ghYear.focus(); }catch(e){}
+      }
       return false;
     }
     ghSetNote("");
@@ -5335,6 +5526,7 @@ TOPIC_DEEP.relation = {
       }
       ghUpdateDays();
     });
+    if(ghLeap) ghLeap.addEventListener("change", ghUpdateDays);
     [ghYear, ghMonth, ghDay, ghHour].forEach(function(node){
       if(node) node.addEventListener("change", function(){ if(state.gunghap) ghSetNote(""); });
     });
@@ -5773,6 +5965,24 @@ TOPIC_DEEP.relation = {
     }
   }
 
+  /* 이미 받아 둔 풀이에 남은 겹친 말('기운의 기운'·'자리 자리')을 보여 주기 전에 한 번 줄인다.
+     서버(api/saju.py)가 같은 일을 하지만, 고치기 전에 저장된 풀이도 바로 맞게 보이도록. */
+  function tidyDupWords(text){
+    var s = String(text || ""), round, i, u, re;
+    var units = ["기운", "자리", "역할", "계절", "표시"];
+    var tail = "(?:이에요|예요|입니다|이며|이고|이지만|이라는|이라고|이랑|에서는|에서|으로|에게|부터|까지|보다|처럼|이|가|은|는|을|를|의|에|로|과|와|도|만|랑|야|여)?";
+    for(round = 0; round < 3; round++){
+      var before = s;
+      for(i = 0; i < units.length; i++){
+        u = units[i];
+        re = new RegExp("(^|[^가-힣])" + u + "(?:의\\s*)?\\s*" + u + "(" + tail + ")(?![가-힣])", "g");
+        s = s.replace(re, function(m, pre, after){ return pre + u + after; });
+      }
+      if(s === before) break;
+    }
+    return s;
+  }
+
   function fillAiBlocks(scope, data){
     var boxes = aiBoxes(scope), i, box, body, k, sec, byKey = {}, list, html;
     list = (data && data.sections) || [];
@@ -5785,8 +5995,8 @@ TOPIC_DEEP.relation = {
       box.classList.remove("is-loading");
       if(!sec || aiBodyLen(sec) < AI_MIN_BODY){ box.hidden = true; continue; }
       html = "";
-      if(k === "mirror" && data.headline) html += '<p class="tr-ai__head">' + esc(data.headline) + '</p>';
-      html += paragraphsHTML(sec.body);
+      if(k === "mirror" && data.headline) html += '<p class="tr-ai__head">' + esc(tidyDupWords(data.headline)) + '</p>';
+      html += paragraphsHTML(tidyDupWords(sec.body));
       if(body) body.innerHTML = html;
       box.hidden = false;
     }
@@ -7257,6 +7467,9 @@ TOPIC_DEEP.relation = {
     if(connectBtn) connectBtn.addEventListener("click", function(){ toggleSajuDrawer(); });
     selYear.addEventListener("change", updateDays);
     selMonth.addEventListener("change", updateDays);
+    if(selCalendar) selCalendar.addEventListener("change", syncCalendarUI);
+    if(selLeap) selLeap.addEventListener("change", updateDays);
+    syncCalendarUI();
     sajuSave.addEventListener("click", onSajuSave);
     sajuClear.addEventListener("click", onSajuClear);
 

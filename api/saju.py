@@ -1535,12 +1535,44 @@ def _fit_particle(word: str, particle: str) -> str:
     return particle
 
 
+# 치환어가 '…의 기운'처럼 같은 낱말로 끝나서, 원문의 '정재의 기운'·'십성의 역할'이
+# '고정된 재물의 기운의 기운'·'기운의 역할의 역할'로 겹쳐 나오는 것을 한 번 더 걷어 낸다.
+_DUP_UNITS = ("기운", "자리", "역할", "계절", "표시", "돈")
+_DUP_PATTERNS: list[tuple[re.Pattern, str]] = []
+for _unit in _DUP_UNITS:
+    # '기운의 기운이' · '기운의 기운' → '기운이' · '기운' (뒤 조사는 그대로 살린다)
+    _DUP_PATTERNS.append((
+        re.compile(rf"(?<![가-힣]){_unit}의 {_unit}((?:{_TAIL_OK}))?(?![가-힣])"),
+        _unit,
+    ))
+    # '기운 기운이' → '기운이'
+    _DUP_PATTERNS.append((
+        re.compile(rf"(?<![가-힣]){_unit} {_unit}((?:{_TAIL_OK}))?(?![가-힣])"),
+        _unit,
+    ))
+
+
+def _collapse_dups(text: str) -> str:
+    """'기운의 기운'·'자리 자리'처럼 치환 때문에 되풀이된 낱말을 한 번으로 줄인다.
+
+    세 번 겹친 경우(드물지만 '기운의 기운의 기운')까지 줄이도록 세 번까지만 돈다.
+    """
+    out = text
+    for _ in range(3):
+        before = out
+        for pat, rep in _DUP_PATTERNS:
+            out = pat.sub(lambda m, rep=rep: rep + _fit_particle(rep, m.group(1) or ""), out)
+        if out == before:
+            break
+    return out
+
+
 def _plain_words(text: str) -> str:
     """타로 본문에 남은 명리·타로 전문어를 일상어로 바꾼다(안전망)."""
     out = text
     for pat, rep in _swap_patterns():
         out = pat.sub(lambda m, rep=rep: rep + _fit_particle(rep, m.group(1) or ""), out)
-    return out
+    return _collapse_dups(out)
 
 
 def _body_len(section: dict) -> int:
