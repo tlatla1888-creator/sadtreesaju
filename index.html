@@ -1323,6 +1323,7 @@
     .result-foot .btn-back,.result-foot .back-note{flex:1 1 100%}
     .result-foot .foot-row{flex:1 1 100%;justify-content:center}
     .result-foot .foot-row .btn{flex:0 1 auto;padding-left:30px;padding-right:30px}
+    .result-foot .donate-note{flex:1 1 100%;text-align:center}
     .iljin{padding:17px 18px 16px}
     .letter{padding:28px 26px 24px}
     .letter .lp{font-size:15px}
@@ -6272,7 +6273,7 @@ TOPIC_DEEP.relation = {
         '<div class="sb-bars">' + bars + '</div>' +
       '</div>' +
       '<p class="rstage-lead">사주에서 나를 나타내는 중심 기운(일간)은 <b>' + st.han + '(' + ELEM_PLAIN[U] + ')</b>이에요. 오늘 <b>' + ij.gz + '</b>' + josaTail(ij.ko, "이", "가") +
-        ' 그 자리에 들어와 <b>' + G.easy + '(' + G.name + ')</b>를 열고, 힘이 되는 <b>' + ysNameOf(b) + '</b>' + elTail(ysNameOf(b), "이", "가") + ' ' + (mode.key === "ask" ? "이 물음" : "'" + mode.label + "'") + '의 결을 가리켜요.</p>' +
+        ' 그 자리에 들어와 <b>' + G.easy + '(' + G.name + ')</b>를 열고, 힘이 되는 <b>' + ysNameOf(b) + '</b> 기운' + josaTail(ysNameOf(b), "이", "가") + ' ' + (mode.key === "ask" ? "이 물음" : "'" + mode.label + "'") + '의 결을 가리켜요.</p>' +
       '<ul class="sj-rows">' +
         '<li class="sj-row"><span class="sj-k">타고난 결</span><span class="sj-t"><b>' + st.han + '(' + ELEM_PLAIN[U] + ')</b> — ' + elLine +
           (excess ? ' ' + excess : '') + '</span></li>' +
@@ -6282,7 +6283,7 @@ TOPIC_DEEP.relation = {
         (cnt[b.lack] <= 1
           ? '<li class="sj-row"><span class="sj-k">부족한 기운</span><span class="sj-t">사주 ' + total + '글자 중 <b>' + ELEM_NAME[b.lack] + '</b>' + elTail(ELEM_NAME[b.lack], "이", "가") + ' <b>' + cnt[b.lack] + '개</b>로 가장 적어요.</span></li>'
           : '') +
-        '<li class="sj-row"><span class="sj-k">힘이 되는 기운(용신)</span><span class="sj-t"><b>' + ELEM_PLAIN[ysIdxOf(b)] + '</b>' + elTail(ELEM_PLAIN[ysIdxOf(b)], "이", "가") + ' 내 사주에서 나를 받쳐 주는 기운이에요. ' + lackLine + '</span></li>' +
+        '<li class="sj-row"><span class="sj-k">힘이 되는 기운(용신)</span><span class="sj-t"><b>' + ELEM_PLAIN[ysIdxOf(b)] + '</b>' + josaTail(ELEM_PLAIN[ysIdxOf(b)], "이", "가") + ' 내 사주에서 나를 받쳐 주는 기운이에요. ' + lackLine + '</span></li>' +
       '</ul>' +
       '<p class="rstage-note">일간은 태어난 날의 하늘 기운(천간)으로, 내 마음과 성향의 바탕이에요. 십성은 오늘 하늘 기운이 그 일간과 어떤 사이로 만나는지를 이름 붙인 것이고, 오행 개수는 년·월·일' + (b.hasHour ? '·시' : '') + (b.hasHour ? ' 네 기둥' : ' 세 기둥') + '의 글자를 모두 센 값입니다.</p>' +
     '</section>';
