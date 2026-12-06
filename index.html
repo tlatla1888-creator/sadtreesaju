@@ -4703,7 +4703,7 @@ TOPIC_DEEP.relation = {
       g:(p.g === "male" || p.g === "female") ? p.g : "",
       st:pil.dayStem, cnt:pil.count, lack:pil.lack, strong:pil.strong,
       ysIdx: yo ? yo.yongsin[0] : pil.lack,
-      ysName: yo ? yo.yongsin.join('·') : ELEM_NAME[pil.lack],
+      ysName: yo ? yo.names.join('·') : ELEM_NAME[pil.lack],
       ysNote: yo ? (yo.note || "") : "",
       gsName: yo ? (yo.gisin || []).join('·') : "",
       hasHour:pil.hasHour, ty:pil.year.text, tm:pil.month.text, td:pil.day.text,
@@ -4727,7 +4727,7 @@ TOPIC_DEEP.relation = {
         if(k >= 0) idx.push(k);
       }
       if(!idx.length) return null;
-      return { yongsin:idx, gisin:(out.gisin || []), note:out.note || "", verdict:out.verdict || "" };
+      return { yongsin:idx, names:(out.yongsin || []), gisin:(out.gisin || []), note:out.note || "", verdict:out.verdict || "" };
     }catch(e){ return null; }
   }
 
@@ -5586,8 +5586,12 @@ TOPIC_DEEP.relation = {
       ghUpdateDays();
     });
     if(ghLeap) ghLeap.addEventListener("change", ghUpdateDays);
-    [ghYear, ghMonth, ghDay, ghHour].forEach(function(node){
-      if(node) node.addEventListener("change", function(){ if(state.gunghap) ghSetNote(""); });
+    [ghYear, ghMonth, ghDay, ghHour, ghGender, ghRelation, ghCalendar, ghName].forEach(function(node){
+      if(node) node.addEventListener("change", function(){
+        if(state.gunghap) ghSetNote("");
+        /* 날짜가 다 채워지면 기기에 남겨, 정식 궁합 화면으로 건너갈 때 다시 넣지 않게 */
+        collectPartner();
+      });
     });
     topicGunghap.addEventListener("click", function(){
       /* 결과가 이미 나와 있으면 카드를 그대로 둔 채 2인 궁합으로 넘어간다. */
