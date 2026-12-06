@@ -141,7 +141,9 @@ form.addEventListener('submit', (event) => {
   const calendar = document.querySelector('input[name="calendar"]:checked').value;
   const hasTime = hourRaw !== '';
   const jasiMode = document.querySelector('input[name="jasi"]:checked').value;
-  const gender = document.querySelector('input[name="gender"]:checked').value;
+  /* 성별 '모름'은 고른 칸이 없다 — 남성으로 바꿔 저장하지 않고 빈 값 그대로 둔다. */
+  const genderEl = document.querySelector('input[name="gender"]:checked');
+  const gender = genderEl ? genderEl.value : '';
 
   let result;
   try {
@@ -162,7 +164,7 @@ form.addEventListener('submit', (event) => {
 
   const analysis = analyzeChart(result, { gender, currentYear: NOW.getFullYear() });
   const seun = computeSewun(result, READING_YEAR);
-  const months = computeMonthly(result, READING_YEAR);
+  const months = rollingMonths(result);
   const love = analyzeLove(result, analysis, { gender, currentYear: NOW.getFullYear() });
   const career = analyzeCareer(result, analysis, { currentYear: NOW.getFullYear() });
   const companion = analyzeCompanion(result, analysis);
@@ -409,11 +411,13 @@ function renderStructure(ctx) {
   const rows = buildDaewunRows(analysis.daewun);
   const now = analysis.daewun.current;
   const dir = analysis.daewun.forward ? '순행' : '역행';
-  $('daewun-note').textContent = now
+  const genderNote = (ctx.gender === 'male' || ctx.gender === 'female')
+    ? '' : ' 성별을 ‘모름’으로 두어 대운 방향은 남성 기준으로 계산했어요. 여성이면 방향이 반대가 됩니다.';
+  $('daewun-note').textContent = (now
     ? `인생의 큰 계절(대운)은 ${dir}이라 ${analysis.daewun.startAge}세에 첫 계절이 들어와 10년마다 바뀝니다. `
       + `지금은 ${now.pillar.text} 대운(만 ${now.ageFrom}~${now.ageTo}세, ${now.yearFrom}~${now.yearTo}년) — `
       + `${now.stemTenGod}·${now.branchTenGod}의 때입니다.`
-    : `인생의 큰 계절(대운)은 ${dir}으로 흐릅니다.`;
+    : `인생의 큰 계절(대운)은 ${dir}으로 흐릅니다.`) + genderNote;
   const daewunEl = $('daewun');
   daewunEl.innerHTML = '';
   rows.forEach((r) => {
@@ -442,12 +446,24 @@ function renderStructure(ctx) {
 
 /* ---------------- 월별 운세 ---------------- */
 
+/* 이번 달부터 열두 달 — 해가 바뀌어도 이번 달이 빠지지 않게 두 해의 월운을 이어 붙인다.
+   (예전에는 다음 해 1월부터 12월만 보여 12월의 이번 달이 빠졌다) */
+function rollingMonths(result) {
+  const y = NOW.getFullYear();
+  const m = NOW.getMonth() + 1;
+  const all = computeMonthly(result, y).concat(computeMonthly(result, y + 1));
+  const start = all.findIndex((item) => item.year === y && item.month === m);
+  return all.slice(start < 0 ? 0 : start, (start < 0 ? 0 : start) + 12);
+}
+
 function renderMonths(ctx) {
   const { months, seun } = ctx;
   const eyebrow = $('months-eyebrow');
   if (eyebrow) {
-    eyebrow.textContent = `${seun.year}년 · ${STEM_KO[seun.pillar.stem]}${BRANCH_KO[seun.pillar.branch]}년(`
-      + `${seun.pillar.text}年)`;
+    const from = months[0];
+    eyebrow.textContent = (from && months.length
+      ? `${from.year}년 ${from.month}월부터 ${months[months.length - 1].year}년 ${months[months.length - 1].month}월 · ` : '')
+      + `${seun.year}년 세운 ${seun.pillar.text}年`;
   }
   const lead = $('seun-summary');
   const benmyeong = seun.isBenmyeong
@@ -467,7 +483,7 @@ function renderMonths(ctx) {
     details.innerHTML = `
       <summary>
         <span class="month__head">
-          <span class="month__no">${m.month}월</span>
+          <span class="month__no">${m.year}년 ${m.month}월</span>
           <span class="month__ganji">${m.pillar.text}</span>
           <span class="month__line">${escapeHtml(`${m.stemTenGod}·${m.branchTenGod} · ${relLine}`)}</span>
         </span>
@@ -483,10 +499,8 @@ function renderMonths(ctx) {
       </div>`;
     wrap.appendChild(details);
   });
-  // 내년 운세를 보는 중이면 1월을, 올해 운세면 이번 달을 펼쳐 둔다.
-  const firstOpen = READING_YEAR > NOW.getFullYear()
-    ? months[0]
-    : (months.find((m) => m.month >= NOW.getMonth() + 1) || months[0]);
+  // 이번 달 카드를 펼쳐 둔다.
+  const firstOpen = months[0];
   const first = wrap.querySelector(`.month[data-month="${firstOpen.month}"]`);
   if (first) first.open = true;
 }
@@ -873,6 +887,7 @@ function buildPayload(ctx) {
       grade: seun.grade,
     },
     months: months.map((m) => ({
+      year: m.year,
       month: m.month,
       pillar: m.pillar.text,
       stemTenGod: m.stemTenGod,
@@ -1121,6 +1136,7 @@ function personBlockHtml({ prefix, role, title, hint }) {
       <div class="segment" role="radiogroup" aria-label="${title} 성별">
         <label class="segment__item"><input type="radio" name="${prefix}-gender" value="male" checked><span>남성</span></label>
         <label class="segment__item"><input type="radio" name="${prefix}-gender" value="female"><span>여성</span></label>
+        <label class="segment__item"><input type="radio" name="${prefix}-gender" value=""><span>모름</span></label>
       </div>
     </div>
 
@@ -1209,6 +1225,35 @@ function initPerson(prefix) {
   initPerson(def.prefix);
 });
 
+/* 첫 화면의 2인 궁합 칸에 넣어 둔 상대방 정보를 B 칸에 미리 채운다.
+   카드로 보던 궁합을 ‘정식 화면’에서 이어 볼 때 다시 넣지 않게. */
+(function prefillPartner() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('saju_partner_v1') || 'null'); } catch (error) { saved = null; }
+  if (!saved || !saved.birth) return;
+  const b = saved.birth;
+  if (!Number(b.y) || !Number(b.m) || !Number(b.d) || !$('b-year')) return;
+  $('b-name').value = saved.name || '';
+  const setG = (g) => {
+    document.querySelectorAll('input[name="b-gender"]').forEach((r) => { r.checked = !!g && r.value === g; });
+  };
+  setG(b.g === 'male' || b.g === 'female' ? b.g : '');
+  const cal = b.cal === 'lunar' ? 'lunar' : 'solar';
+  document.querySelector(`input[name="b-calendar"][value="${cal}"]`).checked = true;
+  $('b-leap-wrap').hidden = cal !== 'lunar';
+  $('b-leap').checked = cal === 'lunar' && !!b.leap;
+  $('b-year').value = String(b.y);
+  $('b-month').value = String(b.m);
+  refreshPersonDays('b');
+  $('b-day').value = String(b.d);
+  $('b-hour').value = (typeof b.h === 'number' && b.h >= 0) ? String(b.h) : '';
+  $('b-minute').value = '';
+  if (saved.relation) {
+    const rel = document.querySelector(`input[name="relation"][value="${saved.relation}"]`);
+    if (rel) rel.checked = true;
+  }
+})();
+
 function fillExamplePerson(prefix, ex) {
   $(`${prefix}-name`).value = ex.name;
   document.querySelector(`input[name="${prefix}-gender"][value="${ex.gender}"]`).checked = true;
@@ -1238,7 +1283,8 @@ function readGunghapPerson(prefix, label) {
   if (!year || !month || !day) {
     throw new Error(`${label}의 태어난 연도·달·날을 모두 골라 주세요.`);
   }
-  const gender = document.querySelector(`input[name="${prefix}-gender"]:checked`).value;
+  const genderEl = document.querySelector(`input[name="${prefix}-gender"]:checked`);
+  const gender = genderEl ? genderEl.value : '';
   const calendar = document.querySelector(`input[name="${prefix}-calendar"]:checked`).value;
   const hourRaw = $(`${prefix}-hour`).value;
   const minuteRaw = $(`${prefix}-minute`).value;
@@ -1259,7 +1305,7 @@ function readGunghapPerson(prefix, label) {
   } catch (error) {
     throw new Error(`${label}: ${error.message}`);
   }
-  const analysis = analyzeChart(result, { gender, currentYear: NOW.getFullYear() });
+  const analysis = analyzeChart(result, { gender: gender || 'male', currentYear: NOW.getFullYear() });
   return { result, analysis, name: $(`${prefix}-name`).value.trim(), gender };
 }
 
@@ -2006,10 +2052,17 @@ function saveProfileFromFields(kind) {
 /* 저장된 값을 각 폼에 채운다 */
 function applyProfile(kind, p) {
   const pick = (sel, v) => { const el = document.querySelector(sel); if (el) el.checked = v; };
+  /* 성별은 '남성'·'여성'만 골라 채운다. '모름'(빈 값)을 남성으로 덮어쓰면 여성·모름으로
+     저장한 분의 대운 방향이 반대로 계산되고, 다시 저장될 때 값이 굳어 버린다. */
+  const pickGender = (name) => {
+    const radios = document.querySelectorAll(`input[name="${name}"]`);
+    const want = (p.g === 'male' || p.g === 'female') ? p.g : '';
+    radios.forEach((r) => { r.checked = want ? r.value === want : false; });
+  };
 
   if (kind === 'solo') {
     $('name').value = p.name || '';
-    pick(`input[name="gender"][value="${p.g === 'female' ? 'female' : 'male'}"]`, true);
+    pickGender('gender');
     const cal = p.cal === 'lunar' ? 'lunar' : 'solar';
     pick(`input[name="calendar"][value="${cal}"]`, true);
     $('leap-wrap').hidden = cal !== 'lunar';
@@ -2029,7 +2082,7 @@ function applyProfile(kind, p) {
 
   const prefix = kind === 'today' ? 't' : 'a';
   $(`${prefix}-name`).value = p.name || '';
-  pick(`input[name="${prefix}-gender"][value="${p.g === 'female' ? 'female' : 'male'}"]`, true);
+  pickGender(`${prefix}-gender`);
   const cal = p.cal === 'lunar' ? 'lunar' : 'solar';
   pick(`input[name="${prefix}-calendar"][value="${cal}"]`, true);
   $(`${prefix}-leap-wrap`).hidden = cal !== 'lunar';

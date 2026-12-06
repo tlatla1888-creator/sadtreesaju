@@ -952,6 +952,7 @@ export function computeMonthly(result, year) {
     const from = startTerm.kst;
     const to = jdToCalendar(nextTerm.jdUt - 0.5 + 9 / 24); // 다음 절 전날(한국시각)
     months.push({
+      year,
       month: m,
       pillar: { stem, branch, text: STEMS[stem] + BRANCHES[branch], stemChar: STEMS[stem], branchChar: BRANCHES[branch] },
       stemTenGod: stemTen,

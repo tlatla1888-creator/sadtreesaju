@@ -237,13 +237,23 @@ GUNGHAP_SYSTEM_PROMPT = (
 )
 
 
+def _gender_label(value) -> str:
+    """'male'/'female'/빈 값 → 남성/여성/모름. 빈 값을 여성으로 단정하지 않는다."""
+    v = str(value or "").strip()
+    if v in ("male", "남성"):
+        return "남성"
+    if v in ("female", "여성"):
+        return "여성"
+    return "모름"
+
+
 def build_prompt(payload: dict) -> str:
     saju = payload.get("saju") or {}
     birth = payload.get("birth") or {}
     seun = payload.get("seun") or {}
     months = payload.get("months") or []
     name = payload.get("name") or "상담자"
-    gender = "남성" if payload.get("gender") == "male" else "여성"
+    gender = _gender_label(payload.get("gender"))
     solar = birth.get("solar") or {}
     lunar = birth.get("lunar") or {}
     has_time = bool(birth.get("hasTime"))
@@ -493,7 +503,7 @@ def _gh_person_block(person: dict, tag: str) -> str:
     solar = birth.get("solar") or {}
     lunar = birth.get("lunar") or {}
     name = person.get("name") or tag
-    gender = "남성" if person.get("gender") == "male" else "여성"
+    gender = _gender_label(person.get("gender"))
     has_time = bool(birth.get("hasTime"))
     hour = birth.get("hour")
 
@@ -776,7 +786,7 @@ def build_today_prompt(payload: dict) -> str:
     solar = birth.get("solar") or {}
     lunar = birth.get("lunar") or {}
     name = payload.get("name") or "상담자"
-    gender = "남성" if payload.get("gender") == "male" else "여성"
+    gender = _gender_label(payload.get("gender"))
     has_time = bool(birth.get("hasTime"))
     hour = birth.get("hour")
 
@@ -1070,7 +1080,7 @@ def build_tarot_prompt(payload: dict) -> str:
 모두 열다섯 문장 안팎, 띄어쓰기를 뺀 글자 수로 650자 이상입니다. 다 쓰고 나서 문장 수와 글자 수를 세어 보고 모자라면 계산값 근거와 생활 장면을 더해 그 자리에서 늘려 씁니다.
 3) step — 두 거울이 건네는 한 걸음. 오늘 안에 확인하고 실행할 수 있는 행동 세 가지를 이야기 흐름 속에서 차례로 건넵니다. 다섯 문단으로 씁니다.
 - 첫 문단(두 문장): 물음한 그 일에서 오늘 하루 안에 손에 잡히는 크기가 어느 정도인지 짚으며 시작합니다. 큰일을 한 번에 정하려 들지 않아도 된다고 다독입니다.
-- 둘째 문단(네 문장): 첫째 행동 — 물음한 그 일에서 오늘 바로 확인할 수 있는 일로 고릅니다. 무엇을 어디서 누구에게 어떻게 확인하면 되는지까지 손에 잡히게 적고(예: 견적서 총액과 부가세 포함 여부를 오늘 오후에 담당자에게 전화로 묻기), 왜 그것이 이 카드와 이 사주에서 나왔는지 쉬운 말 한 줄을 붙입니다.
+- 둘째 문단(네 문장): 첫째 행동 — 물음한 그 일에서 오늘 바로 확인할 수 있는 일로 고릅니다. 무엇을 어디서 누구에게 어떻게 확인하면 되는지까지 손에 잡히게 적고, 왜 그것이 이 카드와 이 사주에서 나왔는지 쉬운 말 한 줄을 붙입니다. (예시 상황을 그대로 옮겨 쓰지 말고, 물음에 나온 그 일의 장면으로 씁니다.)
 - 셋째 문단(네 문장): 둘째 행동 — 돈이나 조건처럼 숫자로 확인할 수 있는 일로 골라, 오늘 어디서 무엇을 적어 두면 되는지까지 적습니다.
 - 넷째 문단(네 문장): 셋째 행동 — 몸과 마음을 다스리는 작은 일로 골라, 오늘 몇 시쯤 어떻게 해 보면 되는지 적습니다.
 - 다섯째 문단(세 문장): 세 가지를 다 하지 않아도 괜찮다고 다독이며, 가장 먼저 할 하나를 짚어 맺습니다.
@@ -1087,7 +1097,7 @@ def build_tarot_prompt(payload: dict) -> str:
 - 카드 그림 한 장과 계산값 한 가지를 이야기 속에 넣었는지.
 - 3단에 오늘 바로 확인·실행할 행동 세 가지가 구체적으로 들어갔는지.
 - '누구에게나 하는 덕담'이 아니라 이 카드와 이 사주에서 나온 장면인지.
-- 위 지침에 든 예시 문장(가게·견적서·담당자 전화 등)을 그대로 옮겨 쓰지 않고, 물음에 나온 그 일의 장면으로 바꿔 썼는지.
+- 물음에 없는 상황(가게·직장·이사·견적서·담당자 전화 등)을 지어내지 않고, 물음에 나온 그 일의 장면으로 썼는지.
 '마음이 편안해질 거예요'처럼 누구에게나 하는 말 대신, 이 카드와 이 사주에서 나온 장면을 씁니다.
 문단은 2~3문장마다 빈 줄로 끊어 폰 화면에서 읽기 편하게 합니다."""
 
@@ -1407,7 +1417,8 @@ def normalize(data: dict, keys: list | None = None) -> tuple[list[dict], list[di
         body = (item or {}).get("body") if item else None
         if not body:
             continue
-        section = {"key": key, "title": _clean_text(item.get("title") or title), "body": _clean_text(body)}
+        section = {"key": key, "title": _clean_text(item.get("title") or title),
+                   "body": _fix_typos(_clean_text(body))}
         summary = _clean_text(item.get("summary") or "") if item else ""
         if summary:
             section["summary"] = summary[:120]
@@ -1569,12 +1580,38 @@ def _collapse_dups(text: str) -> str:
     return out
 
 
+# 모델이 가끔 흘리는 오타와 자료 숫자 노출 — 보여 주기 전에 다듬는다.
+# 낱말을 바꾸면 뒤 조사도 받침에 맞춰 고쳐 쓴다('통장어플로' → '통장 앱으로').
+_TYPO_NOUNS = [
+    (re.compile(rf"통장\s*어플({_TAIL_OK})?"), "통장 앱"),
+    (re.compile(rf"매무새({_TAIL_OK})?"), "모습"),
+]
+_TYPO_PATTERNS = [
+    (re.compile(r"기운라는"), "기운이라는"),
+    (re.compile(r"도움\s*\d+\s*이"), "도움이"),
+    (re.compile(r"도움\s*\d+(?![가-힣])"), "도움"),
+    (re.compile(r"잠시자에"), "잠시 자리에"),
+    (re.compile(r"(?:꺲꿋|겍꿋|깨끋|꺠끗)하게"), "깨끗하게"),
+    (re.compile(r"(?:꺲꿋|겍꿋|깨끋|꺠끗)(?![가-힣])"), "깨끗"),
+    (re.compile(r"괜찬습니다|괜찮읍니다"), "괜찮습니다"),
+]
+
+
+def _fix_typos(text: str) -> str:
+    out = text
+    for pat, rep in _TYPO_NOUNS:
+        out = pat.sub(lambda m, rep=rep: rep + _fit_particle(rep, m.group(1) or ""), out)
+    for pat, rep in _TYPO_PATTERNS:
+        out = pat.sub(rep, out)
+    return out
+
+
 def _plain_words(text: str) -> str:
     """타로 본문에 남은 명리·타로 전문어를 일상어로 바꾼다(안전망)."""
     out = text
     for pat, rep in _swap_patterns():
         out = pat.sub(lambda m, rep=rep: rep + _fit_particle(rep, m.group(1) or ""), out)
-    return _collapse_dups(out)
+    return _fix_typos(_collapse_dups(out))
 
 
 def _body_len(section: dict) -> int:
@@ -1670,7 +1707,7 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
         if data.get("headline"):
             head = _clean_text(data.get("headline") or "")
             if head and not state["headline"]:
-                state["headline"] = head
+                state["headline"] = _fix_typos(head)
         state["model"] = state["model"] or model
         if not secs:
             errors.append(f"{stage}: 빈 답")
