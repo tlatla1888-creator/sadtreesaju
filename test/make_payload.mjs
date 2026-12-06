@@ -59,7 +59,49 @@ const payload = {
         color: analysis.yongsin.yongsin.map((e) => ({ 목: '푸른색·초록', 화: '붉은색·주황', 토: '노란색·갈색', 금: '흰색·은색', 수: '검정·짙은 남색' }[e])).join(', '),
       },
     },
-    shensha: analysis.shensha.map((s) => ({ name: s.name, at: s.at.join('·'), text: s.text })),
+    shensha: analysis.shensha.map((s) => ({
+      name: s.name,
+      at: s.bases
+        ? s.bases.map((b) => `${b.label} ${b.chars}`).join(' / ')
+        : s.at.join('·'),
+      text: s.text,
+    })),
+    agePhases: analysis.agePhases.phases.map((p) => ({
+      key: p.key, name: p.name, hanja: p.hanja, period: p.period, ages: p.ages, scope: p.scope,
+      pillarText: p.pillarText, stemTenGod: p.stemTenGod, branchTenGod: p.branchTenGod,
+      group: p.group, animal: p.animal, plain: p.plain, empty: p.empty,
+    })),
+    jobType: {
+      patterns: analysis.jobType.patterns.map((p) => ({ key: p.key, name: p.name, hanja: p.hanja, share: p.share, summary: p.summary, jobs: p.jobs })),
+      primary: {
+        key: analysis.jobType.primary.key, name: analysis.jobType.primary.name,
+        share: analysis.jobType.primary.share, summary: analysis.jobType.primary.summary,
+        jobs: analysis.jobType.primary.jobs, reasons: analysis.jobType.primary.reasons,
+        watch: analysis.jobType.primary.watch,
+      },
+      secondary: {
+        key: analysis.jobType.secondary.key, name: analysis.jobType.secondary.name,
+        share: analysis.jobType.secondary.share, summary: analysis.jobType.secondary.summary,
+        jobs: analysis.jobType.secondary.jobs,
+      },
+      mixed: analysis.jobType.mixed,
+      note: analysis.jobType.note,
+    },
+    seasonState: {
+      monthBranchChar: analysis.seasonState.monthBranchChar,
+      monthBranchKo: analysis.seasonState.monthBranchKo,
+      seasonName: analysis.seasonState.seasonName,
+      seasonElement: analysis.seasonState.seasonElement,
+      items: analysis.seasonState.items,
+      excess: analysis.seasonState.excess.map((i) => ({ element: i.element, count: i.count })),
+      weak: analysis.seasonState.weak.map((i) => ({ element: i.element, state: i.state, count: i.count })),
+    },
+    familyPalaces: analysis.familyPalaces.palaces.map((p) => ({
+      key: p.key, name: p.name, hanja: p.hanja, members: p.members, scope: p.scope,
+      char: p.char, ko: p.ko, animal: p.animal, tenGod: p.tenGod, group: p.group,
+      plain: p.plain, empty: p.empty,
+      relations: p.relations.map((r) => ({ where: r.where, type: r.type, text: r.text })),
+    })),
     relations: analysis.relations.map((r) => ({ type: r.type, where: r.where, text: r.text })),
     daewun: {
       forward: analysis.daewun.forward,

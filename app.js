@@ -305,6 +305,10 @@ function render(ctx) {
   renderCompanionChips(ctx.companion);
 
   renderStructure(ctx);
+  renderAgePhases(analysis.agePhases);
+  renderJobType(analysis.jobType);
+  renderSeasonState(analysis.seasonState);
+  renderFamilyPalaces(analysis.familyPalaces);
   renderMonths(ctx);
   renderDays(ctx);
 
@@ -442,6 +446,131 @@ function renderStructure(ctx) {
       relEl.appendChild(li);
     });
   }
+}
+
+/* ---------------- 근묘화실 · 직업 적성 · 왕상휴수 · 육친궁 ---------------- */
+
+const PHASE_POS_KO = { year: '년주', month: '월주', day: '일주', time: '시주' };
+
+function renderAgePhases(agePhases) {
+  const el = $('age-phases');
+  if (!el || !agePhases) return;
+  el.innerHTML = '';
+  agePhases.phases.forEach((p) => {
+    const div = document.createElement('div');
+    div.className = `phase${p.empty ? ' phase--empty' : ''}`;
+    const head = p.empty
+      ? `${PHASE_POS_KO[p.key]} · ${p.period} · ${p.ages} — 시각 모름`
+      : `${p.pillarText} <em>${p.stemTenGod}·${p.branchTenGod}</em> — ${PHASE_POS_KO[p.key]} · ${p.period} · ${p.ages}`;
+    div.innerHTML = `
+      <span class="phase__badge">${escapeHtml(p.name)}<em>${escapeHtml(p.hanja)}</em></span>
+      <div class="phase__body">
+        <p class="phase__head">${head}</p>
+        <p class="phase__text">${escapeHtml(p.empty
+          ? '태어난 시각을 몰라 이 칸은 비어 있습니다. 말년의 결실은 지금 지나는 큰 계절과 앞으로의 흐름으로 대신 봅니다.'
+          : `${p.plain}. ${p.scope}까지 함께 읽는 자리예요.`)}</p>
+      </div>`;
+    el.appendChild(div);
+  });
+  $('age-phases-note').textContent = agePhases.note;
+}
+
+function renderJobType(jobType) {
+  const el = $('job-type');
+  const factsEl = $('job-type-facts');
+  if (!el || !jobType) return;
+  el.innerHTML = '';
+  jobType.patterns.forEach((p) => {
+    const row = document.createElement('div');
+    row.className = `jt${p.key === jobType.primary.key ? ' jt--primary' : ''}`;
+    row.innerHTML = `
+      <span class="jt__name">${escapeHtml(p.name)}<em>${escapeHtml(p.hanja)}</em></span>
+      <span class="jt__bar"><span class="jt__fill" style="width:${p.share}%"></span></span>
+      <span class="jt__pct">${p.share}%</span>`;
+    el.appendChild(row);
+  });
+  const p = jobType.primary;
+  const s = jobType.secondary;
+  const facts = [
+    { label: '일의 그릇', value: `${jobType.patterns.map((x) => `${x.name} ${x.share}%`).join(' · ')} — ${p.summary}입니다.` },
+  ];
+  if (p.reasons.length) facts.push({ label: `${p.name}으로 힘이 실리는 까닭`, value: `${p.reasons.map((r) => `${r}.`).join(' ')}` });
+  facts.push({
+    label: '어울리는 일의 방향',
+    value: `${p.jobs}${jobType.mixed ? ` / ${s.jobs}` : ''} 쪽이 결에 맞습니다. 지금 하는 일이 다르더라도, 일하는 방식을 이 결로 바꾸면 훨씬 덜 지칩니다.`,
+  });
+  if (jobType.mixed) {
+    facts.push({ label: '겸하는 형', value: `${s.name}(${s.share}%)도 거의 같은 무게입니다. ${p.name}의 틀 안에서 ${s.name}의 일을 맡는 자리가 가장 잘 맞습니다.` });
+  }
+  facts.push({ label: '일에서 조심할 자리', value: p.watch });
+  renderFacts(factsEl, facts);
+}
+
+function renderSeasonState(seasonState) {
+  const el = $('season-states');
+  const factsEl = $('season-facts');
+  if (!el || !seasonState) return;
+  el.innerHTML = '';
+  seasonState.items.forEach((i) => {
+    const row = document.createElement('div');
+    row.className = `season-row season-row--${i.tone}`;
+    row.innerHTML = `
+      <span class="season-row__el el--${i.element}">${i.element}</span>
+      <span class="season-row__state">${i.state} <em>${i.hanja}</em> · ${escapeHtml(i.plain)}</span>
+      <span class="season-row__count">${i.count}개</span>`;
+    el.appendChild(row);
+  });
+  $('season-note').textContent = seasonState.note;
+
+  const facts = [];
+  facts.push({
+    label: '태어난 달의 계절',
+    value: `${seasonState.monthBranchChar}(${seasonState.monthBranchKo})월 — ${seasonState.seasonName}에 태어나 ${seasonState.seasonElement} 기운이 계절의 주인이 되는 때입니다.`,
+  });
+  if (seasonState.excess.length) {
+    facts.push({
+      label: '넘치는 기운',
+      value: `${seasonState.excess.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — 계절을 만나 힘이 넘치는 때라, 이 기운을 밖으로 써 내는 일(땀 흘리기·말하기·만들기)로 풀어 주세요. 쌓아 두면 몸이 먼저 무거워집니다.`,
+    });
+  }
+  if (seasonState.weak.length) {
+    facts.push({
+      label: '기운이 약한 곳',
+      value: `${seasonState.weak.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — 계절에 눌리거나 갇힌 기운입니다. 이 기운은 생활 습관과 주변 사람, 따뜻한 음식으로 채워 주시면 좋아요.`,
+    });
+  }
+  if (!seasonState.excess.length && !seasonState.weak.length) {
+    facts.push({
+      label: '오행의 균형',
+      value: '크게 넘치거나 눌린 기운이 없어 계절의 흔들림을 무난히 넘기는 편입니다. 계절의 주인인 기운을 밖으로 써 내는 일을 꾸준히 두시면 좋아요.',
+    });
+  }
+  renderFacts(factsEl, facts);
+}
+
+function renderFamilyPalaces(familyPalaces) {
+  const el = $('family-palaces');
+  if (!el || !familyPalaces) return;
+  el.innerHTML = '';
+  familyPalaces.palaces.forEach((p) => {
+    const div = document.createElement('div');
+    div.className = `phase${p.empty ? ' phase--empty' : ''}`;
+    const head = p.empty
+      ? `${p.hanja} · ${p.members} — 시각 모름`
+      : `${p.char}(${p.ko}·${p.animal}띠) <em>${p.tenGod}·${p.group}</em> — ${p.members}`;
+    const rel = p.empty || !p.relations.length
+      ? ''
+      : `<span class="phase__rel">${p.relations.map((r) => `${escapeHtml(r.text)}`).join(' · ')}</span>`;
+    div.innerHTML = `
+      <span class="phase__badge">${escapeHtml(p.name.replace(' 자리', ''))}<em>${escapeHtml(p.hanja)}</em></span>
+      <div class="phase__body">
+        <p class="phase__head">${head}</p>
+        <p class="phase__text">${escapeHtml(p.empty ? '태어난 시각을 몰라 자녀 자리는 비어 있습니다. 시주를 넣으면 채워집니다.' : p.plain)}</p>
+        ${rel}
+      </div>`;
+    el.appendChild(div);
+  });
+  $('family-note').textContent = familyPalaces.note;
 }
 
 /* ---------------- 월별 운세 ---------------- */
@@ -799,7 +928,53 @@ function sajuPayload(result, analysis) {
       monthElement: analysis.strength.monthElement,
     },
     yongsin: { ...analysis.yongsin, places: yongsinPlaces(analysis.yongsin) },
-    shensha: analysis.shensha.map((s) => ({ name: s.name, at: s.at.join('·'), text: s.text })),
+    shensha: analysis.shensha.map((s) => ({
+      name: s.name,
+      at: s.bases
+        ? s.bases.map((b) => `${b.label} ${b.chars}${b.hits.length ? `(${b.hits.join('·')})` : ''}`).join(' / ')
+        : s.at.join('·'),
+      text: s.text,
+    })),
+    agePhases: analysis.agePhases.phases.map((p) => ({
+      key: p.key, name: p.name, hanja: p.hanja, period: p.period, ages: p.ages, scope: p.scope,
+      pillarText: p.pillarText, stemTenGod: p.stemTenGod, branchTenGod: p.branchTenGod,
+      group: p.group, animal: p.animal, plain: p.plain, empty: p.empty,
+    })),
+    jobType: {
+      patterns: analysis.jobType.patterns.map((p) => ({
+        key: p.key, name: p.name, hanja: p.hanja, share: p.share, summary: p.summary, jobs: p.jobs,
+      })),
+      primary: {
+        key: analysis.jobType.primary.key, name: analysis.jobType.primary.name,
+        share: analysis.jobType.primary.share, summary: analysis.jobType.primary.summary,
+        jobs: analysis.jobType.primary.jobs, reasons: analysis.jobType.primary.reasons,
+        watch: analysis.jobType.primary.watch,
+      },
+      secondary: {
+        key: analysis.jobType.secondary.key, name: analysis.jobType.secondary.name,
+        share: analysis.jobType.secondary.share, summary: analysis.jobType.secondary.summary,
+        jobs: analysis.jobType.secondary.jobs,
+      },
+      mixed: analysis.jobType.mixed,
+      note: analysis.jobType.note,
+    },
+    seasonState: {
+      monthBranchChar: analysis.seasonState.monthBranchChar,
+      monthBranchKo: analysis.seasonState.monthBranchKo,
+      seasonName: analysis.seasonState.seasonName,
+      seasonElement: analysis.seasonState.seasonElement,
+      items: analysis.seasonState.items.map((i) => ({
+        element: i.element, state: i.state, hanja: i.hanja, plain: i.plain, count: i.count, tone: i.tone,
+      })),
+      excess: analysis.seasonState.excess.map((i) => ({ element: i.element, count: i.count })),
+      weak: analysis.seasonState.weak.map((i) => ({ element: i.element, state: i.state, count: i.count })),
+    },
+    familyPalaces: analysis.familyPalaces.palaces.map((p) => ({
+      key: p.key, name: p.name, hanja: p.hanja, members: p.members, scope: p.scope,
+      char: p.char, ko: p.ko, animal: p.animal, tenGod: p.tenGod, group: p.group,
+      plain: p.plain, empty: p.empty,
+      relations: p.relations.map((r) => ({ where: r.where, type: r.type, text: r.text })),
+    })),
     relations: analysis.relations.map((r) => ({ type: r.type, where: r.where, text: r.text })),
     daewun: {
       forward: analysis.daewun.forward,

@@ -1175,10 +1175,20 @@ export function analyzeChart(result, options = {}) {
 
   const strength = measureStrength(result);
   const yongsin = computeYongsin(strength);
-  const shensha = findShensha(pillars);
+  const shensha = mergeShensha(findShensha(pillars), findExtendedShensha(result));
   const daewun = computeDaewun(result, gender, currentYear);
 
-  return { tenGods, tenGodCounts, relations, strength, yongsin, shensha, daewun, dayStem };
+  /* 정통 명리 실전 통변 — 근묘화실 · 직업 적성 패턴 · 왕상휴수 · 육친궁 */
+  const base = { tenGods, tenGodCounts, relations, strength, yongsin, shensha, daewun, dayStem };
+  const agePhases = analyzeAgePhases(result, base);
+  const jobType = analyzeJobType(result, base);
+  const seasonState = analyzeSeasonState(result);
+  const familyPalaces = analyzeFamilyPalaces(result);
+
+  return {
+    tenGods, tenGodCounts, relations, strength, yongsin, shensha, daewun, dayStem,
+    agePhases, jobType, seasonState, familyPalaces,
+  };
 }
 
 /* ===================================================================== */
@@ -1609,6 +1619,513 @@ export function analyzeCompanion(result, analysis) {
 }
 
 /* ===================================================================== */
+/* 정통 명리 실전 통변 — 근묘화실 · 직업 적성 · 왕상휴수 · 육친궁 · 확장 신살*/
+/* ===================================================================== */
+
+/* ---------------- 1) 근묘화실(根苗花實) — 네 기둥을 때와 역할로 ---------------- */
+
+const AGE_PHASE_DEFS = [
+  {
+    key: 'year', name: '뿌리', hanja: '根', period: '초년', ages: '대략 1~15세',
+    scope: '조상과 가문, 어린 시절의 환경',
+  },
+  {
+    key: 'month', name: '줄기', hanja: '苗', period: '청년', ages: '대략 16~32세',
+    scope: '부모와 형제, 사회로 나가 일을 배우는 때',
+  },
+  {
+    key: 'day', name: '꽃', hanja: '花', period: '중년', ages: '대략 33~48세',
+    scope: '나 자신과 배우자, 한창 피어나는 때',
+  },
+  {
+    key: 'time', name: '열매', hanja: '實', period: '말년', ages: '대략 49세 이후',
+    scope: '자녀와 손주, 노후에 맺는 결실',
+  },
+];
+
+/* 기둥 지지의 십성(정기) 묶음 → 그 시절이 어떤 결로 펼쳐지는지 */
+const AGE_PHASE_NOTE = {
+  year: {
+    비겁: '형제·친척 사이에서 부대끼며 자립심을 일찍 배운 어린 시절',
+    식상: '재주와 말이 일찍 드러나 어른들 눈에 띈 어린 시절',
+    재성: '살림과 돈의 흐름을 가까이서 보고 자란 어린 시절',
+    관성: '집안의 기대와 규율 속에서 책임을 일찍 배운 어린 시절',
+    인성: '윗대의 돌봄과 배움을 넉넉히 받고 자란 어린 시절',
+  },
+  month: {
+    비겁: '내 힘으로 부딪혀 길을 열어 간 청년기',
+    식상: '재주를 펼쳐 사람들 앞에 서기 시작한 청년기',
+    재성: '일과 돈이 일찍 붙어 성실함으로 인정받은 청년기',
+    관성: '부모와 사회의 기대가 청년기를 잡아 준 시기',
+    인성: '배움과 윗사람의 도움이 청년기의 바탕이 된 시기',
+  },
+  day: {
+    비겁: '내 뜻대로 판을 열어 가는 중년, 배우자와 대등하게 서는 사이',
+    식상: '표현과 재주로 이름을 얻는 중년',
+    재성: '살림과 재물이 함께 굵어지는 중년',
+    관성: '책임과 자리가 무거워지는 중년, 예의로 배우자를 대하는 사이',
+    인성: '배움과 돌봄이 삶의 중심이 되는 중년',
+  },
+  time: {
+    비겁: '말년에도 내 힘으로 서서 자녀와 친구처럼 지내는 결실',
+    식상: '재주와 취미가 꽃피고 자녀와 말이 통하는 결실',
+    재성: '모아 둔 것이 결실로 드러나는 말년',
+    관성: '자녀의 자리와 책임이 또렷해지는 말년',
+    인성: '배움과 돌봄이 이어져 마음이 깊어지는 말년',
+  },
+};
+
+/**
+ * 근묘화실(根苗花實) — 년주(뿌리)·월주(줄기)·일주(꽃)·시주(열매)를
+ * 시기(초년·청년·중년·말년)와 역할(집안·부모·나와 배우자·자녀)로 풀어 낸다.
+ */
+export function analyzeAgePhases(result, analysis) {
+  const tenGods = (analysis && analysis.tenGods) || {};
+  const dayStem = result.pillars.day.stem;
+  const phases = AGE_PHASE_DEFS.map((def) => {
+    const p = result.pillars[def.key];
+    if (!p) {
+      return {
+        ...def, empty: true, pillarText: '', stemChar: '', branchChar: '',
+        stemTenGod: '', branchTenGod: '', group: '', stemGroup: '',
+        element: '', branchElement: '', animal: '', plain: '',
+      };
+    }
+    const ten = tenGods[def.key] || {
+      stem: tenGod(dayStem, p.stem),
+      branch: branchTenGod(dayStem, p.branch),
+    };
+    const group = tenGodGroup(ten.branch);
+    return {
+      ...def,
+      empty: false,
+      pillarText: p.text,
+      stemChar: p.stemChar,
+      branchChar: p.branchChar,
+      stemKo: p.stemKo,
+      branchKo: p.branchKo,
+      stemTenGod: ten.stem,
+      branchTenGod: ten.branch,
+      group,
+      stemGroup: tenGodGroup(ten.stem),
+      element: p.stemElement,
+      branchElement: p.branchElement,
+      animal: ZODIAC[p.branch],
+      plain: (AGE_PHASE_NOTE[def.key] || {})[group] || '',
+    };
+  });
+  const hasTime = !phases.some((ph) => ph.empty);
+  return {
+    phases,
+    hasTime,
+    note: hasTime
+      ? '네 기둥을 나무에 비유해, 뿌리(년주)에서 열매(시주)까지 때와 역할로 나누어 읽습니다.'
+      : '태어난 시각을 몰라 열매(시주) 한 칸이 비어 있습니다. 뿌리·줄기·꽃 세 기둥으로 읽고, 말년의 결실은 지금 지나는 큰 계절과 앞으로의 흐름으로 대신 봅니다.',
+  };
+}
+
+/* ---------------- 2) 직업 적성 패턴 — 직장형 · 사업형 · 전문가형 ---------------- */
+
+const JOB_PATTERN_DEFS = {
+  job: {
+    name: '직장형', hanja: '職場型',
+    summary: '역할과 자리가 또렷한 조직 안에서 힘을 내는 그릇',
+    jobs: '회사원·공무원·공공기관·영업관리·총무·인사·감독직',
+    watch: '내 일이 아닌데도 맡아 버리는 습관이 책임의 무게를 키웁니다. 맡을 일과 맡지 않을 일을 처음에 나누어 두시면 좋아요.',
+  },
+  business: {
+    name: '사업형', hanja: '事業型',
+    summary: '내 판을 벌리고 실적으로 말하는 자리에서 살아나는 그릇',
+    jobs: '영업·중개·유통·자영업·프랜차이즈·온라인 판매',
+    watch: '혼자 다 벌이려다 몸이 먼저 지칩니다. 동업과 보증은 피하고, 손을 빌릴 곳과 돈을 섞지 않을 곳을 미리 나누세요.',
+  },
+  expert: {
+    name: '전문가형', hanja: '專門家型',
+    summary: '배우고 익힌 것을 이름값으로 바꾸는 그릇',
+    jobs: '자격직·연구·교육·의료·복지·상담·기술·콘텐츠',
+    watch: '준비가 끝날 때까지 시작하지 못하기 쉽습니다. 여든에서 시작해 고쳐 가는 쪽이 이 사주에 맞아요.',
+  },
+};
+
+/**
+ * 직업 적성 패턴 — 십성의 세력(관성·인성 / 재성·식상 / 인성·문창·화개)과
+ * 신강·신약의 흐름으로 직장형·사업형·전문가형의 무게를 가른다.
+ * 점수는 좋고 나쁨이 아니라 ‘어느 쪽으로 힘이 실리는가’를 보는 값이다.
+ */
+export function analyzeJobType(result, analysis) {
+  const tg = analysis.tenGodCounts || { 비겁: 0, 식상: 0, 재성: 0, 관성: 0, 인성: 0 };
+  const present = new Set();
+  Object.values(analysis.tenGods || {}).forEach((t) => {
+    if (t && t.stem) present.add(t.stem);
+    if (t && t.branch) present.add(t.branch);
+  });
+  const stars = new Set((analysis.shensha || []).map((s) => s.name));
+  const verdict = (analysis.strength && analysis.strength.verdict) || '중화';
+
+  const raw = {
+    job: tg.관성 * 2.2 + tg.인성 * 1.4
+      + (present.has('정관') ? 0.8 : 0) + (verdict === '신약' ? 1.2 : 0),
+    business: tg.재성 * 2.0 + tg.식상 * 1.2 + tg.비겁 * 0.8
+      + (present.has('편재') ? 0.6 : 0) + (verdict === '신강' ? 1.2 : 0),
+    expert: tg.인성 * 2.0 + (present.has('식신') ? 0.8 : 0)
+      + (stars.has('문창성') ? 1.0 : 0) + (stars.has('화개살') ? 0.8 : 0)
+      + (verdict === '중화' ? 0.8 : 0),
+  };
+
+  const reasons = {
+    job: [
+      tg.관성 ? `관성 ${tg.관성}개 — 맡은 자리와 규칙을 지키는 기운이 ${tg.관성 >= 2 ? '두텁습니다' : '있습니다'}` : '',
+      present.has('정관') ? '정관(正官)이 있어 이름과 질서가 붙는 자리에서 인정을 받습니다' : '',
+      tg.인성 ? `인성 ${tg.인성}개 — 배우고 익혀 신뢰를 쌓는 힘이 뒤를 받칩니다` : '',
+      verdict === '신약' ? '기운이 여린 편이라 혼자 판을 벌이기보다 틀이 잡힌 곳에서 실력을 내는 쪽이 편합니다' : '',
+    ].filter(Boolean),
+    business: [
+      tg.재성 ? `재성 ${tg.재성}개 — 돈과 결과를 거두는 눈이 ${tg.재성 >= 2 ? '밝습니다' : '있습니다'}` : '',
+      tg.식상 ? `식상 ${tg.식상}개 — 내 것을 밖으로 꺼내 상품으로 바꾸는 통로가 있습니다` : '',
+      present.has('편재') ? '편재(偏財)가 있어 사람과 판을 넓혀 버는 쪽에 힘이 실립니다' : '',
+      verdict === '신강' ? '기운이 넘치는 편이라 밀고 나가는 힘이 있습니다' : '',
+      tg.비겁 ? `비겁 ${tg.비겁}개 — 내 힘으로 버티는 근성이 있습니다` : '',
+    ].filter(Boolean),
+    expert: [
+      tg.인성 ? `인성 ${tg.인성}개 — 배우고 익혀 자기 것으로 만드는 힘이 있습니다` : '',
+      present.has('식신') ? '식신(食神)이 있어 오래 파고들어 기쁘게 꺼내는 재주가 있습니다' : '',
+      stars.has('문창성') ? '문창성(文昌星)이 말과 글, 배움의 재주를 받쳐 줍니다' : '',
+      stars.has('화개살') ? '화개살(華蓋殺)이 혼자 깊이 파고드는 힘을 보탭니다' : '',
+      verdict === '중화' ? '기운이 고르게 잡혀 한 우물을 오래 파는 공부에 맞습니다' : '',
+    ].filter(Boolean),
+  };
+
+  const total = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
+  const shares = Object.keys(JOB_PATTERN_DEFS).map((key) => ({ key, share: Math.round((raw[key] / total) * 100) }));
+  /* 반올림 때문에 합이 100이 안 되면 가장 큰 몫에서 차이를 맞춘다. */
+  const shareSum = shares.reduce((s, x) => s + x.share, 0);
+  if (shareSum !== 100) {
+    const biggest = shares.reduce((best, cur) => (cur.share > best.share ? cur : best), shares[0]);
+    biggest.share += 100 - shareSum;
+  }
+  const patterns = Object.keys(JOB_PATTERN_DEFS).map((key) => ({
+    key,
+    ...JOB_PATTERN_DEFS[key],
+    score: Math.round(raw[key] * 10) / 10,
+    share: shares.find((s) => s.key === key).share,
+    reasons: reasons[key],
+  })).sort((a, b) => b.score - a.score);
+
+  const primary = patterns[0];
+  const secondary = patterns[1];
+  const mixed = primary.share - secondary.share <= 8;
+
+  return {
+    patterns,
+    primary,
+    secondary,
+    mixed,
+    verdict,
+    note: mixed
+      ? `${primary.name}과 ${secondary.name}이 거의 같은 무게입니다. 한쪽을 고르라기보다, ${primary.name}의 틀 안에서 ${secondary.name}의 일을 맡는 자리가 이 사주에 가장 잘 맞습니다.`
+      : `${primary.name} 쪽으로 힘이 실려 있습니다. 지금 하는 일이 다르더라도, 일하는 방식만 ${primary.name}의 결로 바꾸면 훨씬 덜 지칩니다.`,
+  };
+}
+
+/* ---------------- 3) 왕상휴수(旺相休囚) — 계절 속 다섯 기운의 세기 ---------------- */
+
+const SEASON_STATE_DEFS = {
+  왕: { hanja: '旺', plain: '힘이 가장 넘치는 때', tone: 'excess' },
+  상: { hanja: '相', plain: '도움을 받아 오르는 때', tone: 'good' },
+  휴: { hanja: '休', plain: '일을 마치고 쉬어 가는 때', tone: 'rest' },
+  수: { hanja: '囚', plain: '갇혀 힘을 못 쓰는 때', tone: 'blocked' },
+  사: { hanja: '死', plain: '기운이 가장 약한 때', tone: 'weak' },
+};
+
+/* 계절 기운에서 본 관계 → 상태. (같으면 旺, 내가 낳으면 相, 나를 낳으면 休, 나를 누르면 囚, 내가 누르면 死) */
+const STATE_BY_FLOW = { same: '왕', give: '상', receive: '휴', press: '수', lead: '사' };
+
+/**
+ * 왕상휴수(旺相休囚死) — 태어난 달(월지)의 계절 기운을 기준으로
+ * 목·화·토·금·수가 지금 어느 세기에 놓여 있는지 계산한다.
+ */
+export function analyzeSeasonState(result) {
+  const monthBranch = result.pillars.month.branch;
+  const seasonEl = BRANCH_ELEMENT[monthBranch];
+  const seasonName = SEASON_OF_BRANCH(monthBranch);
+  const counts = result.elements || countElements(result.pillars);
+  const items = ELEMENTS.map((el) => {
+    const state = STATE_BY_FLOW[elementFlow(seasonEl, el)] || '휴';
+    return {
+      element: el,
+      count: counts[el] || 0,
+      state,
+      hanja: SEASON_STATE_DEFS[state].hanja,
+      plain: SEASON_STATE_DEFS[state].plain,
+      tone: SEASON_STATE_DEFS[state].tone,
+    };
+  });
+
+  const excess = items.filter((i) => (i.state === '왕' || i.state === '상') && i.count >= 3);
+  const weak = items.filter((i) => (i.state === '사' || i.state === '수') && i.count <= 1);
+  const resting = items.filter((i) => i.state === '휴');
+  const seasonLabel = seasonEl === '토'
+    ? `${seasonName}의 끝자락(환절기)`
+    : seasonName;
+
+  return {
+    monthBranch,
+    monthBranchChar: BRANCHES[monthBranch],
+    monthBranchKo: BRANCH_KO[monthBranch],
+    seasonElement: seasonEl,
+    seasonName: seasonLabel,
+    items,
+    excess,
+    weak,
+    resting,
+    note: `${BRANCH_KO[monthBranch]}(${BRANCHES[monthBranch]})월에 태어나 ${seasonEl} 기운이 계절의 주인이 되는 때입니다. `
+      + '같은 기운이 계절을 만나면 넘치고(旺), 계절이 낳아 주면 오르고(相), 일을 마치면 쉬고(休), 계절을 누르면 갇히고(囚), 계절에 눌리면 약해집니다(死).',
+  };
+}
+
+/* ---------------- 4) 육친궁(六親宮) — 가족이 앉은 네 자리 ---------------- */
+
+const FAMILY_PALACE_DEFS = [
+  { key: 'year', name: '집안 자리', hanja: '祖上宮', members: '조상·집안 어른', scope: '윗대와 어린 시절의 환경' },
+  { key: 'month', name: '부모 자리', hanja: '父母宮', members: '부모·형제', scope: '부모와 사회로 나가는 문' },
+  { key: 'day', name: '배우자 자리', hanja: '配偶宮', members: '나와 배우자', scope: '배우자와 함께 사는 집' },
+  { key: 'time', name: '자녀 자리', hanja: '子女宮', members: '자녀·손주', scope: '자녀와 노후의 결실' },
+];
+
+const FAMILY_PALACE_NOTE = {
+  year: {
+    비겁: '형제·친척과 부대끼며 자란 집안 — 지금도 가까운 사람에게 먼저 손을 내미는 편입니다',
+    식상: '집안에서 재주와 말이 일찍 인정받은 자리 — 그 재주가 지금의 밥벌이가 되었습니다',
+    재성: '집안의 살림과 돈이 일찍 눈에 들어온 자리 — 생활을 꾸리는 감각이 밝습니다',
+    관성: '집안의 규율과 기대가 어린 시절을 잡은 자리 — 책임감이 남보다 앞섭니다',
+    인성: '윗대의 돌봄과 배움이 두터웠던 자리 — 배움에 대한 그리움이 남아 있습니다',
+  },
+  month: {
+    비겁: '부모와 친구처럼 지내거나 형제 사이가 가까운 자리 — 의지할 곳이 있습니다',
+    식상: '부모와 말이 잘 통하고 재주를 인정받은 자리 — 표현하는 힘이 집안에서 왔습니다',
+    재성: '부모가 생활과 돈을 단단히 챙긴 자리 — 살림 감각을 물려받았습니다',
+    관성: '부모의 기대와 규율이 컸던 자리 — 그 기대가 지금의 규율이 되었습니다',
+    인성: '부모의 돌봄과 배움이 두터운 자리 — 지금도 힘이 되는 후원입니다',
+  },
+  day: {
+    비겁: '배우자와 대등하게 서는 자리 — 주도권을 나누어야 편안해집니다',
+    식상: '배우자에게 정을 쏟고 말로 표현하는 자리 — 말이 앞서지 않게만 하면 깊어집니다',
+    재성: '배우자와 살림과 재물을 함께 꾸리는 자리 — 생활의 축이 단단합니다',
+    관성: '배우자에게 예의와 책임을 다하는 자리 — 무게를 혼자 지면 관계가 굳습니다',
+    인성: '배우자가 감싸 주고 챙겨 주는 자리 — 기대는 만큼 베풀어야 균형이 맞습니다',
+  },
+  time: {
+    비겁: '자녀와 친구처럼 지내는 자리 — 선을 넘지 않는 거리가 오히려 정을 깊게 합니다',
+    식상: '자녀와 말이 잘 통하고 재주가 닮은 자리 — 가르치기보다 함께 해 보는 쪽이 좋습니다',
+    재성: '자녀가 생활을 단단히 꾸리는 자리 — 사랑을 물질로 표현하기 쉽습니다',
+    관성: '자녀가 일찍 자리를 잡고 책임을 지는 자리 — 기대가 큰 만큼 말을 부드럽게 하세요',
+    인성: '자녀가 배움에 밝고 부모를 챙기는 자리 — 노후의 의지가 됩니다',
+  },
+};
+
+/**
+ * 육친궁(六親宮) — 년주(집안)·월주(부모)·일지(배우자)·시주(자녀)에 앉은
+ * 기운과 이웃 자리와의 합·충을 함께 읽는다.
+ */
+export function analyzeFamilyPalaces(result) {
+  const dayStem = result.pillars.day.stem;
+  const palaces = FAMILY_PALACE_DEFS.map((def) => {
+    const p = result.pillars[def.key];
+    if (!p) {
+      return {
+        ...def, empty: true, char: '', ko: '', animal: '', element: '',
+        tenGod: '', group: '', hidden: '', relations: [], plain: '',
+      };
+    }
+    const god = branchTenGod(dayStem, p.branch);
+    const group = tenGodGroup(god);
+    const relations = [];
+    PILLAR_KEYS.forEach((k) => {
+      if (k === def.key) return;
+      const other = result.pillars[k];
+      if (!other) return;
+      branchPairs(p.branch, other.branch).forEach((r) => {
+        /* 같은 글자가 두 자리에 있어 같은 관계가 두 번 잡히면 한 번만 남긴다. */
+        if (relations.some((x) => x.text === r.text)) return;
+        relations.push({
+          where: POS_BRANCH[k],
+          type: r.type,
+          text: r.text,
+          otherChar: other.branchChar,
+        });
+      });
+    });
+    return {
+      ...def,
+      empty: false,
+      char: BRANCHES[p.branch],
+      ko: BRANCH_KO[p.branch],
+      animal: ZODIAC[p.branch],
+      element: p.branchElement,
+      pillarText: p.text,
+      tenGod: god,
+      group,
+      hidden: BRANCH_HIDDEN[p.branch].map((s) => `${STEMS[s]}${STEM_KO[s]}`).join('·'),
+      relations,
+      plain: (FAMILY_PALACE_NOTE[def.key] || {})[group] || '',
+    };
+  });
+  const hasTime = palaces.every((pl) => !pl.empty);
+  return {
+    palaces,
+    hasTime,
+    note: hasTime
+      ? '가족마다 앉은 자리의 기운과 옆자리와의 합·충을 함께 봅니다. 좋고 나쁨이 아니라, 어디서 정이 붙고 어디서 서운해지는지를 보는 자리입니다.'
+      : '태어난 시각을 몰라 자녀 자리가 비어 있습니다. 집안·부모·배우자 세 자리로 읽습니다.',
+  };
+}
+
+/* ---------------- 5) 확장 신살 — 공망 · 원진 · 귀문관 · 12신살 ---------------- */
+
+/* 원진(怨嗔): 子未 · 丑午 · 寅酉 · 卯申 · 辰亥 · 巳戌 */
+const WONJIN_PAIRS = [[0, 7], [1, 6], [2, 9], [3, 8], [4, 11], [5, 10]];
+/* 귀문관(鬼門關): 子酉 · 丑午 · 寅未 · 卯申 · 辰亥 · 巳戌 */
+const GWIMUN_PAIRS = [[0, 9], [1, 6], [2, 7], [3, 8], [4, 11], [5, 10]];
+
+const TWELVE_STARS = ['겁살', '재살', '천살', '지살', '년살', '월살', '망신살', '장성살', '반안살', '역마살', '육해살', '화개살'];
+const TWELVE_HANJA = {
+  겁살: '劫殺', 재살: '災殺', 천살: '天殺', 지살: '地殺', 년살: '年殺', 월살: '月殺',
+  망신살: '亡身殺', 장성살: '將星殺', 반안살: '攀鞍殺', 역마살: '驛馬殺', 육해살: '六害殺', 화개살: '華蓋殺',
+};
+const TWELVE_TEXT = {
+  겁살: '내 것을 지키는 데 힘을 쓰는 자리 — 급한 승부보다 지키는 쪽이 이깁니다',
+  재살: '작은 일이 크게 번지기 쉬운 자리 — 수습을 미루지 않는 습관이 약이 됩니다',
+  천살: '혼자 감당하지 말고 손을 내밀라는 자리 — 도움을 청하면 무사히 넘어갑니다',
+  지살: '땅을 밟고 옮겨 다니는 자리 — 이사·출장·현장에서 일이 풀립니다',
+  년살: '사람을 끄는 매력이 있는 자리 — 인기만큼 말조심이 약이 됩니다',
+  월살: '때가 아직 이르면 어긋나는 자리 — 서두르지 않고 기다리면 풀립니다',
+  망신살: '드러나면 부끄러울 수 있는 자리 — 말과 행동을 한 번 더 살피면 오히려 이름이 납니다',
+  장성살: '판을 키우고 사람을 이끄는 자리 — 책임을 지면 힘이 붙습니다',
+  반안살: '말안장에 오르는 자리 — 옮겨 가면 더 나아집니다. 승진·이직에 좋습니다',
+  역마살: '늘 움직이는 자리 — 이동·출장·옮김으로 일이 풀립니다',
+  육해살: '여섯 가지 해가 겹치는 자리 — 몸과 돈을 나누어 두면 무사합니다',
+  화개살: '혼자 깊이 파고드는 자리 — 종교·예술·학문에 마음이 갑니다',
+};
+
+/** 사주 여덟 글자의 60갑자 순번(旬) — 공망을 잡을 때 쓴다 */
+function pillarCycleIndex(pillar) {
+  for (let i = 0; i < 60; i += 1) {
+    const p = cycleToPillar(i);
+    if (p.stem === pillar.stem && p.branch === pillar.branch) return i;
+  }
+  return 0;
+}
+
+/** 한 기둥의 공망(空亡) 두 글자 */
+export function gongmangOf(pillar) {
+  const cycle = pillarCycleIndex(pillar);
+  const start = Math.floor(cycle / 10) * 10;
+  return [(start + 10) % 12, (start + 11) % 12];
+}
+
+/**
+ * 확장 신살 — 공망·원진·귀문관과 12신살.
+ * 흉살이라도 겁을 주지 않고, 주의점과 피하는 법을 함께 담는다.
+ */
+export function findExtendedShensha(result) {
+  const present = PILLAR_KEYS.filter((k) => result.pillars[k]).map((k) => ({
+    key: k,
+    branch: result.pillars[k].branch,
+    ko: POS_BRANCH[k],
+  }));
+  const found = [];
+  const atOf = (branchIdx) => present.filter((p) => p.branch === branchIdx).map((p) => p.ko);
+
+  /* 공망 — 일주(내 자리)와 년주(집안 자리) 기준 */
+  const gongmangBases = [['day', '일주'], ['year', '년주']].map(([key, label]) => {
+    const pillar = result.pillars[key];
+    if (!pillar) return null;
+    const branches = gongmangOf(pillar);
+    return {
+      label,
+      chars: branches.map((b) => BRANCHES[b]).join('·'),
+      hits: [...new Set(branches.flatMap((b) => atOf(b)))],
+    };
+  }).filter(Boolean);
+  if (gongmangBases.length) {
+    const allHits = gongmangBases.flatMap((b) => b.hits);
+    found.push({
+      name: '공망살', hanja: '空亡殺', kind: '공망',
+      at: allHits.length ? [...new Set(allHits)] : ['사주에 그 글자가 없음'],
+      bases: gongmangBases,
+      text: `${gongmangBases.map((b) => `${b.label} 기준 ${b.chars}`).join(' · ')} — 이 자리가 내 사주에서는 비어 있는 자리(空亡)입니다. `
+        + '그 자리의 일은 애써 붙들기보다 비워 두면 때가 되어 채워집니다. 큰 계절이나 해의 기운에서 이 글자가 오면 채워져 힘이 살아납니다.',
+      base: gongmangBases.map((b) => b.chars).join('·'),
+    });
+  }
+
+  /* 원진·귀문 — 지지 두 글자가 짝을 이룰 때 */
+  const pairHits = (pairs, name, hanja, kind, text) => {
+    for (let i = 0; i < present.length; i += 1) {
+      for (let j = i + 1; j < present.length; j += 1) {
+        const a = present[i].branch;
+        const b = present[j].branch;
+        const hit = pairs.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+        if (!hit) continue;
+        found.push({
+          name, hanja, kind,
+          at: [`${present[i].ko}·${present[j].ko}`],
+          text: `${BRANCHES[a]}${BRANCHES[b]} 짝 — ${text}`,
+          base: `${BRANCHES[a]}${BRANCHES[b]}`,
+        });
+      }
+    }
+  };
+  pairHits(
+    WONJIN_PAIRS, '원진살', '怨嗔殺', '원진',
+    '큰 잘못 없이도 서운함이 쌓이기 쉬운 짝입니다. 말을 미루지 않고 그날그날 풀어 두면 오히려 정이 깊어집니다.',
+  );
+  pairHits(
+    GWIMUN_PAIRS, '귀문관살', '鬼門關殺', '귀문',
+    '감각과 직관이 예민해지는 짝입니다. 남이 놓치는 것을 먼저 알아채는 재주이니, 생각이 꼬리를 물 때는 몸을 움직여 끊어 주세요.',
+  );
+
+  /* 12신살 — 태어난 해(년지)의 삼합을 기준으로 */
+  const baseBranch = result.pillars.year.branch;
+  const triad = TRIADS.find((t) => t.members.includes(baseBranch));
+  const king = triad ? triad.members[1] : 6;
+  const byStar = new Map();
+  present.forEach((p) => {
+    const idx = (p.branch - king + 7 + 12) % 12;
+    const star = TWELVE_STARS[idx];
+    if (!byStar.has(star)) byStar.set(star, []);
+    byStar.get(star).push(p.ko);
+  });
+  byStar.forEach((ats, star) => {
+    found.push({
+      name: star, hanja: TWELVE_HANJA[star] || '', kind: '12신살',
+      at: [...new Set(ats)],
+      text: TWELVE_TEXT[star] || '',
+      base: `${BRANCHES[baseBranch]} 기준`,
+    });
+  });
+
+  return found;
+}
+
+/** 기본 신살과 확장 신살을 이름으로 묶는다 — 같은 이름은 자리만 합친다. */
+function mergeShensha(base, extra) {
+  const out = base.map((s) => ({ ...s, at: [...s.at] }));
+  extra.forEach((s) => {
+    const found = out.find((x) => x.name === s.name);
+    if (!found) {
+      out.push({ ...s, at: [...s.at] });
+      return;
+    }
+    s.at.forEach((a) => {
+      if (!found.at.includes(a)) found.at.push(a);
+    });
+    if (!found.kind) found.kind = s.kind;
+  });
+  return out;
+}
+
+/* ===================================================================== */
 /* 2인 궁합 — 두 사람의 사주를 나란히 놓고 합·충과 오행 보완을 계산한다      */
 /* ===================================================================== */
 
@@ -1697,6 +2214,10 @@ function gunghapPerson(result, analysis, { name = '', gender = 'male', role = 'A
     yongsin: (analysis.yongsin.yongsin || []).filter(Boolean),
     gisin: (analysis.yongsin.gisin || []).filter(Boolean),
     tenGodCounts: analysis.tenGodCounts,
+    familyPalaces: (analysis.familyPalaces ? analysis.familyPalaces.palaces : []).map((p) => ({
+      key: p.key, name: p.name, char: p.char, tenGod: p.tenGod, group: p.group,
+      plain: p.plain, empty: p.empty,
+    })),
     age: currentYear - result.solar.year,
   };
 }

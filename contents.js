@@ -422,6 +422,151 @@ export function buildHealthFacts({ result, analysis }) {
   });
 
   facts.push({ label: '계절 주의', value: SEASON_CARE[analysis.strength.season] });
+
+  /* 왕상휴수 — 태어난 달의 계절 속에서 다섯 기운이 어느 세기인지 */
+  const seasonState = analysis.seasonState;
+  if (seasonState) {
+    const weakInSeason = seasonState.items.filter((i) => i.tone === 'weak' || i.tone === 'blocked');
+    const strongInSeason = seasonState.items.filter((i) => i.tone === 'excess');
+    const parts = [];
+    if (strongInSeason.length) {
+      parts.push(`${strongInSeason.map((i) => i.element).join('·')}은 계절을 만나 힘이 넘치는 때(旺)라 ${strongInSeason.map((i) => BODY[i.element].organ).join('·')} 쪽이 과열되기 쉽습니다`);
+    }
+    if (weakInSeason.length) {
+      parts.push(`${weakInSeason.map((i) => `${i.element}(${i.state})`).join('·')}은 계절에 눌리거나 갈힌 기운이라 ${weakInSeason.map((i) => BODY[i.element].organ).join('·')} 쪽이 먼저 지칩니다`);
+    }
+    facts.push({
+      label: '계절 속 기운의 세기(왕상휴수)',
+      value: `${seasonState.seasonName}에 태어나 ${seasonState.items.map((i) => `${i.element} ${i.state}`).join(' · ')}의 상태에 있습니다. `
+        + (parts.length ? `${parts.join('. ')}. ` : '한 기운이 크게 넘치거나 눌리지 않아 계절의 흔들림을 무난히 넘기는 편입니다. ')
+        + '넘치는 기운은 밖으로 풀어 주고(땀 흘리기·말하기·만들기), 약한 기운은 생활 습관과 따뜻한 음식으로 채워 주시면 좋아요.',
+    });
+  }
+
+  return facts;
+}
+
+/* ---------------- 근묘화실 · 직업 적성 · 왕상휴수 · 육친궁 ---------------- */
+
+const POS_KO = { year: '년주', month: '월주', day: '일주', time: '시주' };
+
+/** 근묘화실 — 네 기둥을 뿌리·줄기·꽃·열매로 나누어 때와 역할로 읽는다 */
+export function buildAgePhaseFacts({ agePhases }) {
+  const facts = [];
+  if (!agePhases) return facts;
+  agePhases.phases.forEach((p) => {
+    if (p.empty) {
+      facts.push({
+        label: `${p.name}(${p.hanja}) · ${p.period}`,
+        value: `${p.ages} — 태어난 시각을 몰라 이 칸은 비어 있습니다. ${p.scope}는 지금 지나는 큰 계절과 앞으로의 흐름으로 대신 봅니다.`,
+      });
+      return;
+    }
+    facts.push({
+      label: `${p.name}(${p.hanja}) · ${p.period} · ${POS_KO[p.key]}`,
+      value: `${p.ages} — ${p.pillarText}(${p.stemTenGod}·${p.branchTenGod})가 앉았습니다. ${p.plain}. ${p.scope}까지 함께 읽는 자리예요.`,
+    });
+  });
+  return facts;
+}
+
+/** 직업 적성 패턴 — 직장형·사업형·전문가형의 무게와 어울리는 일의 방향 */
+export function buildJobTypeFacts({ jobType }) {
+  const facts = [];
+  if (!jobType) return facts;
+  const p = jobType.primary;
+  const s = jobType.secondary;
+  facts.push({
+    label: '일의 그릇',
+    value: `${jobType.patterns.map((x) => `${x.name} ${x.share}%`).join(' · ')} — ${p.summary}입니다.`,
+  });
+  if (p.reasons.length) {
+    facts.push({
+      label: `${p.name}으로 힘이 실리는 까닭`,
+      value: `${p.reasons.map((r) => `${r}.`).join(' ')}`,
+    });
+  }
+  facts.push({
+    label: '어울리는 일의 방향',
+    value: `${p.jobs}${jobType.mixed ? ` / ${s.jobs}` : ''} 쪽이 결에 맞습니다. 지금 하는 일이 다르더라도, 일하는 방식을 이 결로 바꾸면 훨씬 덜 지칩니다.`,
+  });
+  if (jobType.mixed) {
+    facts.push({
+      label: '겸하는 형',
+      value: `${s.name}(${s.share}%)도 거의 같은 무게입니다. ${s.summary}이라, ${p.name}의 틀 안에서 ${s.name}의 일을 맡는 자리가 가장 잘 맞습니다.`,
+    });
+  }
+  facts.push({ label: '일에서 조심할 자리', value: p.watch });
+  return facts;
+}
+
+const SEASON_STATE_LINE = {
+  왕: '넘치는 때라 밖으로 풀어 줘야 병이 되지 않습니다',
+  상: '도움을 받아 오르는 때라 새로 배우고 시작하기에 좋습니다',
+  휴: '일을 마치고 쉬어 가는 때라 쉬는 것이 곧 채우는 일입니다',
+  수: '갈혀 힘을 못 쓰는 때라 억지로 꺼내기보다 때를 기다리는 쪽이 낫습니다',
+  사: '기운이 가장 약한 때라 생활 습관과 주변 사람으로 채워 주시면 좋습니다',
+};
+
+/** 왕상휴수 — 계절 속 다섯 기운의 세기와 오행·건강·생활 처방 */
+export function buildSeasonFacts({ seasonState }) {
+  const facts = [];
+  if (!seasonState) return facts;
+  facts.push({
+    label: '태어난 달의 계절',
+    value: `${seasonState.monthBranchChar}(${seasonState.monthBranchKo})월 — ${seasonState.seasonName}에 태어나 ${seasonState.seasonElement} 기운이 계절의 주인이 되는 때입니다.`,
+  });
+  facts.push({
+    label: '다섯 기운의 세기',
+    value: seasonState.items.map((i) => `${i.element} ${i.state}(${i.hanja}·${i.plain}) ${i.count}개`).join(' · ')
+      + ' — 같은 기운이 계절을 만나면 넘치고(旺), 계절이 낳아 주면 오르고(相), 일을 마치면 쉬고(休), 계절을 누르면 갇히고(囚), 계절에 눌리면 약해집니다(死).',
+  });
+  if (seasonState.excess.length) {
+    facts.push({
+      label: '넘치는 기운',
+      value: `${seasonState.excess.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — ${seasonState.excess.map((i) => `${BODY[i.element].organ} 쪽이 과열되기 쉽고, ${BODY[i.element].symptom}`).join('. ')}. `
+        + '이 기운을 밖으로 써 내는 일(땀 흘리기·말하기·만들기)로 풀어 주세요.',
+    });
+  }
+  if (seasonState.weak.length) {
+    facts.push({
+      label: '기운이 약한 곳',
+      value: `${seasonState.weak.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — ${seasonState.weak.map((i) => BODY[i.element].organ).join('·')} 쪽이 먼저 지칩니다. `
+        + seasonState.weak.map((i) => `${ELEMENT_PROFILES[i.element].name} 기운은 ${ELEM_TASTE[i.element]}이 나는 음식과 ${PLACE[i.element]}에서의 산책으로 채워 주세요. ${CARE[i.element]}`).join(' '),
+    });
+  }
+  if (!seasonState.excess.length && !seasonState.weak.length) {
+    facts.push({
+      label: '오행의 균형',
+      value: '크게 넘치거나 눌린 기운이 없어 계절의 흔들림을 무난히 넘기는 편입니다. 다만 계절의 주인인 기운이 힘을 쓰는 때라, 그 기운을 밖으로 써 내는 일을 꾸준히 두시면 좋아요.',
+    });
+  }
+  const tone = seasonState.items.map((i) => `${i.element} — ${SEASON_STATE_LINE[i.state]}`).join(' / ');
+  facts.push({ label: '생활 처방', value: tone });
+  return facts;
+}
+
+/** 육친궁 — 집안·부모·배우자·자녀가 앉은 자리 */
+export function buildFamilyPalaceFacts({ familyPalaces }) {
+  const facts = [];
+  if (!familyPalaces) return facts;
+  familyPalaces.palaces.forEach((p) => {
+    if (p.empty) {
+      facts.push({
+        label: `${p.name}(${p.hanja})`,
+        value: `태어난 시각을 몰라 비어 있습니다. ${p.members}의 자리는 시주를 넣으면 채워집니다.`,
+      });
+      return;
+    }
+    const rel = p.relations.length
+      ? p.relations.map((r) => `${r.text}(${r.type})`).join('·')
+      : '이웃 자리와 합도 총도 없이 담백함';
+    facts.push({
+      label: `${p.name}(${p.hanja}) · ${p.members}`,
+      value: `${p.char}(${p.ko}·${p.animal}띠)에 ${p.tenGod}(${p.group}) — ${p.plain}. ${rel}.`,
+    });
+  });
+  if (familyPalaces.note) facts.push({ label: '육친궁을 읽는 법', value: familyPalaces.note });
   return facts;
 }
 
@@ -536,6 +681,29 @@ export function buildLoveFacts({ result, analysis, love }) {
     });
   }
 
+  /* 육친궁 — 부모 자리와 자녀 자리에서 본 가족의 결 */
+  const family = analysis.familyPalaces;
+  if (family && family.palaces) {
+    const byKey = Object.fromEntries(family.palaces.map((pl) => [pl.key, pl]));
+    const parent = byKey.month;
+    const child = byKey.time;
+    const lines = [];
+    if (parent && !parent.empty) {
+      lines.push(`부모 자리(월지)에 ${parent.tenGod}(${parent.group})이 앉아 — ${parent.plain}`);
+    }
+    if (child && child.empty) {
+      lines.push('자녀 자리(시지)는 태어난 시각을 몰라 비워 두었습니다');
+    } else if (child) {
+      lines.push(`자녀 자리(시지)에 ${child.tenGod}(${child.group})이 앉아 — ${child.plain}`);
+    }
+    if (lines.length) {
+      facts.push({
+        label: '가족 자리(육친궁)에서 본 인연',
+        value: `${lines.join('. ')}. 배우자를 고를 때는 두 사람 사이만 아니라, 이 부모·자녀 자리의 결까지 함께 보시면 오래 갑니다.`,
+      });
+    }
+  }
+
   return facts;
 }
 
@@ -554,6 +722,17 @@ export function buildCareerFacts({ result, analysis, career }) {
   const fits = career.fits;
   const top = fits[0];
   const second = fits[1];
+
+  /* 직업 적성 패턴 — 직장형·사업형·전문가형 */
+  const jobType = analysis.jobType;
+  if (jobType) {
+    const jp = jobType.primary;
+    facts.push({
+      label: '일의 그릇(직업 적성 패턴)',
+      value: `${jobType.patterns.map((x) => `${x.name} ${x.share}%`).join(' · ')} — ${jp.summary}입니다. `
+        + `${jp.jobs} 쪽이 결에 맞${jp.key === 'expert' ? '아요' : '습니다'}${jobType.mixed ? ` (${jobType.secondary.name}의 일도 거의 같은 무게입니다)` : ''}.`,
+    });
+  }
 
   if (top) {
     const counts = fits.map((f) => `${f.group} ${f.count}`).join('·');
@@ -689,15 +868,34 @@ export const SHENSHA_PLAIN = {
   홍염살: '사람을 끄는 다정한 매력(홍염)',
   양인살: '밀고 나가는 칼날 같은 추진력(양인)',
   장성살: '판을 키우고 사람을 이끄는 힘(장성)',
+  /* 2026-12 추가 — 정통 명리 확장 신살 */
+  공망살: '비워 두면 때가 되어 채워지는 자리(공망)',
+  원진살: '서운함이 쌓이기 쉬운 어긋난 짝(원진)',
+  귀문관살: '감각이 예민해지는 직관의 짝(귀문관)',
+  겁살: '내 것을 지키는 힘(겁살)',
+  재살: '작은 일이 번지지 않게 다스리는 자리(재살)',
+  천살: '혼자 감당하지 않고 손을 내미는 자리(천살)',
+  지살: '옮겨 다니며 일이 풀리는 자리(지살)',
+  년살: '사람을 끄는 매력(년살·도화)',
+  월살: '때를 기다리면 풀리는 자리(월살)',
+  망신살: '말과 행동을 살피면 이름이 나는 자리(망신)',
+  반안살: '옮겨 가면 더 나아지는 자리(반안)',
+  육해살: '몸과 돈을 나누어 두면 무사한 자리(육해)',
 };
 
 export function buildShenshaList(analysis) {
-  return analysis.shensha.map((s) => ({
-    name: s.name,
-    plain: SHENSHA_PLAIN[s.name] || '',
-    at: s.at.join('·'),
-    text: s.text,
-  }));
+  return analysis.shensha.map((s) => {
+    /* 공망은 어느 기준(일주·년주)의 어느 글자가 비었는지까지 보여 준다. */
+    const at = s.bases
+      ? s.bases.map((b) => `${b.label} ${b.chars}${b.hits.length ? ` — 내 사주에서 ${b.hits.join('·')}가 비어 있음` : ' — 내 사주에는 없는 글자'}`).join(' / ')
+      : s.at.join('·');
+    return {
+      name: s.name,
+      plain: SHENSHA_PLAIN[s.name] || '',
+      at,
+      text: s.text,
+    };
+  });
 }
 
 /* ---------------- 대운 표 ---------------- */
@@ -1007,6 +1205,23 @@ export function buildGunghapFacts(gunghap) {
     value: `A는 ${A.strength.verdict}(${A.strength.supportPct}%, ${A.strength.season}생), B는 ${B.strength.verdict}(${B.strength.supportPct}%, ${B.strength.season}생)입니다. `
       + (STRENGTH_PAIR[key] || '한쪽이 이끌고 한쪽이 받치는 결입니다. 역할을 말로 정해 두면 편합니다.') + '.',
   });
+
+  /* 가족 자리(육친궁) — 부모·자녀 자리에서 본 두 사람의 결 */
+  const familyLines = [];
+  [[A, nameOf(A)], [B, nameOf(B)]].forEach(([P, pname]) => {
+    const palaces = P.familyPalaces || [];
+    const parent = palaces.find((x) => x.key === 'month');
+    const child = palaces.find((x) => x.key === 'time');
+    if (parent && !parent.empty) familyLines.push(`${pname}의 부모 자리에 ${parent.tenGod}(${parent.group}) — ${parent.plain}`);
+    if (child && !child.empty) familyLines.push(`${pname}의 자녀 자리에 ${child.tenGod}(${child.group}) — ${child.plain}`);
+    if (child && child.empty) familyLines.push(`${pname}의 자녀 자리는 태어난 시각을 몰라 비워 두었습니다`);
+  });
+  if (familyLines.length) {
+    facts.push({
+      label: '가족 자리에서 본 결',
+      value: `${familyLines.map((l) => `${l}.`).join(' ')} 두 사람이 가족 안에서 어떤 자리를 맡게 되는지 함께 보시면 오래 갑니다.`,
+    });
+  }
 
   /* 인연의 별 */
   const stars = [];

@@ -394,6 +394,53 @@ def build_prompt(payload: dict) -> str:
         for p in (companion.get("people") or [])
     ) or "없음"
 
+    # ---- 정통 명리 실전 통변 — 근묘화실 · 직업 적성 · 왕상휴수 · 육친궁 ----
+    age_phases = saju.get("agePhases") or []
+    age_text = "\n".join(
+        (f"- {p.get('name')}({p.get('period')}, {p.get('ages')}) {p.get('pillarText')}"
+         f"({p.get('stemTenGod')}·{p.get('branchTenGod')}) — {p.get('plain')}. {p.get('scope')}")
+        for p in age_phases if not p.get("empty")
+    ) or "- 태어난 시각을 몰라 일부 기둥만 있음"
+    if any(p.get("empty") for p in age_phases):
+        age_text += "\n- 시주(열매·말년)는 태어난 시각을 몰라 비어 있음(추측하지 말 것)"
+
+    job = saju.get("jobType") or {}
+    job_patterns = job.get("patterns") or []
+    job_primary = job.get("primary") or {}
+    job_secondary = job.get("secondary") or {}
+    job_text = " · ".join(
+        f"{p.get('name')} {p.get('share')}%" for p in job_patterns
+    ) or "-"
+    job_reason_text = (
+        f"{job_primary.get('name')} — " + " ".join(f"{r}." for r in (job_primary.get("reasons") or []))
+        if job_primary else "-"
+    )
+    job_mixed_text = (
+        f"{job_secondary.get('name')}({job_secondary.get('share')}%)도 거의 같은 무게"
+        if job.get("mixed") else "한쪽으로 힘이 모임"
+    )
+
+    season_state = saju.get("seasonState") or {}
+    season_items = season_state.get("items") or []
+    season_text = " · ".join(
+        f"{i.get('element')} {i.get('state')}({i.get('count')}개)" for i in season_items
+    ) or "-"
+    season_excess = "·".join(i.get("element", "") for i in (season_state.get("excess") or [])) or "없음"
+    season_weak = "·".join(
+        f"{i.get('element')}({i.get('state')})" for i in (season_state.get("weak") or [])
+    ) or "없음"
+
+    palaces = saju.get("familyPalaces") or []
+    palace_text = "\n".join(
+        (f"- {p.get('name')}({p.get('members')}) {p.get('char')}({p.get('animal')}띠) "
+         f"{p.get('tenGod')} — {p.get('plain')}"
+         + (f" / 옆자리와의 관계: {'·'.join(r.get('text', '') for r in (p.get('relations') or []))}"
+            if p.get("relations") else ""))
+        for p in palaces if not p.get("empty")
+    ) or "- 표 없음"
+    if any(p.get("empty") for p in palaces):
+        palace_text += "\n- 자녀 자리(시주)는 태어난 시각을 몰라 비어 있음(추측하지 말 것)"
+
     return f"""아래는 만세력으로 계산한 정확한 값입니다. 이 값을 근거로 풀어 주세요. 계산을 다시 하지 말고, 주어진 값만 인용하십시오.
 
 [상담자]
@@ -454,16 +501,34 @@ def build_prompt(payload: dict) -> str:
 - 내 용신 오행을 가진 사람: {people_text}
 - 거리를 둘 지지: {avoid_text}
 
+[네 기둥의 때 — 근묘화실(根苗花實)]
+뿌리(년주·초년·집안) → 줄기(월주·청년·부모와 사회) → 꽃(일주·중년·나와 배우자) → 열매(시주·말년·자녀와 결실)
+{age_text}
+
+[일의 그릇 — 직업 적성 패턴]
+- 무게: {job_text} (주된 그릇: {(job_primary.get('name') or '-')})
+- 그 까닭: {job_reason_text}
+- 어울리는 일: {job_primary.get('jobs') or '-'} (겸하는 결: {job_mixed_text})
+- 일에서 조심할 자리: {job_primary.get('watch') or '-'}
+
+[계절 속 다섯 기운 — 왕상휴수(旺相休囚死)]
+- 태어난 달: {season_state.get('monthBranchChar') or '-'}({season_state.get('monthBranchKo') or '-'})월, {season_state.get('seasonName') or '-'} — {season_state.get('seasonElement') or '-'} 기운이 계절의 주인
+- 다섯 기운의 상태: {season_text}
+- 계절을 만나 넘치는 기운: {season_excess} / 눌리거나 갇힌 기운: {season_weak}
+
+[가족 자리 — 육친궁(六親宮)]
+{palace_text}
+
 [써 주실 것]
-1) lifetime — 평생의 큰 흐름. 이 사주가 어떤 구조인지(일간의 결, 십성의 균형, 신강·신약과 용신, 대운이 어디로 흐르는지)를 먼저 짚고, 젊은 때·중년·지금 이후를 대운의 간지를 들어가며 씁니다. 지금 대운에서 무엇이 들어오고 있는지 반드시 언급합니다. 8~12문장.
+1) lifetime — 평생의 큰 흐름. 이 사주가 어떤 구조인지(일간의 결, 십성의 균형, 신강·신약과 용신, 대운이 어디로 흐르는지)를 먼저 짚고, 젊은 때·중년·지금 이후를 대운의 간지를 들어가며 씁니다. 이때 근묘화실의 네 기둥(뿌리·줄기·꽃·열매 — 초년·청년·중년·말년)을 반드시 한 번은 들어, 어느 시기에 어떤 기운이 깔렸는지 풀어 줍니다. 지금 대운에서 무엇이 들어오고 있는지 반드시 언급합니다. 8~12문장.
 2) wealth — 재물운. 반드시 (가) 이 사주에서 돈이 붙는 방식과 붙지 않는 방식을 근거와 함께 (재성·식상·비겁·관성의 개수, 신강·신약, 용신) (나) 어떤 형태의 수입·투자가 맞는지 — 예: 직접 발로 뛰는 영업과 계약 / 고정급과 자산 / 중개와 소개 / 동업과 보증 중 무엇이 맞고 무엇이 사주에 어긋나는지 (다) 돈이 새기 쉬운 구멍과 막는 습관 (라) 돈이 모이는 방위와 색, 지금 대운과 {year_label}년 세운에서의 재물 흐름. 8~12문장.
-3) health — 건강운. 오행의 태과·불급을 근거로 어떤 장기·부위를 살펴야 하는지(예: 금·수 부족이면 폐·기관지·신장·혈액순환), 과다한 오행이 눌러서 약해지는 곳, 태어난 계절과 환절기에 조심할 때, 일상에서 바로 할 수 있는 예방법(생활 습관·음식·운동·수면)까지. 병을 진단하지 말고 '살피실 곳'으로 씁니다. 7~10문장.
+3) health — 건강운. 오행의 태과·불급과 왕상휴수(계절을 만나 넘치는 기운·눌리거나 갇힌 기운)를 근거로 어떤 장기·부위를 살펴야 하는지(예: 금이 囚면 폐·기관지, 화가 死면 심장·혈압), 과다한 오행이 눌러서 약해지는 곳, 태어난 계절과 환절기에 조심할 때, 일상에서 바로 할 수 있는 예방법(생활 습관·음식·운동·수면)까지. 병을 진단하지 말고 '살피실 곳'으로 씁니다. 7~10문장.
 4) months — {year_label}년 1월부터 12월까지 12개월. 표에 적힌 간지·십성·합충·등급을 그대로 쓰고, 등급도 표의 값을 그대로 씁니다. 각 달마다
    - summary: 한 줄 평(30자 안팎). 그 달의 간지와 십성을 언급합니다.
    - advice: 2문장. 그 달에 '계약·큰 지출·병원 검진·여행·사람 만나기·새로 시작하기' 중 무엇을 하면 좋고 무엇을 피해야 하는지 실제 행동으로 적시합니다. 합충이 있는 달은 그 이유를 밝힙니다.
    등급이 '주의'인 달은 겁을 주지 말고, 무엇을 미루면 되는지 알려 줍니다.
-5) love — 연애·배우자운. 위 배우자궁·배우자성·신살·대운·세운 값을 근거로 (가) 어떤 사람에게 끌리고 어떤 방식으로 인연이 붙는지 (나) 배우자 자리의 합·충이 관계에서 어떻게 드러나는지 (다) 올해·내년에 인연을 만나려면 실제로 무엇을 하면 좋은지(모임·소개·연락·대화법)를 적습니다. 이혼·별거 같은 단정은 하지 않고 거리 조절과 대화법으로 안내합니다. 6~9문장.
-6) career — 맞는 직업·진급운. (가) 십성 비율로 맞는 직종과 역할 (나) 용신 오행 업종 (다) 관성·인성이 드는 대운·세운을 근거로 승진·시험·이직에 유리한 시기와 그때 할 일 (라) 일에서 조심할 자리. 막연한 '적성' 대신 실제 직업명으로 적습니다. 6~9문장.
+5) love — 연애·배우자운. 위 배우자궁·배우자성·신살·대운·세운 값과 육친궁(부모 자리·자녀 자리의 기운)을 근거로 (가) 어떤 사람에게 끌리고 어떤 방식으로 인연이 붙는지 (나) 배우자 자리의 합·충이 관계에서 어떻게 드러나는지 (다) 올해·내년에 인연을 만나려면 실제로 무엇을 하면 좋은지(모임·소개·연락·대화법)를 적습니다. 부모·자녀 자리의 결이 배우자 고르는 데 어떻게 작용하는지도 한 문장 넣습니다. 이혼·별거 같은 단정은 하지 않고 거리 조절과 대화법으로 안내합니다. 6~9문장.
+6) career — 맞는 직업·진급운. (가) 위 직업 적성 패턴(직장형·사업형·전문가형의 무게와 그 까닭)을 근거로 맞는 직종과 역할 — '직장형'·'사업형'·'전문가형'이라는 이름을 그대로 한 번은 써서 짚고, 왜 그쪽에 힘이 실리는지 일간·십성 근거로 설명합니다 (나) 용신 오행 업종 (다) 관성·인성이 드는 대운·세운을 근거로 승진·시험·이직에 유리한 시기와 그때 할 일 (라) 일에서 조심할 자리. 막연한 '적성' 대신 실제 직업명으로 적습니다. 6~9문장.
 7) companion — 같이 있으면 좋은 사주(귀인). 천을귀인·육합·삼합 띠와 용신 오행을 가진 사람을 위 표기 그대로 인용해, 어떤 띠·어떤 기운의 사람이 곁에 있으면 좋은지 적습니다. 부딪히기 쉬운 띠는 미워할 대상이 아니라 거리와 생활 리듬을 조절할 대상으로 부드럽게 안내합니다. 5~8문장.
 
 분량: lifetime·wealth·health는 각각 450자 이상, love·career·companion은 각각 400자 이상으로 밀도 있게 쓰되 같은 말을 되풀이하지 않습니다. 방위와 색은 위에 적힌 값만 쓰고 다른 방향을 덧붙이지 않습니다.
@@ -541,6 +606,18 @@ def _gh_person_block(person: dict, tag: str) -> str:
         seun_line = "올해 세운 값 없음"
     time_note = f"{hour}시 무렵" if has_time and hour is not None else "태어난 시각 모름(시주 비어 있음)"
 
+    # 육친궁 — 부모·배우자·자녀 자리에 앉은 기운 (가족·부부·궁합 풀이에 연결)
+    def palace_frag(p: dict) -> str:
+        rel = "·".join(r.get("text", "") for r in (p.get("relations") or [])[:2])
+        base = f"{p.get('name')}({p.get('char')}·{p.get('tenGod')})"
+        return f"{base} {rel}".strip()
+
+    palace_line = " / ".join(
+        palace_frag(p) for p in (saju.get("familyPalaces") or []) if not p.get("empty")
+    ) or "표 없음"
+    if any(p.get("empty") for p in (saju.get("familyPalaces") or [])):
+        palace_line += " (시주를 몰라 자녀 자리는 비어 있음)"
+
     return f"""[{tag} · {name} ({gender})]
 - 양력 {solar.get('year')}년 {solar.get('month')}월 {solar.get('day')}일 / 음력 {lunar.get('year')}년 {lunar.get('month')}월 {lunar.get('day')}일 / {time_note}
 - 사주팔자: {pillar_text}
@@ -551,6 +628,7 @@ def _gh_person_block(person: dict, tag: str) -> str:
 - 용신: {', '.join(yong.get('yongsin') or []) or '-'} / 기신: {', '.join(yong.get('gisin') or []) or '없음'} / 방위·색: {places.get('direction', '-')} · {places.get('color', '-')}
 - 신살: {shensha}
 - 여덟 글자의 합과 충: {relations}
+- 가족 자리(육친궁): {palace_line}
 - 지금 대운: {dae_now}
 - 올해 세운: {seun_line}"""
 
@@ -687,7 +765,7 @@ def build_gunghap_prompt(payload: dict) -> str:
 1) total — 궁합 총평과 조화 포인트. 두 사람의 사주가 어떤 구조로 만나는지(일간·일지·띠의 합충, 서로를 보는 십성)를 먼저 짚고, 잘 맞는 지점을 두세 가지 근거와 함께 씁니다. 이어서 겉으로 드러나는 호흡(천간·일간)과 속의 리듬(지지·일지)을 나누어, 말로는 어떻게 통하는데 함께 지낼 때는 어떻게 다른지 겹쳐 보여 줍니다. 마지막에 두 사람의 지금 대운과 {this_year}년 세운이 어디에 걸리는지 짚으며, 올해 누가 먼저 예민해지기 쉬운지·누가 먼저 배려하면 좋은지·상반기와 하반기에 무엇을 조율하면 좋은지를 시기별로 안내합니다. {relation_ko}의 눈으로 10~13문장, 600자 이상.
 2) synergy — 서로 채워 주는 오행·용신 시너지. A의 용신을 B가 몇 글자 가졌는지, 반대 방향은 어떤지, 두 사주를 합쳐 삼합이 완성되는지를 위 값 그대로 인용해 풉니다. 그 기운이 실제 생활에서 어떻게 드러나는지(누가 누구를 진정시키는지, 어느 자리에서 편해지는지, 지칠 때 누구 곁에서 숨이 고르는지)를 장면으로 그립니다. 10~13문장, 600자 이상.
 3) conflict — 주의할 갈등 패턴과 현실 대처법. 일지·띠·생활 리듬의 충·형·파·해와 기신 노출, 두 사람의 신강·신약 차이, 올해 세운이 건드리는 자리를 근거로 어떤 상황에서 부딪히는지 짚습니다. 이어서 말투·시간·공간·돈·역할을 어떻게 조율하면 되는지 실제 행동으로 적고, 그 자리에서 그대로 쓸 수 있는 따뜻한 대화 한마디 예시를 둘 이상 큰따옴표로 넣습니다(말투·시간·돈 중 최소 두 가지). 겁을 주지 않고 '미리 정해 두면 되는 일'로 씁니다. 10~13문장, 600자 이상.
-4) advice — {relation_ko}로 보는 맞춤 조언. 위 계산값 중 이 관계에서 가장 중요한 두세 가지를 골라 실제 장면으로 적습니다. 이어서 두 사람이 함께 지켜 볼 약속을 세 가지로 제안합니다 — (1) 이야기하는 시간과 장소(언제, 어느 자리에서 시작할지), (2) 돈과 생활비의 규칙(누가 정리하고 언제 함께 볼지), (3) 서로의 혼자 있는 시간과 거리(얼마나, 어떻게 지켜 줄지). 연인·부부·동업·가족 각 관계에 맞게 '무엇을 언제 어떻게' 수준으로 씁니다. 막연한 덕담은 쓰지 않습니다. 10~13문장, 650자 이상.
+4) advice — {relation_ko}로 보는 맞춤 조언. 위 계산값 중 이 관계에서 가장 중요한 두세 가지를 골라 실제 장면으로 적습니다. 두 사람의 가족 자리(육친궁 — 부모·배우자·자녀 자리에 앉은 기운)도 한 번은 들어, 이 관계가 가족 안에서 어떻게 자리 잡는지 짚어 줍니다. 이어서 두 사람이 함께 지켜 볼 약속을 세 가지로 제안합니다 — (1) 이야기하는 시간과 장소(언제, 어느 자리에서 시작할지), (2) 돈과 생활비의 규칙(누가 정리하고 언제 함께 볼지), (3) 서로의 혼자 있는 시간과 거리(얼마나, 어떻게 지켜 줄지). 연인·부부·동업·가족 각 관계에 맞게 '무엇을 언제 어떻게' 수준으로 씁니다. 막연한 덕담은 쓰지 않습니다. 10~13문장, 650자 이상.
 
 분량: 네 항목 모두 각각 4문단, 문단마다 2~3문장(총 10~13문장)으로 650자 이상을 목표로 밀도 있게 쓰되 같은 말을 되풀이하지 않습니다. 600자에 못 미치면 근거를 하나 더 들어 장면을 보태 씁니다.
 문단은 2~3문장(120자 안팎)마다 빈 줄(\\n\\n)로 끊어 2~3문단으로 나눕니다.
@@ -945,6 +1023,17 @@ def _partner_block(partner: dict) -> str:
     )
 
 
+def _josa_eun_neun(word: str) -> str:
+    """받침에 따라 은/는 — '토은'·'수을' 같은 조사 오류를 막는다."""
+    w = str(word or "").strip()
+    if not w:
+        return "은"
+    last = w[-1]
+    if "가" <= last <= "힣":
+        return "은" if (ord(last) - 0xAC00) % 28 else "는"
+    return "은"
+
+
 def build_tarot_prompt(payload: dict) -> str:
     """타로 카드 + 사용자 질문 + 내 사주(있으면 두 사람의 사주)를 한 편으로 엮는 3단 프롬프트."""
     cards = payload.get("cards") or []
@@ -999,6 +1088,32 @@ def build_tarot_prompt(payload: dict) -> str:
             f"{cur.get('pillar')} 대운({cur.get('ages')}, {cur.get('years')}, {cur.get('gods')})"
             if cur else "표에서 찾지 못함"
         )
+
+        # 정통 명리 네 가지 — 어려운 이름을 빼고 일상어 문장으로만 넘긴다.
+        ages = [p for p in (saju.get("agePhases") or []) if not p.get("empty")]
+        age_line = " · ".join(
+            f"{p.get('period')}({p.get('name')}) {p.get('pillarText')} — {p.get('plain')}"
+            for p in ages
+        ) or ("태어난 시각을 몰라 세 기둥만 있음" if saju.get("agePhases") else "표 없음")
+        job = saju.get("jobType") or {}
+        job_p = job.get("primary") or {}
+        job_line = (
+            " · ".join(f"{p.get('name')} {p.get('share')}%" for p in (job.get("patterns") or []))
+            + f" — 주로 {job_p.get('name')}: {job_p.get('summary')}. 어울리는 일: {job_p.get('jobs')}"
+            if job_p else "표 없음"
+        )
+        season_state = saju.get("seasonState") or {}
+        season_line = (
+            "; ".join(
+                f"{i.get('element')}{_josa_eun_neun(i.get('element'))} {i.get('plain')}({i.get('count')}글자)"
+                for i in (season_state.get("items") or [])
+            ) or "표 없음"
+        )
+        palace_line = " · ".join(
+            f"{p.get('name')} {p.get('char')} — {p.get('plain')}"
+            for p in (saju.get("familyPalaces") or []) if not p.get("empty")
+        ) or "표 없음"
+
         saju_block = f"""[내 사주]
 - 양력 {solar.get('year')}년 {solar.get('month')}월 {solar.get('day')}일 / 음력 {lunar.get('year')}년 {lunar.get('month')}월 {lunar.get('day')}일 / {time_note}
 - 사주 여덟 글자: {saju.get('pillarsText') or '-'}
@@ -1007,13 +1122,20 @@ def build_tarot_prompt(payload: dict) -> str:
 - 기운의 역할(십성) 분포: {', '.join(f'{k} {v}' for k, v in tg.items()) or '-'}
 - 기운이 센 편인지: {strength.get('verdict') or '-'} (일간을 돕는 기운 {strength.get('supportPct')}%), 태어난 계절 {strength.get('season') or '-'}
 - 힘이 되는 기운: {', '.join(yong.get('yongsin') or []) or '-'} / 조심할 기운: {', '.join(yong.get('gisin') or []) or '없음'}
-- 지금 지나는 큰 계절(대운): {dae_note}"""
+- 지금 지나는 큰 계절(대운): {dae_note}
+- 어릴 때·청년·중년·말년의 결: {age_line}
+- 일의 그릇: {job_line}
+- 이 계절에 다섯 기운이 놓인 자리: {season_line}
+- 가족 자리: {palace_line}"""
     else:
         saju_block = "[내 사주]\n- 사주 정보가 없습니다(생년월일 미입력). 카드와 오늘의 기운만으로 풀고, 없는 값을 지어내지 마세요."
 
     reasons = "\n".join(f"- {r}" for r in (today.get("reasons") or []))
     palaces = " / ".join(
-        f"{p.get('target') or ''} {p.get('text') or ''}".strip() for p in (today.get("palaces") or [])
+        (str(p.get("text") or "").strip()
+         if str(p.get("text") or "").startswith(str(p.get("target") or ""))
+         else f"{p.get('target') or ''} {p.get('text') or ''}".strip())
+        for p in (today.get("palaces") or [])
     )
     today_block = f"""[오늘]
 - 날짜: {today.get('dateText') or '-'} ({today.get('weekday') or '-'})
@@ -1037,6 +1159,8 @@ def build_tarot_prompt(payload: dict) -> str:
 - 셋째 문단(세 문장): '어디가 조금 부딪히는지'를 한 가지 골라, 계산값의 문장(예: '일지 未子 해')을 '생활 중심이 살짝 어긋난다'처럼 일상어로 옮겨 두 사람 사이 장면으로 짚습니다.
 - 넷째 문단(세 문장): 각자가 지금 지나는 큰 계절과 올해의 기운이 이 일에서 누구를 먼저 지치게 하는지, 어느 쪽이 먼저 배려하면 좋은지 짚습니다.
 - 다섯째 문단(세 문장): 서로에게 힘이 되는 기운을 어디에 쓰면 좋은지, 오늘 두 사람이 맞춰 볼 한 가지로 맺습니다.
+- 두 사람의 '어릴 때·청년·중년·말년의 결', '가족 자리(부모·배우자·자녀)', '일의 그릇' 가운데 그 물음에 닿는 것 하나를 골라, 둘째나 넷째 문단에 어려운 이름 없이 일상어로 한두 문장 풀어 넣습니다. 다 나열하지 않습니다.
+- '근묘화실·왕상휴수·육친궁·공망·원진·귀문관' 같은 이름은 본문에 쓰지 않습니다. 느낌으로만 풀어 씁니다.
 계산값은 그대로 옮기지 말고 일상어로 바꿔 씁니다. 점수는 '참고로 이만큼 가깝게 계산됐다' 정도로만 언급하고, 사람을 평가하는 잣대로 쓰지 마세요.
 '일지·년지·월지·시지·대운·천간·지지' 같은 말은 쓰지 않고 '태어난 날의 자리', '생활 리듬', '지금 지나는 큰 계절', '올해의 기운'처럼 일상어로 바꿔 씁니다.
 모두 열다섯 문장 안팎, 띄어쓰기를 뺀 글자 수로 650자 이상입니다. 다 쓰고 나서 문장 수와 글자 수를 세어 보고 모자라면 계산값 근거와 생활 장면을 더해 그 자리에서 늘려 씁니다.
@@ -1076,6 +1200,8 @@ def build_tarot_prompt(payload: dict) -> str:
 - 셋째 문단(세 문장): 오늘의 기운이 그 일의 어디를 밀어 주는지, 오늘 하루 그 일에서 힘이 실리는 시간대(아침·낮·저녁)를 함께 짚습니다.
 - 넷째 문단(세 문장): 오늘의 기운이 어디를 눌러 두는지 짚습니다. 주어진 계산값의 문장(예: '일지 未와 子 해')을 '배우자·집안 자리가 살짝 부딪힌다'처럼 그 일의 장면으로 옮겨 씁니다.
 - 다섯째 문단(세 문장): 나에게 힘이 되는 기운을 그 일 어디에 쓰면 좋은지, 오늘 그 일에서 지켜 주면 좋은 한 가지로 맺습니다.
+- 위 '어릴 때·청년·중년·말년의 결', '일의 그릇', '이 계절에 다섯 기운이 놓인 자리', '가족 자리' 가운데 그 물음에 닿는 것 하나를 골라, 둘째나 넷째 문단에 어려운 이름 없이 일상어로 한두 문장 풀어 넣습니다. 네 가지를 다 나열하지 않습니다.
+- '근묘화실·왕상휴수·육친궁·공망·원진·귀문관' 같은 이름은 본문에 쓰지 않습니다. 느낌으로만 풀어 씁니다.
 '일지·년지·월지·시지·대운·천간·지지' 같은 말은 쓰지 않고 '태어난 날의 자리', '집안 자리', '올해의 기운', '지금 지나는 큰 계절'처럼 일상어로 바꿔 씁니다.
 모두 열다섯 문장 안팎, 띄어쓰기를 뺀 글자 수로 650자 이상입니다. 다 쓰고 나서 문장 수와 글자 수를 세어 보고 모자라면 계산값 근거와 생활 장면을 더해 그 자리에서 늘려 씁니다.
 3) step — 두 거울이 건네는 한 걸음. 오늘 안에 확인하고 실행할 수 있는 행동 세 가지를 이야기 흐름 속에서 차례로 건넵니다. 다섯 문단으로 씁니다.
@@ -1488,6 +1614,7 @@ TAROT_WORD_SWAP = [
     (r"역방향이", "거꾸로 놓인 것이", ""),
     (r"역방향은", "거꾸로 놓인 것은", ""),
     (r"역방향", "거꾸로 놓인", ""),
+    (r"십이신살|12신살", "인연의 표시", ""),
     (r"신살", "인연의 표시", ""),
     (r"비견", "나와 같은 기운", ""),
     (r"겁재", "겨루는 기운", ""),
@@ -1499,6 +1626,25 @@ TAROT_WORD_SWAP = [
     (r"정관", "나를 바르게 잡아 주는 기운", ""),
     (r"편인", "기발하게 트이는 기운", "가"),
     (r"정인", "나를 받쳐 주는 기운", "물|가"),
+    # 2026-12 정통 명리 확장 — 근묘화실·왕상휴수·육친궁·확장 신살
+    (r"근묘화실", "네 기둥의 때", ""),
+    (r"왕상휴수사|왕상휴수", "계절 속 기운의 세기", ""),
+    (r"육친궁", "가족 자리", ""),
+    (r"공망살|공망", "비어 있는 자리", ""),
+    (r"원진살|원진", "어긋나기 쉬운 짝", ""),
+    (r"귀문관살|귀문관|귀문", "예민한 직관", ""),
+    (r"겁살", "지키는 자리", ""),
+    (r"재살", "다스리는 자리", ""),
+    (r"천살", "손을 내미는 자리", ""),
+    (r"지살", "옮겨 다니는 자리", ""),
+    (r"년살", "사람을 끄는 자리", ""),
+    (r"월살", "때를 기다리는 자리", ""),
+    (r"망신살", "말조심의 자리", ""),
+    (r"반안살", "옮겨 가는 자리", ""),
+    (r"역마살", "움직이는 자리", ""),
+    (r"육해살", "나눠 두는 자리", ""),
+    (r"화개살", "깊이 파고드는 자리", ""),
+    (r"장성살", "사람을 이끄는 자리", ""),
 ]
 
 _SWAP_PATTERNS: list[tuple[re.Pattern, str]] | None = None

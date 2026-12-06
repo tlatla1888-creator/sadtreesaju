@@ -7741,6 +7741,35 @@ TOPIC_DEEP.relation = {
         gisin: analysis.yongsin.gisin,
         note: analysis.yongsin.note || '',
       },
+      /* 정통 명리 네 가지 — ②·③단이 일상어로 한 가지씩 골라 풀 수 있게 계산값만 넘긴다. */
+      agePhases: (analysis.agePhases ? analysis.agePhases.phases : []).map((p) => ({
+        key: p.key, name: p.name, period: p.period, ages: p.ages, scope: p.scope,
+        pillarText: p.pillarText, stemTenGod: p.stemTenGod, branchTenGod: p.branchTenGod,
+        group: p.group, plain: p.plain, empty: p.empty,
+      })),
+      jobType: analysis.jobType ? {
+        patterns: analysis.jobType.patterns.map((p) => ({ key: p.key, name: p.name, share: p.share })),
+        primary: {
+          name: analysis.jobType.primary.name, share: analysis.jobType.primary.share,
+          summary: analysis.jobType.primary.summary, jobs: analysis.jobType.primary.jobs,
+          reasons: analysis.jobType.primary.reasons, watch: analysis.jobType.primary.watch,
+        },
+        secondary: { name: analysis.jobType.secondary.name, share: analysis.jobType.secondary.share },
+        mixed: analysis.jobType.mixed,
+      } : null,
+      seasonState: analysis.seasonState ? {
+        monthBranchChar: analysis.seasonState.monthBranchChar,
+        monthBranchKo: analysis.seasonState.monthBranchKo,
+        seasonName: analysis.seasonState.seasonName,
+        seasonElement: analysis.seasonState.seasonElement,
+        items: analysis.seasonState.items.map((i) => ({
+          element: i.element, state: i.state, plain: i.plain, count: i.count,
+        })),
+      } : null,
+      familyPalaces: (analysis.familyPalaces ? analysis.familyPalaces.palaces : []).map((p) => ({
+        key: p.key, name: p.name, char: p.char, ko: p.ko, animal: p.animal,
+        tenGod: p.tenGod, group: p.group, plain: p.plain, empty: p.empty,
+      })),
       daewun: cur ? {
         current: {
           pillar: cur.pillar.text,
