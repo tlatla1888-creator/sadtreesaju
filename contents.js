@@ -405,7 +405,7 @@ export function buildHealthFacts({ result, analysis }) {
     .map((e) => ({ target: e, presser: Object.keys(ctrl).find((k) => ctrl[k] === e) }))
     .filter((x) => x.presser && counts[x.presser] >= 2);
   if (pressed.length) {
-    const list = [...new Set(pressed.map((x) => `${x.presser}(${counts[x.presser]}개)가 ${x.target}(${counts[x.target]}개)를 누름`))];
+    const list = [...new Set(pressed.map((x) => `${x.presser} 기운 ${counts[x.presser]}개가 ${x.target} 기운 ${counts[x.target]}개를 누름`))];
     facts.push({
       label: '눌리는 곳',
       value: `${list.join(', ')}. `
