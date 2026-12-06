@@ -634,10 +634,18 @@ function renderMonths(ctx) {
   if (first) first.open = true;
 }
 
+function koreanWaGwa(word) {
+  /* 받침에 따라 와/과 — '겁재과' 같은 조사 오류를 막는다. */
+  const last = String(word || '').trim().slice(-1);
+  const code = last.charCodeAt(0);
+  if (code < 0xac00 || code > 0xd7a3) return '와';
+  return (code - 0xac00) % 28 === 0 ? '와' : '과';
+}
+
 function defaultMonthText(m) {
   const rel = m.relations.filter((r) => ['충', '형', '파', '해'].includes(r.type));
   const relText = rel.length ? rel.map((r) => r.text).join(', ') + '이 걸려 있습니다.' : '사주와 부딪히는 자리는 없습니다.';
-  return `${m.pillar.text}月은 ${m.stemTenGod}과 ${m.branchTenGod}이 함께 오는 달입니다. ${relText}`;
+  return `${m.pillar.text}月은 ${m.stemTenGod}${koreanWaGwa(m.stemTenGod)} ${m.branchTenGod}이 함께 오는 달입니다. ${relText}`;
 }
 
 /* ---------------- 좋은 날 · 조심할 날 ---------------- */
