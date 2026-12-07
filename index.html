@@ -373,6 +373,20 @@
   .saju-banner__title{font-size:14px;font-weight:700;letter-spacing:-.01em}
   .saju-banner__sub{font-size:11.5px;line-height:1.5;color:rgba(248,238,216,.78)}
   .saju-banner__arrow{flex:0 0 auto;font-size:16px;color:var(--gold-2)}
+  .kakao-banner{
+    display:flex;align-items:center;gap:11px;margin:14px 0 12px;padding:12px 14px;
+    border:1px solid rgba(235,204,0,.7);border-radius:14px;
+    background:linear-gradient(120deg,#fffbe6 0%,#fff6cc 100%);
+    color:#3c1e1e;text-decoration:none;box-shadow:0 4px 14px rgba(60,30,30,.06);
+    transition:transform .16s ease,box-shadow .2s ease;width:100%;box-sizing:border-box;
+  }
+  .kakao-banner:hover{box-shadow:0 8px 20px rgba(60,30,30,.11)}
+  .kakao-banner:active{transform:translateY(1px)}
+  .kakao-banner__ico{flex:0 0 auto;font-size:18px;line-height:1}
+  .kakao-banner__txt{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px;text-align:left}
+  .kakao-banner__title{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+  .kakao-banner__sub{font-size:11.5px;line-height:1.45;color:rgba(60,30,30,.75)}
+  .kakao-banner__arrow{flex:0 0 auto;font-size:15px;font-weight:700;color:#3c1e1e}
   @media (prefers-color-scheme: dark){
     .gh-inline__box{background:var(--surface-2)}
   }
@@ -1550,9 +1564,25 @@
         </button>
         <p class="back-note">첫 화면의 12가지 주제에서 다른 물음을 고르거나 새 카드를 뽑을 수 있어요. 저장해 둔 생년월일시는 그대로 남습니다.</p>
         <a class="prompt-link" id="staticPromptLink" href="./saju">내 사주 풀이 더 자세히 보기 →</a>
+        <a class="kakao-banner" href="http://pf.kakao.com/_xaUxdxmX/chat" target="_blank" rel="noopener noreferrer">
+          <span class="kakao-banner__ico" aria-hidden="true">💬</span>
+          <span class="kakao-banner__txt">
+            <span class="kakao-banner__title">매주 무료 띠별 운세 · 카톡 채널 바로가기</span>
+            <span class="kakao-banner__sub">카카오톡에서 이번 주 좋은 날을 10초 만에 받아 보세요</span>
+          </span>
+          <span class="kakao-banner__arrow" aria-hidden="true">→</span>
+        </a>
         <div class="amulet-msg" id="amuletMsg" hidden></div>
       </div>
 
+      <a class="kakao-banner" href="http://pf.kakao.com/_xaUxdxmX/chat" target="_blank" rel="noopener noreferrer">
+        <span class="kakao-banner__ico" aria-hidden="true">💬</span>
+        <span class="kakao-banner__txt">
+          <span class="kakao-banner__title">매주 무료 띠별 운세 · 카톡 채널 바로가기</span>
+          <span class="kakao-banner__sub">카카오톡에서 이번 주 좋은 날을 10초 만에 받아 보세요</span>
+        </span>
+        <span class="kakao-banner__arrow" aria-hidden="true">→</span>
+      </a>
       <p class="foot-note"><span class="foot-note__mark" aria-hidden="true">ⓘ</span> 타로는 앞일을 정해 주기보다, 지금 마음을 비추는 거울이에요. 편안한 마음으로 읽어 주세요.</p>
     </section>
 
