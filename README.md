@@ -200,6 +200,25 @@ API는 같은 `/api/saju`에 `mode: "gunghap"`을 보내면 `GUNGHAP_SYSTEM_PROM
 
 검증용: `node test/_check_new_sections.mjs` (계산값), `python3 test/prompt_smoke.py` (프롬프트), `python3 test/word_swap_test.py` (치환).
 
+## 카카오톡 챗봇 스킬 — 주간 좋은 날/조심할 날 (2026-12 추가)
+
+카카오톡 채널 챗봇(챗봇 관리자센터 · 구 오픈빌더)의 스킬 서버로 붙이는 엔드포인트입니다.
+`api/kakao_weekly.py` — 표준 라이브러리만 사용, AI 호출 없음(빠르고 한도 영향 없음).
+
+- 주소: `https://sadtreesaju.vercel.app/api/kakao_weekly` (POST, 스킬 서버 URL로 등록)
+- 입력: 카카오 스킬 요청 JSON의 `userRequest.utterance`(또는 `action.params`)
+  — `양띠`·`말띠`·`범띠` 등 12띠, `1967`·`67년생`·`1988년생`, `다음주 쥐띠`, `양띠 자세히`
+- 계산: `Asia/Seoul` 기준 오늘부터 7일(다음 주를 물으면 그다음 7일)의 일진을
+  율리우스일 → 60갑자로 구해(1949-10-01 甲子 기준, `manseryeok.js`와 동일),
+  내 띠의 지지와 **삼합·육합**이 되는 날은 좋은 날, **충**이 되는 날은 조심할 날로 가립니다.
+  같은 띠가 겹치는 날은 따로 한 줄 안내합니다.
+- 출력: `{"version": "2.0", "template": {"outputs": [simpleText, basicCard], "quickReplies": [...]}}`
+  — `basicCard`에 썸네일(og-image-v2)과 `자세히 보기`(message)·`사주타로 앱`(webLink) 버튼.
+- 띠는 양력 2월 4일(입춘) 기준으로 계산하며, 1~2월 초 생일이면 전년도 띠일 수 있다는 안내를 함께 보냅니다.
+- 띠·연도를 못 알아들으면 입력 안내와 띠 바로가기 버튼을 돌려줍니다(HTTP 200).
+
+검증용: `python3 test/check_kakao_weekly.py` (날짜 앵커 3건 + 입력 4가지)
+
 ## 다음에 붙이면 좋을 것
 
 - 유료 책자 신청 폼(리틀리 대신 자체 폼)과 결제 연결
