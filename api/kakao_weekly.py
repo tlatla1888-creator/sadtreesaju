@@ -273,8 +273,9 @@ def main_reply(branch: int, year, detail: bool, next_week: bool) -> dict:
     quick = [
         {"label": "🔍 자세히 보기", "action": "message", "messageText": ask},
         {"label": "📅 다음 주", "action": "message", "messageText": ("이번주 " if next_week else "다음주 ") + f"{ZODIAC[branch]}띠"},
+        {"label": "🐾 다른 띠 보기", "action": "message", "messageText": "다른 띠 보기"},
     ]
-    for idx in (0, 4, 11):
+    for idx in (0, 4, 7, 11):
         if idx == branch:
             continue
         quick.append({
@@ -293,14 +294,39 @@ def main_reply(branch: int, year, detail: bool, next_week: bool) -> dict:
 def need_input_reply() -> dict:
     text = (
         "이번 주 당신 띠에 맞는 좋은 날과 조심할 날을 짚어 드릴게요.\n\n"
-        "띠를 누르거나 태어난 해를 보내 주세요!\n"
-        "예: 말띠 / 97 / 1997년생\n\n"
+        "아래 카드에서 내 띠를 누르거나 태어난 해(예: 1967, 67년생)를 보내 주세요!\n"
         "💡 띠는 양력 2월 4일(입춘) 기준이에요. 1~2월 초 생일이면 전년도 띠일 수 있어요!"
     )
-    quick = []
-    for idx in (7, 0, 4, 2, 11):
-        quick.append({"label": f"{EMOJI[idx]} {ZODIAC[idx]}띠", "action": "message", "messageText": f"{ZODIAC[idx]}띠"})
-    return reply(text, None, quick)
+    groups = [
+        ("1️⃣ 쥐 · 소 · 호랑이", "자(鼠) · 축(牛) · 인(虎) — 아래 띠를 눌러 주세요", (0, 1, 2)),
+        ("2️⃣ 토끼 · 용 · 뱀", "묘(兔) · 진(龍) · 사(蛇) — 아래 띠를 눌러 주세요", (3, 4, 5)),
+        ("3️⃣ 말 · 양 · 원숭이", "오(馬) · 미(羊) · 신(猴) — 아래 띠를 눌러 주세요", (6, 7, 8)),
+        ("4️⃣ 닭 · 개 · 돼지", "유(雞) · 술(犬) · 해(猪) — 아래 띠를 눌러 주세요", (9, 10, 11)),
+    ]
+    items = []
+    for title, desc, indices in groups:
+        buttons = [
+            {
+                "action": "message",
+                "label": f"{EMOJI[idx]} {ZODIAC[idx]}띠",
+                "messageText": f"{ZODIAC[idx]}띠",
+            }
+            for idx in indices
+        ]
+        items.append({
+            "title": title,
+            "description": desc,
+            "thumbnail": {"imageUrl": OG_IMAGE},
+            "buttons": buttons,
+        })
+
+    carousel = {
+        "carousel": {
+            "type": "basicCard",
+            "items": items,
+        }
+    }
+    return reply(text, carousel, None)
 
 
 def build_response(payload: dict) -> dict:
