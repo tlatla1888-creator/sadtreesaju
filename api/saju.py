@@ -853,7 +853,10 @@ TAROT_SYSTEM_PROMPT = (
     "12. 두 사람의 사주가 함께 주어지면, 두 사람을 '나'와 '그분'(이름이 있으면 이름)으로 부르고 어느 쪽도 탓하지 않습니다. "
     "두 사람 사이의 흐름을 중심으로 쓰고, 각자의 성격이나 사람됨을 평가하지 않습니다.\n"
     "13. 태어난 시각이 없어 시주가 비어 있으면 년·월·일 세 기둥만으로 담백하게 풀고, 없는 시주를 추측하지 않습니다. "
-    "사주 정보가 아예 없으면 카드와 오늘의 기운만으로 풀고, 없는 값을 지어내지 않습니다."
+    "사주 정보가 아예 없으면 카드와 오늘의 기운만으로 풀고, 없는 값을 지어내지 않습니다.\n"
+    "14. 이 풀이는 mirror·weather·step 세 단으로 나누어 씁니다. 각 단은 다섯 문단, 21문장 이상, "
+    "띄어쓰기를 뺀 650자 이상으로 충분히 길게 씁니다. 세 단 합계 1,950자 이상입니다. "
+    "세 단을 한 번에 쓰더라도 단마다 따로 쓴다고 생각하고, 뒤로 갈수록 짧아지지 않게 합니다."
 )
 
 
@@ -1272,9 +1275,10 @@ def http_json(url: str, body: dict, headers: dict, timeout: float = None) -> dic
         return json.loads(res.read().decode("utf-8"))
 
 
-def _gemini_body(prompt: str, thinking: bool, system: str = SYSTEM_PROMPT) -> dict:
+def _gemini_body(prompt: str, thinking: bool, system: str = SYSTEM_PROMPT,
+                 temperature: float = 0.68) -> dict:
     config = {
-        "temperature": 0.68,
+        "temperature": temperature,
         "maxOutputTokens": MAX_OUTPUT_TOKENS,
         "responseMimeType": "application/json",
     }
@@ -1354,7 +1358,8 @@ def _retry_delay(exc: Exception) -> float | None:
 
 
 def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT,
-                keys: list[str] | None = None) -> tuple[str, str, int]:
+                keys: list[str] | None = None,
+                temperature: float = 0.68) -> tuple[str, str, int]:
     """Gemini 호출. 한도(429)·권한(403)이면 다음 키로, 모델이 없으면(404) 다음 모델로 넘어간다.
 
     한도 응답이 '몇 초 뒤에 다시'라고 알려 주면(분당 한도) 그만큼 쉬었다가 그 키로 한 번만 다시 부른다.
@@ -1371,7 +1376,7 @@ def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT,
         remaining = max(5.0, deadline - time.monotonic())
         data = http_json(
             url,
-            _gemini_body(prompt, thinking, system),
+            _gemini_body(prompt, thinking, system, temperature),
             headers,
             timeout=min(GEMINI_TIMEOUT, remaining),
         )
@@ -1815,7 +1820,8 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
         state["calls"] += 1
         try:
             text, model, _key = call_gemini(
-                prompt, min(deadline, time.monotonic() + seconds), system, keys=keys
+                prompt, min(deadline, time.monotonic() + seconds), system, keys=keys,
+                temperature=0.55,
             )
         except GeminiError as exc:
             state["quota"] = state["quota"] or exc.quota
