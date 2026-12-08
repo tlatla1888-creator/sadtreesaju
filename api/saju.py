@@ -1268,6 +1268,10 @@ mirror를 다 쓴 뒤 지친 나머지 weather나 step을 줄이지 마세요. �
 """
 
 
+# 마지막 Gemini 응답의 사용량·종료 이유 — 분량이 모자랄 때 원인을 보기 위한 진단값.
+_LAST_META: dict = {}
+
+
 def http_json(url: str, body: dict, headers: dict, timeout: float = None) -> dict:
     data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")
@@ -1380,6 +1384,9 @@ def call_gemini(prompt: str, deadline: float, system: str = SYSTEM_PROMPT,
             headers,
             timeout=min(GEMINI_TIMEOUT, remaining),
         )
+        _LAST_META.clear()
+        _LAST_META["usage"] = data.get("usageMetadata") or {}
+        _LAST_META["finish"] = (data.get("candidates") or [{}])[0].get("finishReason")
         return data["candidates"][0]["content"]["parts"][0]["text"]
 
     for model in models:
@@ -1831,6 +1838,7 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
             errors.append(f"tarot: {exc}")
             return None
         state["model"] = state["model"] or model
+        state.setdefault("meta", []).append(dict(_LAST_META))  # type: ignore[union-attr]
         try:
             return extract_json(text)
         except Exception as exc:  # noqa: BLE001 - 잘린 JSON은 보정 호출로 다시 받는다
@@ -1875,6 +1883,7 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
         "complete": not missing,
         "missing": missing,
         "calls": state["calls"],
+        "usage": state.get("meta", []),
     }
     if state["quota"]:
         out["quota"] = True
