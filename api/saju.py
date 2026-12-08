@@ -1245,7 +1245,9 @@ def build_tarot_prompt(payload: dict) -> str:
 {ask_block}
 
 [마지막 분량 확인 — 쓰기 전에 꼭 지킵니다]
-sections의 세 body는 각각 14문장 이상, 띄어쓰기를 뺀 글자 수로 550자를 넘깁니다.
+이번에는 세 단을 한 번에 받아 가지만, 단마다 따로 쓴다고 생각하고 각각을 충분히 채웁니다.
+sections의 세 body는 각각 14문장 이상, 띄어쓰기를 뺀 글자 수로 600~750자입니다. 한 단이라도 600자에 못 미치면 그 답은 다시 써야 합니다.
+mirror를 다 쓴 뒤 지친 나머지 weather나 step을 줄이지 마세요. 세 단 모두 같은 깊이와 분량으로 씁니다.
 세 body를 다 쓴 뒤 문장 수와 글자 수를 세어 보고, 모자란 body는 카드 그림의 장면과 계산값 근거를 더해 그 자리에서 다시 늘려 씁니다.
 짧게 줄이지 말고, 읽는 분이 마주 앉아 충분히 이야기를 들었다고 느낄 만큼 채웁니다.
 
@@ -1766,16 +1768,16 @@ def _body_len(section: dict) -> int:
 
 
 def build_expand_prompt(prompt: str, sections: list[dict], short_keys: list[str]) -> str:
-    """첫 초안이 짧을 때, 같은 맥락 위에 '늘려 다시 쓰기'를 얹은 프롬프트."""
+    """첫 초안이 빠졌거나 짧을 때, 같은 맥락 위에 '늘려 다시 쓰기'를 얹은 프롬프트."""
     draft = "\n\n".join(
         f'[{s.get("key")} 초안 — {_body_len(s)}자]\n{s.get("body") or ""}'
         for s in sections if s.get("key") in short_keys
-    )
+    ) or "(아직 받지 못한 단)"
     return prompt + f"""
 
 [다시 쓰기 — 분량 보정]
-위 지침대로 쓴 초안인데 {', '.join(short_keys)} 단이 너무 짧습니다. 읽는 분이 마주 앉아 충분히 이야기를 들었다고 느낄 만큼 늘려 주세요.
-- 지금 {', '.join(short_keys)} 단이 짧습니다. 각 단을 띄어쓰기를 뺀 글자 수로 580~680자(16~18문장)로 늘립니다.
+위 지침대로 쓴 초안인데 {', '.join(short_keys)} 단이 빠졌거나 너무 짧습니다. 읽는 분이 마주 앉아 충분히 이야기를 들었다고 느낄 만큼 늘려 주세요.
+- 지금 {', '.join(short_keys)} 단을 띄어쓰기를 뺀 글자 수로 600~700자(16~18문장)로 채웁니다.
 - 초안에서 좋은 장면과 근거는 그대로 살리고, 카드 그림의 묘사·사주 계산값 근거·그 질문의 생활 장면을 더해 늘립니다.
 - 같은 말을 되풀이해 길이만 늘리지 말고, 질문한 그 일에 어떻게 작용하는지를 더 구체적으로 풀어 씁니다.
 - '~습니다'로 끝내지 말고 해요체로 씁니다. 번호나 목록 없이 이야기하듯 이어 씁니다.
@@ -1786,99 +1788,66 @@ def build_expand_prompt(prompt: str, sections: list[dict], short_keys: list[str]
 """
 
 
-TAROT_STAGES = ("mirror", "weather", "step")
-TAROT_STAGE_TITLE = {k: t for k, t in TAROT_SECTION_KEYS}
-
-
-def build_tarot_stage_prompt(payload: dict, stage: str) -> str:
-    """타로 한 단(mirror·weather·step)만 따로 써 달라는 프롬프트."""
-    base = build_tarot_prompt(payload)
-    title = TAROT_STAGE_TITLE.get(stage, stage)
-    return base + f"""
-
-[이번 답 — {stage} 단 하나만]
-위 세 단 가운데 이번에는 {stage} 단 하나만 씁니다. 다른 두 단은 쓰지 않습니다.
-- {stage} 단 body는 띄어쓰기를 뺀 글자 수로 600~700자, 15~17문장, 다섯 문단으로 충분히 길게 씁니다.
-- 문장은 30~40자로 짧게 끊고, 한 단 안에서 카드 그림의 장면과 사주 근거를 질문의 일에 붙여 풀어 줍니다.
-- '~습니다'로 끝내지 말고 해요체로 씁니다. 번호나 목록 없이 이야기하듯 이어 씁니다.
-- 출력은 아래 JSON 하나만. sections에는 {stage} 단 하나만 넣습니다.
-{{"headline":"오늘의 카드와 사주를 한 줄로 (30자 안팎)","sections":[{{"key":"{stage}","title":"{title}","body":"..."}}]}}
-"""
-
-
 def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
-    """타로 세 단(mirror·weather·step)을 채운다.
+    """타로 세 단(mirror·weather·step)을 Gemini 한 번 호출로 채운다.
 
-    단마다 따로 부르면 분량과 질문 대입이 고르게 나오지만 호출이 세 번 드는 대신,
-    한도(429)·시간 때문에 모든 단을 받지 못하면 더 부르지 않고 그때까지 받은 단만 돌려준다.
+    예전에는 단마다 따로 불러(3회) 분량을 고르게 받았지만, 무료 하루 한도를 3배로 쓰는 문제가 있었다.
+    이제는 한 번에 세 단을 JSON으로 받는다. 한 단이라도 TAROT_MIN_CHARS에 못 미치면 그때만
+    한 번 더 보정 호출을 해서, 평소 요청은 1회로 끝난다.
+    한도(429)·시간 때문에 다 받지 못하면 더 부르지 않고 그때까지 받은 단만 돌려준다.
     화면은 받은 단을 그대로 보여 주고, 못 받은 단에만 '다시 불러오기'를 남긴다.
     """
-    from concurrent.futures import ThreadPoolExecutor
-
     stages = [k for k, _ in TAROT_SECTION_KEYS]
     keys = gemini_keys()
     got: dict[str, dict] = {}
     errors: list[str] = []
     state = {"headline": "", "model": "", "calls": 0, "quota": False}
     min_chars = TAROT_MIN_CHARS
+    base_prompt = build_tarot_prompt(payload)
 
-    def ask(stage: str, fix: bool, seconds: float, key_offset: int) -> None:
+    def ask(prompt: str, seconds: float) -> dict | None:
         state["calls"] += 1
-        prompt = build_tarot_stage_prompt(payload, stage)
-        if fix:
-            prompt += (
-                "\n[보정 — 이번 답이 짧았습니다]\n"
-                f"{stage} 단 body를 띄어쓰기를 뺀 글자 수로 600~700자, 16~18문장으로 더 채워 다시 씁니다. "
-                "카드 그림의 장면 묘사와 그 질문의 생활 장면을 더 넣고, 같은 말은 되풀이하지 않습니다.\n"
-            )
-        # 단마다 다른 키로 시작한다 — 키가 다른 프로젝트면 한도를 나눠 쓸 수 있다.
-        ordered = keys[key_offset % len(keys):] + keys[:key_offset % len(keys)] if keys else keys
         try:
             text, model, _key = call_gemini(
-                prompt, min(deadline, time.monotonic() + seconds), system, keys=ordered
+                prompt, min(deadline, time.monotonic() + seconds), system, keys=keys
             )
         except GeminiError as exc:
             state["quota"] = state["quota"] or exc.quota
-            errors.append(f"{stage}: {exc}")
-            return
-        except Exception as exc:  # noqa: BLE001 - 한 단이 실패해도 나머지로 답한다
-            errors.append(f"{stage}: {exc}")
-            return
-        try:
-            data = extract_json(text)
-            secs, _months = normalize(data, [(stage, TAROT_STAGE_TITLE.get(stage, stage))])
-        except Exception as exc:  # noqa: BLE001 - 파싱 실패도 그 단만 비운다
-            errors.append(f"{stage}: parse {exc}")
-            return
-        if data.get("headline"):
-            head = _clean_text(data.get("headline") or "")
-            if head and not state["headline"]:
-                state["headline"] = _fix_typos(head)
+            errors.append(f"tarot: {exc}")
+            return None
+        except Exception as exc:  # noqa: BLE001 - 한 번 실패하면 보정으로 한 번만 더
+            errors.append(f"tarot: {exc}")
+            return None
         state["model"] = state["model"] or model
-        if not secs:
-            errors.append(f"{stage}: 빈 답")
+        try:
+            return extract_json(text)
+        except Exception as exc:  # noqa: BLE001 - 잘린 JSON은 보정 호출로 다시 받는다
+            errors.append(f"tarot: parse {exc}")
+            return None
+
+    def absorb(data: dict | None) -> None:
+        if not data:
             return
-        sec = dict(secs[0])
-        sec["body"] = _plain_words(sec.get("body") or "")
-        before = got.get(stage)
-        if before is None or _body_len(sec) > _body_len(before):
-            got[stage] = sec
+        secs, _months = normalize(data, TAROT_SECTION_KEYS)
+        if data.get("headline") and not state["headline"]:
+            head = _fix_typos(_clean_text(data.get("headline") or ""))
+            if head:
+                state["headline"] = head
+        for raw in secs:
+            sec = dict(raw)
+            sec["body"] = _plain_words(sec.get("body") or "")
+            if not sec["body"]:
+                continue
+            before = got.get(sec["key"])
+            if before is None or _body_len(sec) > _body_len(before):
+                got[sec["key"]] = sec
 
-    # 1차 — 세 단을 나란히 (분량과 질문 대입을 고르게 받기 위해)
-    with ThreadPoolExecutor(max_workers=len(stages)) as pool:
-        list(pool.map(lambda st, i: ask(st, False, 26.0, i), stages, range(len(stages))))
+    absorb(ask(base_prompt, 42.0))
 
-    # 2차 — 빠졌거나 짧은 단을 한 번 더. 한꺼번에 말고 하나씩(분당 한도에 다시 부딪히지 않게).
-    for _round in range(1):
-        short = [s for s in stages if s not in got or _body_len(got[s]) < min_chars]
-        if not short or state["quota"]:
-            break
-        if deadline - time.monotonic() <= EXPAND_MIN_REMAINING:
-            break
-        for i, stage in enumerate(short):
-            if deadline - time.monotonic() <= EXPAND_MIN_REMAINING or state["quota"]:
-                break
-            ask(stage, True, 20.0, i + 1)
+    short = [s for s in stages if s not in got or _body_len(got[s]) < min_chars]
+    if short and not state["quota"] and deadline - time.monotonic() > EXPAND_MIN_REMAINING:
+        draft = [got[s] for s in short if s in got]
+        absorb(ask(build_expand_prompt(base_prompt, draft, short), 30.0))
 
     sections = [got[s] for s in stages if s in got]
     missing = [s for s in stages if s not in got or _body_len(got[s]) < min_chars]
@@ -1890,7 +1859,7 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
         "months": [],
         "headline": state["headline"][:80],
         "lengths": {s.get("key"): _body_len(s) for s in sections},
-        "staged": True,
+        "singleCall": True,
         "complete": not missing,
         "missing": missing,
         "calls": state["calls"],
@@ -1923,7 +1892,7 @@ def generate(payload: dict) -> dict:
     deadline = time.monotonic() + GENERATION_BUDGET
 
     if is_tarot:
-        # 타로는 단별 전용 경로 — 받은 단은 버리지 않고 그대로 화면에 넘긴다.
+        # 타로는 1회 호출 전용 경로 — 받은 단은 버리지 않고 그대로 화면에 넘긴다.
         failed: dict = {"source": "error", "mode": "tarot", "sections": [], "months": []}
         if gemini_keys():
             failed = generate_tarot(payload, system, deadline)
