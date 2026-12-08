@@ -1261,10 +1261,11 @@ mirror를 다 쓴 뒤 지친 나머지 weather나 step을 줄이지 마세요. �
 짧게 줄이지 말고, 읽는 분이 마주 앉아 충분히 이야기를 들었다고 느낄 만큼 채웁니다.
 
 형식은 반드시 아래 JSON 하나만 출력하세요. 다른 말, 인사말, 코드블록 표시를 붙이지 마세요.
+body 대신 paras에 문단을 나누어 넣습니다. 각 단의 paras는 정확히 다섯 개이고, 문단 하나가 4~5문장(150~200자)입니다.
 {{"headline":"오늘의 카드와 사주를 한 줄로 (30자 안팎, 어려운 말 없이)",
-"sections":[{{"key":"mirror","title":"마음의 거울 — 카드가 비추는 지금","body":"..."}},
-{{"key":"weather","title":"현실의 날씨 — 사주가 보여 주는 배경","body":"..."}},
-{{"key":"step","title":"두 거울이 건네는 한 걸음","body":"..."}}]}}
+"sections":[{{"key":"mirror","title":"마음의 거울 — 카드가 비추는 지금","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}},
+{{"key":"weather","title":"현실의 날씨 — 사주가 보여 주는 배경","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}},
+{{"key":"step","title":"두 거울이 건네는 한 걸음","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}}]}}
 """
 
 
@@ -1848,6 +1849,15 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
     def absorb(data: dict | None) -> None:
         if not data:
             return
+        # paras(문단 배열)로 받은 답은 body 하나로 이어 붙인다 — 화면은 body만 그린다.
+        for raw in data.get("sections") or []:
+            if not isinstance(raw, dict) or raw.get("body"):
+                continue
+            paras = raw.get("paras")
+            if isinstance(paras, list):
+                body = "\n\n".join(str(x).strip() for x in paras if str(x).strip())
+                if body:
+                    raw["body"] = body
         secs, _months = normalize(data, TAROT_SECTION_KEYS)
         if data.get("headline") and not state["headline"]:
             head = _fix_typos(_clean_text(data.get("headline") or ""))

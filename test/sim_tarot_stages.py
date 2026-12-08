@@ -32,6 +32,15 @@ def sections_json(lengths: dict) -> str:
     )
 
 
+def paras_json(paras=5, per=140):
+    secs = [
+        {"key": k, "title": TITLE.get(k, k),
+         "paras": ["가" * per for _ in range(paras)]}
+        for k in STAGES
+    ]
+    return json.dumps({"headline": "문단 배열", "sections": secs}, ensure_ascii=False)
+
+
 def ok_response(lengths=None):
     return {"candidates": [{"content": {"parts": [
         {"text": sections_json(lengths or {k: 620 for k in STAGES})}
@@ -124,6 +133,10 @@ def main():
             Fake([sections_json({k: 620 for k in STAGES})]),
             {"keys": list(STAGES), "complete": True, "quota": False, "source": "gemini",
              "calls": 1, "min_len": 560}),
+        run("paras(문단 배열) 5개×140자 → body로 이어 붙임",
+            Fake([paras_json()]),
+            {"keys": list(STAGES), "complete": True, "quota": False, "source": "gemini",
+             "calls": 1, "min_len": 700}),
         run("첫 답이 400자로 짧음 → 보정 1회",
             Fake([sections_json({k: 400 for k in STAGES}),
                   sections_json({k: 640 for k in STAGES})]),
