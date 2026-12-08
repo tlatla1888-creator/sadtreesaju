@@ -1807,6 +1807,19 @@ def build_expand_prompt(prompt: str, sections: list[dict], short_keys: list[str]
 """
 
 
+def _join_section_paras(data: dict) -> dict:
+    """타로 답이 body 대신 paras(문단 배열)로 오면 body 하나로 이어 붙인다."""
+    for raw in data.get("sections") or []:
+        if not isinstance(raw, dict) or raw.get("body"):
+            continue
+        paras = raw.get("paras")
+        if isinstance(paras, list):
+            body = "\n\n".join(str(x).strip() for x in paras if str(x).strip())
+            if body:
+                raw["body"] = body
+    return data
+
+
 def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
     """타로 세 단(mirror·weather·step)을 Gemini 한 번 호출로 채운다.
 
@@ -1850,14 +1863,7 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
         if not data:
             return
         # paras(문단 배열)로 받은 답은 body 하나로 이어 붙인다 — 화면은 body만 그린다.
-        for raw in data.get("sections") or []:
-            if not isinstance(raw, dict) or raw.get("body"):
-                continue
-            paras = raw.get("paras")
-            if isinstance(paras, list):
-                body = "\n\n".join(str(x).strip() for x in paras if str(x).strip())
-                if body:
-                    raw["body"] = body
+        _join_section_paras(data)
         secs, _months = normalize(data, TAROT_SECTION_KEYS)
         if data.get("headline") and not state["headline"]:
             head = _fix_typos(_clean_text(data.get("headline") or ""))
@@ -1933,7 +1939,7 @@ def generate(payload: dict) -> dict:
         if os.environ.get("OPENAI_API_KEY") and deadline - time.monotonic() > 8:
             try:
                 text, model = call_openai(prompt, deadline, system)
-                sections, months = normalize(extract_json(text), keys)
+                sections, months = normalize(_join_section_paras(extract_json(text)), keys)
                 for sec in sections:
                     sec["body"] = _plain_words(sec.get("body") or "")
                 if sections:
