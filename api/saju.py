@@ -153,6 +153,12 @@ TOPIC_GUIDE = {
         "날씨와 교통은 확정된 정보가 아니므로 '확인해 보시라'고 안내하세요. "
         "다녀오면 좋다는 보장이나 사고 예언을 하지 않습니다."
     ),
+    "newyear": (
+        "2027 정미년(丁未年) 한 해를 보는 자리입니다. 오늘 하루가 아니라 2027년 한 해의 흐름을 봅니다. "
+        "주어진 2027 세운·월운 계산값에 있는 달과 날짜만 인용하고, 없는 달이나 날짜를 새로 만들지 마세요. "
+        "한 해 총운 → 가장 좋은 달 두 곳과 조심할 달 두 곳 → 재물·건강·인간관계 → 실천 세 가지 순서로 채웁니다. "
+        "'반드시 오릅니다'처럼 단정하지 말고, 큰 지출·계약·건강은 확인하고 움직이게 하세요."
+    ),
 }
 
 TODAY_SECTION_KEYS = [
@@ -1037,6 +1043,108 @@ def _josa_eun_neun(word: str) -> str:
     return "은"
 
 
+# ---------- 2027 정미년 신년운세 ----------
+# 화면(index.html)이 만세력으로 계산해 보낸 2027 세운·월운·길일을 프롬프트 글로 옮긴다.
+# 여기 있는 달과 날짜만 인용하게 하고, AI가 새 날짜를 지어내지 않게 한다.
+NEWYEAR_SECTION_TITLES = {
+    "mirror": "타로가 보는 2027년 — 카드가 비추는 한 해",
+    "weather": "사주로 보는 2027 정미년 — 세운과 월운",
+    "step": "2027년을 여는 세 가지",
+}
+
+
+def _ny_text(value: str, fallback: str = "") -> str:
+    text = str(value or "").strip()
+    return text if text else fallback
+
+
+def _newyear_block(ny: dict) -> str:
+    if not ny:
+        return ""
+    seun = ny.get("sewun") or {}
+    half = ny.get("half") or {}
+    months = ny.get("months") or []
+    best = ny.get("best") or []
+    caution = ny.get("caution") or []
+    good_days = ny.get("goodDays") or []
+    bad_days = ny.get("cautionDays") or []
+    tips = ny.get("tips") or []
+
+    def month_rows(items):
+        rows = []
+        for item in items:
+            month = _ny_text(item.get("month"))
+            pillar = _ny_text(item.get("pillar"))
+            why = _ny_text(item.get("why"))
+            rows.append(f"  · {month}월({pillar}) — {why}" if pillar else f"  · {month}월 — {why}")
+        return "\n".join(rows) or "  · 계산값 없음"
+
+    month_line = " · ".join(
+        f"{_ny_text(m.get('month'))}월({_ny_text(m.get('pillar'))}) {_ny_text(m.get('fitLabel'))}"
+        for m in months
+    ) or "계산값 없음"
+
+    flags = []
+    if seun.get("isBenmyeong"):
+        flags.append("본명년(태어난 해와 같은 간지가 60년 만에 돌아옴)")
+    if seun.get("isBogeum"):
+        flags.append("복음(태어난 날과 같은 간지)")
+    if not flags:
+        flags.append("특별한 본명년·복음은 아님")
+
+    return f"""[2027 정미년 신년운세 — 만세력 계산값]
+- 해: {_ny_text(ny.get('year'), '2027')}년 정미년(丁未年) · 양(羊)의 해 · 만 {_ny_text(ny.get('age'), '-')}세
+- 세운: {_ny_text(seun.get('pillarText'))} — 위 {_ny_text(seun.get('stemElement'))} 기운({_ny_text(seun.get('stemTenGod'))}) / 아래 {_ny_text(seun.get('branchElement'))} 기운({_ny_text(seun.get('branchTenGod'))})
+- 흐름의 무게: {_ny_text(seun.get('grade'), '중')}
+- 내 사주와의 자리: {_ny_text(ny.get('relationLine'), '특별히 걸리는 자리 없음')}
+- 표시: {', '.join(flags)}
+- 한 줄: {_ny_text(ny.get('oneLine'))}
+- 핵심 키워드: {', '.join(ny.get('keywords') or [])}
+- 힘이 되는 기운: {', '.join(ny.get('yongsin') or []) or '-'} / 조심할 기운: {', '.join(ny.get('gisin') or []) or '없음'}
+- 상반기: {_ny_text(half.get('first'))}
+- 하반기: {_ny_text(half.get('second'))}
+- 가장 좋은 달 두 곳(이 달들을 반드시 본문에서 인용):
+{month_rows(best)}
+- 조심할 달 두 곳(이 달들을 반드시 본문에서 인용):
+{month_rows(caution)}
+- 달마다의 결: {month_line}
+- 좋은 날(큰일 잡기 좋은 날):
+  · {_ny_text(' / '.join(good_days), '계산값 없음')}
+- 조심할 날(계약·먼 길을 피하면 좋은 날):
+  · {_ny_text(' / '.join(bad_days), '계산값 없음')}
+- 재물: {_ny_text(ny.get('money'))}
+- 건강: {_ny_text(ny.get('health'))}
+- 인간관계: {_ny_text(ny.get('relation'))}
+- 계산에서 나온 실천 제안:
+  1) {_ny_text(tips[0] if len(tips) > 0 else '')}
+  2) {_ny_text(tips[1] if len(tips) > 1 else '')}
+  3) {_ny_text(tips[2] if len(tips) > 2 else '')}"""
+
+
+NEWYEAR_ASK_BLOCK = """이 답은 '오늘 하루'가 아니라 2027 정미년 한 해를 보는 글입니다. 세 단 모두 2027년을 기준으로 씁니다.
+1) mirror — 타로가 비추는 2027년의 마음(타로). 카드 세 장을 하나의 이야기로 엮어 다섯 문단으로 씁니다.
+- 첫 문단(다섯 문장): '2027년이 나에게 어떻게 올까' 하는 마음을 먼저 받아 주며 시작하고, 첫 카드의 그림 장면(인물의 몸짓·표정·배경·소품)을 그대로 짚어 2027년의 마음이 어디에 서 있는지 풀어 줍니다.
+- 둘째 문단(다섯 문장): 둘째 카드가 한 해의 어느 자리(일·돈·사람·몸)를 막고 있는지, 그림 장면을 하나 이상 짚어 쉬운 말로 풀어 줍니다.
+- 셋째 문단(다섯 문장): 셋째 카드가 가리키는 쪽으로 한 해가 어떻게 움직이는지, 세 장이 한 흐름으로 어떻게 이어지는지 짚습니다.
+- 넷째 문단(다섯 문장): 2027년 총운을 한두 문장으로 분명히 맺고, 상반기와 하반기의 마음 결을 나누어 짚습니다.
+- 다섯째 문단(네 문장): 이 카드가 2027년에 건네는 가장 큰 한마디를 다정하게 전합니다.
+2) weather — 사주로 보는 2027 정미년(사주). 다섯 문단으로 씁니다.
+- 첫 문단(다섯 문장): 타고난 결(중심 기운·기운이 센 편인지·힘이 되는 기운)이 2027 세운과 어떻게 만나는지 일상어로 풀어 줍니다. '2027년은 위로 ○○ 기운이 들어와 ○○ 자리가 되고, 아래로 ○○ 기운이 들어와 ○○ 자리를 받쳐요'처럼 주어진 값을 그대로 살려 씁니다.
+- 둘째 문단(다섯 문장): 주어진 '가장 좋은 달 두 곳'의 달 이름과 이유를 짚고, 그 달에 무엇을 하면 좋은지 생활 장면(계약·이사·모임·검진·나들이)으로 적습니다. 계산값에 있는 달만 씁니다.
+- 셋째 문단(다섯 문장): '조심할 달 두 곳'을 같은 방식으로 짚고, 그 달에 미루거나 줄일 일을 적습니다.
+- 넷째 문단(다섯 문장): 재물·건강·인간관계를 각각 한두 문장으로 나누어, 주어진 계산값(역할 이름·부딪히는 자리·몸의 자리·힘이 되는 기운)을 일상어로 붙여 씁니다.
+- 다섯째 문단(네 문장): 본명년·복음 같은 표시가 있으면 그 뜻을 다정하게 풀고, 없으면 한 해의 결을 한 줄로 맺습니다.
+3) step — 2027년을 여는 세 가지 실천. 다섯 문단으로 씁니다.
+- 첫 문단(네 문장): 한 해를 한 번에 바꾸려 하지 않아도 된다고 다독이며 시작합니다.
+- 둘째 문단(다섯 문장): 첫째 실천 — 힘이 되는 기운을 생활에 두는 일(색·음식·장소·습관)을 골라, 언제 어떻게 하면 되는지 손에 잡히게 적습니다.
+- 셋째 문단(다섯 문장): 둘째 실천 — 조심할 기운을 다루는 일(큰 지출·큰 결정을 하루 두기, 잠과 식사)을 구체적으로 적습니다.
+- 넷째 문단(다섯 문장): 셋째 실천 — 달력에 미리 표시하는 일로, 주어진 좋은 달·조심할 달·좋은 날을 그대로 인용해 적습니다.
+- 다섯째 문단(네 문장): 세 가지 중 가장 먼저 할 하나를 짚어 맺습니다.
+세 단 어디에도 '오늘의 기운'을 기준으로 쓴 문장을 넣지 않습니다. 달과 날짜는 주어진 계산값에 있는 것만 쓰고, 없는 달이나 날짜를 만들지 않습니다.
+번호를 붙이지 말고 이야기하듯 이어 쓰고, '마음을 편히 가지세요'처럼 막연한 위로로 끝내지 않습니다.
+모두 스물한 문장 안팎, 띄어쓰기를 뺀 글자 수로 700자 이상입니다. 다 쓰고 나서 문장 수와 글자 수를 세어 보고 모자라면 계산값 근거와 생활 장면을 더해 그 자리에서 늘려 씁니다."""
+
+
 def build_tarot_prompt(payload: dict) -> str:
     """타로 카드 + 사용자 질문 + 내 사주(있으면 두 사람의 사주)를 한 편으로 엮는 3단 프롬프트."""
     cards = payload.get("cards") or []
@@ -1048,6 +1156,8 @@ def build_tarot_prompt(payload: dict) -> str:
     topic_key = TOPIC_ALIASES.get(raw_topic, raw_topic)
     topic_guide = TOPIC_GUIDE.get(topic_key, "")
     partner = payload.get("partner") or None
+    ny_raw = payload.get("newyear") or {}
+    is_newyear = (topic_key == "newyear") or bool(ny_raw)
     topic_guide_block = (
         f"- 이번 물음의 주제 지침: {TOPIC_GUIDE_COMMON} {topic_guide}"
         if topic_guide and not partner else ""
@@ -1232,6 +1342,18 @@ def build_tarot_prompt(payload: dict) -> str:
 문단은 4~5문장마다 빈 줄로 끊어 폰 화면에서 읽기 편하게 합니다.
 문단별 문장 수는 위에 적은 것보다 하나씩 더 넣어도 됩니다. 먼저 글자 수를 채우고, 그다음 문단을 나눕니다."""
 
+    newyear_block = _newyear_block(ny_raw) if is_newyear else ""
+    today_or_year_block = newyear_block or today_block
+    if is_newyear:
+        ask_block = NEWYEAR_ASK_BLOCK
+    sec_titles = NEWYEAR_SECTION_TITLES if is_newyear else {
+        "mirror": "마음의 거울 — 카드가 비추는 지금",
+        "weather": "현실의 날씨 — 사주가 보여 주는 배경",
+        "step": "두 거울이 건네는 한 걸음",
+    }
+    headline_hint = ("2027년을 한 줄로 (30자 안팎, 어려운 말 없이)" if is_newyear
+                     else "오늘의 카드와 사주를 한 줄로 (30자 안팎, 어려운 말 없이)")
+
     return f"""아래는 사용자가 방금 뽑은 타로 카드, 물음(또는 주제), 그리고 만세력으로 계산한 사주입니다. 이 셋을 한 편으로 엮어 세 단으로 풀어 주세요. 계산을 다시 하지 말고 주어진 값만 인용하십시오.
 
 [가장 중요한 분량 — 이 답은 짧으면 다시 씁니다]
@@ -1248,7 +1370,7 @@ def build_tarot_prompt(payload: dict) -> str:
 
 {saju_block}
 
-{today_block}
+{today_or_year_block}
 {partner_block}
 [써 주실 것]
 {ask_block}
@@ -1262,10 +1384,10 @@ mirror를 다 쓴 뒤 지친 나머지 weather나 step을 줄이지 마세요. �
 
 형식은 반드시 아래 JSON 하나만 출력하세요. 다른 말, 인사말, 코드블록 표시를 붙이지 마세요.
 body 대신 paras에 문단을 나누어 넣습니다. 각 단의 paras는 정확히 다섯 개이고, 문단 하나가 꼭 5문장(170~200자)입니다. 짧은 문단으로 채우지 마세요.
-{{"headline":"오늘의 카드와 사주를 한 줄로 (30자 안팎, 어려운 말 없이)",
-"sections":[{{"key":"mirror","title":"마음의 거울 — 카드가 비추는 지금","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}},
-{{"key":"weather","title":"현실의 날씨 — 사주가 보여 주는 배경","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}},
-{{"key":"step","title":"두 거울이 건네는 한 걸음","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}}]}}
+{{"headline":"{headline_hint}",
+"sections":[{{"key":"mirror","title":"{sec_titles['mirror']}","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}},
+{{"key":"weather","title":"{sec_titles['weather']}","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}},
+{{"key":"step","title":"{sec_titles['step']}","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}}]}}
 """
 
 

@@ -4,7 +4,7 @@
  * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 같은 주소의 캐시 → 첫 화면 순서로 준다.
  */
 
-const CACHE_NAME = 'saju-web-v53';
+const CACHE_NAME = 'saju-web-v54';
 
 const PRECACHE_URLS = [
   './',
@@ -16,6 +16,7 @@ const PRECACHE_URLS = [
   './astro-data.js',
   './lunar-table.js',
   './lunar-convert.js',
+  './newyear2027.js',
   './contents.js',
   './manifest.webmanifest',
   './icons/icon-192.png',

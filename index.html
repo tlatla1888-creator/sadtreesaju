@@ -406,6 +406,130 @@
     .gh-inline__box{background:var(--surface-2)}
   }
 
+  /* ---------- 2027 정미년 신년운세 ---------- */
+  .ny-banner{display:flex;align-items:center;gap:11px;width:100%;margin:0 0 12px;padding:13px 15px;
+    border:1px solid var(--gold-2);border-radius:16px;
+    background:linear-gradient(120deg,#2b2338 0%,#3a2f4c 55%,#5a4632 100%);
+    color:#f8eed8;box-shadow:var(--shadow);cursor:pointer;text-align:left;font:inherit;
+    transition:box-shadow .2s ease,transform .16s ease;}
+  .ny-banner:hover{box-shadow:0 10px 26px rgba(35,27,49,.22)}
+  .ny-banner:active{transform:translateY(1px)}
+  .ny-banner__ico{flex:0 0 auto;font-size:23px;line-height:1}
+  .ny-banner__txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+  .ny-banner__title{font-family:"Hahmlet",Georgia,serif;font-size:16.5px;font-weight:600;letter-spacing:-.01em}
+  .ny-banner__sub{font-size:11.5px;line-height:1.5;color:rgba(248,238,216,.78)}
+  .ny-banner__arrow{flex:0 0 auto;font-size:16px;color:var(--gold-2);transition:transform .2s ease}
+  .ny-banner[aria-expanded="true"] .ny-banner__arrow{transform:rotate(90deg)}
+
+  .ny-panel{margin:0 0 14px;padding:16px 15px 18px;border:1px solid var(--gold-2);border-radius:18px;
+    background:linear-gradient(168deg,var(--surface) 0%,var(--surface) 55%,var(--gold-soft) 100%);
+    box-shadow:var(--shadow)}
+  .ny-panel__eyebrow{margin:0;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--gold)}
+  .ny-panel__title{margin:5px 0 0;font-family:"Hahmlet",Georgia,serif;font-size:21px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+  .ny-panel__sub{margin:7px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+  .ny-form{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+  .ny-form .field-label{font-size:10px;letter-spacing:.06em;margin-bottom:4px}
+  .ny-saved{margin:10px 0 0;font-size:12px;line-height:1.65;color:var(--ink-2)}
+  .ny-actions{margin-top:12px}
+  .ny-actions .btn-primary{width:100%;min-height:48px;font-size:15px}
+  .ny-out-wrap{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line-2)}
+  .ny-hero{padding:13px 14px;border:1px solid var(--gold-2);border-radius:14px;background:var(--gold-soft)}
+  .ny-hero__eyebrow{margin:0;font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--gold)}
+  .ny-hero__title{margin:4px 0 0;font-family:"Hahmlet",Georgia,serif;font-size:17px;font-weight:600}
+  .ny-hero__age{margin:3px 0 0;font-size:11.5px;color:var(--ink-3)}
+  .ny-hero__one{margin:8px 0 0;font-size:13.5px;font-weight:700;line-height:1.65;color:var(--ink)}
+  .ny-hero__special{margin:9px 0 0;padding:8px 10px;border-radius:10px;background:var(--surface);
+    font-size:11.5px;line-height:1.65;color:var(--ink-2)}
+  .ny-kws{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .ny-kw{font-size:11px;font-weight:700;line-height:1.2;color:var(--gold);background:var(--surface);
+    border:1px solid var(--gold-2);border-radius:999px;padding:5px 9px}
+  .ny-sec{margin-top:16px}
+  .ny-sec__t{margin:0 0 8px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+  .ny-sec__t::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--gold-2)}
+  .ny-sec__t--gap{margin-top:16px}
+  .ny-sec__lead{margin:0 0 9px;font-size:12.5px;line-height:1.75;color:var(--ink-2)}
+  .ny-facts{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+  .ny-facts li{display:flex;gap:10px;padding:8px 11px;border-top:1px solid var(--line);font-size:12px;line-height:1.55}
+  .ny-facts li:first-child{border-top:0}
+  .ny-facts__k{flex:0 0 66px;font-weight:700;color:var(--ink-3)}
+  .ny-facts__v{flex:1 1 auto;color:var(--ink)}
+  .ny-half{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ny-half__box{padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .ny-half__k{margin:0;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--gold)}
+  .ny-half__v{margin:3px 0 0;font-size:13px;font-weight:700}
+  .ny-half__t{margin:5px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink-2)}
+  .ny-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .ny-m{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+  .ny-m summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 3px}
+  .ny-m summary::-webkit-details-marker{display:none}
+  .ny-m__no{font-size:12px;font-weight:700;color:var(--ink)}
+  .ny-m__pillar{font-size:10.5px;color:var(--ink-3)}
+  .ny-m__fit{font-size:9.5px;font-weight:700;line-height:1.2;border-radius:999px;padding:2px 5px}
+  .ny-m--good{border-color:rgba(61,122,79,.35)}
+  .ny-m--good .ny-m__fit{background:rgba(61,122,79,.13);color:#2f6b45}
+  .ny-m--bad{border-color:rgba(150,65,58,.35)}
+  .ny-m--bad .ny-m__fit{background:rgba(150,65,58,.12);color:var(--danger)}
+  .ny-m--mid .ny-m__fit{background:var(--surface-2);color:var(--ink-3)}
+  .ny-m__note{margin:0;padding:0 9px 9px;font-size:11px;line-height:1.6;color:var(--ink-2)}
+  .ny-m[open]{grid-column:1 / -1;background:var(--surface-2);border-color:var(--gold-2)}
+  .ny-legend{margin:8px 0 0;font-size:10.5px;line-height:1.6;color:var(--ink-3)}
+  .ny-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 3px 0 7px}
+  .ny-dot--good{background:#3d7a4f}
+  .ny-dot--mid{background:#a79a86}
+  .ny-dot--bad{background:#96413a}
+  .ny-cards{display:grid;gap:6px}
+  .ny-bc{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+  .ny-bc summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:9px 11px;font-size:12px}
+  .ny-bc summary::-webkit-details-marker{display:none}
+  .ny-bc--good{border-color:rgba(61,122,79,.35)}
+  .ny-bc--bad{border-color:rgba(150,65,58,.3)}
+  .ny-bc__m{font-size:14px;font-weight:700;color:#2f6b45}
+  .ny-bc--bad .ny-bc__m{color:var(--danger)}
+  .ny-bc__p{font-size:11px;color:var(--ink-3)}
+  .ny-bc__fit{margin-left:auto;text-align:right;font-size:11px;color:var(--ink-2)}
+  .ny-bc__why{margin:0;padding:0 12px 10px;font-size:11.5px;line-height:1.7;color:var(--ink-2)}
+  .ny-sub-t{margin:10px 0 5px;font-size:11px;font-weight:700;color:var(--ink-3)}
+  .ny-days{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+  .ny-days li{display:flex;gap:8px;padding:7px 11px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.5}
+  .ny-days li:first-child{border-top:0}
+  .ny-days b{flex:0 0 92px;color:var(--ink)}
+  .ny-days span{flex:1 1 auto;color:var(--ink-2)}
+  .ny-days--good b{color:#2f6b45}
+  .ny-days--bad b{color:var(--danger)}
+  .ny-three{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+  .ny-three__row{display:flex;gap:9px;padding:10px 12px;border-top:1px solid var(--line)}
+  .ny-three__row:first-child{border-top:0}
+  .ny-three__k{flex:0 0 52px;font-size:11px;font-weight:700;color:var(--gold)}
+  .ny-three__t{margin:0;font-size:12px;line-height:1.7;color:var(--ink-2)}
+  .ny-tips{margin:0;padding:0;list-style:none;counter-reset:nyt}
+  .ny-tips li{position:relative;margin-bottom:6px;padding:9px 11px 9px 33px;border:1px solid var(--line);border-radius:12px;
+    background:var(--surface);font-size:12px;line-height:1.7;color:var(--ink-2)}
+  .ny-tips li::before{counter-increment:nyt;content:counter(nyt);position:absolute;left:9px;top:9px;
+    display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;
+    border:1px solid var(--gold-2);background:var(--gold-soft);color:var(--gold);font-size:10px;font-weight:700}
+  .ny-note{margin:14px 0 0;font-size:11.5px;line-height:1.7;color:var(--ink-3)}
+  .ny-cta{width:100%;margin-top:10px;font-size:15px}
+  .ny-fine{margin:8px 0 0;font-size:10.5px;line-height:1.6;color:var(--ink-3)}
+  .ny-sum{margin-top:0}
+  .ny-sum__one{margin:0 0 8px;font-size:13.5px;font-weight:700;line-height:1.65}
+  .ny-sum__grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  .ny-sum__box{padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+  .ny-sum__k{margin:0;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--gold)}
+  .ny-sum__v{margin:2px 0 0;font-size:12px;font-weight:600;line-height:1.5}
+  @media (prefers-color-scheme: dark){
+    .ny-m--good .ny-m__fit{background:rgba(142,201,161,.16);color:#a9d8b8}
+    .ny-m--bad .ny-m__fit{background:rgba(237,167,146,.15);color:#f0b3a2}
+    .ny-bc__m{color:#a9d8b8}
+    .ny-days--good b{color:#a9d8b8}
+    .ny-days--bad b{color:#f0b3a2}
+    .ny-dot--good{background:#8ec9a1}
+    .ny-dot--bad{background:#eda792}
+  }
+  @media (min-width:620px){
+    .ny-months{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .ny-m[open]{grid-column:1 / -1}
+  }
+
   /* saju */
   .saju-badge{padding:12px 0 0}
   .sb{
@@ -1408,6 +1532,59 @@
 
   <main>
     <section class="view" id="viewRead">
+      <button type="button" class="ny-banner" id="nyBanner" aria-expanded="false" aria-controls="nyPanel">
+        <span class="ny-banner__ico" aria-hidden="true">🐑</span>
+        <span class="ny-banner__txt">
+          <span class="ny-banner__title">2027 정미년 신년운세 보기</span>
+          <span class="ny-banner__sub">내 사주로 보는 한 해 흐름 · 좋은 달·조심할 달 · 좋은 날까지 바로</span>
+        </span>
+        <span class="ny-banner__arrow" aria-hidden="true">→</span>
+      </button>
+
+      <section class="ny-panel" id="nyPanel" hidden aria-labelledby="nyPanelTitle">
+        <p class="ny-panel__eyebrow">2027 정미년 · 양(羊)의 해</p>
+        <h2 class="ny-panel__title" id="nyPanelTitle">🐑 2027 정미년 신년운세</h2>
+        <p class="ny-panel__sub">내 사주에 2027년이 어떻게 들어오는지 만세력으로 먼저 계산해 드려요. AI를 부르지 않고 바로 나와서 화면이 비지 않아요. 카드와 함께 더 깊이 보시려면 맨 아래 버튼을 눌러 주세요.</p>
+        <div class="ny-form" id="nyForm" hidden>
+          <div class="cal-row">
+            <label class="field">
+              <span class="field-label">달력</span>
+              <select id="nyCalendar" aria-label="달력 종류">
+                <option value="solar" selected>양력</option>
+                <option value="lunar">음력</option>
+              </select>
+            </label>
+            <label class="field" id="nyLeapWrap" hidden>
+              <span class="field-label">음력 윤달</span>
+              <select id="nyLeap" aria-label="음력 윤달">
+                <option value="">아니에요</option>
+                <option value="1">윤달이에요</option>
+              </select>
+            </label>
+          </div>
+          <div class="date-row">
+            <label class="field"><span class="field-label">태어난 해</span><select id="nyYear" aria-label="태어난 해"></select></label>
+            <label class="field"><span class="field-label">월</span><select id="nyMonth" aria-label="태어난 달"></select></label>
+            <label class="field"><span class="field-label">일</span><select id="nyDay" aria-label="태어난 날"></select></label>
+          </div>
+          <label class="field field-wide"><span class="field-label">태어난 시각</span><select id="nyHour" aria-label="태어난 시각"></select></label>
+          <label class="field field-wide"><span class="field-label">성별 <span class="field-hint">(대운의 방향을 정할 때 써요)</span></span>
+            <select id="nyGender" aria-label="성별">
+              <option value="">모름 (대운은 남성 기준으로 임시 계산)</option>
+              <option value="male">남성</option>
+              <option value="female">여성</option>
+            </select>
+          </label>
+          <div class="ny-actions">
+            <button type="button" class="btn btn-primary" id="nyGo">2027 신년운세 보기</button>
+          </div>
+          <p class="saju-error" id="nyError" hidden></p>
+        </div>
+        <p class="ny-saved" id="nySaved" hidden></p>
+        <button type="button" class="link-clear" id="nyEdit" hidden>내 생년월일 바꾸기</button>
+        <div class="ny-out-wrap" id="nyOut" hidden></div>
+      </section>
+
       <section class="ask" id="askCard" aria-labelledby="askTitle">
         <p class="ask-eyebrow">1단계 · 물어보기</p>
         <h2 class="ask-title" id="askTitle">💬 무엇이든 물어보기</h2>
@@ -4529,6 +4706,23 @@ TOPIC_DEEP.relation = {
   var askTopicsLabelDefault = askTopicsLabel ? askTopicsLabel.textContent : "";
   var askNext = el("askNext");
   var askNextDefault = askNext ? askNext.innerHTML : "";
+  /* 2027 정미년 신년운세 — 첫 화면 배너와 칸 */
+  var nyBanner = el("nyBanner");
+  var nyPanel = el("nyPanel");
+  var nyForm = el("nyForm");
+  var nyOut = el("nyOut");
+  var nySaved = el("nySaved");
+  var nyEdit = el("nyEdit");
+  var nyGo = el("nyGo");
+  var nyError = el("nyError");
+  var nyCalendar = el("nyCalendar");
+  var nyLeapWrap = el("nyLeapWrap");
+  var nyLeap = el("nyLeap");
+  var nyYear = el("nyYear");
+  var nyMonth = el("nyMonth");
+  var nyDay = el("nyDay");
+  var nyHour = el("nyHour");
+  var nyGender = el("nyGender");
 
   /* ---------- helpers ---------- */
 
@@ -5981,6 +6175,12 @@ TOPIC_DEEP.relation = {
         stemElement: ij.stemEl, branchElement: ij.branchEl
       };
     }
+    /* 2027 정미년 신년운세 — 만세력으로 계산한 2027 세운·월운·길일을 함께 보낸다.
+       서버는 이 값에 있는 달과 날짜만 인용하고, 없는 날짜를 지어내지 않는다. */
+    if(topic === "newyear"){
+      payload.readingYear = 2027;
+      payload.newyear = (reading.nyModel && reading.nyModel.payload) ? reading.nyModel.payload : null;
+    }
     /* 2인 궁합 — 두 사람의 사주와 궁합 계산값을 함께 보낸다. */
     if(reading.partner && reading.birth && typeof window.GunghapForTarot === "function"){
       var both = window.GunghapForTarot(reading.birth, reading.partner.birth, reading.partner.relation, reading.ts);
@@ -6509,6 +6709,10 @@ TOPIC_DEEP.relation = {
 
   function readingBodyHTML(reading, opts){
     opts = opts || {};
+    /* 2027 정미년 신년운세는 첫 화면에서 만든 계산값(nyModel)을 그대로 쓴다. */
+    if(reading && reading.newyear && reading.nyModel && window.NY2027){
+      return nyReadingBodyHTML(reading);
+    }
     var mode = modeOf(reading.mode);
     opts.withEl = !!reading.birth;
     opts.optA = optLabel(reading, "A");
@@ -7588,11 +7792,299 @@ TOPIC_DEEP.relation = {
     }, 900);
   }
 
+  /* ---------- 2027 정미년 신년운세 (만세력 · AI 없이) ----------
+     ① 생년월일시만으로 2027 세운·월운·길일을 바로 보여 주고(무료 AI 사용 0회),
+     ② 「타로로 2027년 심층 풀이 보기」를 눌렀을 때만 카드 3장 + AI 3단 풀이를 부른다. */
+  var NY_YEAR = 2027;
+
+  function nyFillSelects(){
+    if(!nyYear) return;
+    var i, dec, html = '<option value="">선택</option>';
+    for(dec = 1920; dec <= 2050; dec += 10){
+      html += '<optgroup label="' + dec + '년대">';
+      for(i = dec; i <= Math.min(dec + 9, 2050); i++) html += '<option value="' + i + '">' + i + '년</option>';
+      html += '</optgroup>';
+    }
+    nyYear.innerHTML = html;
+    var mh = '<option value="">선택</option>';
+    for(i = 1; i <= 12; i++) mh += '<option value="' + i + '">' + i + '월</option>';
+    nyMonth.innerHTML = mh;
+    nyUpdateDays();
+    var hh = '<option value="">모름</option>';
+    for(i = 0; i < 12; i++) hh += '<option value="' + i + '">' + HOUR_LABELS[i] + '</option>';
+    nyHour.innerHTML = hh;
+  }
+
+  function nyIsLunar(){ return !!(nyCalendar && nyCalendar.value === "lunar"); }
+
+  function nyUpdateDays(){
+    if(!nyDay) return;
+    var y = parseInt(nyYear.value, 10), m = parseInt(nyMonth.value, 10);
+    var max = 31, i, prev = nyDay.value;
+    if(nyIsLunar()){
+      max = (m && y && typeof LunarConvert !== "undefined")
+        ? LunarConvert.monthDays(y, m, !!(nyLeap && nyLeap.value === "1")) : 30;
+    }
+    else if(m && y) max = new Date(y, m, 0).getDate();
+    else if(m) max = [31,29,31,30,31,30,31,31,30,31,30,31][m-1];
+    var html = '<option value="">선택</option>';
+    for(i = 1; i <= max; i++) html += '<option value="' + i + '">' + i + '일</option>';
+    nyDay.innerHTML = html;
+    if(prev && parseInt(prev, 10) <= max) nyDay.value = prev;
+  }
+
+  function nyPrefill(){
+    var p = null;
+    try{ p = loadBirth(); }catch(e){ p = null; }
+    if(!p) return;
+    if(nyCalendar) nyCalendar.value = (p.cal === "lunar") ? "lunar" : "solar";
+    if(nyLeapWrap) nyLeapWrap.hidden = (p.cal !== "lunar");
+    if(nyLeap) nyLeap.value = (p.cal === "lunar" && p.leap) ? "1" : "";
+    nyYear.value = String(p.y);
+    nyMonth.value = String(p.m);
+    nyUpdateDays();
+    nyDay.value = String(p.d);
+    if(nyHour) nyHour.value = p.h >= 0 ? String(hourBranchOf(p.h)) : "";
+    if(nyGender) nyGender.value = (p.g === "male" || p.g === "female") ? p.g : "";
+  }
+
+  function nyCollectBirth(){
+    var y = parseInt(nyYear.value, 10), m = parseInt(nyMonth.value, 10), d = parseInt(nyDay.value, 10);
+    var lunar = nyIsLunar(), leap = !!(lunar && nyLeap && nyLeap.value === "1");
+    function fail(msg){
+      if(nyError){ nyError.textContent = msg; nyError.hidden = false; }
+      return null;
+    }
+    if(nyError){ nyError.hidden = true; }
+    if(!y || !m || !d) return fail("태어난 해·달·날을 모두 골라 주세요.");
+    if(lunar){
+      if(typeof LunarConvert === "undefined") return fail("음력 계산을 불러오지 못했어요. 화면을 새로 고친 뒤 다시 해 주세요.");
+      if(leap && LunarConvert.leapMonth(y) !== m) return fail(y + "년 음력 " + m + "월에는 윤달이 없어요. ‘음력 윤달’을 ‘아니에요’로 바꿔 주세요.");
+      if(!LunarConvert.toSolar(y, m, d, leap)) return fail("음력 " + y + "년 " + (leap ? "윤" : "") + m + "월 " + d + "일은 그 달에 없는 날짜예요.");
+    }
+    else if(!SajuCore.datesValid(y, m, d)) return fail("달력에 있는 날짜로 다시 골라 주세요.");
+    var hb = nyHour.value === "" ? -1 : parseInt(nyHour.value, 10);
+    var h = hb < 0 ? -1 : hourValueOf(hb);
+    var p = { y:y, m:m, d:d, h:h, cal:(lunar ? "lunar" : "solar"), leap:leap };
+    if(nyGender && (nyGender.value === "male" || nyGender.value === "female")) p.g = nyGender.value;
+    return p;
+  }
+
+  /* 저장된 생년월일시 → 2027 계산값 → 문장 모델 */
+  function nyModelOf(p){
+    if(!p) return null;
+    if(typeof window.NewYear2027Raw !== "function" || !window.NY2027) return null;
+    var b = birthOf(p);
+    if(!b) return null;
+    var raw = window.NewYear2027Raw(b);
+    if(!raw) return null;
+    return window.NY2027.build(raw);
+  }
+
+  function nySavedText(p){
+    return "저장된 내 생년월일시로 계산했어요 — <b>" + esc(birthDatesText(p)) + "</b>";
+  }
+
+  function nyRender(){
+    var p = loadBirth();
+    if(!p || !nyOut) return false;
+    var model = null;
+    try{ model = nyModelOf(p); }catch(e){ model = null; }
+    if(!model){
+      nyOut.hidden = true;
+      if(nyError){
+        nyError.textContent = "2027 계산을 불러오지 못했어요. 화면을 새로 고친 뒤 다시 해 주세요.";
+        nyError.hidden = false;
+      }
+      return false;
+    }
+    nyOut.innerHTML = window.NY2027.panelHTML(model);
+    nyOut.hidden = false;
+    var deep = el("nyDeep");
+    if(deep) deep.addEventListener("click", nyStartDeep);
+    return true;
+  }
+
+  function setNyOpen(open){
+    if(!nyBanner || !nyPanel) return;
+    nyPanel.hidden = !open;
+    nyBanner.setAttribute("aria-expanded", open ? "true" : "false");
+    if(!open) return;
+    var p = loadBirth();
+    if(p){
+      if(nyForm) nyForm.hidden = true;
+      if(nyEdit) nyEdit.hidden = false;
+      if(nySaved){ nySaved.innerHTML = nySavedText(p); nySaved.hidden = false; }
+      nyRender();
+    }else{
+      if(nyForm) nyForm.hidden = false;
+      if(nyEdit) nyEdit.hidden = true;
+      if(nySaved) nySaved.hidden = true;
+      if(nyError) nyError.hidden = true;
+      nyPrefill();
+      try{ nyYear.focus(); }catch(e){}
+    }
+  }
+
+  /* 첫 화면 배너 → 2027 칸 */
+  if(nyBanner){
+    nyBanner.addEventListener("click", function(){
+      var open = nyPanel ? nyPanel.hidden : false;
+      setNyOpen(open);
+      if(open && nyPanel){
+        try{
+          var y = nyPanel.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+          window.scrollTo({ top:y, behavior:"smooth" });
+        }catch(e){}
+      }
+    });
+  }
+  if(nyCalendar){
+    nyCalendar.addEventListener("change", function(){
+      if(nyLeapWrap) nyLeapWrap.hidden = !nyIsLunar();
+      if(nyLeap && !nyIsLunar()) nyLeap.value = "";
+      nyUpdateDays();
+    });
+  }
+  if(nyLeap) nyLeap.addEventListener("change", nyUpdateDays);
+  if(nyYear) nyYear.addEventListener("change", nyUpdateDays);
+  if(nyMonth) nyMonth.addEventListener("change", nyUpdateDays);
+  if(nyGo){
+    nyGo.addEventListener("click", function(){
+      var p = nyCollectBirth();
+      if(!p) return;
+      if(!saveBirth(p)){
+        if(nyError){ nyError.textContent = "저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요."; nyError.hidden = false; }
+        return;
+      }
+      try{ renderSaju(); }catch(e){}
+      if(nyForm) nyForm.hidden = true;
+      if(nyEdit) nyEdit.hidden = false;
+      if(nySaved){ nySaved.innerHTML = nySavedText(p); nySaved.hidden = false; }
+      nyRender();
+      try{
+        var top = nyOut.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+        window.scrollTo({ top:top, behavior:"smooth" });
+      }catch(e){}
+    });
+  }
+  if(nyEdit){
+    nyEdit.addEventListener("click", function(){
+      if(nyForm) nyForm.hidden = false;
+      nyEdit.hidden = true;
+      nyPrefill();
+      if(nyError) nyError.hidden = true;
+      try{ nyYear.focus(); }catch(e){}
+    });
+  }
+
+  /* 카드 한 장 — 2027 결과 화면용 (기존 카드 그림 그대로) */
+  function nyCardHTML(item, idx){
+    var c = BY_N[item.n];
+    if(!c) return "";
+    var d = DEEP[item.n];
+    var meaning = (d && d.th) ? (item.rev ? d.th.rev : d.th.up) : (item.rev ? c.revKeys[0] : c.upKeys[0]);
+    var posLabel = ["2027년의 문", "가운데 자리", "한 해의 끝"][idx] || (idx + 1) + "번째 카드";
+    return '<article class="draw">' +
+      '<div class="draw-top">' +
+        '<div class="card-slot">' + cardHTML(item, { flipped:true }) +
+          '<span class="badge' + (item.rev ? " rev" : "") + '"' + (item.rev ? ' title="역방향 — 나쁜 뜻이 아니라 내 마음을 먼저 돌보라는 신호예요"' : '') + '>' + (item.rev ? "역방향" : "정방향") + '</span>' +
+        '</div>' +
+        '<div class="draw-meta">' +
+          '<div class="pos"><span class="pos-label">' + posLabel + '</span><span class="pos-note">2027년을 보는 자리</span></div>' +
+          '<h3 class="draw-title"><span class="num">' + c.numeral + '</span>' + c.ko + '<span class="en">' + c.en + '</span></h3>' +
+        '</div>' +
+      '</div>' +
+      '<p class="reading">' + meaning + '</p>' +
+    '</article>';
+  }
+
+  function nyReadingBodyHTML(reading){
+    var html = '<div class="result-head">' +
+      '<p class="result-mode">2027 정미년 신년운세</p>' +
+      '<p class="result-subject">카드 세 장 + 내 사주(원국과 2027 정미년 세운)를 겹쳐 보는 한 해</p>' +
+      '<p class="result-date">' + fmtDate(reading.ts) + ' · 정미년(丁未) 세운 풀이</p>' +
+      (reading.q ? '<p class="result-q">물음 · <b>“' + esc(reading.q) + '”</b></p>' : '') +
+    '</div>' +
+    '<div class="result-sep" aria-hidden="true">✦</div>';
+    html += window.NY2027.summaryHTML(reading.nyModel);
+    var cards = "", i;
+    for(i = 0; i < reading.items.length; i++) cards += nyCardHTML(reading.items[i], i);
+    html += '<section class="rstage rstage--tarot" id="taro-s1">' +
+      stageHead("①", "타로가 보는 2027년", "카드 세 장이 비추는 한 해의 마음", "카드 " + reading.items.length + "장") +
+      revNoteHTML(reading) +
+      aiBlockHTML("mirror") +
+      '<div class="tr-ai-note" data-ai-note hidden></div>' +
+      '<div class="cards-grid">' + cards + '</div>' +
+    '</section>';
+    html += '<section class="rstage" id="taro-s2">' +
+      stageHead("②", "사주로 보는 2027 정미년", "타고난 결 + 2027년 세운·월운·길일", "2027 세운") +
+      aiBlockHTML("weather") +
+    '</section>';
+    html += '<section class="rstage" id="taro-s3">' +
+      stageHead("③", "2027년을 여는 세 가지", "두 거울을 겹친 통합 해석과 실천", "실천 3") +
+      aiBlockHTML("step") +
+    '</section>';
+    html += closingHTML(reading);
+    return html;
+  }
+
+  /* 「🔮 타로로 2027년 심층 풀이 보기」 — 카드 세 장을 뽑아 3단 AI 풀이로 */
+  function nyStartDeep(ev){
+    if(ev) ev.preventDefault();
+    var p = null;
+    try{ p = loadBirth(); }catch(e){ p = null; }
+    if(!p){ setNyOpen(true); return; }
+    var model = null;
+    try{ model = nyModelOf(p); }catch(e){ model = null; }
+    if(!model) return;
+    var b = birthOf(p);
+    if(!b) return;
+    var deck = shuffle(CARDS.map(function(c){ return c.n; }));
+    var items = [], i;
+    for(i = 0; i < 3; i++) items.push({ n: deck[i], rev: Math.random() < REV_CHANCE });
+    var reading = {
+      id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      ts: Date.now(),
+      mode: "ask",
+      topic: "today",
+      topicKey: "newyear",
+      topicLabel: "2027 정미년 신년운세",
+      items: items,
+      q: "2027년은 나에게 어떻게 흘러갈까요?",
+      birth: b,
+      newyear: true,
+      nyModel: model
+    };
+    state.question = reading.q;
+    state.mode = "ask";
+    state.phase = "done";
+    state.aiCache = {};
+    state.topicKey = "newyear";
+    state.topicLabel = "2027 정미년 신년운세";
+    state.topicStatic = "";
+    state.topicQ = "";
+    state.partner = null;
+    state.gunghap = false;
+    aiSeq++;
+    abortAi();
+    state.lastReading = reading;
+    stage.hidden = true;
+    spreadArea.hidden = true;
+    saveReading(reading);
+    renderResult(reading, { animate:true });
+    refreshHistoryCount();
+    window.setTimeout(scrollToResult, 400);
+  }
+
   /* ---------- init ---------- */
 
   function init(){
     var i;
     for(i = 0; i < CARDS.length; i++) BY_N[CARDS[i].n] = CARDS[i];
+
+    /* 2027 정미년 신년운세 칸의 생년월일시 선택칸 */
+    nyFillSelects();
 
     /* 결과 화면 위의 주제 줄 — 첫 화면 12칸 주제를 그대로 복제해 둔다. */
     buildSwitchStrip();
@@ -7765,9 +8257,12 @@ TOPIC_DEEP.relation = {
 </script>
 
 <!-- AI 통합 풀이용 사주 계산 — index.html과 같은 만세력 엔진(manseryeok.js)을 쓴다. -->
+<!-- 2027 정미년 신년운세 — 만세력 계산값을 문장·화면으로 바꾸는 스크립트 (AI 없이) -->
+<script src="newyear2027.js"></script>
 <script type="module">
   import {
     computeSaju, analyzeChart, analyzeGunghap, analyzeDay, dayPillarOf, branchScoreAgainst,
+    computeSewun, computeMonthly, computeAuspiciousDays, STEM_ELEMENT, BRANCH_ELEMENT,
   } from './manseryeok.js';
 
   const POS_KO = { year: '년', month: '월', day: '일', time: '시' };
@@ -7913,6 +8408,70 @@ TOPIC_DEEP.relation = {
       };
 
       return { saju: sajuSummary(result, analysis), today, birth: birthSummary(result) };
+    } catch (error) {
+      return null;
+    }
+  };
+
+  /* 2027 정미년 신년운세 — 만세력만으로 계산한 2027 세운·월운·길일 (AI 호출 없음)
+     문장과 화면은 newyear2027.js(window.NY2027)가 만든다. */
+  window.NewYear2027Raw = function (birth) {
+    try {
+      const { result, analysis } = chartOf(birth);
+      const year = 2027;
+      const seun = computeSewun(result, year);
+      const months = computeMonthly(result, year);
+      const days = computeAuspiciousDays(result, { year, month: 1, day: 1 }, 365);
+      const cur = analysis.daewun && analysis.daewun.current;
+      const dayRow = (d) => ({
+        date: { year: d.date.year, month: d.date.month, day: d.date.day },
+        ganji: d.ganji, ganjiKo: d.ganjiKo, score: d.score, grade: d.grade,
+        good: (d.good || []).slice(0, 3), avoid: (d.avoid || []).slice(0, 3),
+        reasons: (d.reasons || []).slice(0, 4),
+      });
+      return {
+        year,
+        age: seun.age,
+        pillarsText: KEYS.filter((k) => result.pillars[k])
+          .map((k) => `${POS_KO[k]} ${result.pillars[k].text}`).join(' / '),
+        dayMaster: result.dayMaster,
+        dayMasterElement: result.dayMasterElement,
+        yongsin: (analysis.yongsin && analysis.yongsin.yongsin) || [],
+        gisin: (analysis.yongsin && analysis.yongsin.gisin) || [],
+        daewun: cur ? `${cur.pillar.text} 대운 (${cur.yearFrom}~${cur.yearTo})` : '',
+        strength: {
+          verdict: analysis.strength && analysis.strength.verdict,
+          supportPct: analysis.strength && analysis.strength.supportPct,
+        },
+        sewun: {
+          pillarText: seun.pillar.text,
+          stemChar: seun.pillar.stemChar,
+          branchChar: seun.pillar.branchChar,
+          stemElement: STEM_ELEMENT[seun.pillar.stem],
+          branchElement: BRANCH_ELEMENT[seun.pillar.branch],
+          stemTenGod: seun.stemTenGod,
+          branchTenGod: seun.branchTenGod,
+          grade: seun.grade,
+          score: seun.score,
+          isBenmyeong: seun.isBenmyeong,
+          isBogeum: seun.isBogeum,
+          relations: seun.relations || [],
+        },
+        monthly: months.map((m) => ({
+          month: m.month,
+          pillarText: m.pillar.text,
+          stemElement: STEM_ELEMENT[m.pillar.stem],
+          branchElement: BRANCH_ELEMENT[m.pillar.branch],
+          stemTenGod: m.stemTenGod,
+          branchTenGod: m.branchTenGod,
+          score: m.score,
+          grade: m.grade,
+          period: m.period,
+          relations: m.relations || [],
+        })),
+        good: days.good.map(dayRow),
+        caution: days.caution.map(dayRow),
+      };
     } catch (error) {
       return null;
     }
