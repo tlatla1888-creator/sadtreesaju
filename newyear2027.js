@@ -150,23 +150,64 @@
   }
 
   function seunRelationLine(sewun) {
-    var notes = sewun.relations || [], i, t, out = [];
-    for (i = 0; i < notes.length; i++) {
-      t = String((notes[i] && notes[i].text) || '');
-      if (t.indexOf('육합') >= 0) out.push('태어난 자리와 손을 잡는 해예요');
-      else if (t.indexOf('반합') >= 0) out.push('태어난 자리와 기운이 모이는 해예요');
-      else if (t.indexOf('충') >= 0) out.push('태어난 자리와 부딪히는 해예요');
-      else if (t.indexOf('형') >= 0) out.push('말과 서류에서 다툼이 나기 쉬운 해예요');
-      else if (t.indexOf('파') >= 0) out.push('약속이 어긋나기 쉬운 해예요');
-      else if (t.indexOf('해') >= 0) out.push('구설이 돌기 쉬운 해예요');
+    var notes = sewun.relations || [], i, t, text = '';
+    /* 여러 자리가 걸려도 한 해를 읽는 데 가장 중요한 한 가지만 고른다 —
+       부딪히는 자리를 먼저, 이어 주는 자리를 그다음에 본다. */
+    var order = ['충', '형', '파', '해', '육합', '반합'];
+    for (var k = 0; k < order.length && !text; k++) {
+      for (i = 0; i < notes.length; i++) {
+        t = String((notes[i] && notes[i].text) || '');
+        if (t.indexOf(order[k]) < 0) continue;
+        if (order[k] === '충') text = '태어난 자리와 부딪히는 해예요';
+        else if (order[k] === '형') text = '말과 서류에서 다툼이 나기 쉬운 해예요';
+        else if (order[k] === '파') text = '약속이 어긋나기 쉬운 해예요';
+        else if (order[k] === '해') text = '구설이 돌기 쉬운 해예요';
+        else if (order[k] === '육합') text = '태어난 자리와 손을 잡는 해예요';
+        else text = '태어난 자리와 기운이 모이는 해예요';
+        break;
+      }
     }
-    return out.length ? out.join('. ') + '.' : '내 사주와 크게 부딪히는 자리는 없어요';
+    return text || '내 사주와 크게 부딪히는 자리는 없어요';
   }
 
   function weekdayOf(d) {
     try {
       return WEEK[new Date(Date.UTC(d.year, d.month - 1, d.day)).getUTCDay()];
     } catch (e) { return ''; }
+  }
+
+  /* 그날의 계산 근거에서 한 줄을 골라 짧게 쓴다 — '천을귀인(天乙貴人)이 드는 날 — 막힌 일이 풀리고…' → '막힌 일이 풀리고 도와주는 사람이 나타나요' */
+  function reasonShort(reasons, kinds) {
+    var list = reasons || [], i, k, text;
+    for (k = 0; k < kinds.length; k++) {
+      for (i = 0; i < list.length; i++) {
+        text = String(list[i] || '');
+        if (text.indexOf(kinds[k]) < 0) continue;
+        var dash = text.indexOf('—');
+        var tail = dash >= 0 ? text.slice(dash + 1).trim() : text.trim();
+        return plainEnd(tail);
+      }
+    }
+    return '';
+  }
+
+  /* 만세력 계산 문장(…습니다)을 화면 말투(…해요)로 바꾼다 */
+  var END_FIX = [
+    [/나타납니다\.?$/, '나타나요'],
+    [/풀립니다\.?$/, '풀려요'],
+    [/붙습니다\.?$/, '붙어요'],
+    [/좋습니다\.?$/, '좋아요'],
+    [/쉽습니다\.?$/, '쉬워요'],
+    [/날입니다\.?$/, '날이에요'],
+    [/됩니다\.?$/, '돼요'],
+    [/입니다\.?$/, '이에요'],
+  ];
+  function plainEnd(text) {
+    var out = String(text || '').trim(), i;
+    for (i = 0; i < END_FIX.length; i++) {
+      if (END_FIX[i][0].test(out)) { out = out.replace(END_FIX[i][0], END_FIX[i][1]); break; }
+    }
+    return out;
   }
 
   function dayText(day) {
@@ -245,10 +286,10 @@
     }
     best = best.map(function (r) {
       return { month: r.month, pillar: r.pillar, why: monthWhy(r, true), note: r.note, tone: r.tone };
-    });
+    }).sort(function (a, b) { return a.month - b.month; });
     caution = caution.map(function (r) {
       return { month: r.month, pillar: r.pillar, why: monthWhy(r, false), note: r.note, tone: r.tone };
-    });
+    }).sort(function (a, b) { return a.month - b.month; });
 
     function findRow(mon) {
       for (var k = 0; k < rows.length; k++) { if (rows[k].month === mon) return rows[k]; }
@@ -270,14 +311,16 @@
 
     var goodDays = goodPick.map(function (d) {
       var why = (d.ganjiKo ? d.ganjiKo + '일 · ' : '');
-      if ((d.reasons || []).join(' ').indexOf('천을귀인') >= 0) why += '귀인이 돕는 날 · ';
+      var joined = (d.reasons || []).join(' ');
+      if (joined.indexOf('천을귀인') >= 0) why += '귀인일 · ';
+      else if (joined.indexOf('문창성') >= 0) why += '문창일 · ';
       why += (d.good && d.good.length) ? d.good.slice(0, 2).join(' · ') : '부탁과 약속에 좋은 날';
       return { text: dayText(d), why: why };
     });
     var cautionDays = badPick.map(function (d) {
       var why = (d.ganjiKo ? d.ganjiKo + '일 · ' : '');
-      if ((d.reasons || []).join(' ').indexOf('크게 흔들리') >= 0) why += '흔들리는 날 · ';
-      why += (d.avoid && d.avoid.length) ? d.avoid.slice(0, 2).join(' · ') : '큰 결정을 미루는 날';
+      why += reasonShort(d.reasons, ['충', '형', '파', '해'])
+        || ((d.avoid && d.avoid.length) ? d.avoid[0] : '기운이 무거운 날');
       return { text: dayText(d), why: why };
     });
 
