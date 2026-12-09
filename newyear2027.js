@@ -218,9 +218,25 @@
   }
 
   /* 좋은 날·조심할 날을 한 해에 고르게 건진다 — 비슷한 때에 몰리지 않게,
-     같은 간지의 날만 되풀이되지 않게. 자리가 모자라면 간격을 차춬 줄여 채운다. */
-  function spreadPick(list, days) {
-    var out = [], used = {}, gaps = [21, 14, 7, 0], gi, i, d, ok, j, stamp, g;
+     같은 간지의 날만 되풀이되지 않게. 자리가 모자라면 간격을 차춬 줄여 채운다.
+     mustMonths를 주면 그 달(가장 좋은 달)에서 좋은 날을 먼저 한 날씩 건져,
+     ‘가장 좋은 달인데 좋은 날은 하나도 없다’는 어긋남을 막는다. */
+  function spreadPick(list, days, mustMonths) {
+    var out = [], used = {}, gaps = [21, 14, 7, 0], gi, i, mi, d, ok, j, stamp, g;
+    for (mi = 0; mi < (mustMonths || []).length && out.length < days; mi++) {
+      for (i = 0; i < list.length; i++) {
+        if (list[i]._used) continue;
+        d = list[i].date || {};
+        if (d.month !== mustMonths[mi]) continue;
+        stamp = Date.UTC(d.year, d.month - 1, d.day) / 86400000;
+        g = list[i].ganjiKo || '';
+        list[i]._used = true;
+        if (g) used[g] = (used[g] || 0) + 1;
+        list[i]._stamp = stamp;
+        out.push(list[i]);
+        break;
+      }
+    }
     for (gi = 0; gi < gaps.length && out.length < days; gi++) {
       for (i = 0; i < list.length && out.length < days; i++) {
         if (list[i]._used) continue;
@@ -304,8 +320,18 @@
     firstHalf = Math.round(firstHalf * 10) / 10;
     secondHalf = Math.round(secondHalf * 10) / 10;
 
-    var goodPick = spreadPick((raw.good || []).slice().sort(function (a, b) { return b.score - a.score; }), 6);
-    var badPick = spreadPick((raw.caution || []).slice().sort(function (a, b) { return a.score - b.score; }), 6);
+    /* 달의 무게(fit)를 날 고르기에도 얹는다 — 좋은 달에 좋은 날이 몰리고, 조심할 달에는
+       좋은 날이 하나도 없는 어긋남을 줄인다. 가장 좋은 달 두 곳은 좋은 날을 꼭 한 날씩 건진다. */
+    var fitByMonth = {};
+    for (i = 0; i < rows.length; i++) fitByMonth[rows[i].month] = rows[i].fit;
+    function fitOf(d) { return fitByMonth[((d && d.date) || {}).month] || 0; }
+
+    var goodPick = spreadPick((raw.good || []).slice().sort(function (a, b) {
+      return (b.score + fitOf(b) * 1.5) - (a.score + fitOf(a) * 1.5);
+    }), 6, best.map(function (b) { return b.month; }));
+    var badPick = spreadPick((raw.caution || []).slice().sort(function (a, b) {
+      return (a.score + fitOf(a) * 1.5) - (b.score + fitOf(b) * 1.5);
+    }), 6);
     goodPick.sort(function (a, b) { return a._stamp - b._stamp; });
     badPick.sort(function (a, b) { return a._stamp - b._stamp; });
 
@@ -553,7 +579,7 @@
     var y = yong[0] || '토';
     tips.push('힘이 되는 ' + y + ' 기운을 생활에 두세요. ' + EL_TIP[y] + '.');
     if (gisin.length) {
-      tips.push('조심할 ' + gisin.join('·') + ' 기운은 속도를 앞세워요. 큰 지출과 큰 결정은 하루 두고 보고, 저녁 카페인과 늦은 약속을 줄이세요.');
+      tips.push('조심할 ' + gisin.join('·') + ' 기운은 서두르지 마세요. 큰 지출과 큰 결정은 하루 두고 보고, 저녁 카페인과 늦은 약속을 줄이세요.');
     } else {
       tips.push('큰 지출과 큰 결정은 하루 두고 보세요. 하루를 두면 마음이 훨씬 가벼워져요.');
     }
@@ -625,7 +651,13 @@
       '</details>';
     }
     return html + '</div>' +
-      '<p class="ny-legend"><span class="ny-dot ny-dot--good"></span>좋아요 <span class="ny-dot ny-dot--mid"></span>무난해요 <span class="ny-dot ny-dot--bad"></span>조심하세요 — 달을 하나 누르면 그달 이야기가 열려요</p>';
+      '<p class="ny-legend">' +
+        '<span class="ny-dot ny-dot--great"></span>아주 좋아요' +
+        '<span class="ny-dot ny-dot--good"></span>좋아요' +
+        '<span class="ny-dot ny-dot--mid"></span>무난해요' +
+        '<span class="ny-dot ny-dot--warn"></span>살짝 조심' +
+        '<span class="ny-dot ny-dot--bad"></span>조심하세요' +
+        ' — 달을 하나 누르면 그달 이야기가 열려요</p>';
   }
 
   function monthCardsHTML(rows, kind) {
@@ -742,6 +774,12 @@
     return html;
   }
 
+  /* 요약 카드는 날을 세 개만 보여 주니, 나머지는 「외 3일」로 알린다. */
+  function moreText(total) {
+    var more = total - 3;
+    return more > 0 ? ' 외 ' + more + '일' : '';
+  }
+
   function summaryHTML(model) {
     if (!model) return '';
     var s = model.sewun;
@@ -761,9 +799,9 @@
         '<div class="ny-sum__box"><p class="ny-sum__k">조심할 달</p><p class="ny-sum__v">' +
           esc(model.caution.map(function (c) { return c.month + '월'; }).join(' · ')) + '</p></div>' +
         '<div class="ny-sum__box"><p class="ny-sum__k">좋은 날</p><p class="ny-sum__v">' +
-          esc(model.goodDays.slice(0, 3).map(function (d) { return d.text; }).join(' · ')) + '</p></div>' +
+          esc(model.goodDays.slice(0, 3).map(function (d) { return d.text; }).join(' · ') + moreText(model.goodDays.length)) + '</p></div>' +
         '<div class="ny-sum__box"><p class="ny-sum__k">조심할 날</p><p class="ny-sum__v">' +
-          esc(model.cautionDays.slice(0, 3).map(function (d) { return d.text; }).join(' · ')) + '</p></div>' +
+          esc(model.cautionDays.slice(0, 3).map(function (d) { return d.text; }).join(' · ') + moreText(model.cautionDays.length)) + '</p></div>' +
       '</div>' +
       '<p class="ny-note">아래 ①~③은 방금 뽑은 카드 세 장과 이 2027 계산값을 겹쳐 쓴 풀이예요. AI가 쓴 글은 「✦ AI 통합 풀이」로 표시돼요.</p>' +
     '</section>';

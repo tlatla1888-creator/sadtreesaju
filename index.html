@@ -464,7 +464,7 @@
   .ny-m summary::-webkit-details-marker{display:none}
   .ny-m__no{font-size:12px;font-weight:700;color:var(--ink)}
   .ny-m__pillar{font-size:10.5px;color:var(--ink-3)}
-  .ny-m__fit{font-size:9.5px;font-weight:700;line-height:1.2;border-radius:999px;padding:2px 5px}
+  .ny-m__fit{font-size:11.5px;font-weight:700;line-height:1.2;border-radius:999px;padding:2px 4px}
   .ny-m--good{border-color:rgba(61,122,79,.35)}
   .ny-m--good .ny-m__fit{background:rgba(61,122,79,.13);color:#2f6b45}
   .ny-m--bad{border-color:rgba(150,65,58,.35)}
@@ -472,10 +472,12 @@
   .ny-m--mid .ny-m__fit{background:var(--surface-2);color:var(--ink-3)}
   .ny-m__note{margin:0;padding:0 9px 9px;font-size:11px;line-height:1.6;color:var(--ink-2)}
   .ny-m[open]{grid-column:1 / -1;background:var(--surface-2);border-color:var(--gold-2)}
-  .ny-legend{margin:8px 0 0;font-size:10.5px;line-height:1.6;color:var(--ink-3)}
+  .ny-legend{margin:8px 0 0;font-size:12px;line-height:1.7;color:var(--ink-3)}
   .ny-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 3px 0 7px}
+  .ny-dot--great{background:#256b3c}
   .ny-dot--good{background:#3d7a4f}
   .ny-dot--mid{background:#a79a86}
+  .ny-dot--warn{background:#b9784f}
   .ny-dot--bad{background:#96413a}
   .ny-cards{display:grid;gap:6px}
   .ny-bc{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
@@ -522,8 +524,15 @@
     .ny-bc__m{color:#a9d8b8}
     .ny-days--good b{color:#a9d8b8}
     .ny-days--bad b{color:#f0b3a2}
+    .ny-dot--great{background:#b7e6c5}
     .ny-dot--good{background:#8ec9a1}
+    .ny-dot--warn{background:#e8b58f}
     .ny-dot--bad{background:#eda792}
+  }
+  @media (max-width:359px){
+    .ny-half{grid-template-columns:1fr}
+    /* 글자를 키운 배지가 320px 4칸에서 두 줄로 접히지 않도록 세 칸으로 */
+    .ny-months{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
   @media (min-width:620px){
     .ny-months{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -7941,6 +7950,28 @@ TOPIC_DEEP.relation = {
       }
     });
   }
+  /* #2027(또는 ?ny=1)로 들어오면 2027 칸을 바로 열고 그 자리로 부드럽게 내려간다.
+     대박띠 페이지의 「🔮 내 사주·타로 자세히 보기」가 이 주소로 들어온다.
+     생년월일을 아직 저장하지 않았으면 setNyOpen이 입력칸에 커서를 둔다. */
+  function nyOpenFromHash(){
+    var hash = String(location.hash || "").toLowerCase();
+    var query = String(location.search || "").toLowerCase();
+    if(hash !== "#2027" && query.indexOf("ny=1") < 0) return false;
+    setNyOpen(true);
+    var target = nyPanel || nyBanner;
+    if(!target) return false;
+    window.setTimeout(function(){
+      try{
+        var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+        window.scrollTo({ top:y, behavior:"smooth" });
+      }catch(e){}
+    }, 80);
+    return true;
+  }
+  window.addEventListener("hashchange", function(){
+    if(String(location.hash || "").toLowerCase() === "#2027") nyOpenFromHash();
+  });
+
   if(nyCalendar){
     nyCalendar.addEventListener("change", function(){
       if(nyLeapWrap) nyLeapWrap.hidden = !nyIsLunar();
@@ -8251,6 +8282,8 @@ TOPIC_DEEP.relation = {
 
     refreshHistoryCount();
     showView("read");
+    /* #2027·?ny=1로 들어왔으면 첫 화면을 깐 뒤 2027 신년운세 칸을 열어 준다. */
+    nyOpenFromHash();
   }
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
