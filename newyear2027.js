@@ -654,7 +654,7 @@
   function factsHTML(model) {
     var s = model.sewun;
     var rows = [
-      ['세운', s.pillarText + ' (' + s.stemChar + s.branchChar + ')'],
+      ['세운', s.pillarText],
       ['위 글자', EL_PLAIN[s.stemElement] + ' 기운 · ' + s.stemTenGod],
       ['아래 글자', EL_PLAIN[s.branchElement] + ' 기운 · ' + s.branchTenGod],
       ['흐름의 무게', (s.grade || '중') + (typeof s.score === 'number' ? ' (' + s.score + ')' : '')],
