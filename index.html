@@ -7251,6 +7251,8 @@ TOPIC_DEEP.relation = {
     state.optB = "";
     state.mode = "today";
 
+    /* 첫 화면으로 돌아오면 2027 신년운세 칸은 접어 두고, 배너만 남긴다. */
+    if(nyPanel && !nyPanel.hidden) setNyOpen(false);
     if(qInput) qInput.value = "";
     if(choiceA) choiceA.value = "";
     if(choiceB) choiceB.value = "";
