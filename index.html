@@ -7566,6 +7566,13 @@ TOPIC_DEEP.relation = {
         lines = lines.slice(0, 5);
         lines[4] = lines[4].slice(0, -1) + "…";
       }
+      /* 마지막 줄에 한두 글자만 외톨이로 남지 않게 두 줄을 고르게 나눈다 */
+      if(lines.length === 2 && lines[1].length < 5 && lines[0].length > 14){
+        var mv = Math.floor((lines[0].length - lines[1].length) / 2);
+        var head0 = lines[0].slice(0, lines[0].length - mv).replace(/\s+$/, "");
+        var tail0 = (lines[0].slice(lines[0].length - mv) + lines[1]).replace(/^\s+/, "");
+        if(g.measureText(head0).width <= maxW && g.measureText(tail0).width <= maxW) lines = [head0, tail0];
+      }
       var lh = Math.round(fs * 1.42);
       var ty = afterCards + 44 + 62;
       g.fillStyle = "#f8eed8";
