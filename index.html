@@ -1643,8 +1643,8 @@
     color:#f8eed8;box-shadow:var(--shadow-card);
   }
   .showcase::before{
-    content:"";position:absolute;inset:-40% -10% auto auto;width:260px;height:260px;border-radius:50%;
-    background:radial-gradient(circle,rgba(233,200,120,.28) 0%,rgba(233,200,120,0) 68%);pointer-events:none;
+    content:"";position:absolute;inset:-45% -12% auto auto;width:230px;height:230px;border-radius:50%;
+    background:radial-gradient(circle,rgba(233,200,120,.20) 0%,rgba(233,200,120,0) 68%);pointer-events:none;
   }
   .showcase__art{position:relative;z-index:1}
   .showcase__art img{
@@ -1659,6 +1659,7 @@
     color:#fbf2dc;
   }
   .showcase__promise em{font-style:normal;color:#f0d79c}
+  .showcase__nowrap{white-space:nowrap}
   .showcase__sample{
     margin:8px 0 0;display:flex;flex-direction:column;gap:1px;
     font-size:13.5px;line-height:1.5;color:#efe2c8;
@@ -1875,7 +1876,7 @@
           <img src="cards/03.jpg" alt="" width="120" height="180" decoding="async">
         </div>
         <div class="showcase__body">
-          <p class="showcase__promise">광고·가입 없이 <em>10초</em> 사주·타로</p>
+          <p class="showcase__promise">광고·가입 없이 <em>10초</em> <span class="showcase__nowrap">사주·타로</span></p>
           <p class="showcase__sample"><span class="showcase__sample-k">오늘의 기운</span><span class="showcase__sample-v">차분하게 흐름을 읽고 움직이는 날</span></p>
           <ul class="showcase__badges">
             <li>광고 없음</li>
