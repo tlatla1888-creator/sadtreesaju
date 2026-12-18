@@ -8,7 +8,7 @@
 import {
   branchPairs, BRANCHES, SOLAR_TERMS, getSolarTerms,
   inDst, clockOffsetHours, standardOffsetHours, toStandardClock, checkDstBoundary,
-  computeSaju,
+  computeSaju, analyzeChart, analyzeCompanion,
 } from '../manseryeok.js';
 
 let pass = 0;
@@ -218,6 +218,140 @@ console.log('\n[d] 2024년 24절기 (한국 표준시 KST) — KASI 2024 역서 
     terms.every((t) => t.kst.year === 2024), terms.filter((t) => t.kst.year !== 2024).map((t) => t.name).join(','));
   /* 절기 시각이 모두 초 단위로 채워져 있는지 */
   check('모든 절기 시각에 시·분·초가 있다', terms.every((t) => Number.isInteger(t.kst.hour) && Number.isInteger(t.kst.minute) && Number.isInteger(t.kst.second)), '');
+}
+
+/* ------------------------------------------------------------------ */
+console.log('\n[e] 추천/회피 띠(analyzeCompanion) — computeSaju() 일지×월지 12×12 = 144조합 전수 + 역방향 형 회귀');
+{
+  /* 2024년을 하루씩(정오) 돌려 (월지 12 × 일지 12) 조합마다 실제 날짜 표본을 하나씩 모은다. */
+  const sample = new Map();   // `${monthBranch}:${dayBranch}` → { year, month, day }
+  for (let ts = Date.UTC(2024, 0, 1); ts < Date.UTC(2025, 0, 1); ts += 86400000) {
+    const d = new Date(ts);
+    const y = d.getUTCFullYear();
+    const m = d.getUTCMonth() + 1;
+    const day = d.getUTCDate();
+    const r = computeSaju({ calendar: 'solar', year: y, month: m, day, hour: 12, minute: 0 });
+    const key = `${r.pillars.month.branch}:${r.pillars.day.branch}`;
+    if (!sample.has(key)) sample.set(key, { year: y, month: m, day });
+  }
+  check('일지×월지 12×12 = 144조합 표본 날짜 확보(2024년)', sample.size === 144, `확보 ${sample.size}/144`);
+
+  const DAY_NOTE = '일지와 형이 되어';
+  const MONTH_NOTE = '월지와 형이 되어';
+  const aid = (year, month, day) => {
+    const result = computeSaju({ calendar: 'solar', year, month, day, hour: 12, minute: 0 });
+    const analysis = analyzeChart(result, { gender: '', currentYear: 2026 });
+    const companion = analyzeCompanion(result, analysis);
+    return { result, companion };
+  };
+
+  let combos = 0;
+  let mismatchHyung = 0;
+  let mismatchHap = 0;
+  let checkedCandidates = 0;
+  let hyungHits = 0;
+  const ex = [];
+
+  for (let mb = 0; mb < 12; mb += 1) {
+    for (let db = 0; db < 12; db += 1) {
+      const s = sample.get(`${mb}:${db}`);
+      if (!s) { mismatchHyung += 1; if (ex.length < 8) ex.push(`표본 없음 ${BRANCHES[mb]}월 ${BRANCHES[db]}일`); continue; }
+      const { result, companion } = aid(s.year, s.month, s.day);
+      if (result.pillars.month.branch !== mb || result.pillars.day.branch !== db) {
+        mismatchHyung += 1;
+        if (ex.length < 8) ex.push(`표본 ${s.year}-${s.month}-${s.day} 월지·일지 불일치`);
+        continue;
+      }
+      combos += 1;
+
+      /* 기대값: branchPairs()를 후보 지지 0..11에 대해 양방향으로 평가한다.
+         형이면 일지>월지 순서로 안내 문구가 붙고, 육합·반합이면 추천(hap) 띠가 된다. */
+      const wantHyung = new Map();   // 후보 지지 → '일지' | '월지'
+      const wantHap = new Set();
+      for (let b = 0; b < 12; b += 1) {
+        checkedCandidates += 1;
+        const dayPairs = branchPairs(b, db);
+        const monthPairs = branchPairs(b, mb);
+        const dayH = dayPairs.some((p) => p.type === '형');
+        const monthH = b !== db && monthPairs.some((p) => p.type === '형');
+        if (dayH) wantHyung.set(b, '일지');
+        else if (monthH) wantHyung.set(b, '월지');
+        if ([...dayPairs, ...monthPairs].some((p) => p.type === '육합' || p.type === '반합')) wantHap.add(b);
+      }
+
+      /* 실제 회피 띠에서 '형'이 붙은 후보와 안내 문구 */
+      const gotHyung = new Map();
+      for (const a of companion.avoid) {
+        if (a.types.includes('형')) gotHyung.set(a.branch, a.notes.join(' '));
+      }
+      let ok = gotHyung.size === wantHyung.size;
+      for (const [b, kind] of wantHyung) {
+        const note = gotHyung.get(b);
+        if (note === undefined) { ok = false; break; }
+        const noteOk = kind === '일지' ? note.includes(DAY_NOTE) : note.includes(MONTH_NOTE);
+        if (!noteOk) { ok = false; break; }
+        hyungHits += 1;
+      }
+      if (!ok) {
+        mismatchHyung += 1;
+        if (ex.length < 8) {
+          ex.push(`월지 ${BRANCHES[mb]}·일지 ${BRANCHES[db]}: 기대 [${[...wantHyung.keys()].map((b) => BRANCHES[b]).join(',')}] / 실제 [${[...gotHyung.keys()].map((b) => BRANCHES[b]).join(',')}]`);
+        }
+      }
+
+      /* 추천 띠(hap) — branchPairs()의 육합·반합과 같은 집합인지 */
+      const gotHap = new Set(companion.hap.map((h) => h.branch));
+      const hapSame = gotHap.size === wantHap.size && [...wantHap].every((b) => gotHap.has(b));
+      if (!hapSame) {
+        mismatchHap += 1;
+        if (ex.length < 8) {
+          ex.push(`추천 불일치 월지 ${BRANCHES[mb]}·일지 ${BRANCHES[db]}: 기대 [${[...wantHap].map((b) => BRANCHES[b]).join(',')}] / 실제 [${[...gotHap].map((b) => BRANCHES[b]).join(',')}]`);
+        }
+      }
+    }
+  }
+
+  check('144조합 모두 computeSaju() 일지·월지 회피 띠의 형 집합 = branchPairs() 양방향 평가와 일치', mismatchHyung === 0, ex.join(' / '));
+  check('144조합 모두 추천 띠(hap) = branchPairs() 육합·반합 집합과 일치', mismatchHap === 0, ex.join(' / '));
+  console.log(`    조합 ${combos}/144 · 후보 판정 ${checkedCandidates}건(144×12) · 형 회피 적중 ${hyungHits}건 · 형 불일치 ${mismatchHyung} · 추천 불일치 ${mismatchHap}`);
+
+  /* 역방향 형 회귀 — HYUNG[일지]만 한 방향으로 훑던 예전 코드가 놓치던 6방향.
+     월지=일지 표본으로 두어 일지 쪽 관계만 깨끗하게 본다(예: 寅 일지 → 申 회피 띠에 '형'). */
+  const reverseCases = [
+    ['寅', '申'], ['巳', '寅'], ['申', '巳'],   // 寅巳申 삼형의 역방향
+    ['丑', '未'], ['戌', '丑'], ['未', '戌'],   // 丑戌未 삼형의 역방향
+  ];
+  const revLog = [];
+  let revBad = 0;
+  for (const [dch, bch] of reverseCases) {
+    const db = BRANCHES.indexOf(dch);
+    const b = BRANCHES.indexOf(bch);
+    const s = sample.get(`${db}:${db}`);
+    if (!s) { revBad += 1; continue; }
+    const { result, companion } = aid(s.year, s.month, s.day);
+    if (result.pillars.day.branch !== db) { revBad += 1; continue; }
+    const hit = companion.avoid.find((a) => a.branch === b);
+    const hitHyung = Boolean(hit && hit.types.includes('형'));
+    const bpHyung = branchPairs(b, db).some((p) => p.type === '형');
+    if (!(hitHyung && bpHyung)) revBad += 1;
+    revLog.push(`${dch}→${bch} ${hitHyung ? '형✓' : '형✗'}`);
+  }
+  check('역방향 형 6방향(寅→申·巳→寅·申→巳·丑→未·戌→丑·未→戌) 모두 회피 띠에 형 포함', revBad === 0, revLog.join(' · '));
+  console.log(`    역방향 6방향: ${revLog.join(' · ')}`);
+
+  /* 자형(辰午酉亥)도 일지=자기 자신이면 회피 띠에 형으로 남는지(기존 동작 유지) */
+  const selfLog = [];
+  let selfBad = 0;
+  for (const ch of ['辰', '午', '酉', '亥']) {
+    const db = BRANCHES.indexOf(ch);
+    const s = sample.get(`${db}:${db}`);
+    const { companion } = aid(s.year, s.month, s.day);
+    const hit = companion.avoid.find((a) => a.branch === db && a.types.includes('형'));
+    if (!hit) selfBad += 1;
+    selfLog.push(`${ch}${ch}=${hit ? '형' : '없음'}`);
+  }
+  check('자형 辰·午·酉·亥가 일지 일 때 회피 띠에 자형 유지', selfBad === 0, selfLog.join(' '));
+  console.log(`    자형 유지: ${selfLog.join(' · ')}`);
 }
 
 /* ------------------------------------------------------------------ */

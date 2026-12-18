@@ -2296,13 +2296,19 @@ export function analyzeCompanion(result, analysis) {
   if (chung !== undefined) {
     pushAvoid(chung, '충', '일지와 부딪혀 생활 리듬이 어긋나기 쉽습니다. 미워할 띠가 아니라 거리와 시간을 나눌 띠입니다.');
   }
-  (HYUNG[dayBranch] || []).forEach((b) => {
-    pushAvoid(b, '형', '일지와 형이 되어 말과 일이 꼬이기 쉽습니다. 함께 일할 때는 역할을 또렷이 나누세요.');
-  });
-  (HYUNG[monthBranch] || []).forEach((b) => {
-    if (b === dayBranch) return;
-    pushAvoid(b, '형', '월지와 형이 되어 일과 사회생활에서 부딪히기 쉽습니다.');
-  });
+  /* 형(刑) — branchPairs()와 같은 양방향 기준으로 후보 지지 0..11을 하나씩 맞대어 본다.
+     예전에는 HYUNG[일지]·HYUNG[월지]만 한 방향으로 훑어, 寅 일지가 申을 놓치는 식의
+     비대칭이 생겼다(巳·申은 서로 형인데 HYUNG[寅]에는 巳만 있음).
+     이제 후보 지지 b가 일지·월지 어느 쪽과 형을 이루면(어느 방향이든) 회피 띠로 올린다. */
+  for (let b = 0; b < 12; b += 1) {
+    const hyungWithDay = branchPairs(b, dayBranch).some((p) => p.type === '형');
+    const hyungWithMonth = b !== dayBranch && branchPairs(b, monthBranch).some((p) => p.type === '형');
+    if (hyungWithDay) {
+      pushAvoid(b, '형', '일지와 형이 되어 말과 일이 꼬이기 쉽습니다. 함께 일할 때는 역할을 또렷이 나누세요.');
+    } else if (hyungWithMonth) {
+      pushAvoid(b, '형', '월지와 형이 되어 일과 사회생활에서 부딪히기 쉽습니다.');
+    }
+  }
 
   const yongsin = (analysis.yongsin.yongsin || []).filter(Boolean);
   const people = yongsin.map((el) => ({
