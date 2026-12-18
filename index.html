@@ -720,6 +720,21 @@
     display:flex;align-items:center;justify-content:center;
     color:rgba(150,112,42,.5);font-size:8px;line-height:1;
   }
+  /* 뽑은 카드가 빙글 뒤집히며 앞면 그림을 보여 준다 — 뒷면에서 앞면으로 180도 */
+  .fan-card{perspective:900px}
+  .fan-inner{
+    position:absolute;inset:0;display:block;
+    transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+    transition:transform .82s cubic-bezier(.24,.7,.2,1);
+    will-change:transform;
+  }
+  .fan-card.is-flipped .fan-inner{transform:rotateY(180deg)}
+  .fan-card .card-shell{
+    position:absolute;inset:0;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  }
+  .fan-card .fan-front{transform:rotateY(180deg) translateZ(1px)}
+  .fan-card .fan-front::after{content:none}
   .fan-card.picked{transform:translateY(var(--lift,-28px)) rotate(0deg) scale(1.05);z-index:8}
   .fan-card.picked .card-shell{
     box-shadow:0 0 0 2px var(--gold-2),0 16px 30px rgba(30,22,42,.34);
@@ -1651,13 +1666,13 @@
                 <label class="field"><span class="field-label">성별</span><select id="ghGender" aria-label="상대방 성별"><option value="">모름</option><option value="male">남성</option><option value="female">여성</option></select></label>
                 <label class="field"><span class="field-label">음력 윤달</span><select id="ghLeap" aria-label="음력 윤달"><option value="">아니에요</option><option value="1">윤달이에요</option></select></label>
               </div>
-              <p class="gh-inline__note" id="ghInlineNote" role="status">상대방 생년월일시를 넣고 아래 <b>카드 섞기</b>를 누르면, 두 사람의 사주와 카드 세 장을 함께 풀어 드려요.</p>
+              <p class="gh-inline__note" id="ghInlineNote" role="status">상대방 생년월일시를 넣고 아래 <b>카드 뽑기</b>를 누르면, 두 사람의 사주와 카드 세 장을 함께 풀어 드려요.</p>
               <button type="button" class="btn btn-saju" id="ghUseNow" hidden>💕 이 카드 그대로 궁합 보기</button>
               <a class="gh-inline__link" href="./saju?mode=gunghap">상대 사주와 궁합 점수까지 표로 보기 →</a>
             </div>
           </div>
         </div>
-        <p class="ask-next" id="askNext">물음을 채우셨다면 아래 <b>3단계 · 카드 섞기</b>를 눌러 주세요. 사주까지 겹쳐 보시려면 <b>2단계 · 내 사주 연결</b>에 생년월일시를 넣어 두셔도 좋아요.</p>
+        <p class="ask-next" id="askNext">물음을 채우셨다면 아래 <b>3단계 · 카드 뽑기</b>를 눌러 주세요. 사주까지 겹쳐 보시려면 <b>2단계 · 내 사주 연결</b>에 생년월일시를 넣어 두셔도 좋아요.</p>
       </section>
 
       <section class="connect" id="connectCard">
@@ -1748,8 +1763,8 @@
           <div class="stack-card"><img src="cards/back.jpg" alt=""></div>
           <div class="stack-card"><img src="cards/back.jpg" alt=""></div>
         </div>
-        <p class="stage-hint" id="stageHint">마음을 가라앉히고 숨을 한 번 고른 뒤, 카드를 섞어 보세요.</p>
-        <button type="button" class="btn btn-primary" id="shuffleBtn"><span class="ico">✦</span> 카드 섞기</button>
+        <p class="stage-hint" id="stageHint">마음을 가라앉히고 숨을 한 번 고른 뒤, 카드를 뽑아 보세요.</p>
+        <button type="button" class="btn btn-primary" id="shuffleBtn"><span class="ico">✦</span> 카드 뽑기</button>
       </div>
 
       <div class="spread-area" id="spreadArea" hidden>
@@ -1776,7 +1791,7 @@
           <button type="button" class="btn btn-ghost" id="shareBtn">
             <span class="ico" aria-hidden="true">📤</span> 결과 공유하기
           </button>
-          <a class="btn btn-ghost btn-donate" id="donateBtn" href="https://litt.ly/sadtree" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-ghost btn-donate" id="donateBtn" href="https://litt.ly/sadtree/sale/DwG7WiV" target="_blank" rel="noopener noreferrer">
             <span class="ico" aria-hidden="true">💛</span> 후원하기
           </a>
         </div>
@@ -5906,7 +5921,7 @@ TOPIC_DEEP.relation = {
         if(hint){
           hint.hidden = false;
           hint.classList.add("is-info");
-          hint.textContent = "‘2인 궁합’ — 상대방 생년월일시를 넣고 아래 「✦ 카드 섞기」를 눌러 주세요.";
+          hint.textContent = "‘2인 궁합’ — 상대방 생년월일시를 넣고 아래 「✦ 카드 뽑기」를 눌러 주세요.";
         }
         window.setTimeout(function(){
           try{
@@ -5975,7 +5990,7 @@ TOPIC_DEEP.relation = {
       '<div class="card-inner">' +
         '<div class="card-face card-back">' + backSVG() + '</div>' +
         '<div class="card-face card-front' + (item.rev ? " is-rev" : "") + '">' +
-          '<img class="art-img" src="cards/' + pad2(item.n) + '.jpg" alt="' + c.ko + ' 카드" loading="lazy">' +
+          '<img class="art-img" src="cards/' + pad2(item.n) + '.jpg" alt="' + c.ko + ' 카드" loading="eager" decoding="async">' +
           '<span class="cf-num">' + c.numeral + '</span>' +
           '<div class="cf-plate"><span class="ko">' + c.ko + '</span><span class="en">' + c.en + '</span></div>' +
         '</div>' +
@@ -6132,7 +6147,11 @@ TOPIC_DEEP.relation = {
   var AI_STAGE_NAME = { mirror:"① 마음의 거울", weather:"② 현실의 날씨", step:"③ 한 걸음" };
   var AI_STORE = "tarot_ai_store_v2";   /* v2: 2026-12-05 낱말 치환 오류로 저장된 풀이를 버리고 다시 받는다 */
   var aiSeq = 0;
-  var aiCtrl = null;
+  var aiCtrls = [];          /* 두 갈래 병렬 요청을 한꺼번에 끊으려고 컨트롤러를 모아 둔다 */
+  /* AI 풀이를 두 갈래로 나눠 동시에 부른다 — ①카드(타로) / ②사주·③실천.
+     한 번에 세 단(2,100자+)을 기다리면 40초 넘게 비어 있었으므로,
+     내용 깊이는 그대로 두고 받는 분량만 나눠 먼저 온 단부터 화면에 그린다. */
+  var AI_SPLIT = [["mirror"], ["weather", "step"]];
   var TOPIC_LABEL = { today:"오늘의 흐름", money:"돈·재물 흐름", job:"일·사업·이직", health:"건강·컨디션", rest:"쉼", relation:"사람관계",
     /* 실생활 주제 메뉴(첫 화면 버튼)의 키 — api/saju.py 가 주제별 프롬프트를 고를 때 쓴다. */
     decision:"결정·선택", person:"마음이 쓰이는 사람", family:"가족·부부", contract:"계약·문서·이사",
@@ -6289,7 +6308,9 @@ TOPIC_DEEP.relation = {
   }
 
   function abortAi(){
-    if(aiCtrl){ try{ aiCtrl.abort(); }catch(e){} aiCtrl = null; }
+    var list = aiCtrls;
+    aiCtrls = [];
+    for(var i = 0; i < list.length; i++){ try{ list[i].abort(); }catch(e){} }
   }
 
   /* ---------- 못 받은 단을 알리고 바로 다시 부를 수 있게 ---------- */
@@ -6336,7 +6357,7 @@ TOPIC_DEEP.relation = {
       boxes[i].hidden = false;
       boxes[i].classList.add("is-loading");
       boxes[i].classList.remove("is-error");
-      if(body) body.innerHTML = '<span class="tr-ai__spin" aria-hidden="true"></span><span class="tr-ai__wait">카드와 사주의 이야기를 함께 엮고 있어요...</span>';
+      if(body) body.innerHTML = AI_WAIT_HTML;
     }
   }
 
@@ -6402,8 +6423,12 @@ TOPIC_DEEP.relation = {
     return s;
   }
 
-  function fillAiBlocks(scope, data){
+  var AI_WAIT_HTML = '<span class="tr-ai__spin" aria-hidden="true"></span><span class="tr-ai__wait">카드와 사주의 이야기를 함께 엮고 있어요...</span>';
+
+  /* 받은 단만 그린다. pending(아직 오는 중인 단)은 스피너를 그대로 두고, 오지 않을 단만 접는다. */
+  function fillAiBlocks(scope, data, pending){
     var boxes = aiBoxes(scope), i, box, body, k, sec, byKey = {}, list, html;
+    var waiting = pending || [];
     list = (data && data.sections) || [];
     for(i = 0; i < list.length; i++){ byKey[list[i].key] = list[i]; }
     for(i = 0; i < boxes.length; i++){
@@ -6411,8 +6436,18 @@ TOPIC_DEEP.relation = {
       k = box.getAttribute("data-ai");
       body = box.querySelector("[data-ai-body]");
       sec = byKey[k];
+      if(!sec || aiBodyLen(sec) < AI_MIN_BODY){
+        if(waiting.indexOf(k) !== -1){
+          box.hidden = false;
+          box.classList.add("is-loading");
+          if(body) body.innerHTML = AI_WAIT_HTML;
+        }else{
+          box.classList.remove("is-loading");
+          box.hidden = true;
+        }
+        continue;
+      }
       box.classList.remove("is-loading");
-      if(!sec || aiBodyLen(sec) < AI_MIN_BODY){ box.hidden = true; continue; }
       html = "";
       if(k === "mirror" && data.headline) html += '<p class="tr-ai__head">' + esc(fixAiTypos(tidyDupWords(data.headline))) + '</p>';
       html += paragraphsHTML(fixAiTypos(tidyDupWords(sec.body)));
@@ -6424,7 +6459,7 @@ TOPIC_DEEP.relation = {
   /* AI에게 한 번 묻는다. 시간이 넘으면 끊고 null을 돌려준다. */
   async function aiCallOnce(payload){
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    aiCtrl = ctrl;
+    if(ctrl) aiCtrls.push(ctrl);
     var timer = ctrl ? window.setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, AI_TIMEOUT) : null;
     var data = null;
     try{
@@ -6437,7 +6472,10 @@ TOPIC_DEEP.relation = {
       if(res && res.ok) data = await res.json();
     }catch(e){ data = null; }
     if(timer) window.clearTimeout(timer);
-    if(aiCtrl === ctrl) aiCtrl = null;
+    if(ctrl){
+      var at = aiCtrls.indexOf(ctrl);
+      if(at !== -1) aiCtrls.splice(at, 1);
+    }
     return data;
   }
 
@@ -6468,26 +6506,51 @@ TOPIC_DEEP.relation = {
     await aiWait(AI_TAP_DELAY);
     if(run !== aiSeq) return;
 
-    var payload = tarotAiPayload(reading);
-    var merged = null, attempt, got;
-    for(attempt = 1; attempt <= 2; attempt++){
-      got = await aiCallOnce(payload);
-      if(run !== aiSeq) return;                       /* 그새 다른 주제로 넘어갔으면 이 응답은 버린다 */
-      merged = mergeAiData(merged, got);
-      if(aiComplete(merged)) break;
-      if(got && got.quota) break;                     /* 무료 작성량 한도 — 더 부르지 않는다 */
-      if(attempt < 2){
-        await aiWait(AI_RETRY_DELAY);
-        if(run !== aiSeq) return;
-      }
+    /* 두 갈래를 동시에 부르고, 먼저 도착한 단부터 화면에 그린다. */
+    var pending = AI_STAGES.slice();        /* 아직 못 받은 단 — 채워지는 대로 지운다 */
+    var merged = null, quota = false;
+
+    function lacking(keys, data){
+      var miss = aiMissing(data || { sections: [] }), out = [], i;
+      for(i = 0; i < keys.length; i++){ if(miss.indexOf(keys[i]) !== -1) out.push(keys[i]); }
+      return out;
     }
+
+    async function runGroup(group){
+      var payload = tarotAiPayload(reading);
+      payload.stages = group;
+      var mine = null, attempt, got;
+      for(attempt = 1; attempt <= 2; attempt++){
+        got = await aiCallOnce(payload);
+        if(run !== aiSeq) return;                     /* 그새 다른 주제로 넘어갔으면 이 응답은 버린다 */
+        mine = mergeAiData(mine, got);
+        if(got && got.quota) quota = true;
+        if(!lacking(group, mine).length) break;
+        if(quota) break;                              /* 무료 작성량 한도 — 더 부르지 않는다 */
+        if(attempt < 2){
+          await aiWait(AI_RETRY_DELAY);
+          if(run !== aiSeq) return;
+        }
+      }
+      if(run !== aiSeq || !mine) return;
+      merged = mergeAiData(merged, mine);
+      var rest = lacking(pending, merged), i;
+      pending = rest;
+      /* 아직 오는 중인 단은 스피너를 그대로 두고, 받은 단만 먼저 그린다. */
+      if(merged && merged.sections && merged.sections.length) fillAiBlocks(scope, merged, pending);
+    }
+
+    var jobs = [], g;
+    for(g = 0; g < AI_SPLIT.length; g++) jobs.push(runGroup(AI_SPLIT[g]));
+    await Promise.all(jobs);
+    if(run !== aiSeq) return;
 
     var missing = aiMissing(merged);
     var hasAny = !!(merged && merged.sections && merged.sections.length);
     if(!hasAny){
       /* 한 단도 못 받았을 때만 블록을 접고, 왜 비었는지와 다시 부를 버튼을 남긴다. */
       hideAiBlocks(scope);
-      showAiNote(scope, AI_STAGES, merged);
+      showAiNote(scope, AI_STAGES, { quota: quota });
       return;
     }
     fillAiBlocks(scope, merged);
@@ -6497,7 +6560,7 @@ TOPIC_DEEP.relation = {
       aiStorePut(cacheKey, merged);
       clearAiNote(scope);
     }else{
-      showAiNote(scope, missing, merged);
+      showAiNote(scope, missing, { quota: quota });
     }
   }
 
@@ -6778,7 +6841,7 @@ TOPIC_DEEP.relation = {
       e = state.fanEls[i];
       picked = state.picked.indexOf(i) !== -1;
       dim = state.picked.length >= need && !picked;
-      e.className = "fan-card" + (picked ? " picked" : "") + (dim ? " dim" : "");
+      e.className = "fan-card" + (picked ? " picked is-flipped" : "") + (dim ? " dim" : "");
       e.disabled = dim || picked;
       t = picked ? "translateY(-30px) rotate(0deg) scale(1.05)"
                  : "rotate(" + e.getAttribute("data-ang") + "deg) translateY(" + e.getAttribute("data-lift") + "px)";
@@ -6820,8 +6883,15 @@ TOPIC_DEEP.relation = {
       b.className = "fan-card";
       b.setAttribute("data-i", String(i));
       b.setAttribute("aria-pressed", "false");
-      b.setAttribute("aria-label", "카드 " + (i + 1) + "번 뒤집기");
-      b.innerHTML = '<span class="card-shell">' + backSVG() + '</span>';
+      b.setAttribute("aria-label", "카드 " + (i + 1) + "번 뽑기");
+      var cn = state.fanCards[i].n, cc = BY_N[cn];
+      /* 앞면 그림을 미리 붙여 둔다 — 뽑는 순간 뒤집힐 때 그림이 비어 보이지 않게. */
+      b.innerHTML = '<span class="fan-inner">' +
+          '<span class="card-shell fan-back">' + backSVG() + '</span>' +
+          '<span class="card-shell fan-front">' +
+            '<img class="fan-art" src="cards/' + pad2(cn) + '.jpg" alt="' + (cc ? cc.ko : "") + ' 카드" loading="eager" decoding="async">' +
+          '</span>' +
+        '</span>';
       b.addEventListener("click", onFanClick);
       fan.appendChild(b);
       state.fanEls.push(b);
@@ -6844,7 +6914,8 @@ TOPIC_DEEP.relation = {
     updateGuide();
     if(state.picked.length >= need){
       state.phase = "revealing";
-      setTimeout(finishPicks, 560);
+      /* 뽑은 카드가 뒤집혀 앞면이 드러나는 것을 눈으로 보고 넘어가도록 잠깐 더 기다린다. */
+      setTimeout(finishPicks, 1000);
     }
   }
 
@@ -6876,12 +6947,12 @@ TOPIC_DEEP.relation = {
     stage.hidden = false;
     stack.classList.add("is-shuffling");
     shuffleBtn.disabled = true;
-    shuffleBtn.innerHTML = '<span class="ico">✦</span> 섞는 중…';
-    stageHint.textContent = "카드가 섞이고 있어요. 잠시만 기다려 주세요.";
+    shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드를 펼치는 중…';
+    stageHint.textContent = "카드를 펼치고 있어요. 잠시만 기다려 주세요.";
     window.setTimeout(function(){
       stack.classList.remove("is-shuffling");
       shuffleBtn.disabled = false;
-      shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드 섞기';
+      shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드 뽑기';
       showSpread();
     }, 1150);
   }
@@ -7189,18 +7260,38 @@ TOPIC_DEEP.relation = {
   function revealCards(){
     var cards = result.querySelectorAll(".card");
     var draws = result.querySelectorAll(".draw");
-    var i;
+    var i, imgs = [], loaded = 0, started = false;
     for(i = 0; i < draws.length; i++) draws[i].classList.add("is-anim");
-    for(i = 0; i < cards.length; i++){
-      (function(idx){
-        window.setTimeout(function(){
-          if(cards[idx]) cards[idx].classList.add("is-flipped");
+
+    function flipAll(){
+      if(started) return;
+      started = true;
+      for(i = 0; i < cards.length; i++){
+        (function(idx){
           window.setTimeout(function(){
-            if(draws[idx]) draws[idx].classList.add("is-in");
-          }, 250);
-        }, 400 + idx * 520);
-      })(i);
+            if(cards[idx]) cards[idx].classList.add("is-flipped");
+            window.setTimeout(function(){
+              if(draws[idx]) draws[idx].classList.add("is-in");
+            }, 250);
+          }, idx * 520);
+        })(i);
+      }
     }
+
+    /* 앞면 그림을 아직 못 받은 채 뒤집으면 카드가 비어 보인다(특히 폰) — 그림을 먼저 받고 뒤집는다. */
+    for(i = 0; i < cards.length; i++){
+      var img = cards[i].querySelector(".card-front img");
+      if(img && !img.complete) imgs.push(img);
+    }
+    if(!imgs.length){ window.setTimeout(flipAll, 380); return; }
+    for(i = 0; i < imgs.length; i++){
+      (function(im){
+        function done(){ loaded++; if(loaded >= imgs.length) flipAll(); }
+        im.addEventListener("load", done);
+        im.addEventListener("error", done);
+      })(imgs[i]);
+    }
+    window.setTimeout(flipAll, 700);   /* 그림이 늦어도 이 시간이 지나면 그대로 뒤집는다 */
   }
 
   function resetRead(){
@@ -7217,8 +7308,8 @@ TOPIC_DEEP.relation = {
     stage.hidden = false;
     stack.classList.remove("is-shuffling");
     shuffleBtn.disabled = false;
-    shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드 섞기';
-    stageHint.textContent = "마음을 가라앉히고 숨을 한 번 고른 뒤, 카드를 섞어 보세요.";
+    shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드 뽑기';
+    stageHint.textContent = "마음을 가라앉히고 숨을 한 번 고른 뒤, 카드를 뽑아 보세요.";
     try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){ window.scrollTo(0, 0); }
   }
 
@@ -7293,8 +7384,8 @@ TOPIC_DEEP.relation = {
     stage.hidden = false;
     stack.classList.remove("is-shuffling");
     shuffleBtn.disabled = false;
-    shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드 섞기';
-    stageHint.textContent = "마음을 가라앉히고 숨을 한 번 고른 뒤, 카드를 섞어 보세요.";
+    shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드 뽑기';
+    stageHint.textContent = "마음을 가라앉히고 숨을 한 번 고른 뒤, 카드를 뽑아 보세요.";
 
     /* 물어보기 칸에 돌아왔다는 안내를 잠시 띄운다. */
     var hint = el("askHint");
@@ -8220,7 +8311,7 @@ TOPIC_DEEP.relation = {
             }else{
               hintEl.hidden = false;
               hintEl.classList.add("is-info");
-              hintEl.textContent = "‘" + (state.topicLabel || this.textContent) + "’ 물음을 채웠어요. 아래 「✦ 카드 섞기」를 눌러 주세요.";
+              hintEl.textContent = "‘" + (state.topicLabel || this.textContent) + "’ 물음을 채웠어요. 아래 「✦ 카드 뽑기」를 눌러 주세요.";
             }
           }
         });

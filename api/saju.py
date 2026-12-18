@@ -1178,8 +1178,73 @@ NEWYEAR_ASK_BLOCK = """이 답은 '오늘 하루'가 아니라 2027 정미년 �
 모두 스물한 문장 안팎, 띄어쓰기를 뺀 글자 수로 700자 이상입니다. 다 쓰고 나서 문장 수와 글자 수를 세어 보고 모자라면 계산값 근거와 생활 장면을 더해 그 자리에서 늘려 씁니다."""
 
 
-def build_tarot_prompt(payload: dict) -> str:
-    """타로 카드 + 사용자 질문 + 내 사주(있으면 두 사람의 사주)를 한 편으로 엮는 3단 프롬프트."""
+_TAROT_STAGES = ("mirror", "weather", "step")
+_STAGE_MARK = re.compile(r"^[123]\) (mirror|weather|step) — ")
+# 단별 지시 뒤에 붙는 공통 규칙 줄 — 병렬 호출에서는 같은 규칙을 따로 붙이므로 잘라 낸다.
+_TRAILING_RULES = (
+    "분량:", "[마지막 점검", "'마음이 편안해질 거예요'", "문단은 ", "문단별 문장 수",
+    "세 단 어디에도", "달과 날짜는 계산값 목록", "번호를 붙이지 말고 이야기하듯 이어 쓰고",
+    "모두 스물한 문장 안팎", "물음에 없는 상황",
+)
+
+
+def _tarot_stages(payload: dict) -> list:
+    """이번 요청이 받을 단 — payload.stages가 있으면 그 단만, 없으면 세 단 모두."""
+    raw = payload.get("stages")
+    if isinstance(raw, str):
+        raw = [raw]
+    if isinstance(raw, list):
+        want = [str(s).strip() for s in raw]
+        picked = [s for s in _TAROT_STAGES if s in want]
+        if picked:
+            return picked
+    return list(_TAROT_STAGES)
+
+
+def _ask_block_parts(block: str) -> dict:
+    """'1) mirror — … / 2) weather — … / 3) step — …' 지시문을 단별로 쪼갠다."""
+    parts: dict = {}
+    cur = None
+    for line in block.split("\n"):
+        m = _STAGE_MARK.match(line)
+        if m:
+            cur = m.group(1)
+            parts[cur] = [line]
+        elif cur:
+            parts[cur].append(line)
+    out = {}
+    last = cur
+    for k, lines in parts.items():
+        if k == last:
+            while lines and (not lines[-1].strip() or any(lines[-1].startswith(t) for t in _TRAILING_RULES)):
+                lines.pop()
+        out[k] = "\n".join(lines).strip()
+    return out
+
+
+def _split_rules(stages: list, sec_titles: dict) -> str:
+    names = " · ".join(sec_titles[s] for s in stages)
+    return (
+        f"분량: {names}만 씁니다. 각 단은 스물한 문장 안팎, 띄어쓰기를 뺀 글자 수로 700~850자입니다. "
+        "다 쓰고 나서 문장 수와 글자 수를 세어 보고, 모자라면 카드 그림의 장면이나 계산값 근거·생활 장면을 하나 더 들어 그 자리에서 늘려 씁니다. 같은 말을 되풀이하지 않습니다.\n"
+        "[마지막 점검 — 답을 쓰기 전에 스스로 확인하세요]\n"
+        f"- 이번에 요청한 단은 {', '.join(stages)}뿐입니다. 다른 단(body)은 쓰지 않습니다.\n"
+        "- 한 문장이 50자를 넘으면 끊었는지.\n"
+        "- '일간·오행·십성·용신·기신·형충파해·역방향' 같은 어려운 말이 본문에 없는지.\n"
+        "- 번호(①·첫째)나 목록(-)으로 나열하지 않고, 마주 앉아 이야기하듯 자연스럽게 이어졌는지.\n"
+        "- 카드 그림 한 장과 계산값 한 가지를 이야기 속에 넣었는지.\n"
+        "- '누구에게나 하는 덕담'이 아니라 이 카드와 이 사주에서 나온 장면인지.\n"
+        "- 위 지침에 든 예시 문장을 그대로 옮겨 쓰지 않고, 이 사람의 실제 장면으로 바꿔 썼는지.\n"
+        "문단은 4~5문장마다 빈 줄로 끊어 폰 화면에서 읽기 편하게 합니다."
+    )
+
+
+def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
+    """타로 카드 + 사용자 질문 + 내 사주(있으면 두 사람의 사주)를 엮는 3단 프롬프트.
+
+    stages를 주면 그 단만 쓰는 짧은 프롬프트가 되어, 두 갈래 병렬 호출에 쓸 수 있다.
+    (내용 깊이는 그대로 두고, 한 번에 받는 분량만 나눠 체감 대기 시간을 줄인다.)
+    """
     cards = payload.get("cards") or []
     question = (payload.get("question") or "").strip()
     topic_label = payload.get("topicLabel") or payload.get("modeLabel") or "오늘의 흐름"
@@ -1387,11 +1452,57 @@ def build_tarot_prompt(payload: dict) -> str:
     headline_hint = ("2027년을 한 줄로 (30자 안팎, 어려운 말 없이)" if is_newyear
                      else "오늘의 카드와 사주를 한 줄로 (30자 안팎, 어려운 말 없이)")
 
-    return f"""아래는 사용자가 방금 뽑은 타로 카드, 물음(또는 주제), 그리고 만세력으로 계산한 사주입니다. 이 셋을 한 편으로 엮어 세 단으로 풀어 주세요. 계산을 다시 하지 말고 주어진 값만 인용하십시오.
+    # 요청한 단만 쓰는 병렬 호출인지 — 분량·형식 지시를 그에 맞춰 줄인다.
+    wanted = [s for s in _TAROT_STAGES if stages is None or s in stages] or list(_TAROT_STAGES)
+    split = len(wanted) < len(_TAROT_STAGES)
+    if split:
+        block_parts = _ask_block_parts(ask_block)
+        ask_block = "\n".join(block_parts[s] for s in wanted if s in block_parts) + "\n" + _split_rules(wanted, sec_titles)
+        intro_line = (
+            "아래는 사용자가 방금 뽑은 타로 카드, 물음(또는 주제), 그리고 만세력으로 계산한 사주입니다. "
+            f"이번에는 그중 {', '.join(wanted)} 단만 씁니다. 계산을 다시 하지 말고 주어진 값만 인용하십시오."
+        )
+        volume_block = (
+            "[가장 중요한 분량 — 이 답은 짧으면 다시 씁니다]\n"
+            f"- 이번에 쓰는 {len(wanted)}단({', '.join(wanted)})의 body는 각각 띄어쓰기를 뺀 700자 이상입니다.\n"
+            "- 단마다 문단을 4~5문장씩 끊어 다섯 문단 안팎으로 씁니다. 글자 수를 채우지 못한 답은 보내지 말고, 그 자리에서 장면과 근거를 더해 다시 씁니다."
+        )
+        final_block = (
+            "[마지막 분량 확인 — 쓰기 전에 꼭 지킵니다]\n"
+            f"sections에는 이번에 요청한 단({', '.join(wanted)})만 넣습니다. 다른 단은 넣지 않습니다.\n"
+            "각 body는 스물한 문장 이상, 띄어쓰기를 뺀 글자 수로 700~850자입니다. 650자에 못 미치면 그 답은 다시 써야 합니다.\n"
+            "다 쓴 뒤 문장 수와 글자 수를 세어 보고, 모자란 body는 카드 그림의 장면과 계산값 근거를 더해 그 자리에서 다시 늘려 씁니다."
+        )
+    else:
+        intro_line = (
+            "아래는 사용자가 방금 뽑은 타로 카드, 물음(또는 주제), 그리고 만세력으로 계산한 사주입니다. "
+            "이 셋을 한 편으로 엮어 세 단으로 풀어 주세요. 계산을 다시 하지 말고 주어진 값만 인용하십시오."
+        )
+        volume_block = (
+            "[가장 중요한 분량 — 이 답은 짧으면 다시 씁니다]\n"
+            "- 세 단(mirror·weather·step)의 body는 각각 띄어쓰기를 뺀 700자 이상, 세 단 합계 2,100자 이상입니다.\n"
+            "- 단마다 문단을 4~5문장씩 끊어 다섯 문단 안팎으로 씁니다. 글자 수를 채우지 못한 답은 보내지 말고, 그 자리에서 장면과 근거를 더해 다시 씁니다."
+        )
+        final_block = (
+            "[마지막 분량 확인 — 쓰기 전에 꼭 지킵니다]\n"
+            "이번에는 세 단을 한 번에 받아 가지만, 단마다 따로 쓴다고 생각하고 각각을 충분히 채웁니다.\n"
+            "sections의 세 body는 각각 스물한 문장 이상, 띄어쓰기를 뺀 글자 수로 700~850자입니다. 한 단이라도 600자에 못 미치면 그 답은 다시 써야 합니다.\n"
+            "mirror를 다 쓴 뒤 지친 나머지 weather나 step을 줄이지 마세요. 특히 step은 가장 짧아지기 쉬우니, step을 다 쓴 뒤 문장 수와 글자 수를 다시 세어 700자를 넘겼는지 확인합니다. 세 단 모두 같은 깊이와 분량으로 씁니다.\n"
+            "세 body를 다 쓴 뒤 문장 수와 글자 수를 세어 보고, 모자란 body는 카드 그림의 장면과 계산값 근거를 더해 그 자리에서 다시 늘려 씁니다.\n"
+            "짧게 줄이지 말고, 읽는 분이 마주 앉아 충분히 이야기를 들었다고 느낄 만큼 채웁니다."
+        )
 
-[가장 중요한 분량 — 이 답은 짧으면 다시 씁니다]
-- 세 단(mirror·weather·step)의 body는 각각 띄어쓰기를 뺀 700자 이상, 세 단 합계 2,100자 이상입니다.
-- 단마다 문단을 4~5문장씩 끊어 다섯 문단 안팎으로 씁니다. 글자 수를 채우지 못한 답은 보내지 말고, 그 자리에서 장면과 근거를 더해 다시 씁니다.
+    rows = ",\n".join(
+        '{{"key":"{k}","title":"{t}","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}}'.format(
+            k=k, t=sec_titles[k])
+        for k in wanted
+    )
+    head_row = ('{"headline":"' + headline_hint + '",\n') if "mirror" in wanted else ""
+    json_tmpl = head_row + '"sections":[' + rows + "]}"
+
+    return f"""{intro_line}
+
+{volume_block}
 
 [물음과 주제]
 - 주제: {topic_label} ({mode_label})
@@ -1408,19 +1519,11 @@ def build_tarot_prompt(payload: dict) -> str:
 [써 주실 것]
 {ask_block}
 
-[마지막 분량 확인 — 쓰기 전에 꼭 지킵니다]
-이번에는 세 단을 한 번에 받아 가지만, 단마다 따로 쓴다고 생각하고 각각을 충분히 채웁니다.
-sections의 세 body는 각각 스물한 문장 이상, 띄어쓰기를 뺀 글자 수로 700~850자입니다. 한 단이라도 600자에 못 미치면 그 답은 다시 써야 합니다.
-mirror를 다 쓴 뒤 지친 나머지 weather나 step을 줄이지 마세요. 특히 step은 가장 짧아지기 쉬우니, step을 다 쓴 뒤 문장 수와 글자 수를 다시 세어 700자를 넘겼는지 확인합니다. 세 단 모두 같은 깊이와 분량으로 씁니다.
-세 body를 다 쓴 뒤 문장 수와 글자 수를 세어 보고, 모자란 body는 카드 그림의 장면과 계산값 근거를 더해 그 자리에서 다시 늘려 씁니다.
-짧게 줄이지 말고, 읽는 분이 마주 앉아 충분히 이야기를 들었다고 느낄 만큼 채웁니다.
+{final_block}
 
 형식은 반드시 아래 JSON 하나만 출력하세요. 다른 말, 인사말, 코드블록 표시를 붙이지 마세요.
 body 대신 paras에 문단을 나누어 넣습니다. 각 단의 paras는 정확히 다섯 개이고, 문단 하나가 꼭 5문장(170~200자)입니다. 짧은 문단으로 채우지 마세요.
-{{"headline":"{headline_hint}",
-"sections":[{{"key":"mirror","title":"{sec_titles['mirror']}","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}},
-{{"key":"weather","title":"{sec_titles['weather']}","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}},
-{{"key":"step","title":"{sec_titles['step']}","paras":["첫째 문단","둘째 문단","셋째 문단","넷째 문단","다섯째 문단"]}}]}}
+{json_tmpl}
 """
 
 
@@ -1985,13 +2088,14 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
     한도(429)·시간 때문에 다 받지 못하면 더 부르지 않고 그때까지 받은 단만 돌려준다.
     화면은 받은 단을 그대로 보여 주고, 못 받은 단에만 '다시 불러오기'를 남긴다.
     """
-    stages = [k for k, _ in TAROT_SECTION_KEYS]
+    stages = _tarot_stages(payload)
+    stage_keys = [(k, t) for k, t in TAROT_SECTION_KEYS if k in stages]
     keys = gemini_keys()
     got: dict[str, dict] = {}
     errors: list[str] = []
     state = {"headline": "", "model": "", "calls": 0, "quota": False}
     min_chars = TAROT_MIN_CHARS
-    base_prompt = build_tarot_prompt(payload)
+    base_prompt = build_tarot_prompt(payload, stages)
 
     def ask(prompt: str, seconds: float) -> dict | None:
         state["calls"] += 1
@@ -2020,7 +2124,7 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
             return
         # paras(문단 배열)로 받은 답은 body 하나로 이어 붙인다 — 화면은 body만 그린다.
         _join_section_paras(data)
-        secs, _months = normalize(data, TAROT_SECTION_KEYS)
+        secs, _months = normalize(data, stage_keys)
         if data.get("headline") and not state["headline"]:
             head = _fix_typos(_clean_text(data.get("headline") or ""))
             if head:
@@ -2051,7 +2155,8 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
         "months": [],
         "headline": state["headline"][:80],
         "lengths": {s.get("key"): _body_len(s) for s in sections},
-        "singleCall": True,
+        "singleCall": len(stages) == len(TAROT_SECTION_KEYS),
+        "stages": stages,
         "complete": not missing,
         "missing": missing,
         "calls": state["calls"],
@@ -2077,7 +2182,9 @@ def generate(payload: dict) -> dict:
     elif is_today:
         prompt, system, keys = build_today_prompt(payload), TODAY_SYSTEM_PROMPT, TODAY_SECTION_KEYS
     elif is_tarot:
-        prompt, system, keys = build_tarot_prompt(payload), TAROT_SYSTEM_PROMPT, TAROT_SECTION_KEYS
+        tarot_stages = _tarot_stages(payload)
+        tarot_keys = [(k, t) for k, t in TAROT_SECTION_KEYS if k in tarot_stages]
+        prompt, system, keys = build_tarot_prompt(payload, tarot_stages), TAROT_SYSTEM_PROMPT, tarot_keys
     else:
         prompt, system, keys = build_prompt(payload), SYSTEM_PROMPT, SECTION_KEYS
 
@@ -2103,8 +2210,8 @@ def generate(payload: dict) -> dict:
                     return {
                         "source": "openai", "model": model, "mode": "tarot",
                         "sections": sections, "months": months,
-                        "complete": all(k in have for k, _ in TAROT_SECTION_KEYS),
-                        "missing": [k for k, _ in TAROT_SECTION_KEYS if k not in have],
+                        "complete": all(k in have for k, _ in keys),
+                        "missing": [k for k, _ in keys if k not in have],
                     }
                 failed.setdefault("errors", []).append("openai: sections empty")
             except Exception as exc:  # noqa: BLE001
