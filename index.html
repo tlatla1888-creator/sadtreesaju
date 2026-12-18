@@ -407,6 +407,52 @@
     .gh-inline__box{background:var(--surface-2)}
   }
 
+  /* ---------- 첫 화면 2027 신년운세 강조 배너 ---------- */
+  .ny-home{
+    position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;
+    margin:0 0 14px;padding:14px 16px 14px 17px;border-radius:20px;
+    border:1.5px solid #e6c377;
+    background:linear-gradient(115deg,#fff3cf 0%,#f6dc9a 42%,#e7bd66 78%,#d3a046 100%);
+    color:#2c2114;text-align:left;font:inherit;cursor:pointer;
+    box-shadow:0 10px 26px rgba(180,132,40,.34),inset 0 1px 0 rgba(255,255,255,.65);
+    transition:box-shadow .2s ease,transform .16s ease;
+  }
+  .ny-home::before{
+    content:"";position:absolute;inset:-60% -10% auto auto;width:190px;height:190px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 68%);pointer-events:none;
+  }
+  .ny-home:hover{box-shadow:0 14px 32px rgba(180,132,40,.42),inset 0 1px 0 rgba(255,255,255,.65)}
+  .ny-home:active{transform:translateY(1px)}
+  .ny-home:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .ny-home__body{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
+  .ny-home__eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+  .ny-home__badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;line-height:1.45;letter-spacing:.01em;white-space:nowrap}
+  .ny-home__badge--free{background:#2c2114;color:#ffe9b3}
+  .ny-home__badge--hot{background:#b3412c;color:#fff}
+  .ny-home__year{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#6b4d17}
+  .ny-home__title{
+    font-family:"Hahmlet",Georgia,serif;font-size:17.5px;font-weight:700;line-height:1.35;letter-spacing:-.01em;
+    color:#251a0c;word-break:keep-all;
+  }
+  .ny-home__sub{font-size:12px;line-height:1.5;color:rgba(48,35,17,.82);word-break:keep-all}
+  .ny-home__arrow{
+    position:relative;z-index:1;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:36px;height:36px;border-radius:50%;background:#2c2114;color:#ffe2a0;font-size:18px;font-weight:700;
+    box-shadow:0 4px 10px rgba(44,33,20,.28);transition:transform .2s ease;
+  }
+  .ny-home:hover .ny-home__arrow{transform:translateX(3px)}
+  @media (min-width:620px){
+    .ny-home{padding:17px 22px;border-radius:22px}
+    .ny-home__title{font-size:21px}
+    .ny-home__sub{font-size:13.5px}
+    .ny-home__badge,.ny-home__year{font-size:11.5px;padding:3px 10px}
+    .ny-home__year{padding:0}
+    .ny-home__arrow{width:42px;height:42px;font-size:21px}
+  }
+  @media (prefers-color-scheme: dark){
+    .ny-home{box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+  }
+
   /* ---------- 2027 정미년 신년운세 ---------- */
   .ny-banner{display:flex;align-items:center;gap:11px;width:100%;margin:0 0 12px;padding:13px 15px;
     border:1px solid var(--gold-2);border-radius:16px;
@@ -1914,6 +1960,19 @@
           </ul>
         </div>
       </section>
+
+      <button type="button" class="ny-home" id="nyHomeBanner" aria-controls="nyPanel">
+        <span class="ny-home__body">
+          <span class="ny-home__eyebrow">
+            <span class="ny-home__badge ny-home__badge--free">무료</span>
+            <span class="ny-home__badge ny-home__badge--hot">연말 인기</span>
+            <span class="ny-home__year">2027 양의 해</span>
+          </span>
+          <span class="ny-home__title">🐑 2027 정미년 신년운세 보기</span>
+          <span class="ny-home__sub">내 사주로 보는 내년 총운·좋은 달·피할 달·길일까지 바로</span>
+        </span>
+        <span class="ny-home__arrow" aria-hidden="true">→</span>
+      </button>
 
       <section class="ask" id="askCard" aria-labelledby="askTitle">
         <p class="ask-eyebrow">1단계 · 물어보기</p>
@@ -6182,6 +6241,7 @@ TOPIC_DEEP.relation = {
   var askNext = el("askNext");
   var askNextDefault = askNext ? askNext.innerHTML : "";
   /* 2027 정미년 신년운세 — 첫 화면 배너와 칸 */
+  var nyHomeBanner = el("nyHomeBanner");
   var nyBanner = el("nyBanner");
   var nyPanel = el("nyPanel");
   var nyForm = el("nyForm");
@@ -10233,6 +10293,22 @@ TOPIC_DEEP.relation = {
       nyPrefill();
       try{ nyYear.focus(); }catch(e){}
     }
+  }
+
+  /* 첫 화면 맨 위 강조 배너 → 달력 탭의 2027 신년운세 칸으로 바로 (nyOpenFromHash와 같은 흐름) */
+  if(nyHomeBanner){
+    nyHomeBanner.addEventListener("click", function(){
+      if(viewCalendar && viewCalendar.hidden) showView("calendar");
+      setNyOpen(true);
+      var target = nyPanel || nyBanner;
+      if(!target) return;
+      window.setTimeout(function(){
+        try{
+          var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+          window.scrollTo({ top:y, behavior:"smooth" });
+        }catch(e){}
+      }, 80);
+    });
   }
 
   /* 첫 화면 배너 → 2027 칸 */
