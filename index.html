@@ -10406,6 +10406,8 @@ TOPIC_DEEP.relation = {
     stage.hidden = true;
     spreadArea.hidden = true;
     saveReading(reading);
+    /* 이 칸은 이달의 길일 달력 탭 안에 있어 결과(#viewRead)가 가려져 있다. 결과를 그리기 전에 오늘 사주·타로 탭으로 바로 옮긴다. */
+    if(typeof showView === "function" && viewRead && viewRead.hidden) showView("read");
     renderResult(reading, { animate:true });
     refreshHistoryCount();
     window.setTimeout(scrollToResult, 400);
