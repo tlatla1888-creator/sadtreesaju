@@ -32,7 +32,7 @@ def sections_json(lengths: dict) -> str:
     )
 
 
-def paras_json(paras=5, per=140):
+def paras_json(paras=3, per=140):
     secs = [
         {"key": k, "title": TITLE.get(k, k),
          "paras": ["가" * per for _ in range(paras)]}
@@ -43,7 +43,7 @@ def paras_json(paras=5, per=140):
 
 def ok_response(lengths=None):
     return {"candidates": [{"content": {"parts": [
-        {"text": sections_json(lengths or {k: 620 for k in STAGES})}
+        {"text": sections_json(lengths or {k: 400 for k in STAGES})}
     ]}}]}
 
 
@@ -129,24 +129,24 @@ def test_modes_once():
 
 def main():
     results = [
-        run("세 단 모두 620자 · 1회 호출",
-            Fake([sections_json({k: 620 for k in STAGES})]),
+        run("세 단 모두 400자 · 1회 호출",
+            Fake([sections_json({k: 400 for k in STAGES})]),
             {"keys": list(STAGES), "complete": True, "quota": False, "source": "gemini",
-             "calls": 1, "min_len": 560}),
-        run("paras(문단 배열) 5개×140자 → body로 이어 붙임",
+             "calls": 1, "min_len": 320}),
+        run("paras(문단 배열) 3개×140자 → body로 이어 붙임",
             Fake([paras_json()]),
             {"keys": list(STAGES), "complete": True, "quota": False, "source": "gemini",
-             "calls": 1, "min_len": 700}),
-        run("첫 답이 400자로 짧음 → 보정 1회",
-            Fake([sections_json({k: 400 for k in STAGES}),
-                  sections_json({k: 640 for k in STAGES})]),
+             "calls": 1, "min_len": 420}),
+        run("첫 답이 300자로 짧음 → 보정 1회",
+            Fake([sections_json({k: 300 for k in STAGES}),
+                  sections_json({k: 400 for k in STAGES})]),
             {"keys": list(STAGES), "complete": True, "quota": False, "source": "gemini",
-             "calls": 2, "min_len": 560, "repair": True}),
+             "calls": 2, "min_len": 320, "repair": True}),
         run("첫 답에 step이 빠짐 → 보정 1회",
-            Fake([sections_json({"mirror": 620, "weather": 620}),
-                  sections_json({k: 640 for k in STAGES})]),
+            Fake([sections_json({"mirror": 400, "weather": 400}),
+                  sections_json({k: 400 for k in STAGES})]),
             {"keys": list(STAGES), "complete": True, "quota": False, "source": "gemini",
-             "calls": 2, "min_len": 560, "repair": True}),
+             "calls": 2, "min_len": 320, "repair": True}),
         run("전부 한도(429) → 빈 답 + quota",
             Fake(["429"]),
             {"keys": [], "complete": False, "quota": True, "source": "error", "calls": 1}),
