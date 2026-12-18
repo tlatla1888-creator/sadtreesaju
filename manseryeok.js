@@ -34,6 +34,76 @@ export const BRANCH_ELEMENT = ['수', '토', '목', '목', '토', '화', '화', 
 export const BRANCH_YINYANG = ['양', '음', '양', '음', '양', '음', '양', '음', '양', '음', '양', '음'];
 export const ELEMENTS = ['목', '화', '토', '금', '수'];
 
+/* 오행 색깔 — 화면(첫 화면·/saju)과 보고서가 같은 색을 쓰도록 한 곳에 둔다.
+   목=초록 · 화=빨강 · 토=황토/노랑 · 금=은/회색 · 수=파랑/남색 */
+export const ELEMENT_META = {
+  목: { hanja: '木', color: '초록', hex: '#3d7a4f' },
+  화: { hanja: '火', color: '빨강', hex: '#b94a33' },
+  토: { hanja: '土', color: '황토·노랑', hex: '#96762f' },
+  금: { hanja: '金', color: '은·회색', hex: '#6f7885' },
+  수: { hanja: '水', color: '파랑·남색', hex: '#37648f' },
+};
+
+/**
+ * 오행 개수 → 개수·비율(%). 비율 합은 최대 나머지법으로 나눠 **정확히 100**이 되게 한다.
+ * (예: 8글자에서 1개=12.5% → 반올림만 하면 합이 99/101이 되는 문제를 막는다)
+ * @param {object} elements {목, 화, 토, 금, 수} 개수
+ * @returns {{counts: object, total: number, percents: object, list: Array<{element:string,count:number,percent:number}>}}
+ */
+export function elementPercentages(elements) {
+  const counts = {};
+  let total = 0;
+  ELEMENTS.forEach((el) => {
+    const n = Math.max(0, Math.round(Number(elements && elements[el]) || 0));
+    counts[el] = n;
+    total += n;
+  });
+  const percents = {};
+  ELEMENTS.forEach((el) => { percents[el] = 0; });
+  if (total <= 0) {
+    return { counts, total: 0, percents, list: ELEMENTS.map((el) => ({ element: el, count: 0, percent: 0 })) };
+  }
+  const rows = ELEMENTS.map((el) => {
+    const exact = (counts[el] * 100) / total;
+    const base = Math.floor(exact);
+    return { element: el, exact, base, rem: exact - base };
+  });
+  let left = 100 - rows.reduce((s, r) => s + r.base, 0);
+  const order = [...rows].sort((a, b) => (b.rem - a.rem)
+    || (ELEMENTS.indexOf(a.element) - ELEMENTS.indexOf(b.element)));
+  const bonus = {};
+  let i = 0;
+  while (left > 0 && order.length) {
+    const el = order[i % order.length].element;
+    bonus[el] = (bonus[el] || 0) + 1;
+    left -= 1;
+    i += 1;
+  }
+  rows.forEach((r) => { percents[r.element] = r.base + (bonus[r.element] || 0); });
+  const list = ELEMENTS.map((el) => ({ element: el, count: counts[el], percent: percents[el] }));
+  return { counts, total, percents, list };
+}
+
+/**
+ * 사주 원국(천간 4 + 지지 4) 기준 오행 분포 + 지장간(숨은 천간) 참고 분포.
+ * @param {object} result computeSaju 결과 또는 pillars 객체
+ */
+export function elementDistribution(result) {
+  const hasResultShape = result && result.pillars && result.elements;
+  const pillars = hasResultShape ? result.pillars : result;
+  const elements = hasResultShape ? result.elements : countElements(pillars);
+  const base = elementPercentages(elements);
+  const hiddenCounts = { 목: 0, 화: 0, 토: 0, 금: 0, 수: 0 };
+  ['year', 'month', 'day', 'time'].forEach((key) => {
+    const p = pillars && pillars[key];
+    if (!p) return;
+    (BRANCH_HIDDEN[p.branch] || []).forEach((stemIdx) => {
+      hiddenCounts[STEM_ELEMENT[stemIdx]] += 1;
+    });
+  });
+  return { ...base, hiddenCounts, hiddenList: elementPercentages(hiddenCounts).list };
+}
+
 // 24절기: 이름과 태양 황경(도)
 export const SOLAR_TERMS = [
   { name: '소한', hanja: '小寒', lon: 285, month: 1 },
@@ -633,6 +703,7 @@ export function landingPillars(input = {}) {
     s: p.stem, b: p.branch, text: p.text, ko: p.stemKo + p.branchKo,
     stemChar: p.stemChar, branchChar: p.branchChar,
   } : null);
+  const dist = elementDistribution(result);
   const dayPillar = result.pillars.day;
   let dayIdx = 0;
   for (let i = 0; i < 60; i += 1) if (i % 10 === dayPillar.stem && i % 12 === dayPillar.branch) { dayIdx = i; break; }
@@ -655,6 +726,11 @@ export function landingPillars(input = {}) {
     count,
     lack,
     strong,
+    /* 오행 비율(합=100%) — 첫 화면 막대 그래프가 그대로 쓴다. [목,화,토,금,수] 순서 */
+    pct: ELEMENTS.map((el) => dist.percents[el]),
+    pctMap: dist.percents,
+    elementsList: dist.list,
+    hiddenCounts: dist.hiddenCounts,
     hasHour: Boolean(result.pillars.time),
     balanced: (max - min) <= 1,
 
@@ -744,8 +820,17 @@ const TRIADS = [
   { members: [2, 6, 10], element: '화', label: '寅午戌 화국' },
   { members: [5, 9, 1], element: '금', label: '巳酉丑 금국' },
 ];
+/* 방합(方合) — 같은 계절의 세 지지가 모여 그 계절 기운을 이룬다 */
+const BANGHAPS = [
+  { members: [2, 3, 4], element: '목', label: '寅卯辰 목방' },
+  { members: [5, 6, 7], element: '화', label: '巳午未 화방' },
+  { members: [8, 9, 10], element: '금', label: '申酉戌 금방' },
+  { members: [11, 0, 1], element: '수', label: '亥子丑 수방' },
+];
 const STEM_HAP = { 0: 5, 5: 0, 1: 6, 6: 1, 2: 7, 7: 2, 3: 8, 8: 3, 4: 9, 9: 4 };
 const STEM_CHUNG = { 0: 6, 6: 0, 1: 7, 7: 1, 2: 8, 8: 2, 3: 9, 9: 3 };
+/** 천간합이 만드는 오행 — 甲己土 · 乙庚金 · 丙辛水 · 丁壬木 · 戊癸火 */
+export const STEM_HAP_ELEM = ['토', '금', '수', '목', '화'];
 
 /** 두 지지 사이의 관계 목록 */
 export function branchPairs(a, b) {
@@ -768,6 +853,187 @@ export function stemPairs(a, b) {
   if (STEM_HAP[a] === b) out.push({ type: '천간합', text: `${STEMS[a]}${STEMS[b]} 합` });
   if (STEM_CHUNG[a] === b) out.push({ type: '천간충', text: `${STEMS[a]}${STEMS[b]} 충` });
   return out;
+}
+
+const POS_SHORT = { year: '년', month: '월', day: '일', time: '시' };
+
+/**
+ * 원국 네 기둥(연·월·일·시) 사이의 합화(合化)·충·형·파·해를 판별한다.
+ * - 천간합: 甲己·乙庚·丙辛·丁壬·戊癸 → 합이 만드는 오행(토·금·수·목·화)을 함께 적는다
+ * - 지지 삼합(申子辰·寅午戌·亥卯未·巳酉丑)·방합(寅卯辰·巳午未·申酉戌·亥子丑)은 세 글자가 모두 있어야 성립
+ * - 육합·충·형·파·해·반합은 두 글자 짝으로 판별
+ */
+export function findCombinations(pillars) {
+  const positions = ['year', 'month', 'day', 'time'].filter((k) => pillars && pillars[k]);
+  const stemHaps = [];
+  const stemChungs = [];
+  const yukhap = [];
+  const chung = [];
+  const hyung = [];
+  const pa = [];
+  const hae = [];
+  const banhap = [];
+  const samhap = [];
+  const banghap = [];
+
+  for (let i = 0; i < positions.length; i += 1) {
+    for (let j = i + 1; j < positions.length; j += 1) {
+      const ka = positions[i];
+      const kb = positions[j];
+      const a = pillars[ka];
+      const b = pillars[kb];
+      const whereStem = `${POS_SHORT[ka]}간·${POS_SHORT[kb]}간`;
+      const whereBranch = `${POS_SHORT[ka]}지·${POS_SHORT[kb]}지`;
+      /* 같은 짝은 자리 순서와 상관없이 같은 이름으로 적는다 — 甲己·己甲 둘 다 '甲己 합(토)' */
+      const sa = a.stem <= b.stem ? a : b;
+      const sb = a.stem <= b.stem ? b : a;
+      const ba = a.branch <= b.branch ? a : b;
+      const bb = a.branch <= b.branch ? b : a;
+
+      if (STEM_HAP[a.stem] === b.stem) {
+        const el = STEM_HAP_ELEM[Math.min(a.stem, b.stem) % 5];
+        stemHaps.push({
+          type: '천간합', element: el, where: whereStem, tone: 'plus',
+          text: `${sa.stemChar}${sb.stemChar} 합(${el})`,
+          note: `${sa.stemChar}와 ${sb.stemChar}가 짝을 이뤄 ${el} 기운으로 화합니다`,
+          members: [sa.stemChar, sb.stemChar],
+        });
+      }
+      if (STEM_CHUNG[a.stem] === b.stem) {
+        stemChungs.push({
+          type: '천간충', element: null, where: whereStem, tone: 'minus',
+          text: `${sa.stemChar}${sb.stemChar} 충`,
+          note: `${sa.stemChar}와 ${sb.stemChar}가 서로 부딪힙니다`,
+          members: [sa.stemChar, sb.stemChar],
+        });
+      }
+      if (YUKHAP[a.branch] === b.branch) {
+        yukhap.push({
+          type: '육합', element: null, where: whereBranch, tone: 'plus',
+          text: `${ba.branchChar}${bb.branchChar} 육합`,
+          note: `${ba.branchChar}와 ${bb.branchChar}가 짝을 이뤄 서로 묶입니다`,
+          members: [ba.branchChar, bb.branchChar],
+        });
+      }
+      if (CHUNG[a.branch] === b.branch) {
+        chung.push({
+          type: '충', element: null, where: whereBranch, tone: 'minus',
+          text: `${ba.branchChar}${bb.branchChar} 충`,
+          note: `${ba.branchChar}와 ${bb.branchChar}가 서로 부딪힙니다`,
+          members: [ba.branchChar, bb.branchChar],
+        });
+      }
+      if ((HYUNG[a.branch] || []).includes(b.branch) || (HYUNG[b.branch] || []).includes(a.branch)) {
+        hyung.push({
+          type: '형', element: null, where: whereBranch, tone: 'minus',
+          text: `${ba.branchChar}${bb.branchChar} 형`,
+          note: `${ba.branchChar}와 ${bb.branchChar}가 서로 긁습니다`,
+          members: [ba.branchChar, bb.branchChar],
+        });
+      }
+      if (PA[a.branch] === b.branch) {
+        pa.push({
+          type: '파', element: null, where: whereBranch, tone: 'minus',
+          text: `${ba.branchChar}${bb.branchChar} 파`,
+          note: `${ba.branchChar}와 ${bb.branchChar} 사이가 어긋납니다`,
+          members: [ba.branchChar, bb.branchChar],
+        });
+      }
+      if (HAE[a.branch] === b.branch) {
+        hae.push({
+          type: '해', element: null, where: whereBranch, tone: 'minus',
+          text: `${ba.branchChar}${bb.branchChar} 해`,
+          note: `${ba.branchChar}와 ${bb.branchChar}가 겉은 좋아도 속으로 상합니다`,
+          members: [ba.branchChar, bb.branchChar],
+        });
+      }
+    }
+  }
+
+  /* 삼합·방합 — 세 글자가 모두 있을 때만 성립한다 */
+  const presentByBranch = {};
+  positions.forEach((k) => {
+    const br = pillars[k].branch;
+    if (!presentByBranch[br]) presentByBranch[br] = [];
+    presentByBranch[br].push(k);
+  });
+  const whereOf = (members) => {
+    const keys = new Set();
+    members.forEach((m) => (presentByBranch[m] || []).forEach((k) => keys.add(k)));
+    return `${['year', 'month', 'day', 'time'].filter((k) => keys.has(k)).map((k) => POS_SHORT[k]).join('·')}지`;
+  };
+  const doneTriads = new Set();
+  TRIADS.forEach((t) => {
+    const hits = t.members.map((m) => presentByBranch[m]);
+    if (!hits.every((h) => h && h.length)) return;
+    doneTriads.add(t.members.join(','));
+    const where = whereOf(t.members);
+    samhap.push({
+      type: '삼합', element: t.element, label: t.label, where, tone: 'plus',
+      text: `${t.members.map((m) => BRANCHES[m]).join('')} 삼합(${t.element}국)`,
+      members: t.members.map((m) => BRANCHES[m]),
+      note: `${t.members.map((m) => BRANCHES[m]).join('')} 세 글자가 모여 ${t.element} 기운의 큰 결을 이룹니다`,
+    });
+  });
+  BANGHAPS.forEach((b) => {
+    const hits = b.members.map((m) => presentByBranch[m]);
+    if (!hits.every((h) => h && h.length)) return;
+    const where = whereOf(b.members);
+    banghap.push({
+      type: '방합', element: b.element, label: b.label, where, tone: 'plus',
+      text: `${b.members.map((m) => BRANCHES[m]).join('')} 방합(${b.element}방)`,
+      members: b.members.map((m) => BRANCHES[m]),
+      note: `같은 계절의 ${b.members.map((m) => BRANCHES[m]).join('')} 세 글자가 모여 ${b.element} 기운으로 뭉칩니다`,
+    });
+  });
+
+  /* 반합 — 삼합의 두 글자만 있을 때(이미 삼합이 완성된 묶음은 빼고, 같은 짝은 한 번만) */
+  for (let i = 0; i < positions.length; i += 1) {
+    for (let j = i + 1; j < positions.length; j += 1) {
+      const a = pillars[positions[i]];
+      const b = pillars[positions[j]];
+      if (a.branch === b.branch) continue;
+      const triad = TRIADS.find((t) => t.members.includes(a.branch) && t.members.includes(b.branch));
+      if (!triad || doneTriads.has(triad.members.join(','))) continue;
+      const key = [a.branch, b.branch].sort((x, y) => x - y).join('-');
+      if (banhap.some((x) => x.key === key)) continue;
+      banhap.push({
+        key, type: '반합', element: triad.element, tone: 'plus',
+        where: `${POS_SHORT[positions[i]]}지·${POS_SHORT[positions[j]]}지`,
+        text: `${a.branchChar}${b.branchChar} 반합(${triad.element})`,
+        members: [a.branchChar, b.branchChar],
+        note: `${a.branchChar}와 ${b.branchChar} 두 글자가 모여 ${triad.element} 기운의 씨앗을 이룹니다`,
+      });
+    }
+  }
+
+  /* 같은 종류·같은 글자 짝은 한 줄로 합친다 (예: 午卯 波가 4번 → 한 줄에 자리만 나열) */
+  const WHERE_ORDER = ['년간', '월간', '일간', '시간', '년지', '월지', '일지', '시지'];
+  const rawSummary = [
+    ...samhap, ...banghap, ...stemHaps, ...yukhap, ...chung, ...stemChungs, ...banhap, ...hyung, ...pa, ...hae,
+  ];
+  const summary = [];
+  const byKey = new Map();
+  rawSummary.forEach((item) => {
+    const key = `${item.type}|${item.text}`;
+    if (!byKey.has(key)) {
+      const copy = { ...item };
+      byKey.set(key, copy);
+      summary.push(copy);
+      return;
+    }
+    const prev = byKey.get(key);
+    const parts = prev.where.split('·');
+    item.where.split('·').forEach((w) => { if (!parts.includes(w)) parts.push(w); });
+    parts.sort((a, b) => WHERE_ORDER.indexOf(a) - WHERE_ORDER.indexOf(b));
+    prev.where = parts.join('·');
+  });
+  return {
+    stemHaps, stemChungs, samhap, banghap, yukhap, chung, hyung, pa, hae, banhap, summary,
+    hasSamhap: samhap.length > 0,
+    hasBanghap: banghap.length > 0,
+    hasStemHap: stemHaps.length > 0,
+  };
 }
 
 /* ---------------- 신살(神煞) ---------------- */
@@ -879,55 +1145,277 @@ const SEASON_OF_BRANCH = (branch) => {
   return '겨울';
 };
 
-/** 일간의 힘(신강·신약)을 오행 분포와 월령으로 가늠한다. */
+/* 조후(調候) — 『궁통보감』의 계절 한난조습을 월지로 정리했다.
+   겨울(亥·子·丑)은 火, 여름(巳·午·未)은 水를 먼저 쓴다. */
+export const JOHU_BY_MONTH = [
+  /* 子 */ { climate: '한랭', primary: '화', secondary: '토', text: '한겨울에 태어나 몸과 마음이 차가워지기 쉬워요. 불기운으로 데워 주고 흙기운으로 온기를 붙잡아 주면 좋아요.' },
+  /* 丑 */ { climate: '한랭', primary: '화', secondary: '목', text: '겨울 끝 얼어붙은 흙에서 태어났어요. 불기운으로 얼음을 풀고 나무기운으로 새 기운을 틔워 주면 좋아요.' },
+  /* 寅 */ { climate: '온화', primary: '화', secondary: '수', text: '이제 막 봄이 열리는 때예요. 불기운으로 따뜻하게 데우고 물기운으로 메마르지 않게 해 주면 좋아요.' },
+  /* 卯 */ { climate: '온화', primary: '금', secondary: '화', text: '봄기운이 한창 부푸는 때예요. 금기운으로 넘치는 가지를 쳐 주고 불기운으로 따뜻함을 보태면 균형이 잡혀요.' },
+  /* 辰 */ { climate: '습윤', primary: '목', secondary: '금', text: '봄 끝 습한 흙의 때예요. 나무기운으로 막힌 흙을 풀고 금기운으로 가지를 다듬으면 좋아요.' },
+  /* 巳 */ { climate: '조열', primary: '수', secondary: '금', text: '여름이 막 시작되는 때예요. 물기운으로 열기를 식히고 금기운으로 메마름을 눅여 주면 좋아요.' },
+  /* 午 */ { climate: '조열', primary: '수', secondary: '금', text: '한여름 해가 가장 높은 때예요. 물기운으로 뜨거운 열을 식히고 금기운으로 기운이 흩어지지 않게 해 주면 좋아요.' },
+  /* 未 */ { climate: '조열', primary: '수', secondary: '목', text: '여름 끝 마른 흙의 때예요. 물기운으로 메마른 땅을 적시고 나무기운으로 막힌 기운을 틔워 주면 좋아요.' },
+  /* 申 */ { climate: '건조', primary: '수', secondary: '토', text: '가을이 시작되는 때예요. 물기운으로 마른 기운을 눅이고 흙기운으로 흩어지지 않게 붙잡아 주면 좋아요.' },
+  /* 酉 */ { climate: '건조', primary: '수', secondary: '화', text: '가을 한복판 서늘하고 마른 때예요. 물기운으로 마름을 달래고 불기운으로 온기를 보태면 좋아요.' },
+  /* 戌 */ { climate: '건조', primary: '수', secondary: '목', text: '가을 끝 마른 흙의 때예요. 물기운으로 메마름을 눅이고 나무기운으로 굳은 흙을 풀어 주면 좋아요.' },
+  /* 亥 */ { climate: '한랭', primary: '화', secondary: '토', text: '초겨울 찬물의 때예요. 불기운으로 얼어붙은 기운을 데우고 흙기운으로 온기를 지켜 주면 좋아요.' },
+];
+
+/**
+ * 자평진전 억부(扶抑) — 월지 득령 · 일지 득지 · 천간/지지 득세로 신강·신약·중화를 판정한다.
+ * 점수는 모두 0~100으로 맞춰, 월지 득령 45% · 일지 득지 25% · 천간지지 득세 30%로 합산한다.
+ */
 export function measureStrength(result) {
-  const dayEl = STEM_ELEMENT[result.pillars.day.stem];
-  const genEl = Object.keys(ELEM_GEN).find((k) => ELEM_GEN[k] === dayEl);
+  const dayStem = result.pillars.day.stem;
+  const dayEl = STEM_ELEMENT[dayStem];
+  const genEl = Object.keys(ELEM_GEN).find((k) => ELEM_GEN[k] === dayEl);      // 인성 — 나를 낳아 주는 기운
+  const drainEl = ELEM_GEN[dayEl];                                           // 식상 — 내가 낳아 주는 기운
+  const wealthEl = ELEM_CTRL[dayEl];                                         // 재성 — 내가 누르는 기운
+  const govEl = Object.keys(ELEM_CTRL).find((k) => ELEM_CTRL[k] === dayEl);  // 관성 — 나를 누르는 기운
   const counts = result.elements;
-  const total = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
-  const support = (counts[genEl] || 0) + (counts[dayEl] || 0);
-  // 월령에 인성·비겁이 있으면 힘을 더 쳐준다.
+  const monthBranch = result.pillars.month.branch;
   const monthEl = result.pillars.month.branchElement;
-  const monthSupport = (monthEl === genEl || monthEl === dayEl) ? 1.2 : 0;
-  const raw = support + monthSupport;
-  const pct = Math.round((raw / (total + 1.2)) * 100);
-  const verdict = pct >= 62 ? '신강' : pct >= 45 ? '중화' : '신약';
-  const drainEls = [ELEM_GEN[dayEl], ELEM_CTRL[dayEl], Object.keys(ELEM_CTRL).find((k) => ELEM_CTRL[k] === dayEl)];
+  const dayBranch = result.pillars.day.branch;
+
+  /* ① 득령(得令) — 태어난 달(월지)이 일간을 밀어 주는가 */
+  let ling = monthEl === dayEl ? 100
+    : monthEl === genEl ? 75
+      : monthEl === drainEl ? 30
+        : monthEl === wealthEl ? 25 : 10;
+  (BRANCH_HIDDEN[monthBranch] || []).forEach((stemIdx) => {
+    const el = STEM_ELEMENT[stemIdx];
+    if (el === dayEl && monthEl !== dayEl) ling += 10;
+    else if (el === genEl && monthEl !== genEl) ling += 6;
+  });
+  ling = Math.min(100, ling);
+
+  /* ② 득지(得地) — 일지(70점)와 다른 지지(30점)의 지장간에 뿌리가 있는가 */
+  const rootScore = (branch) => {
+    const list = BRANCH_HIDDEN[branch] || [];
+    const weights = list.length >= 3 ? [0.35, 0.65, 1] : list.length === 2 ? [0.5, 1] : [1];
+    let score = 0;
+    list.forEach((stemIdx, i) => {
+      const el = STEM_ELEMENT[stemIdx];
+      const w = weights[i] ?? 1;
+      if (el === dayEl) score += w;
+      else if (el === genEl) score += w * 0.6;
+    });
+    return Math.min(1, score);
+  };
+  const dayRoot = rootScore(dayBranch);
+  let otherRoot = 0;
+  ['year', 'month', 'time'].forEach((k) => {
+    if (!result.pillars[k]) return;
+    otherRoot += rootScore(result.pillars[k].branch) * (k === 'month' ? 0.5 : 0.35);
+  });
+  otherRoot = Math.min(1, otherRoot);
+  const ji = Math.round(dayRoot * 70 + otherRoot * 30);
+
+  /* ③ 득세(得勢) — 천간·지지에 돕는 기운이 얼마나 깔렸는가 */
+  const seItems = [];
+  if (result.pillars.year) {
+    seItems.push({ el: result.pillars.year.stemElement, weight: 1.0 });
+  }
+  seItems.push({ el: result.pillars.month.stemElement, weight: 1.2 });
+  if (result.pillars.time) seItems.push({ el: result.pillars.time.stemElement, weight: 1.0 });
+  if (result.pillars.year) seItems.push({ el: result.pillars.year.branchElement, weight: 0.9 });
+  seItems.push({ el: monthEl, weight: 1.3 });
+  seItems.push({ el: BRANCH_ELEMENT[dayBranch], weight: 0.8 });
+  if (result.pillars.time) seItems.push({ el: result.pillars.time.branchElement, weight: 0.9 });
+  let seTotal = 0;
+  let seSupport = 0;
+  seItems.forEach(({ el, weight }) => {
+    seTotal += weight;
+    if (el === dayEl) seSupport += weight;
+    else if (el === genEl) seSupport += weight * 0.8;
+  });
+  const se = Math.round((seSupport / (seTotal || 1)) * 100);
+
+  const score = Math.min(100, Math.max(0, Math.round(ling * 0.45 + ji * 0.25 + se * 0.30)));
+  const verdict = score >= 60 ? '신강' : score >= 42 ? '중화' : '신약';
+  const season = SEASON_OF_BRANCH(monthBranch);
+  const factors = {
+    deukryeong: { score: ling, label: ling >= 60 ? '득령' : '실령' },
+    deukji: { score: ji, label: ji >= 50 ? '득지' : '실지' },
+    deukse: { score: se, label: se >= 50 ? '득세' : '실세' },
+  };
   return {
     dayElement: dayEl,
     supportElements: [genEl, dayEl],
-    drainElements: drainEls,
+    drainElements: [drainEl, wealthEl, govEl],
     counts,
-    supportPct: pct,
+    supportPct: score,
     verdict,
-    season: SEASON_OF_BRANCH(result.pillars.month.branch),
+    season,
     monthElement: monthEl,
+    monthBranch,
+    genElement: genEl,
+    drainElement: drainEl,
+    wealthElement: wealthEl,
+    govElement: govEl,
+    factors,
+    summary: `${factors.deukryeong.label}(${ling})·${factors.deukji.label}(${ji})·${factors.deukse.label}(${se}) → ${verdict} ${score}%`,
   };
 }
 
-/** 용신(쓰는 기운)과 기신(피하는 기운) */
-export function computeYongsin(strength) {
-  const dayEl = strength.dayElement;
-  const genEl = strength.supportElements[0];
-  const ctrlEl = Object.keys(ELEM_CTRL).find((k) => ELEM_CTRL[k] === dayEl); // 나를 이기는 기운(관성)
-  if (strength.verdict === '신약') {
-    return {
-      yongsin: [genEl, dayEl],
-      gisin: [ctrlEl, ELEM_CTRL[dayEl]],
-      note: '몸이 약한 사주라 나를 도와주는 기운(인성·비겁)이 약이 되고, 나를 누르거나 빼앗아 가는 기운(관성·재성)이 부담이 됩니다.',
-    };
-  }
-  if (strength.verdict === '신강') {
-    return {
-      yongsin: [ELEM_GEN[dayEl], ELEM_CTRL[dayEl]],
-      gisin: [genEl, dayEl],
-      note: '기운이 넘치는 사주라 밖으로 써 내는 기운(식상·재성)이 약이 되고, 더 채우는 기운(인성·비겁)은 무거워집니다.',
-    };
+/** 궁통보감 조후 — 태어난 달의 한난조습으로 필요한 기운을 돌려준다. */
+export function computeJohu(strength) {
+  const branch = (typeof strength.monthBranch === 'number') ? strength.monthBranch : null;
+  let info;
+  if (branch !== null && JOHU_BY_MONTH[branch]) {
+    info = JOHU_BY_MONTH[branch];
+  } else {
+    const season = strength.season || '';
+    if (season === '겨울') info = { climate: '한랭', primary: '화', secondary: '토', text: JOHU_BY_MONTH[0].text };
+    else if (season === '여름') info = { climate: '조열', primary: '수', secondary: '금', text: JOHU_BY_MONTH[6].text };
+    else if (season === '봄') info = { climate: '온화', primary: '화', secondary: '수', text: JOHU_BY_MONTH[2].text };
+    else info = { climate: '건조', primary: '수', secondary: '화', text: JOHU_BY_MONTH[9].text };
   }
   return {
-    yongsin: [ELEM_CTRL[dayEl], genEl],
-    gisin: [],
-    note: '기운이 고르게 잡혀 있어 큰 약도 큰 병도 없습니다. 흐름을 타는 쪽이 이깁니다.',
+    monthBranch: branch,
+    monthBranchKo: branch !== null ? BRANCH_KO[branch] : '',
+    monthElement: strength.monthElement || '',
+    season: branch !== null ? SEASON_OF_BRANCH(branch) : (strength.season || ''),
+    climate: info.climate,
+    primary: info.primary,
+    secondary: info.secondary,
+    text: info.text,
+  };
+}
+
+const ELEM_WORD = { 목: '성장·시작', 화: '온기·표현', 토: '안정·중심', 금: '정리·결단', 수: '지혜·유연' };
+const CLIMATE_WORD = {
+  한랭: '몸이 차가워지기 쉬운', 조열: '열이 많아지기 쉬운', 건조: '메마르기 쉬운',
+  습윤: '눅눅해지기 쉬운', 온화: '고르게 온화한',
+};
+
+/** 그해 세운(입춘 기준 연도 간지)이 내 용신·기신에 닿는지 쉬운 말로 */
+function yearGuideOf(yongsin, gisin, currentYear) {
+  const year = Number(currentYear) || new Date().getFullYear();
+  const idx = yearCycleIndex(year);
+  const stem = idx % 10;
+  const branch = idx % 12;
+  const ganji = `${STEMS[stem]}${BRANCHES[branch]}`;
+  const stemElement = STEM_ELEMENT[stem];
+  const branchElement = BRANCH_ELEMENT[branch];
+  const inYong = [...new Set([stemElement, branchElement].filter((e) => yongsin.includes(e)))];
+  const inGisin = [...new Set([stemElement, branchElement].filter((e) => gisin.includes(e)))];
+  let tone = 'neutral';
+  let text;
+  if (inYong.length && inGisin.length) {
+    tone = 'mixed';
+    text = `${year}년(${ganji}년)은 힘이 되는 ${inYong.join('·')} 기운과 조심할 ${inGisin.join('·')} 기운이 함께 들어와요. 좋은 기회는 잡되 무리한 확장은 피하세요.`;
+  } else if (inYong.length) {
+    tone = 'good';
+    text = `${year}년(${ganji}년)은 내게 힘이 되는 ${inYong.join('·')} 기운이 들어오는 해예요. 새 일을 열거나 몸과 마음을 보태기에 좋은 때예요.`;
+  } else if (inGisin.length) {
+    tone = 'caution';
+    text = `${year}년(${ganji}년)은 조심할 ${inGisin.join('·')} 기운이 들어오는 해예요. 큰 결정은 서두르지 말고, 컨디션과 지출을 한 번 더 살펴보세요.`;
+  } else {
+    text = `${year}년(${ganji}년)은 크게 치우치지 않는 해예요. 지금 흐름을 지키며 준비하기에 좋아요.`;
+  }
+  return { year, ganji, stemElement, branchElement, tone, text };
+}
+
+/**
+ * 용신(쓰는 기운)·희신·기신 — 자평진전 억부와 궁통보감 조후를 함께 본다.
+ * @param {object} strength measureStrength 결과
+ * @param {number} [currentYear] "올해 어떤 점이 좋은지·조심할지" 문장을 만들 해
+ */
+export function computeYongsin(strength, currentYear) {
+  const dayEl = strength.dayElement;
+  const genEl = strength.supportElements[0];
+  const drainEl = ELEM_GEN[dayEl];
+  const wealthEl = ELEM_CTRL[dayEl];
+  const govEl = Object.keys(ELEM_CTRL).find((k) => ELEM_CTRL[k] === dayEl);
+  const counts = strength.counts || {};
+  const johu = computeJohu(strength);
+
+  /* 1) 억부(扶抑) 용신 */
+  let eokbuYong;
+  let eokbuGisin;
+  let eokbuNote;
+  if (strength.verdict === '신약') {
+    eokbuYong = [genEl, dayEl];
+    eokbuGisin = [govEl, wealthEl];
+    eokbuNote = '몸이 약한 사주라 나를 도와주는 기운(인성·비겁)이 약이 되고, 나를 누르거나 빼앗아 가는 기운(관성·재성)이 부담이 됩니다.';
+  } else if (strength.verdict === '신강') {
+    eokbuYong = [drainEl, wealthEl];
+    eokbuGisin = [genEl, dayEl];
+    eokbuNote = '기운이 넘치는 사주라 밖으로 써 내는 기운(식상·재성)이 약이 되고, 더 채우는 기운(인성·비겁)은 무거워집니다.';
+  } else {
+    const order = [drainEl, wealthEl, govEl, genEl, dayEl];
+    const sorted = [...order].sort((a, b) => (counts[a] || 0) - (counts[b] || 0));
+    eokbuYong = [sorted[0], sorted[1]].filter(Boolean);
+    eokbuGisin = [];
+    eokbuNote = '기운이 고르게 잡혀 있어 큰 약도 큰 병도 없습니다. 모자란 쪽을 채워 주는 기운이 이롭습니다.';
+  }
+  eokbuYong = [...new Set(eokbuYong)];
+  eokbuGisin = [...new Set(eokbuGisin)].filter((e) => e && !eokbuYong.includes(e));
+
+  /* 2) 조후 우선순위 — 겨울(한랭)·여름(조열)은 조후를 먼저 본다.
+        단 사주가 약한데 조후 기운이 기신이면 억부를 먼저 하고 조후는 희신으로 곁들인다. */
+  const jp = johu.primary;
+  const js = johu.secondary;
+  const extreme = johu.climate === '한랭' || johu.climate === '조열';
+  const conflict = extreme && eokbuGisin.includes(jp);
+  let yongsin;
+  let priority;
+  if (eokbuYong.includes(jp)) {
+    yongsin = [jp, ...eokbuYong.filter((e) => e !== jp)];
+    priority = extreme ? 'both' : 'eokbu';
+  } else if (extreme && !conflict) {
+    yongsin = [jp, ...eokbuYong];
+    priority = 'johu';
+  } else {
+    yongsin = [...eokbuYong];
+    priority = 'eokbu';
+  }
+  yongsin = [...new Set(yongsin)].filter(Boolean).slice(0, 2);
+
+  let gisin = eokbuGisin.filter((e) => !yongsin.includes(e));
+  const huisin = [];
+  if (conflict) {
+    huisin.push(jp);
+    gisin = gisin.filter((e) => e !== jp);
+  }
+  if (jp && !yongsin.includes(jp) && !gisin.includes(jp) && !huisin.includes(jp)) huisin.push(jp);
+  if (js && !yongsin.includes(js) && !gisin.includes(js) && !huisin.includes(js)) huisin.push(js);
+  eokbuYong.forEach((e) => {
+    if (!yongsin.includes(e) && !gisin.includes(e) && !huisin.includes(e)) huisin.push(e);
+  });
+  const huisinOut = [...new Set(huisin)].filter(Boolean).slice(0, 2);
+
+  const yong0 = yongsin[0];
+  const why = `${johu.monthBranchKo ? johu.monthBranchKo + '월 ' : ''}${johu.season}생으로 ${CLIMATE_WORD[johu.climate] || '고른'} 사주예요. `
+    + `${strength.verdict === '신약' ? '기운이 약한 편이라 나를 받쳐 주는' : strength.verdict === '신강' ? '기운이 넘치는 편이라 밖으로 써 내는' : '기운이 고른 편이라 모자란 쪽을 채워 주는'} `
+    + `${yong0}(${ELEM_WORD[yong0]}) 기운이 힘이 돼요. ${johu.text}`;
+
+  let note = eokbuNote;
+  if (priority === 'johu') note += ` 태어난 계절(${johu.season})의 기운을 고르는 조후(調候)를 먼저 보아 ${jp} 기운을 첫 용신으로 잡았습니다.`;
+  else if (priority === 'both') note += ` 억부와 조후가 같은 ${jp} 기운을 가리켜 더 또렷합니다.`;
+  else if (conflict) note += ` 조후로는 ${jp} 기운이 계절을 눅여 주지만, 사주가 약해 과하게 쓰지 말고 ${huisinOut[0] || jp} 기운과 함께 부드럽게 곁들이면 좋습니다.`;
+  if (huisinOut.length) note += ` 곁들이면 좋은 기운(희신)은 ${huisinOut.join('·')}입니다.`;
+
+  return {
+    yongsin,
+    gisin,
+    huisin: huisinOut,
+    note,
+    why,
+    verdict: strength.verdict,
+    primary: yong0,
+    priority,
+    eokbu: {
+      yongsin: eokbuYong,
+      gisin: eokbuGisin,
+      note: eokbuNote,
+      verdict: strength.verdict,
+      factors: strength.factors || null,
+    },
+    johu,
+    yearGuide: yearGuideOf(yongsin, gisin, currentYear),
   };
 }
 
@@ -1333,20 +1821,21 @@ export function analyzeChart(result, options = {}) {
     }
   }
 
+  const combinations = findCombinations(pillars);
   const strength = measureStrength(result);
-  const yongsin = computeYongsin(strength);
+  const yongsin = computeYongsin(strength, currentYear);
   const shensha = mergeShensha(findShensha(pillars), findExtendedShensha(result));
   const daewun = computeDaewun(result, gender, currentYear);
 
   /* 정통 명리 실전 통변 — 근묘화실 · 직업 적성 패턴 · 왕상휴수 · 육친궁 */
-  const base = { tenGods, tenGodCounts, relations, strength, yongsin, shensha, daewun, dayStem };
+  const base = { tenGods, tenGodCounts, relations, combinations, strength, yongsin, shensha, daewun, dayStem };
   const agePhases = analyzeAgePhases(result, base);
   const jobType = analyzeJobType(result, base);
   const seasonState = analyzeSeasonState(result);
   const familyPalaces = analyzeFamilyPalaces(result);
 
   return {
-    tenGods, tenGodCounts, relations, strength, yongsin, shensha, daewun, dayStem,
+    tenGods, tenGodCounts, relations, combinations, strength, yongsin, shensha, daewun, dayStem,
     agePhases, jobType, seasonState, familyPalaces,
   };
 }
@@ -2295,8 +2784,7 @@ function mergeShensha(base, extra) {
 /* 2인 궁합 — 두 사람의 사주를 나란히 놓고 합·충과 오행 보완을 계산한다      */
 /* ===================================================================== */
 
-/** 천간합이 만드는 오행 — 甲己土 · 乙庚金 · 丙辛水 · 丁壬木 · 戊癸火 */
-const STEM_HAP_ELEM = ['토', '금', '수', '목', '화'];
+/** 두 천간이 합을 이루면 그 합이 만드는 오행 (아니면 null) */
 
 /**
  * 한 오행이 다른 오행에게 하는 일.

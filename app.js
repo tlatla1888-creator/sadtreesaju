@@ -5,7 +5,7 @@ import {
   computeSaju, analyzeChart, computeSewun, computeMonthly, computeAuspiciousDays,
   analyzeLove, analyzeCareer, analyzeCompanion, analyzeGunghap, analyzeDay, dayPillarOf,
   branchPairs, stemPairs, branchScoreAgainst,
-  STEMS, STEM_KO, BRANCH_KO, ELEMENTS,
+  STEMS, STEM_KO, BRANCH_KO, ELEMENTS, elementPercentages, elementDistribution,
 } from './manseryeok.js';
 import {
   STEM_PROFILES, ELEMENT_PROFILES, describeElements,
@@ -210,11 +210,13 @@ function formatTerm(term) {
 const REL_MEANING = {
   육합: '사이 좋게 묶여 서로 도움이 되는 자리',
   반합: '기운이 모여 힘을 만드는 자리 — 재물과 사람이 붙습니다',
+  삼합: '세 글자가 모여 하나의 기운(국)을 이루는 자리 — 힘이 한 방향으로 모입니다',
+  방합: '같은 계절의 세 글자가 모여 그 계절 기운으로 뭉치는 자리',
   충: '서로 부딪혀 흔들리는 자리 — 바꾸려 들면 탈이 납니다',
   형: '안에서 긁히는 자리 — 말과 일이 꼬이기 쉽습니다',
   파: '중간에 어긋나는 자리 — 약속이 깨지기 쉽습니다',
   해: '겉은 좋은데 속으로 상하는 자리',
-  천간합: '마음이 묶여 한 방향으로 가는 자리',
+  천간합: '두 천간이 짝을 이뤄 한 기운으로 화하는 자리',
   천간충: '겉의 뜻과 속의 뜻이 부딪히는 자리',
 };
 
@@ -270,23 +272,51 @@ function render(ctx) {
   $('pillars-caption').textContent = '큰 글자 위의 작은 글씨가 다섯 기운의 이름(십성)이에요. '
     + '나를 나타내는 중심 글자(일간, 일주 위 칸)를 기준으로, 각 글자가 나에게 어떤 역할을 해 주는지 보여 줍니다.';
 
-  // 오행
+  // 오행 — 100% 색깔 막대 그래프 + 개수·비율(%)
   const counts = result.elements;
-  const total = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
+  const dist = elementDistribution(result);
+  const graphEl = $('element-graph');
+  if (graphEl) {
+    const segs = dist.list.map((item) => (item.percent > 0
+      ? `<span class="elgraph__seg fill--${item.element}" style="width:${item.percent}%" title="${item.element} ${item.count}개 · ${item.percent}%"></span>`
+      : '')).join('');
+    const legend = dist.list.map((item) => `
+      <li class="elgraph__item"${item.count === 0 ? ' data-zero="1"' : ''}>
+        <span class="eg-name"><i class="elgraph__dot fill--${item.element}" aria-hidden="true"></i>${item.element}</span>
+        <span class="eg-val">${item.count}개 · ${item.percent}%</span>
+      </li>`).join('');
+    const hiddenText = [...dist.hiddenList].sort((a, b) => b.count - a.count)
+      .map((i) => `${i.element} ${i.count}`).join(' · ');
+    graphEl.innerHTML = `<div class="elgraph__bar" role="img" aria-label="오행 비율 — ${dist.list.map((i) => `${i.element} ${i.count}개 ${i.percent}%`).join(', ')}">${segs}</div>
+      <ul class="elgraph__legend">${legend}</ul>
+      <p class="elgraph__note">막대는 천간 4·지지 4, 여덟 글자를 센 비율이에요(합 100%). 지장간(지지 속에 숨은 천간)까지 펴면 ${hiddenText} 순으로 많아요.</p>`;
+  }
   const elementsEl = $('elements');
   elementsEl.innerHTML = '';
-  ELEMENTS.forEach((el) => {
-    const count = counts[el];
-    const pct = Math.round((count / total) * 100);
+  dist.list.forEach(({ element: el, count: elCount, percent: pct }) => {
     const row = document.createElement('div');
     row.className = 'el-row';
     row.innerHTML = `
       <span class="el-row__name el--${el}">${el}<em>(${ELEMENT_PROFILES[el].name.slice(2, 3)})</em></span>
       <span class="el-row__bar"><span class="el-row__fill fill--${el}" style="width:${pct}%"></span></span>
-      <span class="el-row__count">${count}개</span>`;
+      <span class="el-row__count">${elCount}개 · ${pct}%</span>`;
     elementsEl.appendChild(row);
   });
   $('elements-summary').textContent = describeElements(counts);
+
+  // 용신·조후를 쉬운 말로 — 왜 이 기운이 필요한지 / 올해의 결
+  const yongBox = $('elements-yongsin');
+  if (yongBox) {
+    const y = analysis.yongsin || {};
+    const guide = y.yearGuide || null;
+    yongBox.className = `elements__yongsin${guide && guide.tone ? ` elements__yongsin--${guide.tone}` : ''}`;
+    yongBox.innerHTML = ''
+      + `<p><b>힘이 되는 기운(용신)은 ${(y.yongsin || []).join('·')}</b>`
+      + `${y.huisin && y.huisin.length ? ` · 곁들이면 좋은 기운(희신) ${y.huisin.join('·')}` : ''}`
+      + `${y.gisin && y.gisin.length ? ` · 조심할 기운(기신) ${y.gisin.join('·')}` : ''}</p>`
+      + (y.why ? `<p>${escapeHtml(y.why)}</p>` : '')
+      + (guide && guide.text ? `<p>${escapeHtml(guide.text)}</p>` : '');
+  }
 
   // 일간
   const dayStem = result.pillars.day.stem;
@@ -433,15 +463,18 @@ function renderStructure(ctx) {
     daewunEl.appendChild(div);
   });
 
-  // 합과 충
+  // 합과 충 — 삼합·방합·천간합(화)·육합·충을 먼저, 형·파·해까지 한 목록으로
   const relEl = $('relations');
   relEl.innerHTML = '';
-  if (!analysis.relations.length) {
+  const combos = (analysis.combinations && analysis.combinations.summary) || [];
+  const relList = combos.length ? combos : analysis.relations;
+  if (!relList.length) {
     relEl.innerHTML = '<li>여덟 글자 사이에 특별한 합이나 충이 없습니다. 곧고 단순한 구조입니다.</li>';
   } else {
-    analysis.relations.forEach((r) => {
+    relList.forEach((r) => {
       const li = document.createElement('li');
-      li.innerHTML = `<b>${escapeHtml(r.text)}</b> (${escapeHtml(r.where)}) — `
+      const elNote = (r.element && ['천간합', '삼합', '방합', '반합'].includes(r.type)) ? ` → ${r.element} 기운` : '';
+      li.innerHTML = `<b>${escapeHtml(r.text)}</b>${escapeHtml(elNote)} (${escapeHtml(r.where)}) — `
         + `<span>${escapeHtml(REL_MEANING[r.type] || '')}</span>`;
       relEl.appendChild(li);
     });
@@ -910,6 +943,7 @@ async function requestReading(ctx) {
 function sajuPayload(result, analysis) {
   const keys = ['year', 'month', 'day', 'time'];
   const posKo = { year: '년', month: '월', day: '일', time: '시' };
+  const comb = analysis.combinations || {};
   return {
     pillarsText: keys.filter((k) => result.pillars[k])
       .map((k) => `${posKo[k]} ${result.pillars[k].text}`).join(' / '),
@@ -924,6 +958,7 @@ function sajuPayload(result, analysis) {
       branchTenGod: analysis.tenGods[k].branch,
     })),
     elements: result.elements,
+    elementsPct: elementPercentages(result.elements).percents,
     dayMaster: result.dayMaster,
     dayMasterElement: result.dayMasterElement,
     tenGodCounts: analysis.tenGodCounts,
@@ -934,8 +969,21 @@ function sajuPayload(result, analysis) {
       drainElements: analysis.strength.drainElements,
       season: analysis.strength.season,
       monthElement: analysis.strength.monthElement,
+      monthBranch: analysis.strength.monthBranch,
+      factors: analysis.strength.factors || null,
+      summary: analysis.strength.summary || '',
     },
     yongsin: { ...analysis.yongsin, places: yongsinPlaces(analysis.yongsin) },
+    combinations: {
+      summary: (comb.summary || []).map((c) => ({
+        type: c.type, text: c.text, where: c.where, element: c.element || '', tone: c.tone || '',
+      })),
+      samhap: (comb.samhap || []).map((c) => ({ text: c.text, element: c.element, where: c.where })),
+      banghap: (comb.banghap || []).map((c) => ({ text: c.text, element: c.element, where: c.where })),
+      stemHaps: (comb.stemHaps || []).map((c) => ({ text: c.text, element: c.element, where: c.where })),
+      yukhap: (comb.yukhap || []).map((c) => ({ text: c.text, where: c.where })),
+      chung: (comb.chung || []).map((c) => ({ text: c.text, where: c.where })),
+    },
     shensha: analysis.shensha.map((s) => ({
       name: s.name,
       at: s.bases

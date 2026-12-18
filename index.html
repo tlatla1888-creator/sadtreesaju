@@ -571,6 +571,34 @@
   .sb-bar i{font-style:normal;font-weight:600;opacity:.72}
   .sb-lack{margin:9px 0 0;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
   .sb-lack b{color:var(--gold)}
+  .sb-why,.sb-year{margin:7px 0 0;font-size:12px;line-height:1.6;color:var(--ink-2)}
+  .sb-year{padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2)}
+  .sb-year b{color:var(--ink)}
+  .sb-year--good{border-color:rgba(61,122,79,.35)}
+  .sb-year--caution{border-color:rgba(185,74,51,.35)}
+  /* ---------- 오행 색깔 막대 그래프 (첫 화면·결과·/saju 공통) ---------- */
+  .elgraph{margin:10px 0 0;min-width:0}
+  .elgraph__bar{display:flex;width:100%;height:18px;border-radius:999px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line)}
+  .elgraph__seg{display:block;height:100%;min-width:0;transition:width .5s ease}
+  .elgraph__seg.elc0{background:var(--el-0)}
+  .elgraph__seg.elc1{background:var(--el-1)}
+  .elgraph__seg.elc2{background:var(--el-2)}
+  .elgraph__seg.elc3{background:var(--el-3)}
+  .elgraph__seg.elc4{background:var(--el-4)}
+  .elgraph__legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:7px 0 0;padding:0;list-style:none}
+  .elgraph__item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;padding:5px 1px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);text-align:center}
+  .elgraph__item[data-zero="1"]{opacity:.55}
+  .elgraph__dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+  .elgraph__dot.elc0{background:var(--el-0)}
+  .elgraph__dot.elc1{background:var(--el-1)}
+  .elgraph__dot.elc2{background:var(--el-2)}
+  .elgraph__dot.elc3{background:var(--el-3)}
+  .elgraph__dot.elc4{background:var(--el-4)}
+  .eg-name{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;line-height:1.2;color:var(--ink)}
+  .eg-val{font-size:10.5px;font-weight:700;line-height:1.3;color:var(--ink-2);white-space:nowrap}
+  .eg-val small{font-weight:600;color:var(--ink-3)}
+  .elgraph__note{margin:6px 0 0;font-size:11px;line-height:1.55;color:var(--ink-3)}
+  @media (max-width:359px){.elgraph__legend{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .saju-note{margin:12px 0 12px;font-size:12px;color:var(--ink-3);line-height:1.65}
   .saju-note strong{color:var(--ink-2);font-weight:600}
   .date-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
@@ -6424,14 +6452,22 @@ TOPIC_DEEP.relation = {
        (오행 개수만 세어 고른 ‘가장 적은 기운’은 용신이 아니다 — 같은 화면에서
         정적 문구와 AI 풀이가 다른 기운을 가리키지 않도록 실제 계산값을 쓴다) */
     var yo = yongsinOf(s, p);
+    var pct = (pil.pct && pil.pct.length === 5) ? pil.pct : elPctOf(pil.count);
     return {
       y:s.y, m:s.m, d:s.d, h:h, cal:"solar",
       g:(p.g === "male" || p.g === "female") ? p.g : "",
-      st:pil.dayStem, cnt:pil.count, lack:pil.lack, strong:pil.strong,
+      st:pil.dayStem, cnt:pil.count, pct:pct, lack:pil.lack, strong:pil.strong,
       ysIdx: yo ? yo.yongsin[0] : pil.lack,
       ysName: yo ? yo.names.join('·') : ELEM_NAME[pil.lack],
       ysNote: yo ? (yo.note || "") : "",
+      ysWhy: yo ? (yo.why || "") : "",
       gsName: yo ? (yo.gisin || []).join('·') : "",
+      huisin: yo ? (yo.huisin || []) : [],
+      johu: yo ? yo.johu : null,
+      yearGuide: yo ? yo.yearGuide : null,
+      combos: yo ? (yo.combinations || []) : [],
+      verdict: yo ? (yo.verdict || "") : "",
+      supportPct: yo ? (yo.supportPct || 0) : 0,
       hasHour:pil.hasHour, ty:pil.year.text, tm:pil.month.text, td:pil.day.text,
       th:pil.hour ? pil.hour.text : ""
     };
@@ -6443,7 +6479,8 @@ TOPIC_DEEP.relation = {
       if(typeof window.SajuYongsinOf !== "function") return null;
       var out = window.SajuYongsinOf({
         y:s.y, m:s.m, d:s.d, h:(typeof p.h === "number") ? p.h : -1,
-        cal:(p.cal === "lunar") ? "lunar" : "solar", leap:!!p.leap,
+        /* s는 solarDatesOf(p)로 이미 양력으로 바꾼 날짜다 — 음력이면 두 번 바뀌지 않게 늘 양력으로 넘긴다. */
+        cal:"solar", leap:false,
         g:(p.g === "male" || p.g === "female") ? p.g : ""
       });
       if(!out || !out.yongsin || !out.yongsin.length) return null;
@@ -6453,8 +6490,51 @@ TOPIC_DEEP.relation = {
         if(k >= 0) idx.push(k);
       }
       if(!idx.length) return null;
-      return { yongsin:idx, names:(out.yongsin || []), gisin:(out.gisin || []), note:out.note || "", verdict:out.verdict || "" };
+      return {
+        yongsin:idx, names:(out.yongsin || []), gisin:(out.gisin || []), huisin:(out.huisin || []),
+        note:out.note || "", why:out.why || "", verdict:out.verdict || "", supportPct:out.supportPct || 0,
+        johu:out.johu || null, yearGuide:out.yearGuide || null, combinations:out.combinations || []
+      };
     }catch(e){ return null; }
+  }
+
+  /* 오행 비율(%) — 개수만으로 계산해도 합이 정확히 100이 되게 최대 나머지법으로 나눈다. */
+  function elPctOf(cnt){
+    var out = [0,0,0,0,0], total = 0, rem = [], i, left, order;
+    for(i = 0; i < 5; i++){ total += Math.max(0, Number(cnt[i]) || 0); }
+    if(!total) return out;
+    for(i = 0; i < 5; i++){
+      var exact = (Number(cnt[i]) || 0) * 100 / total;
+      out[i] = Math.floor(exact);
+      rem.push({ i:i, r:exact - out[i] });
+    }
+    left = 100 - out.reduce(function(a, b){ return a + b; }, 0);
+    order = rem.slice().sort(function(a, b){ return (b.r - a.r) || (a.i - b.i); });
+    for(i = 0; left > 0; i++, left--){ out[order[i % 5].i]++; }
+    return out;
+  }
+
+  /* 오행 색깔 막대 그래프 — 첫 화면 배지와 결과 사주 단이 같은 모양을 쓴다. */
+  function elGraphHTML(cnt, pct, opts){
+    opts = opts || {};
+    var c = cnt || [0,0,0,0,0];
+    var p = (pct && pct.length === 5) ? pct : elPctOf(c);
+    var i, segs = "", legend = "", aria = [];
+    for(i = 0; i < 5; i++){
+      var n = Number(c[i]) || 0, pc = Number(p[i]) || 0;
+      aria.push(ELEM_SHORT[i] + ' ' + n + '개 ' + pc + '%');
+      if(pc > 0){
+        segs += '<span class="elgraph__seg elc' + i + '" style="width:' + pc + '%" title="' + ELEM_SHORT[i] + ' ' + n + '개 · ' + pc + '%" aria-hidden="true"></span>';
+      }
+      legend += '<li class="elgraph__item"' + (n === 0 ? ' data-zero="1"' : '') + '>' +
+        '<span class="eg-name"><i class="elgraph__dot elc' + i + '" aria-hidden="true"></i>' + ELEM_SHORT[i] + '</span>' +
+        '<span class="eg-val">' + n + '개<small> · ' + pc + '%</small></span></li>';
+    }
+    return '<div class="elgraph" role="img" aria-label="' + esc((opts.title || "오행 비율") + ' — ' + aria.join(', ')) + '">' +
+      '<div class="elgraph__bar" aria-hidden="true">' + segs + '</div>' +
+      '<ul class="elgraph__legend" aria-hidden="true">' + legend + '</ul>' +
+      (opts.note ? '<p class="elgraph__note">' + esc(opts.note) + '</p>' : '') +
+    '</div>';
   }
 
   /* 저장해 둔 지난 풀이에는 ysIdx가 없을 수 있다 — 그때는 예전처럼 가장 적은 오행. */
@@ -6466,10 +6546,12 @@ TOPIC_DEEP.relation = {
   }
 
   function sajuBadgeHTML(b){
-    var st = STEM_TEXT[b.st], i, bars = "";
-    for(i = 0; i < 5; i++){
-      bars += '<span class="sb-bar elc' + i + '">' + ELEM_SHORT[i] + ' <i>' + b.cnt[i] + '</i></span>';
-    }
+    var st = STEM_TEXT[b.st];
+    var pct = (b.pct && b.pct.length === 5) ? b.pct : elPctOf(b.cnt);
+    var graph = elGraphHTML(b.cnt, pct, {
+      title: "내 사주 오행 비율",
+      note: "막대는 년·월·일" + (b.hasHour ? "·시" : "") + " 글자를 센 값이고, 비율은 합이 100%가 되게 맞췄어요."
+    });
     return '<div class="sb">' +
       '<div class="sb-top">' + sealHTML(st.el, st.han) +
         '<span class="sb-top-main">' +
@@ -6478,8 +6560,10 @@ TOPIC_DEEP.relation = {
         '</span>' +
       '</div>' +
       '<p class="sb-pillars">' + b.ty + '년 · ' + b.tm + '월 · ' + b.td + '일' + (b.hasHour ? ' · ' + b.th + '시' : ' · 시각 모름') + '</p>' +
-      '<div class="sb-bars">' + bars + '</div>' +
+      graph +
       '<p class="sb-lack">힘이 되는 기운(용신)은 <b>' + ysNameOf(b) + '</b>이에요. ' + ELEM_TIP[ysIdxOf(b)] + '</p>' +
+      (b.ysWhy ? '<p class="sb-why">' + esc(b.ysWhy) + '</p>' : '') +
+      (b.yearGuide && b.yearGuide.text ? '<p class="sb-year sb-year--' + esc(b.yearGuide.tone || "neutral") + '">' + esc(b.yearGuide.text) + '</p>' : '') +
     '</div>';
   }
 
@@ -8074,9 +8158,13 @@ TOPIC_DEEP.relation = {
     var godLine = TOPIC_SAJU.GOD[G.group] ? (TOPIC_SAJU.GOD[G.group][topic] || TOPIC_SAJU.GOD[G.group].today) : "";
     var lackLine = TOPIC_SAJU.LACK[ysIdxOf(b)] ? (TOPIC_SAJU.LACK[ysIdxOf(b)][topic] || TOPIC_SAJU.LACK[ysIdxOf(b)].today) : "";
     var excess = (cnt[b.strong] >= 3) ? TOPIC_SAJU.EXCESS[b.strong] : "";
-    var bars = "";
-    var i;
-    for(i = 0; i < 5; i++) bars += '<span class="sb-bar elc' + i + '">' + ELEM_SHORT[i] + ' <i>' + cnt[i] + '</i></span>';
+    var pct = (b.pct && b.pct.length === 5) ? b.pct : elPctOf(cnt);
+    var graph = elGraphHTML(cnt, pct, { title: "내 사주 오행 비율" });
+    var hasCombos = (b.combos && typeof b.combos.length === "number");
+    var combos = hasCombos ? b.combos : [];
+    var comboText = combos.length
+      ? combos.slice(0, 6).map(function(x){ return '<b>' + esc(x.text) + '</b>' + (x.where ? ' <small>(' + esc(x.where) + ')</small>' : ''); }).join(' · ')
+      : "여덟 글자 사이에 특별한 합·충이 없어요. 곧고 단순한 결이에요.";
 
     return head +
       aiBlockHTML("weather") +
@@ -8086,7 +8174,7 @@ TOPIC_DEEP.relation = {
           '<span class="sb-top-main"><span class="sb-label">나를 나타내는 중심 기운 · 일간</span>' +
             '<span class="sb-stem">' + st.han + '(' + ELEM_PLAIN[st.el] + ') <small>· ' + st.img + '</small></span></span>' +
         '</div>' +
-        '<div class="sb-bars">' + bars + '</div>' +
+        graph +
       '</div>' +
       '<p class="rstage-lead">사주에서 나를 나타내는 중심 기운(일간)은 <b>' + st.han + '(' + ELEM_PLAIN[U] + ')</b>이에요. 오늘 <b>' + ij.gz + '</b>' + josaTail(ij.ko, "이", "가") +
         ' 그 자리에 들어와 <b>' + G.easy + '(' + G.name + ')</b>를 열고, 힘이 되는 <b>' + ysNameOf(b) + '</b> 기운' + josaTail(ysNameOf(b), "이", "가") + ' ' + (mode.key === "ask" ? "이 물음" : "'" + mode.label + "'") + '의 결을 가리켜요.</p>' +
@@ -8100,8 +8188,11 @@ TOPIC_DEEP.relation = {
           ? '<li class="sj-row"><span class="sj-k">부족한 기운</span><span class="sj-t">사주 ' + total + '글자 중 <b>' + ELEM_NAME[b.lack] + '</b>' + elTail(ELEM_NAME[b.lack], "이", "가") + ' <b>' + cnt[b.lack] + '개</b>로 가장 적어요.</span></li>'
           : '') +
         '<li class="sj-row"><span class="sj-k">힘이 되는 기운(용신)</span><span class="sj-t"><b>' + ELEM_PLAIN[ysIdxOf(b)] + '</b>' + josaTail(ELEM_PLAIN[ysIdxOf(b)], "이", "가") + ' 내 사주에서 나를 받쳐 주는 기운이에요. ' + lackLine + '</span></li>' +
+        (b.ysWhy ? '<li class="sj-row"><span class="sj-k">왜 필요한가</span><span class="sj-t">' + esc(b.ysWhy) + '</span></li>' : '') +
+        (b.yearGuide && b.yearGuide.text ? '<li class="sj-row"><span class="sj-k">올해의 결</span><span class="sj-t">' + esc(b.yearGuide.text) + '</span></li>' : '') +
+        (hasCombos ? '<li class="sj-row"><span class="sj-k">주요 합·충</span><span class="sj-t">' + comboText + '</span></li>' : '') +
       '</ul>' +
-      '<p class="rstage-note">일간은 태어난 날의 하늘 기운(천간)으로, 내 마음과 성향의 바탕이에요. 십성은 오늘 하늘 기운이 그 일간과 어떤 사이로 만나는지를 이름 붙인 것이고, 오행 개수는 년·월·일' + (b.hasHour ? '·시' : '') + (b.hasHour ? ' 네 기둥' : ' 세 기둥') + '의 글자를 모두 센 값입니다.</p>' +
+      '<p class="rstage-note">일간은 태어난 날의 하늘 기운(천간)으로, 내 마음과 성향의 바탕이에요. 십성은 오늘 하늘 기운이 그 일간과 어떤 사이로 만나는지를 이름 붙인 것이고, 오행 막대는 년·월·일' + (b.hasHour ? '·시' : '') + (b.hasHour ? ' 네 기둥' : ' 세 기둥') + '의 글자를 모두 센 값이고 비율은 합이 100%가 되게 맞췄어요.</p>' +
     '</section>';
   }
 
@@ -10551,6 +10642,7 @@ TOPIC_DEEP.relation = {
   import {
     computeSaju, analyzeChart, analyzeGunghap, analyzeDay, dayPillarOf, branchScoreAgainst,
     computeSewun, computeMonthly, computeAuspiciousDays, STEM_ELEMENT, BRANCH_ELEMENT, landingPillars,
+    elementPercentages,
   } from './manseryeok.js';
 
   const POS_KO = { year: '년', month: '월', day: '일', time: '시' };
@@ -10572,6 +10664,8 @@ TOPIC_DEEP.relation = {
   /* AI에 넘길 사주 요약 — 계산값만 담고 해석은 서버가 쓴다. */
   function sajuSummary(result, analysis) {
     const cur = analysis.daewun && analysis.daewun.current;
+    const ep = elementPercentages(result.elements);
+    const comb = analysis.combinations || {};
     return {
       pillarsText: KEYS.filter((key) => result.pillars[key])
         .map((key) => `${POS_KO[key]} ${result.pillars[key].text}`).join(' / '),
@@ -10584,6 +10678,7 @@ TOPIC_DEEP.relation = {
         branchTenGod: analysis.tenGods[key].branch,
       })),
       elements: result.elements,
+      elementsPct: ep.percents,
       dayMaster: result.dayMaster,
       dayMasterElement: result.dayMasterElement,
       tenGodCounts: analysis.tenGodCounts,
@@ -10592,11 +10687,30 @@ TOPIC_DEEP.relation = {
         supportPct: analysis.strength.supportPct,
         season: analysis.strength.season,
         monthElement: analysis.strength.monthElement,
+        monthBranch: analysis.strength.monthBranch,
+        factors: analysis.strength.factors || null,
+        summary: analysis.strength.summary || '',
       },
       yongsin: {
         yongsin: analysis.yongsin.yongsin,
         gisin: analysis.yongsin.gisin,
+        huisin: analysis.yongsin.huisin || [],
         note: analysis.yongsin.note || '',
+        why: analysis.yongsin.why || '',
+        priority: analysis.yongsin.priority || '',
+        eokbu: analysis.yongsin.eokbu || null,
+        johu: analysis.yongsin.johu || null,
+        yearGuide: analysis.yongsin.yearGuide || null,
+      },
+      combinations: {
+        summary: (comb.summary || []).map((c) => ({
+          type: c.type, text: c.text, where: c.where, element: c.element || '', tone: c.tone || '',
+        })),
+        samhap: (comb.samhap || []).map((c) => ({ text: c.text, element: c.element, where: c.where })),
+        banghap: (comb.banghap || []).map((c) => ({ text: c.text, element: c.element, where: c.where })),
+        stemHaps: (comb.stemHaps || []).map((c) => ({ text: c.text, element: c.element, where: c.where })),
+        yukhap: (comb.yukhap || []).map((c) => ({ text: c.text, where: c.where })),
+        chung: (comb.chung || []).map((c) => ({ text: c.text, where: c.where })),
       },
       /* 정통 명리 네 가지 — ②·③단이 일상어로 한 가지씩 골라 풀 수 있게 계산값만 넘긴다. */
       agePhases: (analysis.agePhases ? analysis.agePhases.phases : []).map((p) => ({
@@ -10662,12 +10776,20 @@ TOPIC_DEEP.relation = {
     try {
       const { analysis } = chartOf(birth);
       const y = analysis.yongsin || {};
+      const comb = analysis.combinations || {};
       return {
         yongsin: y.yongsin || [],
         gisin: y.gisin || [],
+        huisin: y.huisin || [],
         note: y.note || '',
+        why: y.why || '',
         verdict: (analysis.strength && analysis.strength.verdict) || '',
         supportPct: (analysis.strength && analysis.strength.supportPct) || 0,
+        johu: y.johu || null,
+        yearGuide: y.yearGuide || null,
+        combinations: (comb.summary || []).map((c) => ({
+          type: c.type, text: c.text, where: c.where, element: c.element || '', tone: c.tone || '',
+        })),
       };
     } catch (error) {
       return null;

@@ -253,6 +253,138 @@ def _gender_label(value) -> str:
     return "모름"
 
 
+# ---------------------------------------------------------------------------
+# 2단계 — 오행 비율 · 억부/조후 용신 · 합화/충을 프롬프트에 넣는 도우미
+# (프론트가 새 값을 안 보내는 예전 페이로드도 그대로 동작해야 한다)
+# ---------------------------------------------------------------------------
+_ELEMENT_ORDER = ("목", "화", "토", "금", "수")
+
+
+def _element_percentages(elements: dict) -> dict:
+    """오행 개수 → 비율(%). 합이 정확히 100이 되게 최대 나머지법으로 나눈다."""
+    counts = {}
+    total = 0
+    for el in _ELEMENT_ORDER:
+        try:
+            n = max(0, int(elements.get(el) or 0))
+        except (TypeError, ValueError, AttributeError):
+            n = 0
+        counts[el] = n
+        total += n
+    if total <= 0:
+        return {el: 0 for el in _ELEMENT_ORDER}
+    raw = {el: counts[el] * 100 / total for el in _ELEMENT_ORDER}
+    base = {el: int(raw[el]) for el in _ELEMENT_ORDER}
+    left = 100 - sum(base.values())
+    order = sorted(_ELEMENT_ORDER, key=lambda el: (-(raw[el] - base[el]), _ELEMENT_ORDER.index(el)))
+    for i in range(max(0, left)):
+        base[order[i % len(order)]] += 1
+    return base
+
+
+def _element_text_with_pct(saju: dict) -> str:
+    """'목 2개(25%), 화 1개(13%), …' — 합 100%인 비율까지 적는다."""
+    elements = saju.get("elements") or {}
+    if not elements:
+        return "-"
+    pct = saju.get("elementsPct") or saju.get("elementPct") or {}
+    computed = _element_percentages(elements)
+    parts = []
+    for el in _ELEMENT_ORDER:
+        if el not in elements and not computed.get(el):
+            continue
+        count = elements.get(el, 0)
+        p = pct.get(el) if isinstance(pct, dict) and pct.get(el) is not None else computed.get(el, 0)
+        parts.append(f"{el} {count}개({p}%)")
+    return ", ".join(parts) if parts else "-"
+
+
+def _strength_detail_text(strength: dict) -> str:
+    """신강·신약 + 억부 근거(월지 득령·일지 득지·천간지지 득세)를 한 줄로."""
+    verdict = strength.get("verdict") or "-"
+    pct = strength.get("supportPct")
+    pct_text = f"{pct}%" if pct is not None else "-"
+    season = strength.get("season") or "-"
+    month_el = strength.get("monthElement") or "-"
+    factors = strength.get("factors") or {}
+    fparts = []
+    for key, label in (("deukryeong", "월지"), ("deukji", "일지"), ("deukse", "천간지지")):
+        f = factors.get(key) or {}
+        if f:
+            fparts.append(f"{label} {f.get('label', '')}({f.get('score', '-')})")
+    factor_text = f" [{' · '.join(fparts)}]" if fparts else ""
+    return f"{verdict} (일간을 돕는 기운 {pct_text}){factor_text}, 태어난 달의 계절: {season}(월지 오행 {month_el})"
+
+
+def _johu_text(yong: dict) -> str:
+    johu = yong.get("johu") or {}
+    if not johu:
+        return "-"
+    branch = johu.get("monthBranchKo") or ""
+    season = johu.get("season") or ""
+    climate = johu.get("climate") or ""
+    primary = johu.get("primary") or "-"
+    secondary = johu.get("secondary") or "-"
+    head = " ".join(x for x in (f"{branch}월" if branch else "", season, climate) if x)
+    body = f"{head} → {primary} 먼저, {secondary} 보조".strip()
+    text = (johu.get("text") or "").strip()
+    return f"{body}. {text}" if text else body
+
+
+def _combinations_summary(saju: dict) -> list[str]:
+    """합화(천간합·삼합·방합·육합)·충 목록 — 새 combinations가 있으면 그것을, 없으면 예전 relations를 쓴다."""
+    comb = saju.get("combinations") or {}
+    summary = comb.get("summary") or []
+    out = []
+    if summary:
+        for c in summary:
+            if not isinstance(c, dict):
+                continue
+            text = str(c.get("text") or "").strip()
+            if not text:
+                continue
+            where = str(c.get("where") or "").strip()
+            el = str(c.get("element") or "").strip()
+            extra = f" — {el} 기운으로 화" if el and c.get("type") in ("천간합", "삼합", "방합", "반합") else ""
+            out.append(f"{text}{extra}" + (f" [{where}]" if where else ""))
+        if out:
+            return out
+    for r in saju.get("relations") or []:
+        if not isinstance(r, dict):
+            continue
+        text = str(r.get("text") or "").strip()
+        where = str(r.get("where") or "").strip()
+        if text:
+            out.append(f"{text}" + (f" [{where}]" if where else ""))
+    return out
+
+
+def _combinations_text(saju: dict) -> str:
+    items = _combinations_summary(saju)
+    return " / ".join(items) if items else "여덟 글자 사이에 특별한 합이나 충이 없음"
+
+
+def _yongsin_detail_lines(saju: dict) -> str:
+    """조후·희신·억부 근거·올해의 결을 프롬프트용 줄로 만든다(없는 값은 건너뛴다)."""
+    yong = saju.get("yongsin") or {}
+    lines = []
+    if yong.get("huisin"):
+        lines.append(f"- 희신(곁들이면 좋은 기운): {', '.join(yong.get('huisin') or [])}")
+    if yong.get("johu"):
+        lines.append(f"- 조후(계절 균형, 궁통보감): {_johu_text(yong)}")
+    eokbu = yong.get("eokbu") or {}
+    if eokbu:
+        ey = ", ".join(eokbu.get("yongsin") or []) or "-"
+        eg = ", ".join(eokbu.get("gisin") or []) or "없음"
+        lines.append(f"- 억부(자평진전) 용신: {ey} / 기신: {eg}")
+    if yong.get("why"):
+        lines.append(f"- 왜 이 기운이 필요한가(쉬운 말): {yong.get('why')}")
+    guide = yong.get("yearGuide") or {}
+    if guide.get("text"):
+        lines.append(f"- 올해의 결: {guide.get('text')}")
+    return "\n".join(lines)
+
+
 def build_prompt(payload: dict) -> str:
     saju = payload.get("saju") or {}
     birth = payload.get("birth") or {}
@@ -277,7 +409,7 @@ def build_prompt(payload: dict) -> str:
     pillar_text = " / ".join(pillar_line(p) for p in pillars)
 
     elements = saju.get("elements") or {}
-    element_text = ", ".join(f"{k} {v}" for k, v in elements.items())
+    element_text = _element_text_with_pct(saju)
     tg = saju.get("tenGodCounts") or {}
     ten_text = ", ".join(f"{k} {v}" for k, v in tg.items())
     strength = saju.get("strength") or {}
@@ -295,9 +427,9 @@ def build_prompt(payload: dict) -> str:
         f"- {s.get('name')}({s.get('at')}): {s.get('text')}" for s in shensha
     ) or "- 기준에 걸리는 신살이 없습니다(구조가 단순하고 곧다는 뜻)."
 
-    relation_text = "\n".join(
-        f"- {r.get('text')} ({r.get('where')}): {r.get('type')}" for r in relations
-    ) or "- 여덟 글자 사이에 특별한 합이나 충이 없습니다."
+    combination_lines = _combinations_summary(saju)
+    relation_text = "\n".join(f"- {c}" for c in combination_lines) \
+        or "- 여덟 글자 사이에 특별한 합이나 충이 없습니다."
 
     daelist = daewun.get("list") or []
     dae_text = "\n".join(
@@ -457,14 +589,15 @@ def build_prompt(payload: dict) -> str:
 [사주팔자]
 {pillar_text}
 - 일간(나): {saju.get('dayMaster')} ({saju.get('dayMasterElement')}) — 이 글자를 기준으로 모든 십성을 봅니다.
-- 오행 분포(여덟 글자): {element_text}
+- 오행 분포(여덟 글자, 개수·비율 %): {element_text}
 - 십성 분포: {ten_text}
-- 신강·신약: {strength.get('verdict')} (일간을 돕는 기운 {strength.get('supportPct')}%), 태어난 달의 계절: {strength.get('season')}(월지 오행 {strength.get('monthElement')})
+- 신강·신약: {_strength_detail_text(strength)}
 - 용신(쓰는 기운): {', '.join(yong.get('yongsin') or []) or '-'} / 기신(피하는 기운): {', '.join(yong.get('gisin') or []) or '없음'}
 - 용신에 맞는 방위·색(화면에 표시되는 값): {places.get('direction', '-')} / {places.get('color', '-')}
 - 용신 설명: {yong.get('note', '')}
+{_yongsin_detail_lines(saju)}
 
-[여덟 글자의 합과 충]
+[여덟 글자의 합화(천간합·삼합·방합·육합)와 충]
 {relation_text}
 
 [신살]
@@ -585,14 +718,14 @@ def _gh_person_block(person: dict, tag: str) -> str:
         for p in pillars
     ) or "-"
     elements = saju.get("elements") or {}
-    element_text = ", ".join(f"{k} {v}" for k, v in elements.items())
+    element_text = _element_text_with_pct(saju)
     tg = saju.get("tenGodCounts") or {}
     ten_text = ", ".join(f"{k} {v}" for k, v in tg.items())
     strength = saju.get("strength") or {}
     yong = saju.get("yongsin") or {}
     places = yong.get("places") or {}
     shensha = ", ".join(f"{s.get('name')}({s.get('at')})" for s in (saju.get("shensha") or [])) or "없음"
-    relations = " / ".join(r.get("text", "") for r in (saju.get("relations") or [])) or "여덟 글자 사이에 특별한 합충 없음"
+    relations = _combinations_text(saju)
     daewun = saju.get("daewun") or {}
     cur = daewun.get("current") or {}
     dae_now = (
@@ -628,12 +761,13 @@ def _gh_person_block(person: dict, tag: str) -> str:
 - 양력 {solar.get('year')}년 {solar.get('month')}월 {solar.get('day')}일 / 음력 {lunar.get('year')}년 {lunar.get('month')}월 {lunar.get('day')}일 / {time_note}
 - 사주팔자: {pillar_text}
 - 일간: {saju.get('dayMaster')} ({saju.get('dayMasterElement')}) — 이 글자로 모든 십성을 봅니다
-- 오행 분포: {element_text}
+- 오행 분포(개수·비율 %): {element_text}
 - 십성 분포: {ten_text}
-- 신강·신약: {strength.get('verdict')} (일간을 돕는 기운 {strength.get('supportPct')}%), 태어난 계절: {strength.get('season')}
+- 신강·신약: {_strength_detail_text(strength)}
 - 용신: {', '.join(yong.get('yongsin') or []) or '-'} / 기신: {', '.join(yong.get('gisin') or []) or '없음'} / 방위·색: {places.get('direction', '-')} · {places.get('color', '-')}
+{_yongsin_detail_lines(saju)}
 - 신살: {shensha}
-- 여덟 글자의 합과 충: {relations}
+- 여덟 글자의 합화(천간합·삼합·방합·육합)와 충: {relations}
 - 가족 자리(육친궁): {palace_line}
 - 지금 대운: {dae_now}
 - 올해 세운: {seun_line}"""
@@ -885,7 +1019,7 @@ def build_today_prompt(payload: dict) -> str:
     daewun = saju.get("daewun") or {}
     cur = daewun.get("current") or {}
 
-    element_text = ", ".join(f"{k} {v}" for k, v in elements.items()) or "-"
+    element_text = _element_text_with_pct(saju) or "-"
     ten_text = ", ".join(f"{k} {v}" for k, v in tg.items()) or "-"
     reasons = "\n".join(f"- {r}" for r in (t.get("reasons") or [])) or "- 특별히 걸리는 합충 없음"
     good = " · ".join(t.get("good") or []) or "없음"
@@ -934,10 +1068,12 @@ def build_today_prompt(payload: dict) -> str:
 - 이름: {name} ({gender})
 - 양력 {solar.get('year')}년 {solar.get('month')}월 {solar.get('day')}일 / 음력 {lunar.get('year')}년 {lunar.get('month')}월 {lunar.get('day')}일 / {time_note}
 - 사주 여덟 글자: {saju.get('pillarsText') or '-'}
-- 오행 분포: {element_text}
+- 오행 분포(개수·비율 %): {element_text}
 - 십성 분포: {ten_text}
-- 신강·신약: {strength.get('verdict') or '-'} (일간을 돕는 기운 {strength.get('supportPct')}%), 태어난 달의 계절 {strength.get('season') or '-'}
+- 신강·신약: {_strength_detail_text(strength)}
 - 용신: {', '.join(yong.get('yongsin') or []) or '-'} / 기신: {', '.join(yong.get('gisin') or []) or '없음'}
+{_yongsin_detail_lines(saju)}
+- 여덟 글자의 합화·충: {_combinations_text(saju)}
 - 지금 대운: {dae_note}
 
 [써 주실 것]
@@ -1003,6 +1139,7 @@ def _partner_block(partner: dict) -> str:
     if charm.get("partnerInMine") or charm.get("mineInPartner"):
         special.append("서로의 매력 자리에 놓여 있음")
     reasons = compare.get("reasons") or []
+    detail_lines = _yongsin_detail_lines(saju)
 
     return (
         f"\n[함께 보는 사람 — {relation}]\n"
@@ -1011,12 +1148,13 @@ def _partner_block(partner: dict) -> str:
         f"음력 {lunar.get('year')}년 {lunar.get('month')}월 {lunar.get('day')}일 / {time_note}\n"
         f"- 사주 여덟 글자: {saju.get('pillarsText') or '-'}\n"
         f"- 타고난 나(일간): {saju.get('dayMaster') or '-'} ({saju.get('dayMasterElement') or '-'})\n"
-        f"- 다섯 기운 분포: {', '.join(f'{k} {v}' for k, v in elements.items()) or '-'}\n"
+        f"- 다섯 기운 분포(개수·비율 %): {_element_text_with_pct(saju)}\n"
         f"- 기운의 역할(십성) 분포: {', '.join(f'{k} {v}' for k, v in tg.items()) or '-'}\n"
-        f"- 기운이 센 편인지: {strength.get('verdict') or '-'} (일간을 돕는 기운 {strength.get('supportPct')}%), "
-        f"태어난 계절 {strength.get('season') or '-'}\n"
+        f"- 기운이 센 편인지: {_strength_detail_text(strength)}\n"
         f"- 힘이 되는 기운: {', '.join(yong.get('yongsin') or []) or '-'} / "
         f"조심할 기운: {', '.join(yong.get('gisin') or []) or '없음'}\n"
+        f"{detail_lines}\n"
+        f"- 여덟 글자의 합화(천간합·삼합·방합·육합)와 충: {_combinations_text(saju)}\n"
         f"\n[두 사주 사이의 계산값 — 참고용이며, 사람을 평가하는 점수로 쓰지 마세요]\n"
         f"- 계산된 궁합 점수: {compare.get('score') if compare.get('score') is not None else partner.get('score', '-')}점\n"
         f"{lines('dayStem', '일간의 만남')}\n"
@@ -1329,10 +1467,12 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
 - 양력 {solar.get('year')}년 {solar.get('month')}월 {solar.get('day')}일 / 음력 {lunar.get('year')}년 {lunar.get('month')}월 {lunar.get('day')}일 / {time_note}
 - 사주 여덟 글자: {saju.get('pillarsText') or '-'}
 - 타고난 나(일간): {saju.get('dayMaster') or '-'} ({saju.get('dayMasterElement') or '-'}) — 이 글자로 모든 기운의 역할을 봅니다
-- 다섯 기운 분포: {', '.join(f'{k} {v}' for k, v in elements.items()) or '-'}
+- 다섯 기운 분포(개수·비율 %): {_element_text_with_pct(saju)}
 - 기운의 역할(십성) 분포: {', '.join(f'{k} {v}' for k, v in tg.items()) or '-'}
-- 기운이 센 편인지: {strength.get('verdict') or '-'} (일간을 돕는 기운 {strength.get('supportPct')}%), 태어난 계절 {strength.get('season') or '-'}
+- 기운이 센 편인지: {_strength_detail_text(strength)}
 - 힘이 되는 기운: {', '.join(yong.get('yongsin') or []) or '-'} / 조심할 기운: {', '.join(yong.get('gisin') or []) or '없음'}
+{_yongsin_detail_lines(saju)}
+- 여덟 글자의 합화(천간합·삼합·방합·육합)와 충: {_combinations_text(saju)}
 - 지금 지나는 큰 계절(대운): {dae_note}
 - 어릴 때·청년·중년·말년의 결: {age_line}
 - 일의 그릇: {job_line}

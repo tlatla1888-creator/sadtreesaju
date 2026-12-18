@@ -41,6 +41,8 @@ saju-web/
 ├── test/
 │   ├── verify_manseryeok.py   만세력 계산 대조 검증 스크립트
 │   ├── verify_phase1.mjs      1단계 수정 검증(음력·표준시·엔진 통일·천덕귀인·월운)
+│   ├── verify_phase2.mjs      2단계 검증(오행 비율·억부/조후 용신·합화/충)
+│   ├── verify_phase2_prompts.py  2단계 AI 프롬프트 연동 검증
 │   ├── kasi_lunar_month_starts.json  KASI 음력 월 초하루 고정 표본
 │   └── run_cases.mjs          JS 엔진에 정답을 먹여 확인하는 하네스
 ├── tools/
@@ -114,6 +116,28 @@ PASS — 83건 모두 통과
 
 음력 표는 `tools/gen_lunar.py`가 KASI 자료(korean-lunar-calendar, 1900~2050)에서
 `lunar-table.js`(만세력)와 `lunar-convert.js`(첫 화면)를 **한 번에** 만들어 두 파일이 항상 같습니다.
+
+**③ 2단계 보강 검증 — `node test/verify_phase2.mjs` · `python3 test/verify_phase2_prompts.py`**
+
+```
+[1] 오행 개수·비율(%) — 최대 나머지법으로 합은 언제나 100 (표본 2,664건 불일치 0)
+[2] 억부(자평진전) — 월지 득령(45%)·일지 득지(25%)·천간지지 득세(30%) → 신강/중화/신약
+[3] 조후(궁통보감) — 亥子丑 겨울은 火, 巳午未 여름은 水 우선. 억부와 합쳐 용신·희신·기신
+[4] 합화 — 천간합 5쌍(화 오행 포함), 삼합 4묶음, 방합 4묶음, 육합·충·형·파·해
+[5] AI 페이로드 — elementsPct·strength.factors·yongsin(johu/eokbu/why/yearGuide)·combinations
+PASS — 58건 + 44건 모두 통과
+```
+
+- **오행 색깔·비율 그래프**: 사주 원국 8글자(천간 4 + 지지 4)를 세어 `elementPercentages()`로 비율을 내고,
+  목(초록)·화(빨강)·토(황토/노랑)·금(은/회색)·수(파랑/남색) 100% 누적 막대 + 다섯 칸 범례를
+  첫 화면 배지·결과 ② 사주 단·`/saju` 오행 카드에 그립니다(390px 폭 대응). 지장간(숨은 천간) 분포도 참고로 함께 적습니다.
+- **용신·조후**: `measureStrength()`가 득령·득지·득세 점수를 내고 `computeJohu()`가 월지의 한난조습(한랭/조열/건조/습윤/온화)을 봅니다.
+  `computeYongsin(strength, currentYear)`는 억부와 조후를 합쳐 용신·희신·기신을 정하고,
+  쉬운 설명(`why`)과 올해 세운이 용신·기신에 닿는지(`yearGuide`)를 함께 돌려줍니다.
+- **합화**: `findCombinations()`가 원국 네 기둥 사이 천간합(갑기토·을경금·병신수·정임목·무계화)·삼합·방합·육합·충·형·파·해를 판별합니다.
+- **AI 연동**: `api/saju.py`의 사주 상세·타로 3단·오늘·2인 궁합 프롬프트 모두에 오행 비율(%), 신강약 근거, 조후·희신·올해의 결, 주요 합화/충을 넣습니다.
+  예전 페이로드(새 필드 없음)도 서버가 개수에서 비율을 계산해 그대로 동작합니다.
+- `sw.js` 캐시 버전을 `saju-web-v61`로 올렸습니다(배포 시 방문자가 새 파일을 받도록).
 
 ## 로컬에서 보기
 
