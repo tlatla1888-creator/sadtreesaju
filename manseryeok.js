@@ -5,14 +5,17 @@
  * 계산 방식
  *  1) 24절기는 VSOP87 지구 궤도 이론으로 태양의 겉보기 황경을 구해 그 값이
  *     15°의 배수가 되는 순간을 수치해석으로 찾습니다(오차 1분 이내).
- *     절기 시각은 UT로 구한 뒤 한국 표준시(UTC+9)로 바꿔 씁니다.
+ *     절기 시각은 UT로 구한 뒤, 그때 한국에서 쓰던 표준시로 바꿔 씁니다
+ *     (1908~11년·1954~61년 +8:30, 서머타임 12개 해는 +1시간).
  *  2) 년주는 입춘, 월주는 12절(節)을 경계로 정합니다(한국 만세력의 표준).
  *  3) 일주는 율리우스일(JDN)로부터 60갑자 순환을 계산합니다.
- *  4) 시주는 12시진과 오서둔(五鼠遁)으로 일간에서 유도합니다.
- *  5) 음력→양력 변환은 1900~2100년 음력 월 크기 테이블을 사용합니다.
+ *  4) 시주는 12시진과 오서둔(五鼠遁)으로 일간에서 유도합니다. 시진은 시계 시각을
+ *     표준시로 보정한 뒤 판정합니다(1950년대생 시주 보정).
+ *  5) 음력→양력 변환은 1900~2050년 한국천문연구원(KASI) 음력 월 크기 테이블을 사용합니다.
  *
- * 검증: test/verify_manseryeok.py 이 lunar_python(lunar-javascript 포팅)과
- *       Skyfield(DE421)를 기준값으로 수천 건 대조합니다.
+ * 검증: test/verify_manseryeok.py — 사주(년·월·일·시주)는 lunar_python,
+ *       음력은 KASI 자료와 수천 건 대조하고, test/verify_phase1.mjs 가
+ *       표준시·서머타임·첫 화면 엔진 통일·천덕귀인·월운을 검증합니다.
  * =============================================================================
  */
 import { VSOP87_L, VSOP87_R, NUTATION_ARG, NUTATION_SINE } from './astro-data.js';
@@ -218,38 +221,94 @@ function findSolarLongitude(targetDeg, year) {
 /* 한국 표준시                                                          */
 /* ------------------------------------------------------------------ */
 
-/** 서머타임(1987·1988년) 구간. 한국은 이 두 해에만 서머타임을 시행했습니다. */
+/**
+ * 한국 표준시(UTC 오프셋) 이력. 출처: IANA tz database Asia/Seoul, 국가기록원 표준시 관련 자료.
+ *   · 1908-04-01 이전 : 서울 지방평균시 UTC+8:27:52
+ *   · 1908-04-01 ~ 1911-12-31 : UTC+8:30
+ *   · 1912-01-01 ~ 1954-03-20 : UTC+9
+ *   · 1954-03-21 ~ 1961-08-09 : UTC+8:30 (동경 127.5도 기준)
+ *   · 1961-08-10 ~ 현재        : UTC+9
+ */
+const STD_PERIODS = [
+  { from: 19080401, offset: 8.5 },
+  { from: 19120101, offset: 9 },
+  { from: 19540321, offset: 8.5 },
+  { from: 19610810, offset: 9 },
+];
+const LMT_OFFSET_HOURS = 8 + 27 / 60 + 52 / 3600;
+const KST_OFFSET_HOURS = 9;
+
+/**
+ * 서머타임(일광절약시간) 12개 구간 — 시계를 앞당기고 되돌린 '벽시계 시각' 기준.
+ * 1948~1960년은 자정에 1시간 앞당겨 시작해 자정(24시)에 되돌렸고,
+ * 1987·1988년은 새벽 2시 → 3시로 시작해 새벽 3시 → 2시로 끝났습니다.
+ * 출처: IANA tz database Asia/Seoul, 국가기록원 「일광절약시간실시에 관한 건」, 한국표준연력.
+ */
 const DST_PERIODS = [
-  { start: [1987, 5, 10, 2], end: [1987, 10, 11, 3] },
-  { start: [1988, 5, 8, 2], end: [1988, 10, 9, 3] },
+  { start: [1948, 6, 1, 0, 0], end: [1948, 9, 13, 0, 0] },
+  { start: [1949, 4, 3, 0, 0], end: [1949, 9, 11, 0, 0] },
+  { start: [1950, 4, 1, 0, 0], end: [1950, 9, 10, 0, 0] },
+  { start: [1951, 5, 6, 0, 0], end: [1951, 9, 9, 0, 0] },
+  { start: [1955, 5, 5, 0, 0], end: [1955, 9, 9, 0, 0] },
+  { start: [1956, 5, 20, 0, 0], end: [1956, 9, 30, 0, 0] },
+  { start: [1957, 5, 5, 0, 0], end: [1957, 9, 22, 0, 0] },
+  { start: [1958, 5, 4, 0, 0], end: [1958, 9, 21, 0, 0] },
+  { start: [1959, 5, 3, 0, 0], end: [1959, 9, 20, 0, 0] },
+  { start: [1960, 5, 1, 0, 0], end: [1960, 9, 18, 0, 0] },
+  { start: [1987, 5, 10, 2, 0], end: [1987, 10, 11, 3, 0] },
+  { start: [1988, 5, 8, 2, 0], end: [1988, 10, 9, 3, 0] },
 ];
 
-function inDst(year, month, day, hour) {
-  const stamp = year * 1e6 + month * 1e4 + day * 100 + hour;
-  return DST_PERIODS.some((p) => {
-    const s = p.start[0] * 1e6 + p.start[1] * 1e4 + p.start[2] * 100 + p.start[3];
-    const e = p.end[0] * 1e6 + p.end[1] * 1e4 + p.end[2] * 100 + p.end[3];
-    return stamp >= s && stamp < e;
-  });
+const stampOf = ([y, mo, d, h, mi]) => (((y * 100) + mo) * 100 + d) * 1e4 + h * 100 + mi;
+const DST_SPANS = DST_PERIODS.map((p) => ({ s: stampOf(p.start), e: stampOf(p.end) }));
+
+/** 그 벽시계 시각이 서머타임 기간 안인가 */
+function inDst(year, month, day, hour = 0, minute = 0) {
+  const stamp = stampOf([year, month, day, hour, minute]);
+  return DST_SPANS.some((p) => stamp >= p.s && stamp < p.e);
+}
+
+/** 그 날짜에 시행 중이던 표준시 오프셋(시간) — 서머타임 제외 */
+export function standardOffsetHours(year, month, day) {
+  const stamp = year * 10000 + month * 100 + day;
+  if (stamp < 19080401) return LMT_OFFSET_HOURS;
+  let offset = KST_OFFSET_HOURS;
+  for (let i = 0; i < STD_PERIODS.length; i += 1) {
+    if (stamp >= STD_PERIODS[i].from) offset = STD_PERIODS[i].offset;
+  }
+  return offset;
+}
+
+/** 벽시계 시각에 적용되는 실제 오프셋 — 표준시 + 서머타임(1시간) */
+export function clockOffsetHours(year, month, day, hour = 0, minute = 0) {
+  const base = standardOffsetHours(year, month, day);
+  return inDst(year, month, day, hour, minute) ? base + 1 : base;
 }
 
 /**
- * 한국 표준시 벽시계 시각을 UT 율리우스일로 바꾼다.
- * - 1908-04-01 ~ 1911-12-31: UTC+8:30
- * - 1912-01-01 이후: UTC+9 (서머타임 기간에는 1시간 당겨 보정)
+ * 한국 벽시계 시각을 UT 율리우스일로 바꾼다.
+ * 서머타임 기간에는 시계가 표준시보다 1시간 앞서 있으므로 그 1시간도 함께 뺍니다.
  */
 export function kstToJulian(year, month, day, hour = 0, minute = 0) {
-  let offsetHours = 9;
-  const stamp = year * 10000 + month * 100 + day;
-  if (stamp >= 19080401 && stamp <= 19111231) offsetHours = 8.5;
-  let h = hour;
-  if (inDst(year, month, day, hour)) h -= 1; // 서머타임 중에는 표준시보다 1시간 앞선 시계
-  return julianDay(year, month, day, h, minute) - offsetHours / 24;
+  const offset = clockOffsetHours(year, month, day, hour, minute);
+  return julianDay(year, month, day, hour, minute) - offset / 24;
 }
 
-/** UT 율리우스일 → 한국 표준시 벽시계 */
+/** 벽시계 시각 → 한국 표준시(UTC+9) 벽시계 시각. 1954~61년은 +30분, 서머타임은 −1시간. */
+export function toStandardClock(year, month, day, hour = 0, minute = 0) {
+  const shift = Math.round((KST_OFFSET_HOURS - clockOffsetHours(year, month, day, hour, minute)) * 60);
+  if (!shift) return { year, month, day, hour, minute, shiftMinutes: 0 };
+  const cal = jdToCalendar(julianDay(year, month, day, hour, minute) + shift / 1440);
+  return { year: cal.year, month: cal.month, day: cal.day, hour: cal.hour, minute: cal.minute, shiftMinutes: shift };
+}
+
+/** UT 율리우스일 → 한국 벽시계 시각 (그 순간에 시행 중이던 표준시·서머타임 반영) */
 export function julianToKst(jdUt) {
-  const cal = jdToCalendar(jdUt + 9 / 24);
+  let cal = jdToCalendar(jdUt + KST_OFFSET_HOURS / 24);
+  for (let i = 0; i < 2; i += 1) {
+    const offset = clockOffsetHours(cal.year, cal.month, cal.day, cal.hour, cal.minute);
+    cal = jdToCalendar(jdUt + offset / 24);
+  }
   return cal;
 }
 
@@ -400,7 +459,7 @@ export function computeSaju(input) {
 
   if (calendar === 'lunar') {
     const info = lunarYearInfo(input.year);
-    if (!info) throw new Error('음력 계산은 1900년부터 2100년까지 할 수 있습니다.');
+    if (!info) throw new Error('음력 계산은 1900년부터 2050년까지 할 수 있습니다.');
     if (isLeapMonth && info.leapMonth !== input.month) {
       throw new Error(`${input.year}년 음력 ${input.month}월에는 윤달이 없습니다. `
         + '‘음력 윤달입니다’를 풀고 다시 계산해 주세요.');
@@ -413,18 +472,26 @@ export function computeSaju(input) {
     lunar = { year: input.year, month: input.month, day: input.day, isLeapMonth };
   } else {
     lunar = solarToLunar(solar.year, solar.month, solar.day);
-    if (!lunar) throw new Error('음력 변환 범위(1900~2100년)를 벗어났습니다.');
+    if (!lunar) throw new Error('음력 변환 범위(1900~2050년)를 벗어났습니다.');
   }
 
   const hasTime = input.hour !== null && input.hour !== undefined;
   const hour = hasTime ? input.hour : 0;
   const minute = hasTime ? input.minute || 0 : 0;
 
+  /* 표준시 이력·서머타임 보정.
+     화면에 적힌 시계 시각을 그대로 시진에 넣으면 1954~61년(UTC+8:30) 출생은 30분,
+     서머타임 기간 출생은 1시간만큼 시진 경계가 어긋납니다. 그래서 시계 시각을
+     한국 표준시(UTC+9) 벽시계로 먼저 옮긴 뒤 일진·시진을 정합니다. */
+  const std = hasTime
+    ? toStandardClock(solar.year, solar.month, solar.day, hour, minute)
+    : { year: solar.year, month: solar.month, day: solar.day, hour: 0, minute: 0, shiftMinutes: 0 };
+
   // 태어난 순간의 UT 율리우스일 (절기 경계 비교용)
   const jd = kstToJulian(solar.year, solar.month, solar.day, hour, minute);
   // 일진(日辰)은 한국 표준시의 날짜를 기준으로 센다
-  let dayJd = julianDay(solar.year, solar.month, solar.day, 12);
-  if (hasTime && jasiMode === 'josi' && hour >= 23) {
+  let dayJd = julianDay(std.year, std.month, std.day, 12);
+  if (hasTime && jasiMode === 'josi' && std.hour >= 23) {
     dayJd += 1; // 조자시: 23시부터 다음 날 일진
   }
 
@@ -477,8 +544,9 @@ export function computeSaju(input) {
   // --- 시주 ---
   let timePillar = null;
   if (hasTime) {
-    // 자시는 23:00~00:59. 30분 단위가 아니라 시진 경계로 나눈다.
-    const branch = Math.floor(((hour + 1) % 24) / 2);
+    // 자시는 23:00~00:59. 30분 단위가 아니라 시진 경계로 나누며,
+    // 시계 시각이 아니라 표준시로 보정된 시각(std.hour)을 쓴다.
+    const branch = Math.floor(((std.hour + 1) % 24) / 2);
     // 오서둔(五鼠遁): 일간이 정해지면 子時의 천간이 정해진다.
     // (조자시에서는 dayPillar가 이미 다음 날 일진이므로 그대로 쓴다)
     const timeStem = ((dayPillar.stem % 5) * 2 + branch) % 10;
@@ -497,6 +565,9 @@ export function computeSaju(input) {
     lunar,
     hasTime,
     birthHour: hasTime ? hour : null,
+    /* 표준시 보정값 — 화면에서 "1957년생은 당시 표준시(+8:30)로 30분 보정"처럼 안내할 때 쓴다. */
+    birthMinute: hasTime ? minute : null,
+    standardTime: hasTime ? { ...std, offsetHours: clockOffsetHours(solar.year, solar.month, solar.day, hour, minute) } : null,
     pillars,
     dayMaster: STEMS[dayPillar.stem],
     dayMasterKo: STEM_KO[dayPillar.stem],
@@ -521,6 +592,76 @@ function describePillar({ stem, branch }) {
     branchElement: BRANCH_ELEMENT[branch],
     stemYinYang: STEM_YINYANG[stem],
     branchYinYang: BRANCH_YINYANG[branch],
+  };
+}
+
+/**
+ * 첫 화면(랜딩) 사주 요약 — 예전 index.html 인라인 SajuCore.pillars와 같은 모양으로 돌려준다.
+ * 값은 모두 computeSaju(만세력 엔진)에서 나오므로 /saju·2027·오늘의 운세와 100% 같은 사주가 된다.
+ * @param {object} input year, month, day, hour(-1이면 모름), minute, calendar, isLeapMonth, jasiMode
+ */
+export function landingPillars(input = {}) {
+  const hourIn = (typeof input.hour === 'number' && input.hour >= 0) ? input.hour : null;
+  const result = computeSaju({
+    year: input.year,
+    month: input.month,
+    day: input.day,
+    hour: hourIn,
+    minute: input.minute || 0,
+    calendar: input.calendar === 'lunar' ? 'lunar' : 'solar',
+    isLeapMonth: Boolean(input.isLeapMonth),
+    jasiMode: input.jasiMode || 'josi',
+  });
+  const EL_INDEX = { 목: 0, 화: 1, 토: 2, 금: 3, 수: 4 };
+  const count = [0, 0, 0, 0, 0];
+  ELEMENTS.forEach((el, i) => { count[i] = result.elements[el] || 0; });
+  const dayStem = result.pillars.day.stem;
+  const dayElem = EL_INDEX[result.dayMasterElement];
+  let min = Infinity;
+  let max = -Infinity;
+  let strong = 0;
+  for (let i = 0; i < 5; i += 1) {
+    if (count[i] < min) min = count[i];
+    if (count[i] > max) { max = count[i]; strong = i; }
+  }
+  const ties = [];
+  for (let i = 0; i < 5; i += 1) if (count[i] === min) ties.push(i);
+  let lack = ties[0];
+  for (let i = 0; i < ties.length; i += 1) if (ties[i] !== dayElem) { lack = ties[i]; break; }
+
+  const shape = (p) => (p ? {
+    s: p.stem, b: p.branch, text: p.text, ko: p.stemKo + p.branchKo,
+    stemChar: p.stemChar, branchChar: p.branchChar,
+  } : null);
+  const dayPillar = result.pillars.day;
+  let dayIdx = 0;
+  for (let i = 0; i < 60; i += 1) if (i % 10 === dayPillar.stem && i % 12 === dayPillar.branch) { dayIdx = i; break; }
+  /* 입춘 기준 사주년 — 년주의 간지에 맞는 해를 고른다. */
+  const yearPillar = result.pillars.year;
+  let sajuYear = result.solar.year;
+  for (const yy of [result.solar.year - 1, result.solar.year]) {
+    const idx = ((yy - 1984) % 60 + 60) % 60;
+    if (idx % 10 === yearPillar.stem && idx % 12 === yearPillar.branch) { sajuYear = yy; break; }
+  }
+
+  return {
+    sajuYear,
+    year: shape(result.pillars.year),
+    month: shape(result.pillars.month),
+    day: { ...shape(dayPillar), idx: dayIdx },
+    hour: shape(result.pillars.time),
+    dayStem,
+    dayElem,
+    count,
+    lack,
+    strong,
+    hasHour: Boolean(result.pillars.time),
+    balanced: (max - min) <= 1,
+
+    // 아래는 참고값(화면에서 음력·보정 시각을 함께 보여 줄 때)
+    solar: result.solar,
+    lunar: result.lunar,
+    standardTime: result.standardTime,
   };
 }
 
@@ -639,8 +780,25 @@ const MUNCHANG = [5, 6, 8, 9, 8, 9, 11, 0, 2, 3];
 const HONGYEOM = [6, 8, 2, 7, 4, 4, 10, 9, 0, 8];
 // 양인살: 양간만 — 甲卯 丙午 戊午 庚酉 壬子
 const YANGIN = { 0: 3, 2: 6, 4: 6, 6: 9, 8: 0 };
-// 천덕귀인: 월지 기준 천간/지지
-const CHEON_DEOK = { 2: [3], 3: [8], 4: [8], 5: [7], 6: [11], 7: [0], 8: [9], 9: [2], 10: [2], 11: [1], 0: [5], 1: [6] };
+// 천덕귀인: 월지 기준 — 그 달의 천덕이 천간인지 지지인지 함께 적는다.
+//   천간: 寅月 丁 · 辰月 壬 · 巳月 辛 · 未月 甲 · 申月 癸 · 戌月 丙 · 亥月 乙 · 丑月 庚
+//   지지: 卯月 申 · 午月 亥 · 酉月 寅 · 子月 巳
+// (예전에는 두 종류를 같은 숫자 공간에 담아 천간·지지를 함께 검사하는 바람에
+//   없는 천덕귀인이 붙었습니다 — 표본 15%가 오탐이었습니다.)
+const CHEON_DEOK = {
+  2: [{ type: 'stem', idx: 3 }],   // 寅月 丁
+  3: [{ type: 'branch', idx: 8 }], // 卯月 申
+  4: [{ type: 'stem', idx: 8 }],   // 辰月 壬
+  5: [{ type: 'stem', idx: 7 }],   // 巳月 辛
+  6: [{ type: 'branch', idx: 11 }], // 午月 亥
+  7: [{ type: 'stem', idx: 0 }],   // 未月 甲
+  8: [{ type: 'stem', idx: 9 }],   // 申月 癸
+  9: [{ type: 'branch', idx: 2 }], // 酉月 寅
+  10: [{ type: 'stem', idx: 2 }],  // 戌月 丙
+  11: [{ type: 'stem', idx: 1 }],  // 亥月 乙
+  0: [{ type: 'branch', idx: 5 }], // 子月 巳
+  1: [{ type: 'stem', idx: 6 }],   // 丑月 庚
+};
 // 월덕귀인: 월지 삼합 기준 천간 — 寅午戌 丙 / 申子辰 壬 / 亥卯未 甲 / 巳酉丑 庚
 const WOL_DEOK = { 2: [2], 6: [2], 10: [2], 8: [8], 0: [8], 4: [8], 11: [0], 3: [0], 7: [0], 5: [6], 9: [6], 1: [6] };
 
@@ -683,10 +841,10 @@ export function findShensha(pillars) {
   if (YANGIN[dayStem] !== undefined && presentBranches.includes(YANGIN[dayStem])) {
     found.push({ name: '양인살', hanja: '羊刃殺', at: where(YANGIN[dayStem]), text: '칼날 같은 추진력, 목숨 걸고 버티는 힘' });
   }
-  (CHEON_DEOK[monthBranch] || []).forEach((idx) => {
-    if (presentStems.includes(idx) || presentBranches.includes(idx)) {
-      found.push({ name: '천덕귀인', hanja: '天德貴人', at: [...whereStem(idx), ...where(idx)], text: '덕이 있어 어려운 일도 무사히 넘어가는 자리' });
-    }
+  (CHEON_DEOK[monthBranch] || []).forEach(({ type, idx }) => {
+    const at = type === 'stem' ? whereStem(idx) : where(idx);
+    if (!at.length) return;
+    found.push({ name: '천덕귀인', hanja: '天德貴人', at, text: '덕이 있어 어려운 일도 무사히 넘어가는 자리' });
   });
   (WOL_DEOK[monthBranch] || []).forEach((idx) => {
     if (presentStems.includes(idx)) {
@@ -950,7 +1108,9 @@ export function computeMonthly(result, year) {
     const bs = branchScoreAgainst(result, branch);
     const score = (STEM_WEIGHT[stemTen] || 0) + bs.score;
     const from = startTerm.kst;
-    const to = jdToCalendar(nextTerm.jdUt - 0.5 + 9 / 24); // 다음 절 전날(한국시각)
+    /* 다음 절 전날(한국시각). 절입 시각에서 정확히 하루를 빼야 절입이 12시 이후인 달도
+       앞 달과 하루 겹치지 않는다(예: 2027년 9월 9/8~10/7, 10월 10/8~11/6). */
+    const to = jdToCalendar(julianDay(nextTerm.kst.year, nextTerm.kst.month, nextTerm.kst.day, 12) - 1);
     months.push({
       year,
       month: m,
@@ -1234,13 +1394,18 @@ const PALACE_REL_NOTE = {
  *  - 지금 대운과 올해·내년 세운에 배우자성이 들어오는지 봅니다.
  */
 export function analyzeLove(result, analysis, options = {}) {
+  const genderKnown = options.gender === 'male' || options.gender === 'female';
   const gender = options.gender === 'female' ? 'female' : 'male';
   const currentYear = options.currentYear || new Date().getFullYear();
   const dayStem = result.pillars.day.stem;
   const dayBranch = result.pillars.day.branch;
-  const spouseGroup = gender === 'female' ? '관성' : '재성';
-  const spouseGods = gender === 'female' ? ['정관', '편관'] : ['정재', '편재'];
-  const spouseLabel = spouseGroup;
+  /* 배우자성: 남성은 재성, 여성은 관성. 성별을 모르면 어느 한 쪽으로 단정하지 않고
+     두 기준을 함께 보되, 안내 문구에 ‘성별 모름’을 밝힌다(조용히 남성 기준이 되지 않도록). */
+  const spouseGroup = genderKnown ? (gender === 'female' ? '관성' : '재성') : '재성·관성';
+  const spouseGods = genderKnown
+    ? (gender === 'female' ? ['정관', '편관'] : ['정재', '편재'])
+    : ['정재', '편재', '정관', '편관'];
+  const spouseLabel = genderKnown ? spouseGroup : '성별 모름 — 재성(남)·관성(여) 함께';
   const spouseGodsText = spouseGods.join('·');
 
   const palaceTen = branchTenGod(dayStem, dayBranch);
@@ -1345,6 +1510,7 @@ export function analyzeLove(result, analysis, options = {}) {
 
   return {
     gender,
+    genderKnown,
     spouseGroup,
     spouseLabel,
     spouseGodsText,

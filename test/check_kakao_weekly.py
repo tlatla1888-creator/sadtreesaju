@@ -35,6 +35,24 @@ check("12/3 양띠", kw.relation_of(7, kw.day_pillar(date(2026, 12, 3))["branch"
 check("12/5 양띠", kw.relation_of(7, kw.day_pillar(date(2026, 12, 5))["branch"]), "chung")
 check("12/10 양띠", kw.relation_of(7, kw.day_pillar(date(2026, 12, 10))["branch"]), "yukhap")
 
+# 1-2) 입춘 기준 띠 — 1/1~입춘 전 출생자는 전년 띠 (1967 입춘 = 2/4)
+check("1967-01-15 말띠", kw.branch_from_date(1967, 1, 15), 6)
+check("1967-02-03 말띠", kw.branch_from_date(1967, 2, 3), 6)
+check("1967-02-04 양띠", kw.branch_from_date(1967, 2, 4), 7)
+check("1967-03-08 양띠", kw.branch_from_date(1967, 3, 8), 7)
+check("연도만 주면 연도 띠", kw.branch_from_date(1967), 7)
+check("1966-01-22 뱀띠(입춘 전)", kw.branch_from_date(1966, 1, 22), 5)
+check("연도만", kw.branch_from_year(1967), 7)
+
+res = kw.build_response({"userRequest": {"utterance": "1967년 1월 15일 생일이에요"}})
+text = res["template"]["outputs"][0]["simpleText"]["text"]
+if "말띠" not in text:
+    failures.append(f"1967-01-15 응답이 말띠가 아님: {text.splitlines()[0]}")
+res = kw.build_response({"userRequest": {"utterance": "1967년 3월 8일"}})
+text = res["template"]["outputs"][0]["simpleText"]["text"]
+if "양띠" not in text:
+    failures.append(f"1967-03-08 응답이 양띠가 아님: {text.splitlines()[0]}")
+
 # 2) 응답 규격
 for utterance in ("1967", "양띠", "1988년생", "그냥 안녕하세요", "양띠 자세히", "다음주 쥐띠"):
     res = kw.build_response({"userRequest": {"utterance": utterance}})

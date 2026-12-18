@@ -107,9 +107,33 @@ def weekday_long(d: date) -> str:
 
 
 # ---------------------------------------------------------------- 입력 해석
+# 입춘일(양력 2월 며칠) — 한국천문연구원 절기 시각을 한국 표준시 날짜로 옮긴 값(1900~2050).
+# 띠는 입춘을 경계로 바뀌므로, 1월 1일~입춘 전 출생자는 전년도 띠다.
+IPCHUN_DAY = (
+    "445554555455545554455445544554455445544554455445544554445444544454445444"
+    "5444544454445444444444444444444444444444444444344434443444344434443444344434"
+)
+IPCHUN_START = 1900
+
+
+def ipchun_day(year: int) -> int:
+    """그 해 입춘의 양력 2월 일자(3·4·5일). 표 범위를 벗어나면 2월 4일로 본다."""
+    i = year - IPCHUN_START
+    if 0 <= i < len(IPCHUN_DAY):
+        return int(IPCHUN_DAY[i])
+    return 4
+
+
 def branch_from_year(year: int) -> int:
-    """입춘(양력 2/4) 기준 연도의 띠. 1984년 = 甲子(쥐)."""
+    """입춘(양력 2/4 전후) 기준 연도의 띠. 1984년 = 甲子(쥐)."""
     return (year - 1984) % 12
+
+
+def branch_from_date(year: int, month: int | None = None, day: int | None = None) -> int:
+    """생년월일 기준 띠 — 1월 1일~입춘 전이면 전년도 띠."""
+    if month and day and (month, day) < (2, ipchun_day(year)):
+        year -= 1
+    return branch_from_year(year)
 
 
 def extract_text(payload: dict) -> str:
@@ -123,7 +147,7 @@ def extract_text(payload: dict) -> str:
 
 
 def parse_input(text: str):
-    """→ (지지 인덱스 또는 None, 출생연도 또는 None, 상세 여부, 다음 주 여부)"""
+    """→ (지지 인덱스 또는 None, 생년, 생월, 생일, 상세 여부, 다음 주 여부)"""
     compact = re.sub(r"\s+", " ", text)
 
     branch = None
@@ -137,23 +161,35 @@ def parse_input(text: str):
             branch = ZODIAC_ALIASES[core]
 
     year = None
-    m4 = re.search(r"(19\d{2}|20\d{2})\s*(?:년)?\s*생?", compact)
-    if m4:
-        year = int(m4.group(1))
-    else:
-        m2 = re.search(r"(\d{2})\s*(?:년생|년|생)", compact)
-        if m2:
-            yy = int(m2.group(1))
-            year = 2000 + yy if yy <= 26 else 1900 + yy
+    month = None
+    day = None
+    # 생일까지 적어 보낸 경우(예: "1967년 1월 15일", "1967-01-15", "67.1.15")
+    md = re.search(r"(19\d{2}|20\d{2}|\d{2})\s*[년./-]\s*(\d{1,2})\s*[월./-]\s*(\d{1,2})\s*일?", compact)
+    if md:
+        yv = int(md.group(1))
+        year = yv if yv >= 100 else (2000 + yv if yv <= 26 else 1900 + yv)
+        month = int(md.group(2))
+        day = int(md.group(3))
+        if not (1 <= month <= 12 and 1 <= day <= 31):
+            year = month = day = None
+    if year is None:
+        m4 = re.search(r"(19\d{2}|20\d{2})\s*(?:년)?\s*생?", compact)
+        if m4:
+            year = int(m4.group(1))
         else:
-            bare = compact.strip(" !?.~")
-            if re.fullmatch(r"\d{2}", bare):
-                yy = int(bare)
+            m2 = re.search(r"(\d{2})\s*(?:년생|년|생)", compact)
+            if m2:
+                yy = int(m2.group(1))
                 year = 2000 + yy if yy <= 26 else 1900 + yy
+            else:
+                bare = compact.strip(" !?.~")
+                if re.fullmatch(r"\d{2}", bare):
+                    yy = int(bare)
+                    year = 2000 + yy if yy <= 26 else 1900 + yy
 
     detail = bool(re.search(r"자세|하나씩|전체|모두|자세히", compact))
     next_week = bool(re.search(r"다음\s*주|담주", compact))
-    return branch, year, detail, next_week
+    return branch, year, month, day, detail, next_week
 
 
 # ---------------------------------------------------------------- 응답 조립
@@ -167,20 +203,24 @@ def build_week(my_branch: int, start: date, days: int = 7):
     return rows
 
 
-def head_line(zodiac_idx: int, year, start: date, end: date, next_week: bool = False) -> str:
+def head_line(zodiac_idx: int, year, start: date, end: date, next_week: bool = False, month=None, day=None) -> str:
     name = EMOJI[zodiac_idx] + " " + ZODIAC[zodiac_idx] + "띠"
-    if year:
+    if year and month and day:
+        name += f" ({year}년 {month}월 {day}일생)"
+    elif year:
         name += f" ({year}년생)"
     prefix = "다음 주 " if next_week else ""
     return f"{name}\n📅 {prefix}{fmt_day(start)}~{fmt_day(end)}"
 
 
-def body_text(branch: int, rows, next_week: bool) -> str:
+def body_text(branch: int, rows, next_week: bool, month=None, day=None, year=None) -> str:
     good = [r for r in rows if r["rel"] in ("samhap", "yukhap")]
     bad = [r for r in rows if r["rel"] == "chung"]
     same = [r for r in rows if r["rel"] == "same"]
 
-    lines = [head_line(branch, None, rows[0]["date"], rows[-1]["date"], next_week)]
+    lines = [head_line(branch, year, rows[0]["date"], rows[-1]["date"], next_week, month, day)]
+    if year and not (month and day):
+        lines.append("· 1월~입춘 전 출생이면 한 해 앞 띠예요. 생일(월·일)을 함께 보내 주시면 정확히 맞춰 드려요.")
 
     if good:
         lines.append("\n☀️ 좋은 날")
@@ -220,7 +260,7 @@ def detail_text(branch: int, rows, next_week: bool) -> str:
         lines.append(f"{fmt_day(r['date'])} {p['ganji']}일 — {tag}{extra}")
     lines.append("")
     lines.append("· 삼합·육합은 그날 일진의 띠가 내 띠와 손을 잡는 날, 충은 정면으로 부딪히는 날이에요.")
-    lines.append("· 띠는 양력 2월 4일(입춘) 기준이에요. 1~2월 초 생일이면 전년도 띠일 수 있어요.")
+    lines.append("· 띠는 입춘(양력 2월 3~5일)을 기준으로 바뀌어요. 1월~입춘 전 출생이면 한 해 앞 띠예요.")
     return "\n".join(lines)
 
 
@@ -249,7 +289,7 @@ def reply(text: str, card_obj=None, quick=None) -> dict:
     return {"version": "2.0", "template": template}
 
 
-def main_reply(branch: int, year, detail: bool, next_week: bool) -> dict:
+def main_reply(branch: int, year, detail: bool, next_week: bool, month=None, day=None) -> dict:
     today = datetime.now(KST).date()
     start = today + timedelta(days=7 if next_week else 0)
     rows = build_week(branch, start)
@@ -258,9 +298,7 @@ def main_reply(branch: int, year, detail: bool, next_week: bool) -> dict:
     if detail:
         text = detail_text(branch, rows, next_week)
     else:
-        text = body_text(branch, rows, next_week)
-        if year:
-            text = text.replace(f"{ZODIAC[branch]}띠", f"{ZODIAC[branch]}띠 ({year}년생)", 1)
+        text = body_text(branch, rows, next_week, month, day, year)
 
     good = sum(1 for r in rows if r["rel"] in ("samhap", "yukhap"))
     bad = sum(1 for r in rows if r["rel"] == "chung")
@@ -295,7 +333,8 @@ def need_input_reply() -> dict:
     text = (
         "이번 주 당신 띠에 맞는 좋은 날과 조심할 날을 짚어 드릴게요.\n\n"
         "아래 카드에서 내 띠를 누르거나 태어난 해(예: 1967, 67년생)를 보내 주세요!\n"
-        "💡 띠는 양력 2월 4일(입춘) 기준이에요. 1~2월 초 생일이면 전년도 띠일 수 있어요!"
+        "💡 띠는 입춘(양력 2월 3~5일)을 기준으로 바뀌어요. 1월~입춘 전에 태어나셨다면 한 해 앞 띠예요.\n"
+        "생일(예: 1967년 1월 15일생)까지 보내 주시면 정확히 맞춰 드릴게요!"
     )
     groups = [
         ("1️⃣ 쥐 · 소 · 호랑이", "자(鼠) · 축(牛) · 인(虎) — 아래 띠를 눌러 주세요", (0, 1, 2)),
@@ -331,12 +370,13 @@ def need_input_reply() -> dict:
 
 def build_response(payload: dict) -> dict:
     text = extract_text(payload)
-    branch, year, detail, next_week = parse_input(text)
+    branch, year, month, day, detail, next_week = parse_input(text)
     if branch is None and year is not None:
-        branch = branch_from_year(year)
+        # 생일까지 알려 주면 입춘 전 출생(1/1~2/3·4·5)을 전년 띠로 계산한다
+        branch = branch_from_date(year, month, day)
     if branch is None:
         return need_input_reply()
-    return main_reply(branch, year, detail, next_week)
+    return main_reply(branch, year, detail, next_week, month, day)
 
 
 # ---------------------------------------------------------------- Vercel 진입점

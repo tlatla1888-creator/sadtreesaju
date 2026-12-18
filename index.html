@@ -2252,6 +2252,10 @@ CARDS.push(
 </script>
 <script>
 /* ==SAJU-CORE-START== */
+/* 주의: 생년월일시로 사주를 세는 일은 이제 만세력 엔진(manseryeok.js)이 맡는다.
+   (첫 화면 '나의 일간'·기둥 배지 → window.SajuPillarsOf, /saju·2027 → chartOf)
+   이 인라인 SajuCore는 화면을 그리는 중에 쓰는 **오늘의 일진**(Iljin.of)과
+   날짜 유효성 검사(datesValid)·60갑자 보조 계산에만 남겨 둔다. */
 var SajuCore = (function(){
   "use strict";
   /* 절입일 표: 1920~2050년, 해마다 12개(1월 소한 … 12월 대설)의 KST 날짜.
@@ -4963,7 +4967,11 @@ TOPIC_DEEP.relation = {
     var s = solarDatesOf(p);
     if(!s) return null;
     var h = (typeof p.h === "number") ? p.h : -1;
-    var pil = SajuCore.pillars(s.y, s.m, s.d, h);
+    /* 사주 기둥은 /saju·2027·오늘의 운세와 같은 만세력 엔진(manseryeok.js)으로 계산한다.
+       엔진이 아직 준비되지 않았을 때만 예전 인라인 계산으로 그린다(모듈이 뜨면 다시 그린다). */
+    var pil = (typeof window.SajuPillarsOf === "function")
+      ? window.SajuPillarsOf({ y:s.y, m:s.m, d:s.d, h:h })
+      : SajuCore.pillars(s.y, s.m, s.d, h);
     if(!pil) return null;
     /* 용신은 /saju 화면·AI 풀이와 같은 만세력 엔진(manseryeok.js)으로 계산한다.
        (오행 개수만 세어 고른 ‘가장 적은 기운’은 용신이 아니다 — 같은 화면에서
@@ -8299,7 +8307,7 @@ TOPIC_DEEP.relation = {
 <script type="module">
   import {
     computeSaju, analyzeChart, analyzeGunghap, analyzeDay, dayPillarOf, branchScoreAgainst,
-    computeSewun, computeMonthly, computeAuspiciousDays, STEM_ELEMENT, BRANCH_ELEMENT,
+    computeSewun, computeMonthly, computeAuspiciousDays, STEM_ELEMENT, BRANCH_ELEMENT, landingPillars,
   } from './manseryeok.js';
 
   const POS_KO = { year: '년', month: '월', day: '일', time: '시' };
@@ -8386,6 +8394,24 @@ TOPIC_DEEP.relation = {
       } : null,
     };
   }
+
+  /* 첫 화면('나의 일간'·년월일시 배지·오행 개수)도 /saju·2027·오늘의 운세와 같은 엔진으로 계산한다.
+     예전 인라인 SajuCore는 자시(23시)·절입일에서 엔진과 다른 사주를 냈다.
+     birthOf()는 음력을 이미 양력으로 바꿔 넘기므로 여기서는 양력만 받는다. */
+  window.SajuPillarsOf = function (birth) {
+    try {
+      return landingPillars({
+        year: birth.y, month: birth.m, day: birth.d,
+        hour: (typeof birth.h === 'number' && birth.h >= 0) ? birth.h : -1,
+        minute: 0,
+        calendar: 'solar',
+        isLeapMonth: false,
+        jasiMode: 'josi',   // 첫 화면·/saju·2027 모두 조자시 기준(23시부터 다음 날 일진)
+      });
+    } catch (error) {
+      return null;
+    }
+  };
 
   /* 첫 화면 정적 사주 문구가 쓸 실제 용신 — /saju·AI와 같은 analyzeChart 계산값.
      '오행이 가장 적은 기운'을 용신으로 부르던 예전 문구와 갈라지지 않게 한다. */
