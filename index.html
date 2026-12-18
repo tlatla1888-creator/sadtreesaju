@@ -6884,12 +6884,12 @@ TOPIC_DEEP.relation = {
       b.setAttribute("data-i", String(i));
       b.setAttribute("aria-pressed", "false");
       b.setAttribute("aria-label", "카드 " + (i + 1) + "번 뽑기");
-      var cn = state.fanCards[i].n, cc = BY_N[cn];
+      var cn = state.fanCards[i].n;
       /* 앞면 그림을 미리 붙여 둔다 — 뽑는 순간 뒤집힐 때 그림이 비어 보이지 않게. */
       b.innerHTML = '<span class="fan-inner">' +
           '<span class="card-shell fan-back">' + backSVG() + '</span>' +
           '<span class="card-shell fan-front">' +
-            '<img class="fan-art" src="cards/' + pad2(cn) + '.jpg" alt="' + (cc ? cc.ko : "") + ' 카드" loading="eager" decoding="async">' +
+            '<img class="fan-art" src="cards/' + pad2(cn) + '.jpg" alt="" aria-hidden="true" loading="eager" decoding="async">' +
           '</span>' +
         '</span>';
       b.addEventListener("click", onFanClick);
