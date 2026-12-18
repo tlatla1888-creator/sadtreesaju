@@ -618,6 +618,7 @@
   .sb-lack{margin:9px 0 0;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
   .sb-lack b{color:var(--gold)}
   .sb-why,.sb-year{margin:7px 0 0;font-size:12px;line-height:1.6;color:var(--ink-2)}
+  .sb-dst{margin:7px 0 0;font-size:12px;line-height:1.6;color:var(--ink-2);padding:7px 10px;border-radius:8px;background:rgba(201,162,75,.09);border:1px solid rgba(201,162,75,.28)}
   .sb-year{padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2)}
   .sb-year b{color:var(--ink)}
   .sb-year--good{border-color:rgba(61,122,79,.35)}
@@ -6620,7 +6621,7 @@ TOPIC_DEEP.relation = {
       verdict: yo ? (yo.verdict || "") : "",
       supportPct: yo ? (yo.supportPct || 0) : 0,
       hasHour:pil.hasHour, ty:pil.year.text, tm:pil.month.text, td:pil.day.text,
-      th:pil.hour ? pil.hour.text : ""
+      th:pil.hour ? pil.hour.text : "", dst:pil.dstBoundary || null
     };
   }
 
@@ -6711,6 +6712,7 @@ TOPIC_DEEP.relation = {
         '</span>' +
       '</div>' +
       '<p class="sb-pillars">' + b.ty + '년 · ' + b.tm + '월 · ' + b.td + '일' + (b.hasHour ? ' · ' + b.th + '시' : ' · 시각 모름') + '</p>' +
+      (b.dst && b.dst.kind !== "none" && b.dst.message ? '<p class="sb-dst">참고 · ' + esc(b.dst.message) + '</p>' : '') +
       graph +
       '<p class="sb-lack">힘이 되는 기운(용신)은 <b>' + ysNameOf(b) + '</b>이에요. ' + ELEM_TIP[ysIdxOf(b)] + '</p>' +
       (b.ysWhy ? '<p class="sb-why">' + esc(b.ysWhy) + '</p>' : '') +

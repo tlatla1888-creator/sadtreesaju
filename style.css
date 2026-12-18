@@ -531,6 +531,15 @@ summary:focus-visible {
   text-align: center;
 }
 
+.pillars__note {
+  margin: 0.55rem auto 0;
+  max-width: 34rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--ink-soft, var(--ink-faint));
+  text-align: center;
+}
+
 .el--목 { color: var(--mok); }
 .el--화 { color: var(--hwa); }
 .el--토 { color: var(--to); }
