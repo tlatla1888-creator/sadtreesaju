@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import {
   computeSaju, landingPillars, solarToLunar, lunarToSolar, computeMonthly,
   getSolarTerms, findShensha, analyzeChart, analyzeLove,
-  standardOffsetHours, clockOffsetHours, julianToKst, kstToJulian,
+  standardOffsetHours, clockOffsetHours, toStandardClock, julianToKst, kstToJulian,
   julianDay, jdToCalendar, STEMS, BRANCHES,
 } from '../manseryeok.js';
 
@@ -160,6 +160,25 @@ console.log('[2] 표준시 이력 · 서머타임 12개 구간 · 시주 보정'
   for (const y of years) {
     const mid = y < 1980 ? [y, 7, 1] : [y, 7, 1];
     check(`${y}년 서머타임 시행`, clockOffsetHours(mid[0], mid[1], mid[2], 12, 0) > standardOffsetHours(mid[0], mid[1], mid[2]), '');
+  }
+
+  /* toStandardClock 분 단위 정확도 — 율리우스일 실수 계산에서 1분이 모자라 00:59처럼
+     잘리던 회귀(1957-07-01 01:30 → 00:59 → 甲子)를 막는다. */
+  {
+    const eqClock = (a, b) => a.year === b.year && a.month === b.month && a.day === b.day
+      && a.hour === b.hour && a.minute === b.minute && a.shiftMinutes === b.shiftMinutes;
+    const cases = [
+      [[1957, 7, 1, 1, 30], { year: 1957, month: 7, day: 1, hour: 1, minute: 0, shiftMinutes: -30 }, '1957-07-01 01:30 → 01:00'],
+      [[1957, 7, 1, 12, 0], { year: 1957, month: 7, day: 1, hour: 11, minute: 30, shiftMinutes: -30 }, '1957-07-01 12:00 → 11:30'],
+      [[1988, 7, 1, 12, 0], { year: 1988, month: 7, day: 1, hour: 11, minute: 0, shiftMinutes: -60 }, '1988-07-01 12:00 → 11:00'],
+    ];
+    for (const [args, want, label] of cases) {
+      const got = toStandardClock(...args);
+      check(`표준시 벽시계 ${label}`, eqClock(got, want), JSON.stringify(got));
+    }
+    const r = computeSaju({ calendar: 'solar', year: 1957, month: 7, day: 1, hour: 1, minute: 30, gender: 'M' });
+    check('시주 1957-07-01 01:30 (표준시 01:00) → 乙丑', gz(r.pillars.time) === '乙丑', gzAll(r));
+    console.log(`    1957-07-01 01:30 → ${gzAll(r)} (시주 ${gz(r.pillars.time)})`);
   }
 
   /* 시주 — 시계 시각이 아니라 보정된 표준시 시각으로 */

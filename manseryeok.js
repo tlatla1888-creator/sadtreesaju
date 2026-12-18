@@ -368,8 +368,17 @@ export function kstToJulian(year, month, day, hour = 0, minute = 0) {
 export function toStandardClock(year, month, day, hour = 0, minute = 0) {
   const shift = Math.round((KST_OFFSET_HOURS - clockOffsetHours(year, month, day, hour, minute)) * 60);
   if (!shift) return { year, month, day, hour, minute, shiftMinutes: 0 };
-  const cal = jdToCalendar(julianDay(year, month, day, hour, minute) + shift / 1440);
-  return { year: cal.year, month: cal.month, day: cal.day, hour: cal.hour, minute: cal.minute, shiftMinutes: shift };
+  /* 분 단위 정수 연산 — 율리우스일 실수(shift/1440)를 거치면 1분 앞(59초)으로 잘려
+     시진 경계가 어긋난다(예: 1957-07-01 01:30 → 01:00이 00:59로). */
+  const d = new Date(Date.UTC(year, month - 1, day, hour, minute + shift));
+  return {
+    year: d.getUTCFullYear(),
+    month: d.getUTCMonth() + 1,
+    day: d.getUTCDate(),
+    hour: d.getUTCHours(),
+    minute: d.getUTCMinutes(),
+    shiftMinutes: shift,
+  };
 }
 
 /** UT 율리우스일 → 한국 벽시계 시각 (그 순간에 시행 중이던 표준시·서머타임 반영) */
