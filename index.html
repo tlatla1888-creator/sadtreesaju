@@ -6915,7 +6915,7 @@ TOPIC_DEEP.relation = {
       seen[k] = 1;
       keys.push({ t:k, cls: cls || "" });
     }
-    var topic = reading.topicLabel || TOPIC_LABEL[reading.topicKey] || modeOf(reading.mode).label;
+    var topic = reading.topicLabel || TOPIC_LABEL[reading.topicKey] || TOPIC_LABEL[reading.topic] || modeOf(reading.mode).label;
     add(topic, "verdict__key--topic");
     var items = reading.items || [];
     for(i = 0; i < items.length && i < 3; i++){
@@ -7402,10 +7402,12 @@ TOPIC_DEEP.relation = {
   function wrapCanvasText(g, text, maxW){
     var s = String(text || "").replace(/\s+/g, " ").trim();
     var lines = [], cur = "", i, ch;
+    var CLOSERS = "?!.,)”’」』";
     if(!s) return lines;
     for(i = 0; i < s.length; i++){
       ch = s.charAt(i);
       if(cur && g.measureText(cur + ch).width > maxW){
+        if(CLOSERS.indexOf(ch) !== -1){ cur += ch; continue; }   /* 닫는 문장부호는 앞 줄에 붙인다 */
         lines.push(cur.replace(/\s+$/, ""));
         cur = (ch === " ") ? "" : ch;
       }else cur += ch;
@@ -7441,7 +7443,7 @@ TOPIC_DEEP.relation = {
 
     var ij = Iljin.of(reading.ts);
     var dateLine = ij.y + "년 " + ij.m + "월 " + ij.d + "일 (" + WEEK[ij.w] + ") · " + ij.gz + "(" + ij.ko + ")일";
-    var topic = reading.topicLabel || TOPIC_LABEL[reading.topicKey] || modeOf(reading.mode).label;
+      var topic = reading.topicLabel || TOPIC_LABEL[reading.topicKey] || TOPIC_LABEL[reading.topic] || modeOf(reading.mode).label;
     var question = String(reading.q || "").replace(/\s+/g, " ").trim();
     var conclusion = "";
     if(scope && scope.querySelector){
@@ -7508,7 +7510,7 @@ TOPIC_DEEP.relation = {
       /* 카드 그림 */
       var n = cards.length;
       var gap = n === 1 ? 0 : (n === 2 ? 34 : 26);
-      var cw = n === 1 ? 300 : (n === 2 ? 270 : 244);
+      var cw = n === 1 ? 320 : (n === 2 ? 290 : 268);
       var chh = Math.round(cw * 1498 / 1050);
       var totalW = n * cw + (n - 1) * gap;
       var x0 = (W - totalW) / 2;
@@ -7595,6 +7597,19 @@ TOPIC_DEEP.relation = {
           cx2 += w2 + 10;
         }
         cy += 48;
+      }
+
+      /* ‘늘’ 도장 — 아래 빈 자리를 다정하게 채운다 */
+      var sealTop = cy + 54;
+      if(sealTop + 78 <= H - 178){
+        var ss = 78;
+        rrectPath(g, W / 2 - ss / 2, sealTop, ss, ss, 10);
+        g.strokeStyle = "rgba(196,86,70,0.85)"; g.lineWidth = 2.5; g.stroke();
+        g.fillStyle = "rgba(196,86,70,0.92)";
+        g.font = "700 42px Hahmlet, Georgia, serif";
+        g.textBaseline = "middle";
+        g.fillText("늘", W / 2, sealTop + ss / 2 + 2);
+        g.textBaseline = "alphabetic";
       }
 
       /* 출처 */
@@ -8108,7 +8123,7 @@ TOPIC_DEEP.relation = {
       var sum = root.querySelector(".rtoc__summary");
       if(sum) summary = sum.textContent.trim();
     }
-    var topic = reading.topicLabel || TOPIC_LABEL[reading.topicKey] || modeOf(reading.mode).label;
+    var topic = reading.topicLabel || TOPIC_LABEL[reading.topicKey] || TOPIC_LABEL[reading.topic] || modeOf(reading.mode).label;
     var lines = ["[사주타로 · " + topic + "]"];
     if(reading.q) lines.push("물음: " + reading.q);
     if(names.length) lines.push("카드: " + names.join(" · "));
