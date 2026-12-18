@@ -216,10 +216,10 @@
 
   /* question drawer */
   .q-input{
-    display:block;width:100%;min-height:66px;margin-top:12px;
-    font:inherit;font-size:16px;line-height:1.6;color:var(--ink);
+    display:block;width:100%;min-height:44px;margin-top:12px;
+    font:inherit;font-size:16px;line-height:1.55;color:var(--ink);
     background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
-    padding:11px 12px;resize:vertical;
+    padding:9px 12px;resize:none;overflow-y:auto;
   }
   .q-input::placeholder{color:var(--ink-3);opacity:.8}
   .q-input:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
@@ -277,32 +277,32 @@
 
   /* ---------- ask card (맨 위 물어보기) ---------- */
   .ask{
-    position:relative;margin:2px 0 12px;padding:17px 15px 15px;
-    border:1px solid var(--gold-2);border-radius:18px;
+    position:relative;margin:2px 0 8px;padding:11px 13px 11px;
+    border:1px solid var(--gold-2);border-radius:16px;
     background:linear-gradient(168deg,var(--surface) 0%,var(--surface) 42%,var(--gold-soft) 100%);
     box-shadow:var(--shadow);
   }
   .ask-eyebrow{
-    margin:0;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--gold);
+    margin:0;font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--gold);line-height:1.5;
   }
   .ask-title{
-    margin:5px 0 0;font-family:"Hahmlet",Georgia,serif;
-    font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.35;
+    margin:2px 0 0;font-family:"Hahmlet",Georgia,serif;
+    font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.3;
   }
   .ask-sub{
-    margin:7px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-2);
+    margin:3px 0 0;font-size:12px;line-height:1.55;color:var(--ink-2);
   }
   .ask-sub b{color:var(--gold);font-weight:700}
-  .ask .q-input{margin-top:10px;background:var(--surface)}
+  .ask .q-input{margin-top:6px;background:var(--surface)}
   .ask-hint{margin:8px 0 0;font-size:12.5px;font-weight:600;color:var(--danger);line-height:1.6}
   .ask-hint.is-info{color:var(--ink-2);font-weight:600}
 
   /* 실생활 주제 메뉴 — 한 줄에 4칸씩 3줄(주제 9 + 화면 이동 3). 누르면 물음이 채워진다 */
   .ask-side-label{
-    margin:0 0 6px;font-size:11.5px;font-weight:700;letter-spacing:.03em;
+    margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.03em;
     color:var(--ink-3);line-height:1.5;
   }
-  .ask-topics__label{margin-top:10px}
+  .ask-topics__label{margin-top:6px}
   .ask-topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .topic-btn{
     appearance:none;font:inherit;font-size:12px;font-weight:600;line-height:1.28;
@@ -1694,7 +1694,8 @@
   }
   .mtab--link{color:var(--gold)}
   .mtab:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
-  .masthead__util{display:flex;justify-content:flex-end;margin:6px 2px 0}
+  .masthead__util{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 2px 0}
+  .masthead__util .bgm-slot{margin:0}
   .hist-link{
     appearance:none;font:inherit;font-size:12px;font-weight:600;color:var(--ink-3);
     background:none;border:0;padding:4px 6px;cursor:pointer;line-height:1.4;
@@ -1754,8 +1755,8 @@
     .showcase__badges li{font-size:12px;padding:4px 11px}
   }
 
-  /* 큰 고민 카드 6개 + 더보기 */
-  .ask-topics--main{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  /* 큰 고민 카드 6개 + 더보기 — 한 줄짜리 컴팩트 칩 (3열 × 2줄, 아이콘 + 제목만) */
+  .ask-topics--main{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
   .topic-card{
     flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:9px;
     text-align:left;padding:10px 11px;min-height:66px;border-radius:14px;
@@ -1770,11 +1771,18 @@
   .topic-card__t{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.3}
   .topic-card__s{font-size:11px;font-weight:500;color:var(--ink-3);line-height:1.35;letter-spacing:-.01em}
   .topic-card.is-on{border-color:var(--gold-2);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold-2)}
+  /* 첫 화면의 6개 큰 고민 버튼은 아이콘+제목 한 줄 칩으로 (설명 줄은 숨김) */
+  .ask-topics--main:not(.ask-topics--more) .topic-card{
+    min-height:40px;padding:5px 7px;gap:5px;border-radius:11px;justify-content:center;
+  }
+  .ask-topics--main:not(.ask-topics--more) .topic-card__ico{width:22px;height:22px;font-size:12.5px}
+  .ask-topics--main:not(.ask-topics--more) .topic-card__t{font-size:12.5px;line-height:1.25;letter-spacing:-.03em;white-space:nowrap}
+  .ask-topics--main:not(.ask-topics--more) .topic-card__s{display:none}
   .topic-card--sm{min-height:54px;padding:8px 10px;gap:8px;border-radius:12px}
   .topic-card--sm .topic-card__ico{width:30px;height:30px;font-size:15px}
   .topic-card--sm .topic-card__t{font-size:13.5px}
   .topic-card--sm .topic-card__s{font-size:10.5px}
-  .ask-topics--more{margin-top:8px}
+  .ask-topics--more{margin-top:6px}
   .ask-more-btn{
     appearance:none;font:inherit;cursor:pointer;width:100%;margin-top:8px;
     display:flex;align-items:center;justify-content:center;gap:6px;
@@ -1787,6 +1795,9 @@
   .ask-more-btn[aria-expanded="true"] .ask-more-btn__v{transform:rotate(180deg)}
   .ask-more-btn:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
   .gh-toggle-btn{border-style:solid;border-color:rgba(150,112,42,.35);background:var(--gold-soft);color:var(--gold)}
+  /* 다른 고민 · 2인 궁합 — 두 버튼을 나란히 한 줄에 */
+  .ask-more-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:5px}
+  .ask-more-row .ask-more-btn{margin-top:0;min-height:40px;padding:5px 8px;font-size:12px;gap:4px;border-radius:11px}
   @media (min-width:620px){
     .ask-topics--main{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
     .topic-card{min-height:70px}
@@ -1914,6 +1925,85 @@
     .gcal-day--good .gcal-day__tag,.gcal-badge--good{background:#3d7a4f}
     .gcal-day--caution .gcal-day__tag,.gcal-badge--caution{background:#a4493c}
   }
+
+  /* ===================================================================== */
+  /* 2026-12-18 v64 — 첫 화면 컴팩트: 2027 배너·물어보기·2단계·3단계를         */
+  /* 390×844 한 화면에 모은다 (모바일에서만 촘촘하게)                          */
+  /* ===================================================================== */
+  @media (max-width:619px){
+    body{padding-top:8px}
+
+    /* 머리말 — 음악 버튼을 지난 기록 줄로 옮겨 위쪽 빈 줄을 없앤다 */
+    .masthead{padding-top:2px}
+    .eyebrow{font-size:10px;line-height:1.4;letter-spacing:.24em}
+    h1{font-size:22.5px;line-height:1.25;margin:4px 0 1px}
+    .mtabs{margin-top:5px;padding:3px}
+    .mtab{min-height:44px;padding:4px 3px;font-size:12px}
+    .masthead__util{justify-content:space-between;align-items:center;gap:8px;margin:1px 2px 0}
+    .masthead .bgm-slot{justify-content:flex-start;margin:0}
+    .masthead .bgm-btn{min-height:36px;padding:4px 12px;font-size:13px}
+
+    /* 첫인상 쇼케이스 */
+    .showcase{grid-template-columns:54px minmax(0,1fr);gap:10px;margin:1px 0 6px;padding:7px 11px;border-radius:16px}
+    .showcase__art img{border-radius:7px}
+    .showcase__promise{font-size:15px;line-height:1.3}
+    .showcase__sample{margin:2px 0 0;font-size:11px;line-height:1.35;display:block}
+    .showcase__sample-k{display:inline;margin-right:5px}
+    .showcase__sample-v{display:inline}
+    .showcase__badges{margin:3px 0 0;gap:4px}
+    .showcase__badges li{padding:1px 7px;font-size:10px}
+
+    /* 2027 신년운세 강조 배너 */
+    .ny-home{margin:0 0 6px;padding:7px 12px 7px 13px;gap:9px;border-radius:16px}
+    .ny-home__body{gap:1px}
+    .ny-home__badge{padding:1px 7px}
+    .ny-home__title{font-size:16.5px;line-height:1.3}
+    .ny-home__sub{font-size:11.5px;line-height:1.4}
+    .ny-home__arrow{width:32px;height:32px;font-size:16px}
+
+    /* 1단계 물어보기 — 여백 한 번 더 조이기 */
+    .ask{padding:8px 12px 8px}
+    .ask-eyebrow{line-height:1.35}
+    .ask-title{margin-top:1px}
+    .ask-sub{margin-top:2px}
+    .ask-hint{margin:4px 0 0;font-size:11px;line-height:1.4}
+    .ask .q-input{margin-top:5px}
+    .ask-side-label{margin-bottom:3px}
+    .ask-topics__label{margin-top:4px}
+    .ask-topics--main{gap:4px}
+    .ask-more-row{margin-top:4px;gap:4px}
+    .ask-topics--more{margin-top:4px;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+
+    /* 2단계 · 내 사주 연결 — 한 줄 요약 + 오른쪽 버튼 */
+    .connect{margin:0 0 6px;padding:6px 11px;border-radius:14px}
+    .connect__head{flex-wrap:nowrap;align-items:center;gap:7px}
+    .connect__ico{width:24px;height:24px;font-size:12px}
+    .connect__text{flex:1 1 auto;min-width:0}
+    .connect__step{margin:0 0 1px;font-size:9.5px;letter-spacing:.1em;line-height:1.35}
+    .connect__title{font-size:12px;line-height:1.35}
+    .connect__sub{display:none}
+    .connect__btn{width:auto;flex:0 0 auto;margin:0 0 0 auto;min-height:38px;padding:5px 11px;font-size:12.5px;border-radius:10px;white-space:nowrap}
+    .connect.is-done{padding:6px 11px}
+    .connect.is-done .connect__ico{width:24px;height:24px;font-size:12px}
+    .connect.is-done .connect__title{font-size:12px;line-height:1.35}
+    .connect.is-done .connect__btn{min-height:36px;padding:5px 11px;font-size:12.5px}
+
+    /* 3단계 · 카드 뽑기 — 카드 더미와 안내·버튼을 좌우로 */
+    .stage{padding:1px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;text-align:left}
+    .step-head{grid-column:1 / -1;justify-content:center;margin:0 0 2px;gap:6px}
+    .step-no{width:21px;height:21px;font-size:11px}
+    .step-name{font-size:12.5px}
+    .stack{grid-column:1;grid-row:2 / span 2;width:78px;height:134px;margin:0 6px 0 11px}
+    .stage-hint{grid-column:2;margin:0 0 5px;font-size:11.5px;line-height:1.4;max-width:none;text-align:left}
+    .stage .btn-primary{grid-column:2;justify-self:start;min-height:44px;padding:8px 22px;font-size:15px}
+
+    /* 아주 좁은 화면(360px 미만) — 주제 칩 글자를 한 단계 더 작게 */
+    @media (max-width:359px){
+      .ask-topics--main:not(.ask-topics--more) .topic-card{padding:4px;gap:3px}
+      .ask-topics--main:not(.ask-topics--more) .topic-card__ico{width:18px;height:18px;font-size:11px}
+      .ask-topics--main:not(.ask-topics--more) .topic-card__t{font-size:11px}
+    }
+  }
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -1925,7 +2015,6 @@
 <div class="app">
 
   <header class="masthead">
-    <div class="bgm-slot" data-bgm-slot></div>
     <p class="eyebrow">늘 슬픈 나무 · 사주타로</p>
     <h1>마음을 읽는 사주타로</h1>
     <nav class="mtabs" aria-label="화면 선택">
@@ -1939,9 +2028,10 @@
         <span class="mtab__i" aria-hidden="true">📜</span><span class="mtab__t">정통 사주</span>
       </a>
     </nav>
-    <p class="masthead__util">
+    <div class="masthead__util">
+      <div class="bgm-slot" data-bgm-slot></div>
       <button type="button" class="hist-link" data-view="history">🕘 지난 기록 <span class="count" id="historyCount"></span></button>
-    </p>
+    </div>
   </header>
 
   <main>
@@ -1969,7 +2059,7 @@
             <span class="ny-home__year">2027 양의 해</span>
           </span>
           <span class="ny-home__title">🐑 2027 정미년 신년운세 보기</span>
-          <span class="ny-home__sub">내 사주로 보는 내년 총운·좋은 달·피할 달·길일까지 바로</span>
+          <span class="ny-home__sub">내 사주로 보는 내년 총운·좋은 달·길일 한눈에</span>
         </span>
         <span class="ny-home__arrow" aria-hidden="true">→</span>
       </button>
@@ -1977,9 +2067,9 @@
       <section class="ask" id="askCard" aria-labelledby="askTitle">
         <p class="ask-eyebrow">1단계 · 물어보기</p>
         <h2 class="ask-title" id="askTitle">💬 무엇이든 물어보기</h2>
-        <p class="ask-sub">마음속에 맴도는 고민을 편하게 적어 보세요. 거창한 질문이 아니어도 괜찮아요. 궁금한 것을 한 줄 적고 누르면 카드 세 장을 뽑아 <b>① 지금 내 마음(타로) · ② 오늘의 날씨(사주) · ③ 통합 해석</b>까지 바로 풀어 드려요.</p>
+        <p class="ask-sub">고민을 적거나 주제를 누르면 카드와 사주를 함께 풀어 드려요.</p>
         <label class="sr" for="qInput">궁금한 것</label>
-        <textarea id="qInput" class="q-input" rows="2" maxlength="120" enterkeyhint="send"
+        <textarea id="qInput" class="q-input" rows="1" maxlength="120" enterkeyhint="send"
           placeholder="예: 지금 하는 일을 계속해도 될까요?"></textarea>
         <p class="ask-hint" id="askHint" role="status" hidden></p>
         <p class="ask-side-label ask-topics__label" id="topicMenuLabel">자주 찾는 고민 — 누르면 물음이 채워져요</p>
@@ -2009,9 +2099,14 @@
             <span class="topic-card__txt"><span class="topic-card__t">가족·부부</span><span class="topic-card__s">가족 사이의 일</span></span>
           </button>
         </div>
-        <button type="button" class="ask-more-btn" id="moreTopicsBtn" aria-expanded="false" aria-controls="moreTopics">
-          <span class="ask-more-btn__t">다른 고민 더보기</span><span class="ask-more-btn__v" aria-hidden="true">▾</span>
-        </button>
+        <div class="ask-more-row">
+          <button type="button" class="ask-more-btn" id="moreTopicsBtn" aria-expanded="false" aria-controls="moreTopics">
+            <span class="ask-more-btn__t">다른 고민</span><span class="ask-more-btn__v" aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="ask-more-btn gh-toggle-btn" id="ghToggleBtn" aria-expanded="false" aria-controls="gunghapInline">
+            <span class="ask-more-btn__t">💕 2인 궁합</span><span class="ask-more-btn__v" aria-hidden="true">▾</span>
+          </button>
+        </div>
         <div class="ask-topics ask-topics--main ask-topics--more" id="moreTopics" role="group" aria-label="다른 고민 더보기" hidden>
           <button type="button" class="topic-btn topic-card topic-card--sm" data-topic="job" data-topic-label="일·사업" data-static="job" data-q="지금 하는 일을 계속해도 될까요? 이직이나 사업도 생각하고 있어요.">
             <span class="topic-card__ico" aria-hidden="true">💼</span>
@@ -2038,9 +2133,6 @@
             <span class="topic-card__txt"><span class="topic-card__t">2인 궁합</span><span class="topic-card__s">두 사람의 결</span></span>
           </button>
         </div>
-        <button type="button" class="ask-more-btn gh-toggle-btn" id="ghToggleBtn" aria-expanded="false" aria-controls="gunghapInline">
-          <span class="ask-more-btn__t">💕 상대방과 궁합도 같이 보기</span><span class="ask-more-btn__v" aria-hidden="true">▾</span>
-        </button>
         <div class="gh-inline" id="gunghapInline" aria-hidden="true">
           <div class="gh-inline__inner">
             <div class="gh-inline__box">
@@ -2079,18 +2171,17 @@
             </div>
           </div>
         </div>
-        <p class="ask-next" id="askNext">물음을 채우셨다면 아래 <b>3단계 · 카드 뽑기</b>를 눌러 주세요. 사주까지 겹쳐 보시려면 <b>2단계 · 내 사주 연결</b>에 생년월일시를 넣어 두셔도 좋아요.</p>
       </section>
 
       <section class="connect" id="connectCard">
         <div class="connect__head">
           <span class="connect__ico" aria-hidden="true">☾</span>
           <div class="connect__text" aria-live="polite">
-            <p class="connect__step">2단계 · 사주 연결 (선택)</p>
-            <p class="connect__title" id="connectTitle">내 생년월일시를 연결하면 사주와 타로를 함께 풀어 드려요</p>
+            <p class="connect__step">2단계 · 내 사주 연결 (선택)</p>
+            <p class="connect__title" id="connectTitle">생년월일시로 사주와 타로 함께 풀어요</p>
             <p class="connect__sub" id="connectSub">한 번만 넣어 두면 다음부터는 저절로 불러와 사주까지 겹쳐 읽어 드려요.</p>
           </div>
-          <button type="button" class="connect__btn" id="connectBtn" aria-expanded="false" aria-controls="sajuBody">☾ 내 생년월일시 연결하기</button>
+          <button type="button" class="connect__btn" id="connectBtn" aria-expanded="false" aria-controls="sajuBody">☾ 연결하기</button>
         </div>
         <div class="connect__body" id="sajuBody" hidden>
           <div class="saju-badge" id="sajuBadge" hidden></div>
@@ -7172,7 +7263,7 @@ TOPIC_DEEP.relation = {
     if(connectBtn){
       var saved = !!loadBirth();
       if(saved) connectBtn.textContent = open ? "접기" : "변경";
-      else connectBtn.textContent = open ? "접기" : "☾ 내 생년월일시 연결하기";
+      else connectBtn.textContent = open ? "접기" : "☾ 연결하기";
     }
   }
 
@@ -7204,9 +7295,9 @@ TOPIC_DEEP.relation = {
       if(connectBtn) connectBtn.textContent = open ? "접기" : "변경";
     }else{
       connectCard.classList.remove("is-done");
-      if(connectTitle) connectTitle.textContent = "내 생년월일시를 연결하면 사주와 타로를 함께 풀어 드려요";
+      if(connectTitle) connectTitle.textContent = "생년월일시로 사주와 타로 함께 풀어요";
       if(connectSub){ connectSub.hidden = false; connectSub.textContent = "한 번만 넣어 두면 다음부터는 저절로 불러와 사주까지 겹쳐 읽어 드려요."; }
-      if(connectBtn) connectBtn.textContent = open ? "접기" : "☾ 내 생년월일시 연결하기";
+      if(connectBtn) connectBtn.textContent = open ? "접기" : "☾ 연결하기";
     }
   }
 
@@ -7387,7 +7478,7 @@ TOPIC_DEEP.relation = {
     if(ghToggleBtn){
       ghToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
       var gt = ghToggleBtn.querySelector(".ask-more-btn__t");
-      if(gt) gt.textContent = open ? "💕 상대방과 궁합 접기" : "💕 상대방과 궁합도 같이 보기";
+      if(gt) gt.textContent = open ? "💕 2인 궁합 접기" : "💕 2인 궁합";
     }
     /* 결과가 나와 있는 상태에서만 ‘이 카드 그대로 궁합 보기’를 보인다. */
     if(ghUseNow) ghUseNow.hidden = !open || !(state.phase === "done" && !!state.lastReading);
@@ -7507,6 +7598,7 @@ TOPIC_DEEP.relation = {
       if(qInput && !keepOwn){
         state.ghPrevQ = (curQ && curQ !== GH_QUESTION) ? curQ : "";
         qInput.value = GH_QUESTION;
+        fitQInputHeight();
         state.question = GH_QUESTION;
         state.ghAutoQ = true;
       }else if(curQ === GH_QUESTION){
@@ -7518,7 +7610,7 @@ TOPIC_DEEP.relation = {
       if(hint){
         hint.hidden = false;
         hint.classList.add("is-info");
-        hint.textContent = "‘2인 궁합’ — 상대방 생년월일시를 넣고 아래 「✦ 카드 뽑기」를 눌러 주세요.";
+        hint.textContent = "‘2인 궁합’ — 상대방 생년월일시를 넣고 카드 뽑기를 눌러 주세요.";
       }
       window.setTimeout(function(){
         try{
@@ -7529,6 +7621,7 @@ TOPIC_DEEP.relation = {
     }else{
       if(state.ghAutoQ && qInput && qInput.value === GH_QUESTION){
         qInput.value = state.ghPrevQ || "";
+        fitQInputHeight();
         state.question = qInput.value;
       }
       state.ghPrevQ = "";
@@ -9429,6 +9522,7 @@ TOPIC_DEEP.relation = {
     /* 첫 화면으로 돌아오면 2027 신년운세 칸은 접어 두고, 배너만 남긴다. */
     if(nyPanel && !nyPanel.hidden) setNyOpen(false);
     if(qInput) qInput.value = "";
+    fitQInputHeight();
     if(choiceA) choiceA.value = "";
     if(choiceB) choiceB.value = "";
     if(ghName) ghName.value = "";
@@ -9579,6 +9673,7 @@ TOPIC_DEEP.relation = {
     state.topicQ = next.q;
     state.question = next.q;
     if(qInput) qInput.value = next.q;
+    fitQInputHeight();
     if(amuletMsg){ amuletMsg.hidden = true; amuletMsg.innerHTML = ""; }
     if(shareMsg) shareMsg.hidden = true;
     setGunghapOpen(false);
@@ -9624,6 +9719,7 @@ TOPIC_DEEP.relation = {
       if(qInput && (!curQ || (prevPreset && curQ === prevPreset))){
         state.ghPrevQ = curQ || "";
         qInput.value = GH_QUESTION;
+        fitQInputHeight();
         state.question = GH_QUESTION;
         state.ghAutoQ = true;
       }
@@ -10030,10 +10126,21 @@ TOPIC_DEEP.relation = {
     moreTopics.hidden = !open;
     moreTopicsBtn.setAttribute("aria-expanded", open ? "true" : "false");
     var t = moreTopicsBtn.querySelector(".ask-more-btn__t");
-    if(t) t.textContent = open ? "다른 고민 접기" : "다른 고민 더보기";
+    if(t) t.textContent = open ? "다른 고민 접기" : "다른 고민";
+  }
+
+  /* 물어보기 입력칸 — 한 줄(약 44px)로 시작해, 글이 길어지면 최대 132px까지 저절로 늘어난다. */
+  function fitQInputHeight(){
+    if(!qInput) return;
+    try{
+      qInput.style.height = "auto";
+      var h = Math.min(Math.max(qInput.scrollHeight + 2, 44), 132);
+      qInput.style.height = h + "px";
+    }catch(e){}
   }
 
   function onQInput(){
+    fitQInputHeight();
     state.question = qInput.value || "";
     /* 고른 주제의 대표 질문을 그대로 두었거나 뒤에 덧붙였을 때만 주제를 유지한다. */
     if(state.topicKey){
@@ -10575,6 +10682,7 @@ TOPIC_DEEP.relation = {
             setGunghapOpen(false);
           }
           qInput.value = same ? "" : t;
+          fitQInputHeight();
           state.question = qInput.value;
           state.topicKey = same ? "" : (this.getAttribute("data-topic") || "");
           state.topicLabel = same ? "" : (this.getAttribute("data-topic-label") || "");
@@ -10589,7 +10697,7 @@ TOPIC_DEEP.relation = {
             }else{
               hintEl.hidden = false;
               hintEl.classList.add("is-info");
-              hintEl.textContent = "‘" + (state.topicLabel || this.textContent) + "’ 물음을 채웠어요. 아래 「✦ 카드 뽑기」를 눌러 주세요.";
+              hintEl.textContent = "‘" + (state.topicLabel || this.textContent) + "’ 물음을 채웠어요. 카드 뽑기를 눌러 주세요.";
             }
           }
         });
