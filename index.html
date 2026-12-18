@@ -886,6 +886,70 @@
   .rtoc__link:active{background:var(--gold-soft);border-color:var(--gold-2)}
   .rstage,.letter{scroll-margin-top:10px}
 
+  /* ---------- 맨 위 한 줄 결론 카드 (5060 첫눈에 핵심 잡기) ---------- */
+  .verdict{
+    margin:0 0 18px;padding:19px 16px 15px;border-radius:20px;
+    border:1.5px solid var(--gold-2);
+    background:
+      radial-gradient(120% 70% at 15% 0%, rgba(246,232,200,.72) 0%, rgba(0,0,0,0) 62%),
+      linear-gradient(180deg, var(--surface) 0%, var(--gold-soft) 100%);
+    box-shadow:0 12px 30px rgba(58,43,24,.10);
+    text-align:center;
+  }
+  .verdict__eyebrow{
+    display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;
+    font-size:11.5px;font-weight:800;letter-spacing:.18em;color:var(--gold);
+  }
+  .verdict__line{
+    margin:0;font-family:"Hahmlet",Georgia,serif;
+    font-size:21px;font-weight:600;line-height:1.55;letter-spacing:-.01em;
+    color:var(--ink);word-break:keep-all;
+  }
+  .verdict__line.is-ai{font-weight:700}
+  .verdict__from{margin:7px 0 0;font-size:11px;line-height:1.5;color:var(--ink-3);letter-spacing:.01em}
+  .verdict__from[hidden]{display:none}
+  .verdict__keys{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+  .verdict__key{
+    display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface);
+    font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:.01em;
+  }
+  .verdict__key--topic{color:var(--gold);border-color:var(--gold-2);background:var(--gold-soft)}
+  .verdict__actions{display:flex;gap:8px;margin:14px 0 0}
+  .verdict__btn{
+    flex:1 1 0;min-width:0;min-height:46px;padding:9px 8px;border-radius:12px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    font:inherit;font-size:13px;font-weight:700;letter-spacing:-.02em;
+    white-space:nowrap;word-break:keep-all;gap:4px;
+  }
+  .verdict__btn--share{
+    background:linear-gradient(165deg,#382a4c 0%,#231b31 72%);color:#f8eed8;
+    border-color:rgba(214,180,116,.45);
+  }
+  .verdict__btn:active{transform:translateY(1px)}
+  .verdict__msg{
+    margin:10px 0 0;padding:10px 12px;border-radius:12px;text-align:left;
+    border:1px dashed var(--line-2);background:var(--surface);
+    font-size:12.5px;line-height:1.7;color:var(--ink-2);
+  }
+  .verdict__msg[hidden]{display:none}
+  .verdict__msg img{display:block;width:100%;max-width:300px;margin:10px auto 0;border-radius:12px;box-shadow:var(--shadow-card)}
+  .verdict__msg .vmsg__link{
+    display:inline-flex;align-items:center;justify-content:center;
+    margin-top:9px;padding:9px 16px;border-radius:11px;
+    background:var(--gold-soft);border:1px solid var(--gold-2);color:var(--ink);
+    font-size:13px;font-weight:700;text-decoration:none;
+  }
+  .verdict__msg .am-warn{display:block;color:var(--danger)}
+  @media (prefers-color-scheme: dark){
+    .verdict{
+      background:
+        radial-gradient(120% 70% at 15% 0%, rgba(224,189,123,.10) 0%, rgba(0,0,0,0) 62%),
+        linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+      box-shadow:0 12px 30px rgba(0,0,0,.30);
+    }
+  }
+
   /* ---------- 3단 융합 결과 ---------- */
   .rstage{
     margin:30px 0 0;padding:19px 16px 18px;border-radius:18px;
@@ -4664,7 +4728,7 @@ TOPIC_DEEP.relation = {
                 /* 2인 궁합 칸을 눌러 상대방 입력칸을 펼쳐 둔 상태인지, 그때 잠시 바꿔 둔 질문 */
                 gunghap: false, ghPrevQ: "", ghAutoQ: false,
                 /* 이번 뽑기에서 이미 불러 둔 주제별 AI 풀이 — 다시 그 주제를 누르면 바로 보여 준다 */
-                aiCache: {} };
+                aiCache: {}, detailReading: null };
 
   function el(id){ return document.getElementById(id); }
 
@@ -4962,14 +5026,19 @@ TOPIC_DEEP.relation = {
 
   function saveBirth(p){
     try{ localStorage.setItem(BIRTH_KEY, JSON.stringify(p)); }catch(e){ return false; }
-    /* 사주 풀이(/saju) 화면과 같은 값을 쓰도록 한 벌 더 저장한다 — 음력이면 양력·음력·윤달을 함께. */
+    /* 사주 풀이(/saju) 화면과 같은 값을 쓰도록 한 벌 더 저장한다 — 음력이면 양력·음력·윤달을 함께.
+       /saju 에서 적어 둔 이름·분·야자시 설정은 덮어쓰지 않고 그대로 살린다. */
+    var prev = null;
+    try{ prev = JSON.parse(localStorage.getItem("saju_profile_v1") || "null"); }catch(e){ prev = null; }
     try{
       localStorage.setItem("saju_profile_v1", JSON.stringify({
         v:1, y:p.y, m:p.m, d:p.d,
         hh:(typeof p.h === "number" && p.h >= 0) ? p.h : null,
-        mm:null, g:(p.g === "male" || p.g === "female") ? p.g : "",
+        mm:(prev && typeof prev.mm === "number") ? prev.mm : null,
+        g:(p.g === "male" || p.g === "female") ? p.g : "",
         cal:(p.cal === "lunar") ? "lunar" : "solar", leap:(p.cal === "lunar") ? !!p.leap : false,
-        jasi:"josi", name:"",
+        jasi:(prev && prev.jasi === "yaja") ? "yaja" : "josi",
+        name:(prev && typeof prev.name === "string") ? prev.name : "",
         savedAt:new Date().toISOString()
       }));
     }catch(e){}
@@ -5564,7 +5633,7 @@ TOPIC_DEEP.relation = {
   /* 저장된 내 정보의 날짜를 사람이 읽는 한 줄로 — 음력이면 양력 날짜를 함께 보인다. */
   function birthDatesText(p){
     var time = ((typeof p.h === "number" && p.h >= 0) ? " " + pad2(p.h) + "시" : " · 시각 모름");
-    if(p.cal !== "lunar") return p.y + "년 " + p.m + "월 " + p.d + "일" + time;
+    if(p.cal !== "lunar") return "양력 " + p.y + "년 " + p.m + "월 " + p.d + "일" + time;
     var s = solarDatesOf(p);
     var lunarText = "음력 " + p.y + "년 " + (p.leap ? "윤" : "") + p.m + "월 " + p.d + "일";
     var solarText = "";
@@ -5618,7 +5687,7 @@ TOPIC_DEEP.relation = {
       connectCard.classList.add("is-done");
       /* 한 줄 요약만 남기고 입력 폼은 접어 둔다 — 세로 스크롤을 줄이기 위해 */
       if(connectTitle) connectTitle.textContent = "저장된 내 정보 · " + when + (who ? " · " + who : "");
-      if(connectSub){ connectSub.hidden = true; connectSub.textContent = ""; }
+      if(connectSub){ connectSub.hidden = false; connectSub.textContent = "이 기기에 자동 저장돼 다음에 오실 때도 저절로 불러와요. 바꾸시려면 ‘수정’을 누르세요."; }
       if(connectBtn) connectBtn.textContent = "수정";
     }else{
       connectCard.classList.remove("is-done");
@@ -6431,6 +6500,7 @@ TOPIC_DEEP.relation = {
     var waiting = pending || [];
     list = (data && data.sections) || [];
     for(i = 0; i < list.length; i++){ byKey[list[i].key] = list[i]; }
+    if(data && data.headline) fillVerdictHeadline(scope, data.headline);
     for(i = 0; i < boxes.length; i++){
       box = boxes[i];
       k = box.getAttribute("data-ai");
@@ -6767,10 +6837,124 @@ TOPIC_DEEP.relation = {
       '<a class="rtoc__link" href="#taro-s3" data-target="#taro-s3">③ 통합 해석</a>' +
       '<a class="rtoc__link" href="#taro-letter" data-target="#taro-letter">💌 편지</a>';
     return '<nav class="rtoc" aria-label="이 풀이의 목차">' +
-      '<p class="rtoc__label">한 줄 요약</p>' +
+      '<p class="rtoc__label">풀이 차례</p>' +
       '<p class="rtoc__summary">' + esc(names.join(" · ")) + ' — ' + tone + '</p>' +
       '<div class="rtoc__links">' + links + '</div>' +
     '</nav>';
+  }
+
+  /* ---------- 맨 위 ‘한 줄 결론’ 카드 ----------
+     화면이 뜨자마자 계산으로 바로 나오는 정적 한 줄을 큰 글씨로 보여 주고,
+     AI 답(headline)이 도착하면 그 한 줄로 바꿔 단다.
+     결과 이미지 저장 · 지인에게 공유하기 버튼도 이 카드 안에 둔다. */
+  function firstSentence(text){
+    var s = String(text || "").replace(/\s+/g, " ").trim();
+    if(!s) return "";
+    var m = s.match(/^[^.!?]+[.!?]/);
+    if(m) s = m[0];
+    return s.length > 56 ? s.slice(0, 54).replace(/\s+\S*$/, "") + "…" : s;
+  }
+
+  /* 통합 해석(③)이 쓰는 상태(open·held·surface·root)를 결론 카드에서도 같은 식으로 뽑는다. */
+  function fusionStateOf(b, reading){
+    if(!b) return "";
+    var topic = staticTopicOf(reading);
+    var ij = Iljin.of(reading.ts);
+    var G = Iljin.god[Iljin.godKey(b.st, ij.s)];
+    var U = STEM_TEXT[b.st].el;
+    var items = reading.items || [], i, it;
+    var rels = { same:0, help:0, flow:0, press:0, hold:0 };
+    var up = 0, rev = 0;
+    for(i = 0; i < items.length; i++){
+      it = items[i]; if(!BY_N[it.n]) continue;
+      if(it.rev) rev++; else up++;
+      rels[elemRelation(TAROT_TO_ELEM[TAROT_EL[it.n]], U)]++;
+    }
+    var order = ["press","hold","flow","help","same"], best = "same", bestN = -1;
+    for(i = 0; i < order.length; i++){ if(rels[order[i]] > bestN){ bestN = rels[order[i]]; best = order[i]; } }
+    var GOD_SCORE = {
+      today:{self:0, output:0, wealth:0, power:0, resource:0},
+      money:{wealth:2, output:1, self:0, resource:-1, power:-1},
+      job:{power:2, output:1, wealth:1, resource:0, self:0},
+      health:{resource:1, self:1, output:0, wealth:-1, power:-1},
+      rest:{resource:2, self:1, output:-1, wealth:-1, power:-1},
+      relation:{self:1, wealth:1, output:0, resource:1, power:-1}
+    };
+    var tScore = up - rev + ((best === "help" || best === "flow") ? 1 : (best === "press" ? -1 : 0));
+    var sScore = (GOD_SCORE[topic] && typeof GOD_SCORE[topic][G.group] === "number") ? GOD_SCORE[topic][G.group] : 0;
+    if(tScore >= 0 && sScore >= 0) return "open";
+    if(tScore < 0 && sScore < 0) return "held";
+    if(tScore >= 0) return "surface";
+    return "root";
+  }
+
+  function verdictStaticLine(reading){
+    if(reading && reading.newyear){
+      var ny = (reading.nyModel && reading.nyModel.oneLine) || "";
+      return firstSentence(ny) || "2027년의 카드와 사주를 한 줄로 정리하고 있어요.";
+    }
+    var topic = staticTopicOf(reading), tone = toneOfReading(reading), b = reading.birth || null;
+    var line = "";
+    if(b){
+      var st = fusionStateOf(b, reading);
+      var f = TOPIC_SAJU.FUSE[topic] || TOPIC_SAJU.FUSE.today;
+      if(st && f && f[st]) line = firstSentence(f[st]);
+    }
+    if(!line){
+      var tc = (TOPIC_SAJU.TAROT_CLOSE[topic] || {})[tone];
+      if(tc) line = firstSentence(fitCardCount(tc, (reading.items || []).length));
+    }
+    return line || "오늘의 카드와 기운을 한 줄로 정리하고 있어요.";
+  }
+
+  function verdictKeys(reading){
+    var keys = [], seen = {}, i, c, k;
+    function add(text, cls){
+      k = String(text || "").replace(/\s+/g, " ").trim();
+      if(!k || seen[k]) return;
+      seen[k] = 1;
+      keys.push({ t:k, cls: cls || "" });
+    }
+    var topic = reading.topicLabel || TOPIC_LABEL[reading.topicKey] || modeOf(reading.mode).label;
+    add(topic, "verdict__key--topic");
+    var items = reading.items || [];
+    for(i = 0; i < items.length && i < 3; i++){
+      c = BY_N[items[i].n]; if(!c) continue;
+      add(c.ko + (items[i].rev ? " ↺" : ""));
+    }
+    return keys;
+  }
+
+  function verdictHTML(reading){
+    var line = verdictStaticLine(reading);
+    var keys = verdictKeys(reading), i, kh = "";
+    for(i = 0; i < keys.length; i++) kh += '<li class="verdict__key' + (keys[i].cls ? " " + keys[i].cls : "") + '">' + esc(keys[i].t) + '</li>';
+    return '<section class="verdict" id="verdictCard" aria-label="한 줄 결론">' +
+      '<p class="verdict__eyebrow"><span aria-hidden="true">✦</span> 한 줄 결론</p>' +
+      '<p class="verdict__line" data-verdict-line>' + esc(line || "카드와 오늘의 기운을 한 줄로 정리하고 있어요…") + '</p>' +
+      '<p class="verdict__from" data-verdict-from hidden>AI가 카드와 사주를 함께 엮은 한 줄이에요</p>' +
+      (kh ? '<ul class="verdict__keys">' + kh + '</ul>' : '') +
+      '<div class="verdict__actions">' +
+        '<button type="button" class="btn verdict__btn" data-verdict-save="1"><span aria-hidden="true">🖼️</span> 결과 이미지 저장</button>' +
+        '<button type="button" class="btn verdict__btn verdict__btn--share" data-verdict-share="1"><span aria-hidden="true">💬</span> 지인에게 공유하기</button>' +
+      '</div>' +
+      '<div class="verdict__msg" data-verdict-msg role="status" hidden></div>' +
+    '</section>';
+  }
+
+  /* AI 답의 headline이 오면 맨 위 한 줄을 그 문장으로 바꾼다. */
+  function fillVerdictHeadline(scope, text){
+    var root = scope || result;
+    var line = root.querySelector ? root.querySelector("[data-verdict-line]") : null;
+    if(!line) return;
+    var head = fixAiTypos(tidyDupWords(String(text || "").replace(/\s+/g, " ").trim()));
+    if(head.length < 6) return;
+    line.textContent = head;
+    line.classList.add("is-ai");
+    var from = root.querySelector("[data-verdict-from]");
+    if(from) from.hidden = false;
+    var card = line.closest ? line.closest(".verdict") : null;
+    if(card) card.classList.add("is-ai");
   }
 
   /* 지난 기록처럼 같은 화면에 결과가 둘 이상 그려져도
@@ -6801,6 +6985,7 @@ TOPIC_DEEP.relation = {
     opts.optB = optLabel(reading, "B");
     var html = readingHeadHTML(reading, mode, opts) +
       '<div class="result-sep" aria-hidden="true">✦</div>' +
+      verdictHTML(reading) +
       '<p class="ai-howto"><b>✦ AI 통합 풀이</b>라고 표시된 부분만 AI가 새로 쓴 글이에요. ①~③은 뽑은 카드와 사주 계산으로 바로 엮은 기본 풀이입니다.</p>';
     html += resultTocHTML(reading);
     html += tarotStageHTML(reading, mode, opts);
@@ -7213,6 +7398,323 @@ TOPIC_DEEP.relation = {
     });
   }
 
+  /* ---------- 결과 이미지 (PNG) — 뽑은 카드 · 한 줄 결론 · 질문/날짜 · 출처 ---------- */
+  function wrapCanvasText(g, text, maxW){
+    var s = String(text || "").replace(/\s+/g, " ").trim();
+    var lines = [], cur = "", i, ch;
+    if(!s) return lines;
+    for(i = 0; i < s.length; i++){
+      ch = s.charAt(i);
+      if(cur && g.measureText(cur + ch).width > maxW){
+        lines.push(cur.replace(/\s+$/, ""));
+        cur = (ch === " ") ? "" : ch;
+      }else cur += ch;
+    }
+    if(cur) lines.push(cur.replace(/\s+$/, ""));
+    return lines;
+  }
+
+  function rrectPath(g, x, y, w, h, r){
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function makeResultImage(reading, scope, cb){
+    var items = (reading && reading.items) || [], cards = [], i, it, c;
+    for(i = 0; i < items.length; i++){
+      it = items[i]; c = BY_N[it.n]; if(!c) continue;
+      cards.push({ n: it.n, rev: !!it.rev, c: c });
+    }
+    if(!cards.length){ cb("", ""); return; }
+
+    var W = 1080, H = 1620;
+    var cvs = document.createElement("canvas");
+    cvs.width = W; cvs.height = H;
+    var g = null;
+    try{ g = cvs.getContext("2d"); }catch(e){ g = null; }
+    if(!g){ cb("", ""); return; }
+
+    var ij = Iljin.of(reading.ts);
+    var dateLine = ij.y + "년 " + ij.m + "월 " + ij.d + "일 (" + WEEK[ij.w] + ") · " + ij.gz + "(" + ij.ko + ")일";
+    var topic = reading.topicLabel || TOPIC_LABEL[reading.topicKey] || modeOf(reading.mode).label;
+    var question = String(reading.q || "").replace(/\s+/g, " ").trim();
+    var conclusion = "";
+    if(scope && scope.querySelector){
+      var le = scope.querySelector("[data-verdict-line]");
+      if(le) conclusion = le.textContent.replace(/\s+/g, " ").trim();
+    }
+    if(!conclusion) conclusion = verdictStaticLine(reading);
+    var keys = verdictKeys(reading), keyTexts = [];
+    for(i = 0; i < keys.length; i++) keyTexts.push(keys[i].t);
+
+    function draw(imgs){
+      var bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#1c1629"); bg.addColorStop(0.52, "#161122"); bg.addColorStop(1, "#0d0a13");
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      var glow = g.createRadialGradient(W / 2, 260, 30, W / 2, 260, 820);
+      glow.addColorStop(0, "rgba(224,189,123,0.18)"); glow.addColorStop(1, "rgba(224,189,123,0)");
+      g.fillStyle = glow; g.fillRect(0, 0, W, H);
+
+      g.strokeStyle = "rgba(224,189,123,0.72)"; g.lineWidth = 2; g.strokeRect(38, 38, W - 76, H - 76);
+      g.strokeStyle = "rgba(224,189,123,0.28)"; g.lineWidth = 1; g.strokeRect(54, 54, W - 108, H - 108);
+
+      g.textAlign = "center"; g.textBaseline = "alphabetic";
+      g.fillStyle = "#e7c98f";
+      g.font = "600 34px Hahmlet, Georgia, serif";
+      g.fillText("마음을 읽는 사주타로", W / 2, 122);
+      g.fillStyle = "rgba(224,189,123,0.55)";
+      g.font = "600 15px Pretendard, sans-serif";
+      g.fillText("S A J U  ·  T A R O T", W / 2, 154);
+      var lg = g.createLinearGradient(230, 0, W - 230, 0);
+      lg.addColorStop(0, "rgba(224,189,123,0)"); lg.addColorStop(0.5, "rgba(224,189,123,0.55)"); lg.addColorStop(1, "rgba(224,189,123,0)");
+      g.fillStyle = lg; g.fillRect(230, 176, W - 460, 1.5);
+
+      g.fillStyle = "rgba(230,214,188,0.78)";
+      g.font = "500 21px Pretendard, sans-serif";
+      g.fillText(dateLine, W / 2, 216);
+
+      /* 주제 칩 + 물음 */
+      var y = 252;
+      g.font = "700 21px Pretendard, sans-serif";
+      var tw = g.measureText(topic).width;
+      var chipW = tw + 44, chipH = 42;
+      rrectPath(g, W / 2 - chipW / 2, y, chipW, chipH, 21);
+      g.fillStyle = "rgba(224,189,123,0.14)"; g.fill();
+      g.strokeStyle = "rgba(224,189,123,0.55)"; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = "#ecd29a";
+      g.fillText(topic, W / 2, y + 29);
+      y += chipH + 16;
+      if(question){
+        g.fillStyle = "#f2e4c9";
+        g.font = "500 29px Hahmlet, Georgia, serif";
+        var ql = wrapCanvasText(g, "“" + question + "”", 880);
+        if(ql.length > 2){
+          var rest = ql.slice(1).join(" "), cut = "", qi;
+          for(qi = 0; qi < rest.length; qi++){
+            if(g.measureText(cut + rest.charAt(qi) + "…").width > 880) break;
+            cut += rest.charAt(qi);
+          }
+          ql = [ql[0], cut + "…"];
+        }
+        for(i = 0; i < ql.length; i++) g.fillText(ql[i], W / 2, y + 28 + i * 40);
+        y += ql.length * 40 + 8;
+      }
+
+      /* 카드 그림 */
+      var n = cards.length;
+      var gap = n === 1 ? 0 : (n === 2 ? 34 : 26);
+      var cw = n === 1 ? 300 : (n === 2 ? 270 : 244);
+      var chh = Math.round(cw * 1498 / 1050);
+      var totalW = n * cw + (n - 1) * gap;
+      var x0 = (W - totalW) / 2;
+      var cardTop = y + 8;
+      for(i = 0; i < n; i++){
+        var cx = x0 + i * (cw + gap);
+        var cd = cards[i];
+        g.save();
+        if(cd.rev){ g.translate(cx + cw, cardTop + chh); g.rotate(Math.PI); }
+        else g.translate(cx, cardTop);
+        var im = imgs[i] || null, drew = false;
+        if(im && im.naturalWidth){
+          try{ g.drawImage(im, 0, 0, cw, chh); drew = true; }catch(e){ drew = false; }
+        }
+        if(!drew){
+          g.fillStyle = "rgba(224,189,123,0.10)"; g.fillRect(0, 0, cw, chh);
+          g.fillStyle = "rgba(224,189,123,0.85)";
+          g.font = "600 64px Hahmlet, Georgia, serif";
+          g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText(cd.c.numeral, cw / 2, chh / 2);
+          g.textBaseline = "alphabetic";
+        }
+        g.restore();
+        g.strokeStyle = "rgba(224,189,123,0.55)"; g.lineWidth = 2;
+        g.strokeRect(cx - 1, cardTop - 1, cw + 2, chh + 2);
+        g.fillStyle = "#f6e8cb";
+        g.font = "600 25px Hahmlet, Georgia, serif";
+        g.fillText(cd.c.numeral + " · " + cd.c.ko, cx + cw / 2, cardTop + chh + 38);
+        g.fillStyle = "rgba(224,189,123,0.7)";
+        g.font = "500 16px Pretendard, sans-serif";
+        g.fillText(cd.rev ? "역방향" : "정방향", cx + cw / 2, cardTop + chh + 66);
+      }
+      var afterCards = cardTop + chh + 96;
+
+      /* 한 줄 결론 */
+      var dv = g.createLinearGradient(200, 0, W - 200, 0);
+      dv.addColorStop(0, "rgba(224,189,123,0)"); dv.addColorStop(0.5, "rgba(224,189,123,0.5)"); dv.addColorStop(1, "rgba(224,189,123,0)");
+      g.fillStyle = dv; g.fillRect(200, afterCards, W - 400, 1.5);
+
+      g.fillStyle = "#e7c98f";
+      g.font = "700 19px Pretendard, sans-serif";
+      g.fillText("한 줄 결론", W / 2, afterCards + 44);
+
+      var fs = 45, lines, maxW = 900;
+      g.font = "700 " + fs + "px Hahmlet, Georgia, serif";
+      lines = wrapCanvasText(g, conclusion, maxW);
+      while(lines.length > 4 && fs > 32){
+        fs -= 4;
+        g.font = "700 " + fs + "px Hahmlet, Georgia, serif";
+        lines = wrapCanvasText(g, conclusion, maxW);
+      }
+      if(lines.length > 5){
+        lines = lines.slice(0, 5);
+        lines[4] = lines[4].slice(0, -1) + "…";
+      }
+      var lh = Math.round(fs * 1.42);
+      var ty = afterCards + 44 + 62;
+      g.fillStyle = "#f8eed8";
+      for(i = 0; i < lines.length; i++) g.fillText(lines[i], W / 2, ty + i * lh);
+      var afterText = ty + lines.length * lh + 6;
+
+      /* 키워드 칩 */
+      g.font = "700 19px Pretendard, sans-serif";
+      var rows = [], row = [], rowW = 0, k;
+      for(i = 0; i < keyTexts.length; i++){
+        var kw = g.measureText(keyTexts[i]).width + 34;
+        if(rowW + kw > 880 && row.length){ rows.push(row); row = []; rowW = 0; }
+        row.push({ t: keyTexts[i], w: kw });
+        rowW += kw + 10;
+      }
+      if(row.length) rows.push(row);
+      var cy = afterText;
+      for(var r = 0; r < rows.length; r++){
+        var rw = 0;
+        for(k = 0; k < rows[r].length; k++) rw += rows[r][k].w + (k ? 10 : 0);
+        var cx2 = (W - rw) / 2;
+        for(k = 0; k < rows[r].length; k++){
+          var w2 = rows[r][k].w;
+          rrectPath(g, cx2, cy, w2, 38, 19);
+          g.fillStyle = "rgba(224,189,123,0.12)"; g.fill();
+          g.strokeStyle = "rgba(224,189,123,0.45)"; g.lineWidth = 1; g.stroke();
+          g.fillStyle = "#e7c98f";
+          g.fillText(rows[r][k].t, cx2 + w2 / 2, cy + 26);
+          cx2 += w2 + 10;
+        }
+        cy += 48;
+      }
+
+      /* 출처 */
+      g.fillStyle = "#e7c98f";
+      g.font = "700 26px Pretendard, sans-serif";
+      g.fillText("무료로 보기 →  sadtreesaju.vercel.app", W / 2, H - 132);
+      g.fillStyle = "rgba(230,214,188,0.62)";
+      g.font = "500 18px Hahmlet, Georgia, serif";
+      g.fillText("늘 슬픈 나무  ·  마음을 읽는 사주타로", W / 2, H - 92);
+    }
+
+    var imgs = [], loaded = 0, drawn = false, finished = false;
+    function finish(){
+      if(finished) return; finished = true;
+      if(!drawn){ drawn = true; try{ draw(imgs); }catch(e){} }
+      var dataUrl = "";
+      try{ dataUrl = cvs.toDataURL("image/png"); }catch(err){ dataUrl = ""; }
+      var name = "사주타로-결과-" + ij.y + pad2(ij.m) + pad2(ij.d) + ".png";
+      if(cvs.toBlob){
+        try{
+          cvs.toBlob(function(blob){
+            var url = dataUrl;
+            if(blob && window.URL && window.URL.createObjectURL){
+              try{ url = window.URL.createObjectURL(blob); }catch(e2){ url = dataUrl; }
+            }
+            cb(url, name);
+          }, "image/png");
+          return;
+        }catch(e3){}
+      }
+      cb(dataUrl, name);
+    }
+    for(i = 0; i < cards.length; i++){
+      (function(idx){
+        var im = null;
+        try{ im = new Image(); }catch(e){ im = null; }
+        if(!im){ loaded++; if(loaded >= cards.length) finish(); return; }
+        im.onload = function(){ imgs[idx] = im; loaded++; if(loaded >= cards.length) finish(); };
+        im.onerror = function(){ imgs[idx] = null; loaded++; if(loaded >= cards.length) finish(); };
+        try{ im.src = "cards/" + pad2(cards[idx].n) + ".jpg"; }catch(e){ loaded++; if(loaded >= cards.length) finish(); }
+      })(i);
+    }
+    window.setTimeout(finish, 3500);
+  }
+
+  function saveResultImage(reading, scope){
+    var msg = scope ? scope.querySelector("[data-verdict-msg]") : null;
+    if(!reading || !msg) return;
+    msg.hidden = false;
+    msg.innerHTML = "결과 이미지를 만들고 있어요…";
+    makeResultImage(reading, scope, function(url, name){
+      if(!url){
+        msg.innerHTML = '<span class="am-warn">지금 화면에서는 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.</span>';
+        return;
+      }
+      var autoTried = false;
+      try{
+        var a = document.createElement("a");
+        a.href = url; a.download = name; a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        autoTried = true;
+        window.setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} }, 0);
+      }catch(e){}
+      msg.innerHTML =
+        '<span>' + (autoTried ? '결과 이미지를 저장했어요. 저장이 안 되면 아래 버튼을 누르거나 그림을 길게 눌러 저장해 주세요.' : '결과 이미지를 만들었어요. 아래 버튼을 누르거나 그림을 길게 눌러 저장해 주세요.') + '</span>' +
+        '<div style="text-align:center"><a class="vmsg__link" href="' + url + '" download="' + name + '">📥 결과 이미지 저장하기</a></div>' +
+        '<img src="' + url + '" alt="사주타로 결과 이미지">';
+      try{ msg.scrollIntoView({ behavior:"smooth", block:"nearest" }); }catch(e){}
+    });
+  }
+
+  /* 결과 상자 안의 버튼이 어느 풀이(지금 결과 / 지난 기록 상세)를 가리키는지 찾는다. */
+  function readingForResultBox(box){
+    if(box && box.closest && box.closest("#detailBody")) return state.detailReading || null;
+    return state.lastReading;
+  }
+
+  function onShareVerdict(reading, scope){
+    var r = reading || state.lastReading;
+    var msg = scope ? scope.querySelector("[data-verdict-msg]") : null;
+    if(!r || !msg) return;
+    var text = resultSummaryText(r, scope);
+    function say(t){
+      msg.hidden = false;
+      msg.innerHTML = esc(t);
+      window.setTimeout(function(){ if(msg.textContent === t) msg.hidden = true; }, 9000);
+    }
+    var done = function(ok){
+      say(ok ? "복사됐습니다! 카톡방에 붙여넣기 해보세요 😊" : "공유가 막혀 있어요. 화면을 길게 눌러 복사해 주세요.");
+    };
+    if(navigator.share){
+      try{
+        var p = navigator.share({ title: "늘 슬픈 나무 · 마음을 읽는 사주타로", text: text, url: SITE_URL });
+        if(p && p.catch){
+          p.catch(function(err){
+            if(err && err.name === "AbortError") return;   /* 스스로 닫은 것은 그냥 둔다 */
+            copyText(text, done);
+          });
+        }
+        return;
+      }catch(e){}
+    }
+    copyText(text, done);
+  }
+
+  /* 결과 안의 ‘결과 이미지 저장’ · ‘지인에게 공유하기’ — 지금 결과와 지난 기록 상세 모두에서 쓴다. */
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var sv = t.closest("[data-verdict-save]"), sh = t.closest("[data-verdict-share]");
+    if(!sv && !sh) return;
+    var box = (sv || sh).closest(".result");
+    if(!box) return;
+    var r = readingForResultBox(box);
+    if(!r) return;
+    if(sv) saveResultImage(r, box);
+    else onShareVerdict(r, box);
+  });
+
   function renderResult(reading, opts){
     opts = opts || {};
     state.lastReading = reading;
@@ -7588,24 +8090,29 @@ TOPIC_DEEP.relation = {
   }
 
   /* 결과 아래 ‘공유하기’ — 주제·물음·핵심 요약·주소를 공유 시트(없으면 클립보드)로 넘긴다. */
-  function resultSummaryText(reading){
+  function resultSummaryText(reading, scope){
+    var root = scope || result;
     var names = [], i, it, c;
     for(i = 0; i < (reading.items || []).length; i++){
       it = reading.items[i]; c = BY_N[it.n];
       if(c) names.push(c.ko + (it.rev ? "(역)" : ""));
     }
     var summary = "";
-    var head = result.querySelector(".tr-ai__head");
-    if(head && head.textContent.trim()) summary = head.textContent.trim();
+    var vline = root.querySelector ? root.querySelector("[data-verdict-line]") : null;
+    if(vline && vline.textContent.trim()) summary = vline.textContent.replace(/\s+/g, " ").trim();
     if(!summary){
-      var sum = result.querySelector(".rtoc__summary");
+      var head = root.querySelector(".tr-ai__head");
+      if(head && head.textContent.trim()) summary = head.textContent.trim();
+    }
+    if(!summary){
+      var sum = root.querySelector(".rtoc__summary");
       if(sum) summary = sum.textContent.trim();
     }
     var topic = reading.topicLabel || TOPIC_LABEL[reading.topicKey] || modeOf(reading.mode).label;
     var lines = ["[사주타로 · " + topic + "]"];
     if(reading.q) lines.push("물음: " + reading.q);
     if(names.length) lines.push("카드: " + names.join(" · "));
-    if(summary) lines.push("요약: " + summary);
+    if(summary) lines.push("한 줄 결론: " + summary);
     lines.push("무료로 보기 → " + SITE_URL);
     return lines.join("\n");
   }
@@ -7650,7 +8157,7 @@ TOPIC_DEEP.relation = {
           sharePromise.catch(function(err){
             if(err && err.name === "AbortError") return;   /* 스스로 닫은 것은 그냥 둔다 */
             copyText(text, function(ok){
-              showShareMsg(ok ? "결과를 복사했어요. 붙여넣기로 나눠 보세요." : "공유가 막혀 있어요. 화면을 길게 눌러 복사해 주세요.");
+              showShareMsg(ok ? "복사됐습니다! 카톡방에 붙여넣기 해보세요 😊" : "공유가 막혀 있어요. 화면을 길게 눌러 복사해 주세요.");
             });
           });
         }
@@ -7658,7 +8165,7 @@ TOPIC_DEEP.relation = {
       }catch(e){}
     }
     copyText(text, function(ok){
-      showShareMsg(ok ? "결과를 복사했어요. 붙여넣기로 나눠 보세요." : "공유가 막혀 있어요. 화면을 길게 눌러 복사해 주세요.");
+      showShareMsg(ok ? "복사됐습니다! 카톡방에 붙여넣기 해보세요 😊" : "공유가 막혀 있어요. 화면을 길게 눌러 복사해 주세요.");
     });
   }
 
@@ -7744,6 +8251,7 @@ TOPIC_DEEP.relation = {
     var r = null, i;
     for(i = 0; i < list.length; i++){ if(list[i].id === id) r = list[i]; }
     if(!r) return;
+    state.detailReading = r;
     detailBody.innerHTML = '<div class="result">' + readingBodyHTML(r, { flipped:true }) + '</div>' +
       '<div class="result-foot"><button type="button" class="btn btn-ghost" id="detailAmulet">🖼️ 부적 카드 저장</button></div>' +
       '<div class="amulet-msg" id="detailAmuletMsg" hidden></div>';
@@ -8140,7 +8648,8 @@ TOPIC_DEEP.relation = {
       '<p class="result-date">' + fmtDate(reading.ts) + ' · 정미년(丁未) 세운 풀이</p>' +
       (reading.q ? '<p class="result-q">물음 · <b>“' + esc(reading.q) + '”</b></p>' : '') +
     '</div>' +
-    '<div class="result-sep" aria-hidden="true">✦</div>';
+    '<div class="result-sep" aria-hidden="true">✦</div>' +
+    verdictHTML(reading);
     html += window.NY2027.summaryHTML(reading.nyModel);
     var cards = "", i;
     for(i = 0; i < reading.items.length; i++) cards += nyCardHTML(reading.items[i], i);

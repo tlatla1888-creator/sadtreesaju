@@ -2148,7 +2148,8 @@ function readProfile() {
       hh: (typeof t.h === 'number' && t.h >= 0) ? t.h : null,
       mm: null,
       g: (t.g === 'male' || t.g === 'female') ? t.g : '',
-      cal: 'solar', leap: false, jasi: 'josi', name: '',
+      cal: t.cal === 'lunar' ? 'lunar' : 'solar', leap: t.cal === 'lunar' ? Boolean(t.leap) : false,
+      jasi: 'josi', name: '',
     };
   } catch (error) { return null; }
 }
@@ -2158,16 +2159,17 @@ function writeProfile(p) {
     localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...p, v: 1, savedAt: new Date().toISOString() }));
   } catch (error) { /* 저장 못 해도 화면은 그대로 동작한다 */ }
 
-  // tarot ‘내 사주 연결’도 같은 값을 쓰게, 양력일 때만 타로 키도 맞춰 둔다.
-  if (p.cal !== 'lunar') {
-    try {
-      localStorage.setItem(TAROT_BIRTH_KEY, JSON.stringify({
-        y: p.y, m: p.m, d: p.d,
-        h: (p.hh === null || p.hh === undefined) ? -1 : p.hh,
-        ...(p.g ? { g: p.g } : {}),
-      }));
-    } catch (error) { /* 무시 */ }
-  }
+  // tarot ‘내 사주 연결’도 같은 값을 쓰게, 타로 키도 늘 맞춰 둔다(음력이면 음력·윤달까지 그대로 옮긴다).
+  // 예전에는 양력일 때만 옮겨서, /saju에서 음력으로 바꾸면 첫 화면이 옛 날짜를 계속 보여 주었다.
+  try {
+    localStorage.setItem(TAROT_BIRTH_KEY, JSON.stringify({
+      y: p.y, m: p.m, d: p.d,
+      h: (p.hh === null || p.hh === undefined) ? -1 : p.hh,
+      cal: p.cal === 'lunar' ? 'lunar' : 'solar',
+      leap: p.cal === 'lunar' ? Boolean(p.leap) : false,
+      ...(p.g ? { g: p.g } : {}),
+    }));
+  } catch (error) { /* 무시 */ }
 }
 
 function clearProfile() {
