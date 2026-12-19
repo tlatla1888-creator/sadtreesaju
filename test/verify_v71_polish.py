@@ -15,6 +15,8 @@
   5. 프롬프트 4종(사주·오늘·궁합·타로 + 시스템 프롬프트 4종)에서 리터럴 '[왜 그런지:' 제거·자연어 지시 포함·
      간지 경계 가드·궁합 viewOfA/viewOfB 주체 명시·total 첫 문장 판정 우선 확인
   6. normalize()가 후처리를 적용하고 일반 대괄호([오늘] 등)는 유지하는지
+  7. 3단 역할 분리 — 타로 풀이 / 사주 풀이 / 타로·사주 통합 풀이 제목·단계별 경계·금지 경계·
+     stages 분할 호출별 프롬프트(1단에 사주 지시 없음, 2단에 카드 언급 없음, 3단 최종 판정)·normalize 제목 덮어쓰기
 """
 from __future__ import annotations
 
@@ -432,11 +434,165 @@ check("normalize(payload 없음): 丁未년 그대로(보수적)", "丁未년의
 # 기존 v70 동작 유지 — 고정 제목·가타카나 오타 보정
 garbled = {"sections": [{"key": "step", "title": "두 거울이 건ネ는 한 걸음", "body": "본문입니다."}]}
 g, _ = api.normalize(garbled, api.TAROT_SECTION_KEYS)
-check("normalize: v70 고정 제목 유지", g and g[0]["title"] == "두 거울이 건네는 한 걸음", g[:1])
+check("normalize: v71 3단 제목 — 모델이 옛 제목을 보내도 서버 상수 '타로·사주 통합 풀이'로 덮어씀",
+      g and g[0]["title"] == "타로·사주 통합 풀이", g[:1])
 
 # 타로 _plain_words와 함께 써도 태그·경계 보정이 유지된다
 plain_out = api._plain_words(out)
 check("_plain_words 이후에도 '[왜 그런지' 없음", "왜 그런지" not in plain_out, plain_out[:120])
+
+# ---------------------------------------------------------------------------
+# 7. v71 3단 역할 분리 — 타로 풀이 / 사주 풀이 / 타로·사주 통합 풀이
+# ---------------------------------------------------------------------------
+NEW_TITLES = {"mirror": "타로 풀이", "weather": "사주 풀이", "step": "타로·사주 통합 풀이"}
+check("TAROT_SECTION_KEYS 제목 = 타로 풀이·사주 풀이·타로·사주 통합 풀이",
+      list(api.TAROT_SECTION_KEYS) == list(NEW_TITLES.items()), api.TAROT_SECTION_KEYS)
+
+api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
+for old_title in ("마음의 거울", "현실의 날씨", "두 거울이 건네는 한 걸음", "거울이 비추는 지금", "사주가 보여 주는 배경"):
+    check(f"api/saju.py에 옛 제목 「{old_title}」 없음", old_title not in api_src, "")
+    check(f"index.html에 옛 제목 「{old_title}」 없음", old_title not in idx, "")
+check("NEWYEAR_SECTION_TITLES도 새 역할 이름을 앞에 둠",
+      all(api.NEWYEAR_SECTION_TITLES[k].startswith(NEW_TITLES[k]) for k in NEW_TITLES), api.NEWYEAR_SECTION_TITLES)
+
+# index.html 화면 표기 — 3단 머리글·목차·단 이름
+for needle in (
+    'var AI_STAGE_NAME = { mirror:"① 타로 풀이", weather:"② 사주 풀이", step:"③ 타로·사주 통합 풀이" };',
+    'var headTitle = "타로 풀이";',
+    'stageHead("②", "사주 풀이", "만세력으로 보는 " + mode.label',
+    'stageHead("③", "타로·사주 통합 풀이", mode.label',
+    '#taro-s1" data-target="#taro-s1">① 타로 풀이</a>',
+    '#taro-s2" data-target="#taro-s2">② 사주 풀이',
+    '#taro-s3" data-target="#taro-s3">③ 타로·사주 통합 풀이</a>',
+    'stageHead("①", "타로 풀이 — 타로가 보는 2027년"',
+    'stageHead("②", "사주 풀이 — 사주로 보는 2027 정미년"',
+    'stageHead("③", "타로·사주 통합 풀이 — 2027년을 여는 세 가지"',
+):
+    check(f"index.html 3단 표기: 「{needle[:46]}」", needle in idx, "")
+
+# 병렬 호출(stages)별 프롬프트 — 그 단의 제목·경계만 들어간다
+p_mirror = api.build_tarot_prompt(tarot_payload, ["mirror"])
+p_weather = api.build_tarot_prompt(tarot_payload, ["weather"])
+p_step = api.build_tarot_prompt(tarot_payload, ["step"])
+p_ws = api.build_tarot_prompt(tarot_payload, ["weather", "step"])
+p_both = api.build_tarot_prompt(tarot_payload, ["mirror", "weather", "step"])
+p_full = api.build_tarot_prompt(tarot_payload)
+
+# 1단 — 타로 풀이 (타로만)
+check("stages=[mirror]: '타로 풀이' 제목 포함(지시문)", "1) mirror — 타로 풀이." in p_mirror, "")
+check("stages=[mirror]: JSON 행 제목 '타로 풀이'", '{"key":"mirror","title":"타로 풀이"' in p_mirror, "")
+check("stages=[mirror]: 타로 전용 규칙(사주 용어 금지) 포함", api.V71_STAGE_BOUNDARY["mirror"] in p_mirror, "")
+check("stages=[mirror]: 사주 용어 금지 문구",
+      "사주·오행·일간·용신·기신·합충·대운·세운·월운·일진·간지·십성·신강약은 어떤 형태로도 언급하지 않습니다" in p_mirror, "")
+check("stages=[mirror]: 타로 근거만(카드 이름·방향·그림 장면)",
+      api.V70_EVIDENCE_CORE_TAROT in p_mirror and api.V71_REASON_STYLE_TAROT in p_mirror, "")
+check("stages=[mirror]: 사주 전용 근거 규칙 미포함",
+      api.V70_EVIDENCE_CORE_SAJU not in p_mirror and api.V71_REASON_STYLE_SAJU not in p_mirror, "")
+check("stages=[mirror]: 사주 전용 지시 미포함(제목·경계·지시문)",
+      all(x not in p_mirror for x in (
+          "사주 풀이", "2) weather —", "3) step —", api.V71_STAGE_BOUNDARY["weather"],
+          api.V71_STAGE_BOUNDARY["step"], "시기를 콕 집습니다", "'유리한 달'과 '조심할 달'을 기간 날짜까지 그대로 인용합니다")), "")
+check("stages=[mirror]: 첫 카드를 '진짜 원인'으로 번역 지시", "첫 카드를 '진짜 원인'으로 번역합니다" in p_mirror, "")
+check("stages=[mirror]: 분량 늘릴 재료도 카드만", "모자란 body는 카드 그림의 장면과 카드 뜻을 더해" in p_mirror, "")
+
+# 2단 — 사주 풀이 (사주만)
+check("stages=[weather]: '사주 풀이' 제목 포함", "2) weather — 사주 풀이." in p_weather, "")
+check("stages=[weather]: JSON 행 제목 '사주 풀이'", '{"key":"weather","title":"사주 풀이"' in p_weather, "")
+check("stages=[weather]: 사주 전용 규칙(타로 카드 언급 금지) 포함",
+      api.V71_STAGE_BOUNDARY["weather"] in p_weather
+      and "타로 카드 이름·정/역방향·그림 상징·카드 뜻은 어떤 형태로도 언급하지 않습니다" in p_weather, "")
+check("stages=[weather]: 사주 근거만",
+      api.V70_EVIDENCE_CORE_SAJU in p_weather and api.V71_REASON_STYLE_SAJU in p_weather
+      and api.V70_EVIDENCE_CORE_TAROT not in p_weather and api.V71_REASON_STYLE_TAROT not in p_weather, "")
+check("stages=[weather]: 타로 풀이 지시 미포함(제목·경계·지시문)",
+      all(x not in p_weather for x in (
+          "타로 풀이", "1) mirror —", "3) step —", api.V71_STAGE_BOUNDARY["mirror"],
+          api.V71_STAGE_BOUNDARY["step"], "첫 카드를 '진짜 원인'으로 번역합니다")), "")
+check("stages=[weather]: 유리한 달·조심할 날짜 지시 포함", "유리한 달·조심할 날짜" in p_weather and "시기를 콕 집습니다" in p_weather, "")
+check("stages=[weather]: 분량 늘릴 재료도 계산값", "모자란 body는 계산값 근거와 생활 장면을 더해" in p_weather, "")
+
+# 3단 — 타로·사주 통합 풀이 (둘을 엮은 최종 판정)
+check("stages=[step]: '타로·사주 통합 풀이' 제목 포함", "3) step — 타로·사주 통합 풀이." in p_step, "")
+check("stages=[step]: JSON 행 제목 '타로·사주 통합 풀이'", '{"key":"step","title":"타로·사주 통합 풀이"' in p_step, "")
+check("stages=[step]: 통합 경계 규칙 포함", api.V71_STAGE_BOUNDARY["step"] in p_step, "")
+for needle in ("서로 받쳐 주는지 부딪히는지", "그래서 할지/말지", "언제 움직일지",
+               "오늘 할 행동 1개", "피할 행동 1개", "타로 근거 1줄", "사주 근거 1줄"):
+    check(f"stages=[step]: 「{needle}」 포함", needle in p_step, "")
+check("stages=[step]: 1·2단 지시 미포함",
+      all(x not in p_step for x in ("1) mirror —", "2) weather —", api.V71_STAGE_BOUNDARY["mirror"], api.V71_STAGE_BOUNDARY["weather"])), "")
+
+# 실제 병렬 조합 ["weather","step"] / 전체
+check("stages=[weather,step]: 두 단 제목 포함, mirror 없음",
+      "2) weather — 사주 풀이." in p_ws and "3) step — 타로·사주 통합 풀이." in p_ws and "1) mirror —" not in p_ws, "")
+check("stages=[weather,step]: 사주·통합 경계만 포함",
+      api.V71_STAGE_BOUNDARY["weather"] in p_ws and api.V71_STAGE_BOUNDARY["step"] in p_ws
+      and api.V71_STAGE_BOUNDARY["mirror"] not in p_ws, "")
+check("stages=[weather,step]: JSON 행은 weather·step 2개만",
+      '"key":"mirror"' not in p_ws and '"key":"weather"' in p_ws and '"key":"step"' in p_ws, "")
+for label, p in (("stages 없음(전체)", p_full), ("stages=[mirror,weather,step]", p_both)):
+    check(f"{label}: 세 단 제목 모두 포함", all(t in p for t in NEW_TITLES.values()), "")
+    check(f"{label}: 세 단 경계 규칙 모두 포함", all(api.V71_STAGE_BOUNDARY[s] in p for s in NEW_TITLES), "")
+
+# 오늘의 운세 — 오늘 주제도 단별 규칙이 섞이지 않는다
+for s, others in (("mirror", ("weather", "step")), ("weather", ("mirror", "step")), ("step", ("mirror", "weather"))):
+    pt = api.build_tarot_prompt(tarot_topic_today, [s])
+    check(f"오늘의 운세 stages=[{s}]: 그 단의 오늘 규칙 포함", api.V71_TODAY_RULE[s] in pt, "")
+    check(f"오늘의 운세 stages=[{s}]: 다른 단의 오늘 규칙 미포함", all(api.V71_TODAY_RULE[o] not in pt for o in others), "")
+pt_all = api.build_tarot_prompt(tarot_topic_today)
+check("오늘의 운세 전체: 세 단 오늘 규칙 모두 포함", all(api.V71_TODAY_RULE[s] in pt_all for s in ("mirror", "weather", "step")), "")
+check("오늘의 운세 stages=[mirror]: '좋은 날 / 무난한 날 / 조심할 날' 계산값 규칙은 2·3단에만",
+      "좋은 날 / 무난한 날 / 조심할 날" not in api.build_tarot_prompt(tarot_topic_today, ["mirror"]), "")
+
+# 2인 궁합 — 세 단 경계가 같은 방식으로 적용된다
+pp = api.build_tarot_prompt(partner_payload, ["mirror"])
+check("궁합 stages=[mirror]: 타로만", api.V71_STAGE_BOUNDARY["mirror"] in pp and "두 사주의 결(사주)" not in pp, "")
+pp = api.build_tarot_prompt(partner_payload, ["weather"])
+check("궁합 stages=[weather]: 사주만", api.V71_STAGE_BOUNDARY["weather"] in pp and "두 사람 사이의 지금 마음(카드)" not in pp, "")
+pp = api.build_tarot_prompt(partner_payload, ["step"])
+check("궁합 stages=[step]: 통합", api.V71_STAGE_BOUNDARY["step"] in pp and "최종 판정" in pp, "")
+
+# 신년운세(별도 전용 모드) — 새 역할 이름 + 전용 3단 경계
+ny_payload = {**tarot_payload, "topicKey": "newyear", "topicLabel": "2027 신년운세",
+              "newyear": {"year": 2027, "age": 60, "sewun": {"pillarText": "丁未"}, "best": [], "caution": [],
+                          "goodDays": [], "cautionDays": [], "months": [], "tips": []}}
+ny_full = api.build_tarot_prompt(ny_payload)
+check("신년운세 제목 3단도 새 역할 이름 포함",
+      all(api.NEWYEAR_SECTION_TITLES[s] in ny_full for s in NEW_TITLES), "")
+check("신년운세 3단 경계는 전용(2027년을 여는 세 가지)",
+      api.V71_STAGE_BOUNDARY_NEWYEAR_STEP in ny_full and api.V71_STAGE_BOUNDARY["step"] not in ny_full, "")
+ny_weather = api.build_tarot_prompt(ny_payload, ["weather"])
+check("신년운세 stages=[weather]: 사주만", api.V71_STAGE_BOUNDARY["weather"] in ny_weather
+      and api.V71_STAGE_BOUNDARY_NEWYEAR_STEP not in ny_weather, "")
+
+# normalize() — 모델의 임의·옛 제목 대신 새 서버 상수 제목으로 덮어쓴다
+arbitrary = {"sections": [
+    {"key": "mirror", "title": "거울이 비춘 지금", "body": "본문입니다."},
+    {"key": "weather", "title": "현실의 날씨 — 사주가 보여 주는 배경", "body": "본문입니다."},
+    {"key": "step", "title": "두 거울이 건네는 한 걸음", "body": "본문입니다."},
+]}
+secs2, _ = api.normalize(arbitrary, api.TAROT_SECTION_KEYS)
+got_titles = [s["title"] for s in secs2]
+check("normalize: 세 단 제목을 서버 상수(타로 풀이·사주 풀이·타로·사주 통합 풀이)로 덮어씀",
+      got_titles == ["타로 풀이", "사주 풀이", "타로·사주 통합 풀이"], got_titles)
+check("_tarot_section_titles(일반) → 새 상수 제목",
+      api._tarot_section_titles({"topicKey": "today"}) == dict(api.TAROT_SECTION_KEYS), api._tarot_section_titles({"topicKey": "today"}))
+check("_tarot_section_titles(신년운세) → NEWYEAR_SECTION_TITLES",
+      api._tarot_section_titles({"topicKey": "newyear"}) == api.NEWYEAR_SECTION_TITLES, "")
+sec_m, _ = api.normalize({"sections": [{"key": "mirror", "title": "마음의 거울", "body": "본문"}]}, [("mirror", "타로 풀이")])
+check("normalize: 1단만 보내도 제목 '타로 풀이'", sec_m and sec_m[0]["title"] == "타로 풀이", sec_m[:1])
+sec_w, _ = api.normalize({"sections": [{"key": "weather", "title": "날씨", "body": "본문"}]}, [("weather", "사주 풀이")])
+check("normalize: 2단만 보내도 제목 '사주 풀이'", sec_w and sec_w[0]["title"] == "사주 풀이", sec_w[:1])
+
+# TAROT_SYSTEM_PROMPT도 3단 역할 분리를 명시한다
+sys_t = api.TAROT_SYSTEM_PROMPT
+for needle in (
+    "1단(타로 풀이)은 카드 이름·방향·그림 장면으로만",
+    "2단(사주 풀이)은 주어진 사주 계산값의 실제 글자·수치로만",
+    "3단(타로·사주 통합 풀이)은 두 근거를 함께 씁니다",
+    "2단(사주 풀이)에서는 카드 이름·정/역방향·그림 상징을 언급하지 않고",
+    "1단은 카드 근거만, 2단은 사주 근거만, 3단은 둘 다 씁니다",
+):
+    check(f"TAROT_SYSTEM_PROMPT 3단 분리: 「{needle[:34]}」", needle in sys_t, "")
 
 if failures:
     print(f"FAIL — {len(failures)}건 실패 (통과 {passed}건)")

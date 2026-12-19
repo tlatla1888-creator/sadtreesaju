@@ -41,9 +41,9 @@ def fake_sections():
     body = ("지금 흐름에선 계약을 서두르지 않는 쪽이 유리해요. 다만 갱신 조건이 시세보다 높으면 그때 다시 보세요. "
             "사주에서는 일간 신금이 기운이 여린 편이라 큰 지출 결정에 부담이 큰 해예요. 타로에서는 펜타클 4의 붙잡음이 겹쳤어요. ")
     return [
-        {"key": "mirror", "title": "마음의 거울 — 카드가 비추는 지금", "body": body * 3},
-        {"key": "weather", "title": "현실의 날씨 — 사주가 보여 주는 배경", "body": body * 3},
-        {"key": "step", "title": "두 거울이 건네는 한 걸음", "body": body * 3},
+        {"key": "mirror", "title": "타로 풀이", "body": body * 3},
+        {"key": "weather", "title": "사주 풀이", "body": body * 3},
+        {"key": "step", "title": "타로·사주 통합 풀이", "body": body * 3},
     ]
 
 

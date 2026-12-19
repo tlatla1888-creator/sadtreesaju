@@ -461,9 +461,9 @@ garbled = {
 }
 secs, _ = api.normalize(garbled, api.TAROT_SECTION_KEYS)
 titles = {s["key"]: s["title"] for s in secs}
-check("normalize: step 모델 제목 '건ネ는' → 서버 상수 '건네는'", titles.get("step") == "두 거울이 건네는 한 걸음", titles)
-check("normalize: mirror 모델 제목 오타 → 서버 상수", titles.get("mirror") == "마음의 거울 — 카드가 비추는 지금", titles)
-check("normalize: weather 모델 제목 무시 → 서버 상수", titles.get("weather") == "현실의 날씨 — 사주가 보여 주는 배경", titles)
+check("normalize: step 모델 제목 '건ネ는' 무시 → 서버 상수 '타로·사주 통합 풀이'", titles.get("step") == "타로·사주 통합 풀이", titles)
+check("normalize: mirror 모델 제목 오타 → 서버 상수 '타로 풀이'", titles.get("mirror") == "타로 풀이", titles)
+check("normalize: weather 모델 제목 무시 → 서버 상수 '사주 풀이'", titles.get("weather") == "사주 풀이", titles)
 check("_fix_typos('건ネ는') → '건네는'", api._fix_typos("두 거울이 건ネ는 한 걸음") == "두 거울이 건네는 한 걸음", api._fix_typos("건ネ는"))
 
 # 오늘·궁합·사주 고정 제목도 모델 title로 바뀌지 않는다
@@ -485,7 +485,7 @@ for const_name, const in (
 check("_tarot_section_titles(신년운세) → NEWYEAR_SECTION_TITLES",
       api._tarot_section_titles({"topicKey": "newyear"}) == api.NEWYEAR_SECTION_TITLES, "")
 check("_tarot_section_titles(일반) → TAROT_SECTION_KEYS",
-      api._tarot_section_titles({"topicKey": "today"})["step"] == "두 거울이 건네는 한 걸음", "")
+      api._tarot_section_titles({"topicKey": "today"})["step"] == "타로·사주 통합 풀이", "")
 
 # ---------------------------------------------------------------------------
 # 5. 월운 2027-01-05 경계 문구

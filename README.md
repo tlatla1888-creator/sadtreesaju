@@ -309,8 +309,9 @@ v70 실측(12문항)에서 남은 흠을 다듬었습니다. `sw.js` 캐시는 `
 - **간지·날짜 경계 가드**: 프롬프트에 `2026년 = 丙午년`, `2027년 = 丁未년`, `2026년 12월 = 庚子월`, `2027년 1월 = 辛丑월(2027-01-05~2027-02-03)`을 명시하고, 후처리 `_fix_v71_glitches(text, payload=None)`가 실측 오기만 보수적으로 고칩니다 — `2027년 1월 5일 이후` → `2027년 2월 3일 이후`(시작일을 '이후/지나간 뒤'로 쓴 경계 오독), `2027년 1월 … 己丑` → `辛丑`, `2026년 丁未년` → `丙午년`, `丁卯년 丁卯월` → `丁卯`, payload가 2026년 오늘이면 오늘 문장의 `丁未년` → `丙午년`.
 - **궁합 B1·B3 보완**: `build_gunghap_prompt`에 `"A가 B를 보는 시선" = viewOfB / "B가 A를 보는 시선" = viewOfA`로 주체를 명시하고(`V71_GUNGHAP_DIRECTION`), `total` 본문 첫 문장은 반드시 관계 한 줄 판정으로 시작하고 이유·근거로 시작하지 않도록 `V71_GUNGHAP_TOTAL_FIRST`를 추가했습니다.
 - **질문 제출 버튼 (`index.html`)**: `#qInput` 아래(좁은 화면) / 옆(넓은 화면)에 **`이 고민으로 보기`** 버튼(`#qSubmit`)을 추가했습니다. 모바일 키보드에서 엔터가 먹지 않아도 버튼 한 번으로 묻고, 결과가 떠 있는 상태(`state.phase === "done"`)에서도 새 고민을 적어 누르면 새 질문 모드로 되돌린 뒤 바로 카드 세 장을 뽑습니다(`submitQuestion()` → `runAsk(q)`). 빈 입력이면 입력칸에 포커스하고 안내 문구를 보여 줍니다.
+- **3단 역할 분리 — `타로 풀이` / `사주 풀이` / `타로·사주 통합 풀이` (`api/saju.py`·`index.html`)**: 세 칸 모두에 들어 있던 “사주 근거 1줄 · 타로 근거 1줄”을 단계별로 엄격히 나눴습니다. 1단(`mirror`·`타로 풀이`)은 뽑힌 카드 3장의 정·역방향·상징으로 지금 상황·심리·상대 흐름만(`사주·오행·일간·용신·기신·합충·대운·세운·월운·일진·간지·십성·신강약` 언급 금지), 2단(`weather`·`사주 풀이`)은 사주 계산값으로 타고난 기질과 유리한 달·조심할 날짜만(카드 이름·방향·그림·카드 뜻 언급 금지), 3단(`step`·`타로·사주 통합 풀이`)은 둘이 서로 받쳐 주는지 부딪히는지 엮어 “그래서 할지/말지, 언제 움직일지, 오늘 할 행동 1개 & 피할 행동 1개”를 최종 판정(+ 이유 자연어). `TAROT_SECTION_KEYS`·`NEWYEAR_SECTION_TITLES`(타로 풀이 — 타로가 보는 2027년 등)·`V71_STAGE_BOUNDARY`·`V71_TODAY_RULE`·`V70_EVIDENCE_CORE_TAROT/SAJU`·`TAROT_SYSTEM_PROMPT`·`index.html`(3단 머리글·목차·`AI_STAGE_NAME`, AI 블록 라벨 `AI 풀이`)을 모두 새 이름에 맞췄습니다. `stages` 병렬 호출(`["mirror"]` / `["weather","step"]`) 구조와 `gemini-2.5-flash`·`thinkingBudget: 0`은 그대로입니다.
 
-검증용: `python3 test/verify_v71_polish.py` (문구 교체·`_strip_reason_tags`·`_fix_v71_glitches`·프롬프트 4종·normalize 검사 190건), `python3 test/verify_v69_ui.py` (390px UI 43건 — `이 고민으로 보기` 버튼·결과 상태 새 질문 전환 포함, `--shots`로 스크린샷)
+검증용: `python3 test/verify_v71_polish.py` (문구 교체·`_strip_reason_tags`·`_fix_v71_glitches`·프롬프트 4종·normalize·3단 역할 분리 검사 270건), `python3 test/verify_v69_ui.py` (390px UI 43건 — `이 고민으로 보기` 버튼·결과 상태 새 질문 전환 포함, `--shots`로 스크린샷)
 
 ## 다음에 붙이면 좋을 것
 
