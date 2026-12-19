@@ -4,8 +4,8 @@
 저장소를 로컬 HTTP로 띄우고 헤드리스 Chromium(Playwright)으로 확인한다.
   · 첫 화면: 질문 1줄 힌트(.q-hint) + 1터치 꼬리 칩 4개(.q-tail-chip)
   · 칩을 누르면 빈 질문은 채워지고, 적어 둔 질문 뒤에는 자연스럽게 붙는다
-  · 질문을 보내 결과가 나오면 하단 피드백 버튼(v71: 도움이 됐어요 👍 / 내 상황에 맞춰 다시 보기)이 보인다
-  · '내 상황에 맞춰 다시 보기' → 1줄 입력창이 열리고, 상황 1줄을 넣으면 followup·monthly payload로 재요청
+  · 질문을 보내면 v72: 12장 카드판에서 멈춰 3장을 직접 고르고, 결과가 나오면 하단 피드백 버튼(도움이 됐어요 👍 / 상황 한 줄 보태 다시 풀이)이 보인다
+  · '상황 한 줄 보태 다시 풀이' → 1줄 입력창이 열리고, 상황 1줄을 넣으면 followup·monthly payload로 재요청
   · api/saju payload에 monthly(올해·2027 유리한 달/조심할 달, 기간)·followup.extra가 실린다
   · 390px에서 가로 넘침 0 · 콘솔 오류 0 · 페이지 오류 0
   · v71: 질문 입력칸 옆 「이 고민으로 보기」 버튼 — 빈 입력 안내/포커스, 결과(state.phase === 'done')
@@ -184,10 +184,17 @@ def main():
         v3 = page.locator("#qInput").input_value()
         check("이미 붙은 칩은 두 번 붙지 않는다", v3 == v2, v3)
 
-        # 3) 질문을 보내 결과까지
+        # 3) 질문을 보내면 v72: 바로 결과로 가지 않고 12장 카드판에서 멈춘다 → 3장 직접 고르기
         q = "전세 만기가 다가오는데 지금 옮기는 게 나을까요, 아니면 1년만 더 연장하는 게 나을까요?"
         page.locator("#qInput").fill(q)
         page.locator("#qInput").press("Enter")
+        page.wait_for_selector("#fan .fan-card", timeout=8000)
+        page.wait_for_timeout(250)
+        check("질문 제출 뒤 카드판에서 멈춘다(결과는 아직 숨김)", page.locator("#spreadArea").is_visible() and page.locator("#result").is_hidden(), "")
+        check("카드판 12장 (v72)", page.locator("#fan .fan-card").count() == 12, str(page.locator("#fan .fan-card").count()))
+        for i in range(3):
+            page.locator(f"#fan .fan-card[data-i='{i}']").click()
+            page.wait_for_timeout(120)
         page.wait_for_selector("#result:not([hidden])", timeout=8000)
         page.wait_for_timeout(300)
         page.wait_for_function("() => document.querySelectorAll('.tr-ai__body p').length >= 3", timeout=8000)
@@ -200,7 +207,7 @@ def main():
         vague = page.locator("#fbVague")
         check("결과 하단 피드백 블록 표시", fb.is_visible(), "")
         check("피드백 버튼 「도움이 됐어요 👍」 표시", good.is_visible() and "도움이 됐어요" in good.inner_text(), good.inner_text() if good.count() else "")
-        check("피드백 버튼 「내 상황에 맞춰 다시 보기」 표시", vague.is_visible() and "내 상황에 맞춰 다시 보기" in vague.inner_text(), vague.inner_text() if vague.count() else "")
+        check("피드백 버튼 「상황 한 줄 보태 다시 풀이」 표시(v72)", vague.is_visible() and "상황 한 줄 보태 다시 풀이" in vague.inner_text(), vague.inner_text() if vague.count() else "")
         check("옛 버튼 문구 「속 시원했어요」·「아직 두루뭉실해요」 제거", "속 시원했어요" not in fb.inner_text() and "아직 두루뭉실해요" not in fb.inner_text(), fb.inner_text())
         page.locator("#resultFeedback").scroll_into_view_if_needed()
         page.wait_for_timeout(200)
@@ -216,10 +223,13 @@ def main():
         if with_month:
             m = with_month[0]["monthly"]
             cur, nxt = m.get("current") or {}, m.get("next") or {}
+            today_ym = page.evaluate("() => { const k = new Date(Date.now() + 9 * 3600000); return [k.getUTCFullYear(), k.getUTCMonth() + 1]; }")
             check("monthly.current = 2026년", cur.get("year") == 2026, str(cur.get("year")))
             check("monthly.next = 2027년", nxt.get("year") == 2027, str(nxt.get("year")))
-            check("monthly.current 유리한 달·조심할 달에 기간 날짜", bool(cur.get("best")) and bool(cur.get("caution"))
-                  and all(r.get("periodText") for r in cur.get("best", []) + cur.get("caution", [])),
+            cur_past = [r.get("month") for r in (cur.get("best") or []) + (cur.get("caution") or []) + (cur.get("months") or [])
+                        if cur.get("year") == today_ym[0] and (r.get("month") or 0) < today_ym[1]]
+            check("monthly.current에 이미 지난 달이 유리한 달·조심할 달·달 목록에 없다(v72)", not cur_past, str(cur_past))
+            check("monthly.current 항목에 기간 날짜", all(r.get("periodText") for r in (cur.get("best") or []) + (cur.get("caution") or [])),
                   json.dumps(cur, ensure_ascii=False)[:200])
             check("monthly.next 유리한 달·조심할 달에 등급·기간",
                   bool(nxt.get("best")) and bool(nxt.get("caution"))
@@ -228,10 +238,10 @@ def main():
             check("monthly에 달마다의 결(12개월)", len(nxt.get("months") or []) == 12, str(len(nxt.get("months") or [])))
         check("요청 question이 보낸 물음과 같다", calls and calls[0].get("question") == q, str(calls[0].get("question"))[:60] if calls else "")
 
-        # 6) '내 상황에 맞춰 다시 보기' → 1줄 입력창 → 상황 1줄 보태 재요청
+        # 6) '상황 한 줄 보태 다시 풀이' → 1줄 입력창 → 상황 1줄 보태 재요청
         vague.click()
         page.wait_for_timeout(200)
-        check("내 상황에 맞춰 다시 보기 클릭 시 1줄 입력창 열림", page.locator("#fbMore").is_visible() and page.locator("#fbExtra").is_visible(), "")
+        check("상황 한 줄 보태 다시 풀이 클릭 시 1줄 입력창 열림", page.locator("#fbMore").is_visible() and page.locator("#fbExtra").is_visible(), "")
         label = page.locator(".rf-label").inner_text()
         check("입력창 안내 「상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요」", "상황을 한 줄 더 알려 주시면" in label and "그에 맞춰 다시 풀이해 드려요" in label, label)
         check("입력 버튼 문구 「다시 풀이받기」", "다시 풀이받기" in page.locator("#fbSubmit").inner_text(), page.locator("#fbSubmit").inner_text())
@@ -282,6 +292,14 @@ def main():
         newq = "올해 사업을 넓혀도 될까요?"
         page.locator("#qInput").fill(newq)
         qbtn.click()
+        # v72 — 새 고민 제출 뒤에도 12장 카드판에서 멈춘다 → 3장 직접 고르기
+        page.wait_for_selector("#fan .fan-card", timeout=8000)
+        page.wait_for_timeout(250)
+        check("새 고민 제출 뒤 카드판에서 멈춘다(v72)", page.locator("#spreadArea").is_visible() and page.locator("#fan .fan-card").count() == 12,
+              str(page.locator("#fan .fan-card").count()))
+        for i in range(3):
+            page.locator(f"#fan .fan-card[data-i='{i}']").click()
+            page.wait_for_timeout(120)
         page.wait_for_function("() => { var r = document.getElementById('result'); return r && !r.hidden && r.innerText.indexOf('올해 사업을 넓혀도 될까요?') !== -1; }", timeout=8000)
         page.wait_for_timeout(300)
         res_txt = page.locator("#result").inner_text()

@@ -18,11 +18,13 @@
 
 from __future__ import annotations
 
+import calendar
 import json
 import os
 import re
 import sys
 import time
+from datetime import date
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler
@@ -251,6 +253,20 @@ V71_GUNGHAP_TOTAL_FIRST = (
     "이유·근거·배경 설명을 첫 문장 앞에 두지 않고, 첫 문장을 '~라서'·'~때문에'나 'A의 일간 ○과 B의 일간 ○이 …' 같은 이유 설명으로 시작하지 않습니다. "
     "관계 한 줄 판정을 먼저 쓰고, 그 이유를 바로 다음 문장에 붙입니다."
 )
+# v72 — 시점 오류 원천 차단: 오늘(KST)보다 이미 끝난 달·날짜를 '유리한 달·조심할 달'로 권하지 않게 한다.
+# 지난 달은 프롬프트의 월운 목록에서도 빼고(서버 _filter_monthly_for_today), 시제 규칙을 시스템·프롬프트에 함께 건다.
+V72_TENSE_SYSTEM = (
+    "v72 시제 규칙 — 기준일은 프롬프트에 적힌 오늘 날짜(한국 시간)입니다. 이미 지난 날짜·달은 '좋다/조심하라/피하라/유리하다'처럼 앞일처럼 권하지 않습니다. "
+    "지나간 일은 과거 원인으로 최대 1줄만 짚고(필요 없으면 아예 다루지 않고), 현재(지금 상황·오늘) → 미래(앞으로의 선택·행동)로 시제를 분명히 나눕니다. "
+    "월운 목록에 이미 지난 달은 들어 있지 않으므로, 지난 달을 '유리한 달'·'조심할 달'·'다시 보기' 날짜로 새로 만들거나 다시 끌어오지 않습니다."
+)
+V72_TENSE_RULE = (
+    "v72 시제 규칙(오늘 날짜 기준) — 오늘은 {today}(한국 시간)입니다. "
+    "이미 지난 날짜·달은 '좋다/조심하라/피하라/유리하다'처럼 앞일처럼 권하지 말고, 지나간 일은 과거 원인으로 최대 1줄만 짚거나 아예 다루지 않습니다. "
+    "이미 지난 달은 위 [월운] 목록과 달 목록에서 빠져 있습니다. "
+    "현재(지금 상황·오늘) → 미래(앞으로의 선택·행동·앞으로 올 달과 날짜)로 시제를 분명히 나눠 쓰고, "
+    "지난 달을 '유리한 달'·'조심할 달'·'다시 보기' 날짜로 다시 끌어오지 않습니다."
+)
 # v71 — 3단 역할 분리: 단마다 보는 근거와 금지 경계를 엄격히 가른다.
 # 1단 타로 풀이(카드만) / 2단 사주 풀이(사주만) / 3단 타로·사주 통합 풀이(둘을 엮은 최종 결론).
 # v70 공통 규칙의 '사주 근거 1줄 · 타로 근거 1줄'을 단별로 나눠 쓰게 하기 위한 상수다.
@@ -470,7 +486,8 @@ SYSTEM_PROMPT = (
     "22. " + V70_PLAIN_REASON + "\n"
     "23. " + V70_TONE_PRIORITY + "\n"
     "24. " + V71_REASON_STYLE + "\n"
-    "25. " + V71_GANZHI_GUARD
+    "25. " + V71_GANZHI_GUARD + "\n"
+    "26. " + V72_TENSE_SYSTEM
 )
 
 GUNGHAP_SYSTEM_PROMPT = (
@@ -533,7 +550,8 @@ GUNGHAP_SYSTEM_PROMPT = (
     "27. " + V71_REASON_STYLE + "\n"
     "28. " + V71_GANZHI_GUARD + "\n"
     "29. " + V71_GUNGHAP_DIRECTION + "\n"
-    "30. " + V71_GUNGHAP_TOTAL_FIRST
+    "30. " + V71_GUNGHAP_TOTAL_FIRST + "\n"
+    "31. " + V72_TENSE_SYSTEM
 )
 
 
@@ -629,6 +647,134 @@ def _kst_today_text() -> str:
     """한국 시간(UTC+9) 기준 오늘 날짜 — 출생 계절과 지금의 실제 계절을 가르는 데 쓴다."""
     t = time.gmtime(time.time() + 9 * 3600)
     return f"{t.tm_year}년 {t.tm_mon}월 {t.tm_mday}일"
+
+
+_KST_TODAY_RE = re.compile(r"(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일")
+
+
+def _kst_today_date(now: float | None = None) -> date:
+    """한국 시간(UTC+9) 기준 오늘 날짜(date). 월운 필터링·시제 규칙의 기준일."""
+    t = time.gmtime((time.time() if now is None else now) + 9 * 3600)
+    return date(t.tm_year, t.tm_mon, t.tm_mday)
+
+
+def _payload_today_date(payload: dict | None) -> date:
+    """payload.today.dateText(예: '2026년 12월 19일')가 있으면 그 날짜를 기준일로, 없으면 KST 오늘."""
+    txt = ""
+    try:
+        txt = str(((payload or {}).get("today") or {}).get("dateText") or "")
+    except Exception:  # noqa: BLE001
+        txt = ""
+    m = _KST_TODAY_RE.search(txt)
+    if m:
+        try:
+            return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        except ValueError:
+            pass
+    return _kst_today_date()
+
+
+def _v72_tense_rule(today: date | None = None) -> str:
+    d = today or _kst_today_date()
+    return V72_TENSE_RULE.format(today=f"{d.year}년 {d.month}월 {d.day}일")
+
+
+def _month_period_bounds(row: dict, year: int | None = None) -> tuple[date, date] | None:
+    """월운 행의 기간(시작일, 끝일)을 날짜로 푼다.
+
+    periodText('12월 7일~1월 4일') · period('12/7~1/4') · period('2026.12.7~2027.1.4' / ISO) 모두 읽는다.
+    해가 바뀌는 기간(12월 7일~1월 4일)은 끝일을 다음 해로 본다.
+    """
+    if not isinstance(row, dict):
+        return None
+    period = str(row.get("periodText") or row.get("period") or "").strip()
+    if not period:
+        return None
+    m = re.match(r"\s*(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})\s*~\s*(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})", period)
+    if m:
+        try:
+            return (date(int(m.group(1)), int(m.group(2)), int(m.group(3))),
+                    date(int(m.group(4)), int(m.group(5)), int(m.group(6))))
+        except ValueError:
+            return None
+    m = re.match(r"\s*(\d{1,2})월\s*(\d{1,2})일\s*~\s*(\d{1,2})월\s*(\d{1,2})일", period)
+    if not m:
+        m = re.match(r"\s*(\d{1,2})[./](\d{1,2})\s*~\s*(\d{1,2})[./](\d{1,2})", period)
+    if not m:
+        return None
+    sm, sd, em, ed = (int(x) for x in m.groups())
+    y = year
+    if not y:
+        try:
+            y = int(row.get("year") or 0)
+        except (TypeError, ValueError):
+            y = 0
+    if not y:
+        return None
+    ey = y + 1 if em < sm else y
+    try:
+        return (date(y, sm, sd), date(ey, em, ed))
+    except ValueError:
+        return None
+
+
+def _month_row_ended(row: dict, year: int | None, today: date) -> bool:
+    """이 월운 행이 오늘(today)보다 이미 끝났는지. 끝일이 오늘과 같거나 오늘이면 아직 진행 중으로 본다."""
+    if not isinstance(row, dict):
+        return True
+    # 행에 자기 해가 적혀 있으면 그것을 먼저 믿고, 없을 때만 넘겨받은 해(또는 올해)를 쓴다.
+    try:
+        y = int(row.get("year") or 0)
+    except (TypeError, ValueError):
+        y = 0
+    if not y:
+        y = year or 0
+    yy = y or today.year
+    bounds = _month_period_bounds(row, yy)
+    if bounds:
+        return bounds[1] < today
+    try:
+        month_i = int(row.get("month") or 0)
+    except (TypeError, ValueError):
+        month_i = 0
+    if 1 <= month_i <= 12:
+        try:
+            last_day = calendar.monthrange(int(yy), month_i)[1]
+            return date(int(yy), month_i, last_day) < today
+        except ValueError:
+            return False
+    return False
+
+
+def _active_months(rows: list, year: int | None, today: date) -> list:
+    """오늘보다 이미 끝난 달을 뺀 월운 행 목록 — 진행 중이거나 앞으로 올 달만 남긴다."""
+    return [r for r in (rows or []) if isinstance(r, dict) and not _month_row_ended(r, year, today)]
+
+
+def _filter_monthly_for_today(monthly: dict, today: date | None = None) -> dict:
+    """v72 — 타로 payload.monthly에서 오늘(KST)보다 이미 끝난 달을 후보·목록에서 원천 제외한다.
+
+    유리한 달·조심할 달·달마다의 결 모두 끝일이 오늘보다 이전인 행을 뺀다.
+    """
+    if not isinstance(monthly, dict):
+        return {}
+    today = today or _kst_today_date()
+    out: dict = {}
+    for key, item in monthly.items():
+        if not isinstance(item, dict):
+            out[key] = item
+            continue
+        try:
+            year = int(item.get("year") or 0)
+        except (TypeError, ValueError):
+            year = 0
+        yy = year or today.year
+        item2 = dict(item)
+        item2["best"] = _active_months(list(item.get("best") or []), yy, today)
+        item2["caution"] = _active_months(list(item.get("caution") or []), yy, today)
+        item2["months"] = _active_months(list(item.get("months") or []), yy, today)
+        out[key] = item2
+    return out
 
 
 def _birth_season_note() -> str:
@@ -745,13 +891,16 @@ def _yongsin_detail_lines(saju: dict) -> str:
     return "\n".join(lines)
 
 
-def _months_pick_text(months: list) -> str:
+def _months_pick_text(months: list, today: date | None = None) -> str:
     """v69 — [월별 월건] 표에서 유리한 달 두 곳·조심할 달 두 곳을 골라 한 줄로 보여 준다.
 
     직답 프롬프트가 '유리한 달·조심할 달'을 기간 날짜까지 콕 집을 수 있게 하는 근거다.
     표에 있는 달만 고른다(없는 달을 만들지 않는다).
+    v72 — 오늘(KST)보다 이미 끝난 달은 후보에서 원천 제외한다(지난 달을 앞일처럼 권하지 않게).
     """
+    today = today or _kst_today_date()
     rows = [m for m in (months or []) if isinstance(m, dict) and m.get("month")]
+    rows = [m for m in rows if not _month_row_ended(m, m.get("year"), today)]
     if not rows:
         return ""
     rank = {"상": 2, "중": 1, "주의": 0}
@@ -778,6 +927,7 @@ def _months_pick_text(months: list) -> str:
     worst_pick.sort(key=lambda m: (m.get("year") or 0, m.get("month") or 0))
     return (
         "[유리한 달·조심할 달 — 위 월별 월건 표에서 고른 것 (이 달과 기간만 인용)]\n"
+        f"- 기준일: {today.year}년 {today.month}월 {today.day}일(한국 시간) — 이미 지난 달은 후보에서 뺐습니다.\n"
         f"- 유리한 달: {'; '.join(_label(m) for m in best_pick)}\n"
         f"- 조심할 달: {'; '.join(_label(m) for m in worst_pick)}\n"
         "- 기간 읽기: 위 '기간 1/5~2/3' 표기는 시작일~끝일입니다. 앞 날짜(시작일)를 '그 달이 끝난 뒤'로 쓰지 말고 "
@@ -785,8 +935,10 @@ def _months_pick_text(months: list) -> str:
     )
 
 
-def _monthly_block(monthly: dict) -> str:
+def _monthly_block(monthly: dict, today: date | None = None) -> str:
     """v69 — 타로 payload.monthly(올해·2027 월운 요약)를 프롬프트 글로 만든다.
+
+    v72 — 오늘(KST)보다 이미 끝난 달은 유리한 달·조심할 달 후보와 달 목록에서 원천 제외한다.
 
     v70 — 적힌 날짜는 모두 '기간 시작일~끝일'이다. 시작일(예: 2027-01-05 辛丑 조심할 달의 시작일)을
     '조심할 달이 끝난 뒤'로 오독하지 않도록 행마다 시작일·끝일을 표시하고, 시작일/끝일 예를 들어 설명한다.
@@ -794,6 +946,8 @@ def _monthly_block(monthly: dict) -> str:
     """
     if not isinstance(monthly, dict):
         return ""
+    today = today or _kst_today_date()
+    monthly = _filter_monthly_for_today(monthly, today)
 
     def _row(r: dict) -> str:
         month = r.get("month")
@@ -862,6 +1016,8 @@ def _monthly_block(monthly: dict) -> str:
         return ""
     return (
         "[월운 — 유리한 달·조심할 달 (날짜로 콕 집을 근거)]\n"
+        + f"- 기준일: {today.year}년 {today.month}월 {today.day}일(한국 시간) — 오늘보다 이미 끝난 달은 유리한 달·조심할 달 후보와 달 목록에서 뺐습니다. "
+        "여기 적힌 달만 진행 중이거나 앞으로 올 달입니다.\n"
         + "\n".join(lines)
         + ("\n[월운 기간 시작일·끝일 — 날짜를 뒤집지 말 것]\n" + "\n".join(span_notes) if span_notes else "")
         + "\n- 날짜 규칙: 바로 위 월운에 적힌 달과 기간만 그대로 인용하고, 없는 달·날짜를 새로 만들지 않습니다. "
@@ -885,6 +1041,10 @@ def build_prompt(payload: dict) -> str:
     has_time = bool(birth.get("hasTime"))
     hour = birth.get("hour")
     year_label = payload.get("readingYear") or seun.get("year") or ""
+    today_ref = _payload_today_date(payload)
+    # v72 — 오늘보다 이미 끝난 달은 [월별 월건] 표와 유리한 달·조심할 달 후보에서 뺀다.
+    _month_year = seun.get("year") or payload.get("readingYear") or today_ref.year
+    months = _active_months([m for m in months if isinstance(m, dict)], _month_year, today_ref)
 
     pillars = saju.get("pillars") or []
 
@@ -939,7 +1099,7 @@ def build_prompt(payload: dict) -> str:
     month_table = "\n".join(month_rows)
 
     seun_rel = ", ".join(seun.get("relations") or []) or "특별한 합충 없음"
-    months_pick = _months_pick_text(months)
+    months_pick = _months_pick_text(months, today_ref)
     seun_flags = []
     if seun.get("isBenmyeong"):
         seun_flags.append("태어난 해와 같은 간지가 돌아오는 본명년(本命年)")
@@ -1153,6 +1313,7 @@ def build_prompt(payload: dict) -> str:
 - [v70 최우선] 모든 설명에 이유·근거 필수 — '해라/하지 마라'뿐 아니라 성향·흐름·운의 좋고 나쁨·방향·돈·시기·주의·행동까지, 모든 설명마다 이유를 반드시 세트로 붙입니다. 사주 근거는 위 계산값(일간·오행 분포·신강·신약·용신·기신·합충형파해·대운·세운·월운)의 실제 글자와 수치만 씁니다. 근거 없는 '기운이 좋아요/나빠요'나 근거 없는 '해라/하지 마라'는 쓰지 않습니다.
 - [v71] {V71_REASON_STYLE}
 - [v71] {V71_GANZHI_GUARD}
+- [v72] {_v72_tense_rule(today_ref)}
 - [v70] 답의 순서 고정 — ① 한 줄 판정 → ② 근거 1~2개(위 계산값의 실제 글자·수치만) → ③ 현실 해석 + 방향 전환 조건(If-Then: '다만 ~ 조건이 맞으면 그때 다시 보세요') → ④ 오늘 할 일 1개 & 피할 행동 1개(각각 근거 이유 병기) → ⑤ 결론을 흐리지 않는 따뜻한 마무리. 각 항목은 이 순서로 씁니다.
 - [v70] 첫 3줄 직답(전 항목 공통) — 각 항목(lifetime·wealth·health·love·career·companion)은 첫 3문장 안에 ① 그 항목의 한 줄 판정(유리한 흐름/조심할 흐름, 돈은 이렇게, 시기는 이때) ② 가장 큰 사주 근거 1개(실제 글자·수치) ③ 지금 바로 할 행동 1개를 담고, 판정마다 그 이유를 자연스러운 한 문장 안에 녹여 붙입니다.
 - [v70] 근거 꾸며내기 금지 — 위 payload·표·계산값에 없는 합충·용신·신살·일진·십성·방위·날짜·수치를 지어내지 않습니다. 특정 날짜를 '길일'·'흉일'로 찍지 않고, 일진(오늘의 간지)이 없는 날의 십성·합충을 만들어 쓰지 않습니다. 근거가 없으면 '이 정보만으로는 판단하기 어렵다'고 분명히 밝힙니다.
@@ -1169,7 +1330,7 @@ def build_prompt(payload: dict) -> str:
 1) lifetime — 평생의 큰 흐름. 이 사주가 어떤 구조인지(일간의 결, 십성의 균형, 신강·신약과 용신, 대운이 어디로 흐르는지)를 먼저 짚고, 젊은 때·중년·지금 이후를 대운의 간지를 들어가며 씁니다. 이때 근묘화실의 네 기둥(뿌리·줄기·꽃·열매 — 초년·청년·중년·말년)을 반드시 한 번은 들어, 어느 시기에 어떤 기운이 깔렸는지 풀어 줍니다. 이때 '근묘화실'이라는 이름을 그대로 쓰려면 꼭 '네 기둥의 때(근묘화실)'처럼 쉬운 말을 앞세우고, 처음 나올 때만 괄호로 붙입니다. 지금 대운에서 무엇이 들어오고 있는지 반드시 언급합니다. 8~12문장.
 2) wealth — 재물운. 반드시 (가) 이 사주에서 돈이 붙는 방식과 붙지 않는 방식을 근거와 함께 (재성·식상·비겁·관성의 개수, 신강·신약, 용신) (나) 어떤 형태의 수입·투자가 맞는지 — 예: 직접 발로 뛰는 영업과 계약 / 고정급과 자산 / 중개와 소개 / 동업과 보증 중 무엇이 맞고 무엇이 사주에 어긋나는지 (다) 돈이 새기 쉬운 구멍과 막는 습관 (라) 돈이 모이는 방위와 색, 지금 대운과 {year_label}년 세운에서의 재물 흐름. 8~12문장.
 3) health — 건강운. 오행의 태과·불급과 왕상휴수(계절을 만나 넘치는 기운·눌리거나 갇힌 기운)를 근거로 어떤 장기·부위를 살펴야 하는지(예: 금이 囚면 폐·기관지, 화가 死면 심장·혈압), 과다한 오행이 눌러서 약해지는 곳, 태어난 계절과 환절기에 조심할 때, 일상에서 바로 할 수 있는 예방법(생활 습관·음식·운동·수면)까지. 병을 진단하지 말고 '살피실 곳'으로 씁니다. 7~10문장.
-4) months — {year_label}년 1월부터 12월까지 12개월. 표에 적힌 간지·십성·합충·등급을 그대로 쓰고, 등급도 표의 값을 그대로 씁니다. 각 달마다
+4) months — {year_label}년 월별. 위 [월별 월건] 표에 있는 달만 씁니다(오늘보다 이미 지난 달은 표에서 빠져 있습니다 — 없는 달을 다시 만들지 않습니다). 표에 적힌 간지·십성·합충·등급을 그대로 쓰고, 등급도 표의 값을 그대로 씁니다. 각 달마다
    - summary: 한 줄 평(30자 안팎). 그 달의 간지와 십성을 언급합니다.
    - advice: 2문장. 그 달에 '계약·큰 지출·병원 검진·여행·사람 만나기·새로 시작하기' 중 무엇을 하면 좋고 무엇을 피해야 하는지 실제 행동으로 적시합니다. 합충이 있는 달은 그 이유를 밝힙니다.
    등급이 '주의'인 달은 겁을 주지 말고, 무엇을 미루면 되는지 알려 줍니다.
@@ -1186,7 +1347,7 @@ def build_prompt(payload: dict) -> str:
 {{"key":"love","title":"연애·배우자운","body":"..."}},
 {{"key":"career","title":"맞는 직업·진급운","body":"..."}},
 {{"key":"companion","title":"같이 있으면 좋은 사주","body":"..."}}],
-"months":[{{"month":1,"grade":"표의 등급","summary":"한 줄 평","advice":"..."}}, ... 12월까지]}}
+"months":[{{"month":1,"grade":"표의 등급","summary":"한 줄 평","advice":"..."}}, ... 위 표에 있는 달까지]}}
 """
 
 
@@ -1414,6 +1575,7 @@ def build_gunghap_prompt(payload: dict) -> str:
 - [v71] {V71_GUNGHAP_DIRECTION}
 - [v71] {V71_REASON_STYLE}
 - [v71] {V71_GANZHI_GUARD}
+- [v72] {_v72_tense_rule(_payload_today_date(payload))}
 - [v70] 답의 순서 — {V70_ANSWER_ORDER}
 - [v70] {V70_NO_FABRICATION}
 - [v70] {V70_REALITY_CHECK}
@@ -1486,7 +1648,8 @@ TODAY_SYSTEM_PROMPT = (
     "21. " + V70_PLAIN_REASON + "\n"
     "22. " + V70_TONE_PRIORITY + "\n"
     "23. " + V71_REASON_STYLE + "\n"
-    "24. " + V71_GANZHI_GUARD
+    "24. " + V71_GANZHI_GUARD + "\n"
+    "25. " + V72_TENSE_SYSTEM
 )
 
 TAROT_SYSTEM_PROMPT = (
@@ -1573,7 +1736,8 @@ TAROT_SYSTEM_PROMPT = (
     "30. " + V70_PLAIN_REASON + "\n"
     "31. " + V70_TONE_PRIORITY + "\n"
     "32. " + V71_REASON_STYLE + "\n"
-    "33. " + V71_GANZHI_GUARD
+    "33. " + V71_GANZHI_GUARD + "\n"
+    "34. " + V72_TENSE_SYSTEM
 )
 
 
@@ -1659,6 +1823,7 @@ def build_today_prompt(payload: dict) -> str:
 - [v70 최우선] {V70_SAJU_EVIDENCE}
 - [v71] {V71_REASON_STYLE}
 - [v71] {V71_GANZHI_GUARD}
+- [v72] {_v72_tense_rule(_payload_today_date(payload))}
 - [v70] {V70_TODAY_FIRST3}
 - [v70] 위 [오늘]의 '한 줄 판정(계산값)'이 '무난한 날'이면 '무난한 날', '좋은 날'·'조심할 날'도 그 단어를 첫 문단 첫 문장에 그대로 인용합니다. 화면 표기가 '무난히 좋은 날'·'평범한 날'·'살짝 조심할 날'이어도 '좋은 날/무난한 날/조심할 날' 중 하나로 정리해 말합니다. 판정이 '-'이면 점수·등급을 지어내지 말고 오늘 일진·합충만으로 판단합니다.
 - [v70] '{V70_ANSWER_ORDER}'
@@ -2055,7 +2220,9 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
             f"질문이 없어도 첫 문단 첫 세 문장은 첫 3줄 직답으로 씁니다: 고른 주제의 방향 판정을 첫 문장에 못 박고, {_ev_line}을 붙입니다."
         )
     # v69 — 직답 개선: 올해·2027 월운 요약(유리한 달·조심할 달·기간)과 재질문 조건 1개.
-    monthly_block = _monthly_block(payload.get("monthly") or {})
+    # v72 — 기준일(payload.today.dateText, 없으면 KST 오늘)보다 이미 끝난 달은 목록에서 뺀다.
+    today_ref = _payload_today_date(payload)
+    monthly_block = _monthly_block(payload.get("monthly") or {}, today_ref)
     _follow = payload.get("followup") or {}
     _extra = str(_follow.get("extra") or "").strip() if isinstance(_follow, dict) else ""
     followup_block = ""
@@ -2088,6 +2255,7 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
         "- " + V70_PLAIN_REASON,
         "- [v71] " + _reason_style,
         "- [v71] " + V71_GANZHI_GUARD,
+        "- [v72] " + _v72_tense_rule(today_ref),
         "- 첫 3줄 직답은 질문 없는 주제 버튼(프리셋 포함)에서도 똑같이 지킵니다: 첫 문단 첫 세 문장이 ① 고른 주제에 맞는 결론·방향(If-Then 조건선) "
         "② 그 단의 근거 1줄 ③ 같은 근거 한 줄 더입니다. 근거는 그 단의 경계에서만 가져옵니다(1단은 카드 이름·정/역방향·그림 장면, 2단은 사주 계산값의 실제 글자·수치, 3단은 카드 근거와 사주 근거를 함께). "
         "'요즘 흐름이 어떨까요' 같은 두루뭉실한 도입부 없이 첫 문장에 방향을 못 박습니다.",
