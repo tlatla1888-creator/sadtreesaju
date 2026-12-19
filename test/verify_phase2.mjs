@@ -133,6 +133,11 @@ console.log('[3] 조후(궁통보감) — 겨울은 火, 여름은 水');
   check('겨울 세 달(亥子丑) 조후 1순위 = 화', winter.every((b) => JOHU_BY_MONTH[b].primary === '화'));
   check('여름 세 달(巳午未) 조후 1순위 = 수', summer.every((b) => JOHU_BY_MONTH[b].primary === '수'));
   check('열두 달 모두 조후 표가 있다', JOHU_BY_MONTH.length === 12 && JOHU_BY_MONTH.every((x) => x && x.primary && x.secondary && x.climate && x.text));
+  check('조후 문구 열두 달 모두 출생 달 표현("태어난") — 현재 시점("때예요") 없음',
+    JOHU_BY_MONTH.every((x) => x.text.includes('태어난') && !x.text.includes('때예요')),
+    JSON.stringify(JOHU_BY_MONTH.map((x) => x.text.slice(0, 12))));
+  check('묘월 조후 문구 = 출생 달(묘월)에 태어난 사주',
+    JOHU_BY_MONTH[3].text.startsWith('봄기운이 한창 부푸는 달(묘월)에 태어난 사주예요.'), JOHU_BY_MONTH[3].text);
 
   const r1970 = computeSaju({ year: 1970, month: 12, day: 15, hour: 10, minute: 0 });
   const a1970 = analyzeChart(r1970, { currentYear: 2026 });

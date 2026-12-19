@@ -81,7 +81,7 @@ saju_1967 = {
         "johu": {
             "monthBranch": 3, "monthBranchKo": "묘", "monthElement": "목", "season": "봄",
             "climate": "온화", "primary": "금", "secondary": "화",
-            "text": "봄기운이 한창 부푸는 때예요. 금기운으로 넘치는 가지를 쳐 주고 불기운으로 따뜻함을 보태면 균형이 잡혀요.",
+            "text": "봄기운이 한창 부푸는 달(묘월)에 태어난 사주예요. 금기운으로 넘치는 가지를 쳐 주고 불기운으로 따뜻함을 보태면 균형이 잡혀요.",
         },
         "yearGuide": {
             "year": 2026, "ganji": "丙午", "stemElement": "화", "branchElement": "화", "tone": "good",
@@ -188,6 +188,8 @@ for needle in [
     "목 1개(13%)", "수 3개(37%)",
     "월지 실령(30)", "일지 득지(81)", "천간지지 득세(50)",
     "조후(계절 균형, 궁통보감): 묘월 봄 온화 → 금 먼저, 화 보조",
+    "출생 계절 주의",
+    "봄기운이 한창 부푸는 달(묘월)에 태어난 사주예요.",
     "희신(곁들이면 좋은 기운): 금",
     "왜 이 기운이 필요한가(쉬운 말): 묘월 봄생",
     "올해의 결: 2026년(丙午년)",
@@ -204,6 +206,8 @@ for needle in [
     "다섯 기운 분포(개수·비율 %): 목 1개(13%)",
     "기운이 센 편인지: 중화 (일간을 돕는 기운 49%) [월지 실령(30) · 일지 득지(81) · 천간지지 득세(50)]",
     "조후(계절 균형, 궁통보감): 묘월 봄 온화 → 금 먼저, 화 보조",
+    "출생 계절 주의",
+    "'지금은 봄철/여름/한겨울이라'처럼 현재 계절로 표현하지 말고",
     "왜 이 기운이 필요한가(쉬운 말): 묘월 봄생",
     "올해의 결: 2026년(丙午년)",
     "여덟 글자의 합화(천간합·삼합·방합·육합)와 충: 丁壬 합(목) — 목 기운으로 화 [년간·일간]",
@@ -221,12 +225,12 @@ for needle in [
 
 # --- build_today_prompt -----------------------------------------------------
 today_prompt = api.build_today_prompt(today_payload)
-for needle in ["오행 분포(개수·비율 %): 목 1개(13%)", "월지 실령(30)", "조후(계절 균형", "여덟 글자의 합화·충: 丁壬 합(목)", "왜 이 기운이 필요한가"]:
+for needle in ["오행 분포(개수·비율 %): 목 1개(13%)", "월지 실령(30)", "조후(계절 균형", "출생 계절 주의", "여덟 글자의 합화·충: 丁壬 합(목)", "왜 이 기운이 필요한가"]:
     check(f"today 프롬프트에 「{needle}」 포함", needle in today_prompt, today_prompt[:0])
 
 # --- build_gunghap_prompt ---------------------------------------------------
 gh_prompt = api.build_gunghap_prompt(gunghap_payload)
-for needle in ["오행 분포(개수·비율 %): 목 1개(13%)", "월지 실령(30)", "조후(계절 균형", "여덟 글자의 합화(천간합·삼합·방합·육합)와 충: 丁壬 합(목) — 목 기운으로 화", "왜 이 기운이 필요한가"]:
+for needle in ["오행 분포(개수·비율 %): 목 1개(13%)", "월지 실령(30)", "조후(계절 균형", "출생 계절 주의", "여덟 글자의 합화(천간합·삼합·방합·육합)와 충: 丁壬 합(목) — 목 기운으로 화", "왜 이 기운이 필요한가"]:
     check(f"gunghap 프롬프트에 「{needle}」 포함", needle in gh_prompt, gh_prompt[:0])
 
 # --- 2인 궁합 tarot(partner) ------------------------------------------------
@@ -239,7 +243,7 @@ partner_payload = {
     },
 }
 partner_prompt = api.build_tarot_prompt(partner_payload)
-for needle in ["함께 보는 사람", "다섯 기운 분포(개수·비율 %): 목 2개(25%)", "조후(계절 균형", "巳酉丑 삼합(금국) — 금 기운으로 화"]:
+for needle in ["함께 보는 사람", "다섯 기운 분포(개수·비율 %): 목 2개(25%)", "조후(계절 균형", "출생 계절 주의", "巳酉丑 삼합(금국) — 금 기운으로 화"]:
     check(f"partner 프롬프트에 「{needle}」 포함", needle in partner_prompt, partner_prompt[:0])
 
 # --- 예전 페이로드(새 필드 없음) 호환 ---------------------------------------
@@ -255,6 +259,27 @@ old_payload = {**saju_payload, "saju": old_saju}
 old_prompt = api.build_prompt(old_payload)
 check("예전 페이로드도 오류 없이 비율을 계산해 넣는다", "목 2개(25%)" in old_prompt and "卯未 육합" in old_prompt, old_prompt[:0])
 check("예전 페이로드에는 없는 조후·희신 줄이 생기지 않는다", "조후(계절 균형" not in old_prompt)
+check("예전 페이로드에는 출생 계절 주의 줄도 생기지 않는다", "출생 계절 주의" not in old_prompt)
+
+# --- 신년운세(2027) 타로 프롬프트에도 출생 계절 주의 줄이 들어간다 ---------------
+newyear_prompt = api.build_tarot_prompt({
+    **tarot_payload, "topicKey": "newyear", "topicLabel": "2027 신년운세",
+    "newyear": {"year": 2027, "age": 60, "sewun": {"pillarText": "丁未"}, "best": [], "caution": [],
+                "goodDays": [], "cautionDays": [], "months": [], "tips": []},
+})
+for needle in ["출생 계절 주의", "2027 정미년 신년운세"]:
+    check(f"신년운세 프롬프트에 「{needle}」 포함", needle in newyear_prompt, newyear_prompt[:0])
+
+# --- 시스템 프롬프트에도 같은 규칙이 들어간다 ------------------------------------
+for label, system in (
+    ("SYSTEM_PROMPT", api.SYSTEM_PROMPT),
+    ("GUNGHAP_SYSTEM_PROMPT", api.GUNGHAP_SYSTEM_PROMPT),
+    ("TODAY_SYSTEM_PROMPT", api.TODAY_SYSTEM_PROMPT),
+    ("TAROT_SYSTEM_PROMPT", api.TAROT_SYSTEM_PROMPT),
+):
+    check(f"{label}에 출생 계절·현재 계절 구분 규칙 포함",
+          "조후·월지의 계절" in system and "지금의 실제 계절이나 날짜가 아닙니다" in system
+          and "태어난 사주라" in system, system[-120:])
 
 if failures:
     print(f"FAIL — {len(failures)}건 실패 (통과 {passed}건)")
