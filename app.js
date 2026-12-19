@@ -271,6 +271,14 @@ function render(ctx) {
   });
   $('pillars-caption').textContent = '큰 글자 위의 작은 글씨가 다섯 기운의 이름(십성)이에요. '
     + '나를 나타내는 중심 글자(일간, 일주 위 칸)를 기준으로, 각 글자가 나에게 어떤 역할을 해 주는지 보여 줍니다.';
+  /* 서머타임 전환 경계(없어진 시각·겹친 시각)에 태어난 경우 — 계산은 그대로 두고 부드럽게 알려만 준다. */
+  const dstNote = $('pillars-dst-note');
+  if (dstNote) {
+    const dst = result.dstBoundary;
+    const showDst = Boolean(dst && dst.kind !== 'none' && dst.message);
+    dstNote.textContent = showDst ? `참고 · ${dst.message}` : '';
+    dstNote.hidden = !showDst;
+  }
 
   // 오행 — 100% 색깔 막대 그래프 + 개수·비율(%)
   const counts = result.elements;

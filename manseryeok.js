@@ -333,7 +333,7 @@ const stampOf = ([y, mo, d, h, mi]) => (((y * 100) + mo) * 100 + d) * 1e4 + h * 
 const DST_SPANS = DST_PERIODS.map((p) => ({ s: stampOf(p.start), e: stampOf(p.end) }));
 
 /** 그 벽시계 시각이 서머타임 기간 안인가 */
-function inDst(year, month, day, hour = 0, minute = 0) {
+export function inDst(year, month, day, hour = 0, minute = 0) {
   const stamp = stampOf([year, month, day, hour, minute]);
   return DST_SPANS.some((p) => stamp >= p.s && stamp < p.e);
 }
@@ -364,10 +364,54 @@ export function kstToJulian(year, month, day, hour = 0, minute = 0) {
   return julianDay(year, month, day, hour, minute) - offset / 24;
 }
 
+const DST_RANGE_FMT = (mins) => {
+  const d = new Date(mins * 60000);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} `
+    + `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+};
+/** 'YYYY-MM-DD HH:MM~HH:MM' — 그 경계 한 시간 구간을 사람 읽기 좋게 */
+const dstRangeText = (fromMin, toMin) => `${DST_RANGE_FMT(fromMin)}~${DST_RANGE_FMT(toMin).slice(-5)}`;
+
+/**
+ * 그 벽시계 시각이 서머타임 전환 경계에 걸리는지 살펴본다(계산은 그대로 두고 안내만 한다).
+ *   · 'gap'  — 봄에 시계를 1시간 앞당긴 때(예: 1988-05-08 02:00~02:59)라 실제로 없던 벽시계 시각
+ *   · 'fold' — 가을에 시계를 1시간 되돌린 때(예: 1988-10-09 02:00~02:59)라 두 번 반복된 시각
+ *   · 'none' — 해당 없음
+ * 규칙은 DST_PERIODS 를 그대로 따른다. start 는 시계가 1시간 건너뛴 뒤의 벽시계(02:00 → 03:00),
+ * end 는 시계를 되돌리기 직전의 벽시계(03:00 → 02:00)다.
+ */
+export function checkDstBoundary(year, month, day, hour = 0, minute = 0) {
+  const MIN = 60000;
+  const t = Date.UTC(year, month - 1, day, hour, minute) / MIN;
+  for (let i = 0; i < DST_PERIODS.length; i += 1) {
+    const p = DST_PERIODS[i];
+    const s = Date.UTC(p.start[0], p.start[1] - 1, p.start[2], p.start[3], p.start[4]) / MIN;
+    const e = Date.UTC(p.end[0], p.end[1] - 1, p.end[2], p.end[3], p.end[4]) / MIN;
+    if (t >= s && t < s + 60) {
+      const range = dstRangeText(s, s + 59);
+      return {
+        kind: 'gap',
+        message: `${range}는 서머타임이 시작되면서 시계가 1시간 앞으로 당겨진 때라 실제로 없던 시각이에요. `
+          + '태어난 시각을 한 번 더 확인해 주세요. 이 시각은 서머타임 시계 기준으로 계산했어요.',
+      };
+    }
+    if (t >= e - 60 && t < e) {
+      const range = dstRangeText(e - 60, e - 1);
+      return {
+        kind: 'fold',
+        message: `${range}는 서머타임이 끝나면서 시계가 1시간 뒤로 되돌아가 두 번 반복된 시각이에요. `
+          + '지금은 먼저 지나간 서머타임 시계 기준으로 계산했어요. 출생 당시 시각 표기를 한 번 확인해 주세요.',
+      };
+    }
+  }
+  return { kind: 'none', message: null };
+}
+
 /** 벽시계 시각 → 한국 표준시(UTC+9) 벽시계 시각. 1954~61년은 +30분, 서머타임은 −1시간. */
 export function toStandardClock(year, month, day, hour = 0, minute = 0) {
   const shift = Math.round((KST_OFFSET_HOURS - clockOffsetHours(year, month, day, hour, minute)) * 60);
-  if (!shift) return { year, month, day, hour, minute, shiftMinutes: 0 };
+  const dstBoundary = checkDstBoundary(year, month, day, hour, minute);
+  if (!shift) return { year, month, day, hour, minute, shiftMinutes: 0, dstBoundary };
   /* 분 단위 정수 연산 — 율리우스일 실수(shift/1440)를 거치면 1분 앞(59초)으로 잘려
      시진 경계가 어긋난다(예: 1957-07-01 01:30 → 01:00이 00:59로). */
   const d = new Date(Date.UTC(year, month - 1, day, hour, minute + shift));
@@ -378,6 +422,7 @@ export function toStandardClock(year, month, day, hour = 0, minute = 0) {
     hour: d.getUTCHours(),
     minute: d.getUTCMinutes(),
     shiftMinutes: shift,
+    dstBoundary,
   };
 }
 
@@ -564,7 +609,7 @@ export function computeSaju(input) {
      한국 표준시(UTC+9) 벽시계로 먼저 옮긴 뒤 일진·시진을 정합니다. */
   const std = hasTime
     ? toStandardClock(solar.year, solar.month, solar.day, hour, minute)
-    : { year: solar.year, month: solar.month, day: solar.day, hour: 0, minute: 0, shiftMinutes: 0 };
+    : { year: solar.year, month: solar.month, day: solar.day, hour: 0, minute: 0, shiftMinutes: 0, dstBoundary: { kind: 'none', message: null } };
 
   // 태어난 순간의 UT 율리우스일 (절기 경계 비교용)
   const jd = kstToJulian(solar.year, solar.month, solar.day, hour, minute);
@@ -647,6 +692,8 @@ export function computeSaju(input) {
     /* 표준시 보정값 — 화면에서 "1957년생은 당시 표준시(+8:30)로 30분 보정"처럼 안내할 때 쓴다. */
     birthMinute: hasTime ? minute : null,
     standardTime: hasTime ? { ...std, offsetHours: clockOffsetHours(solar.year, solar.month, solar.day, hour, minute) } : null,
+    /* 서머타임 전환 경계(실제로 없던 시각·두 번 겹친 시각) 안내 — 계산은 그대로 두고 화면에 부드럽게 알려 줄 때 쓴다. */
+    dstBoundary: hasTime ? std.dstBoundary : { kind: 'none', message: null },
     pillars,
     dayMaster: STEMS[dayPillar.stem],
     dayMasterKo: STEM_KO[dayPillar.stem],
@@ -747,6 +794,7 @@ export function landingPillars(input = {}) {
     solar: result.solar,
     lunar: result.lunar,
     standardTime: result.standardTime,
+    dstBoundary: result.dstBoundary || { kind: 'none', message: null },
   };
 }
 
@@ -846,7 +894,7 @@ export function branchPairs(a, b) {
   const out = [];
   if (YUKHAP[a] === b) out.push({ type: '육합', element: null, text: `${BRANCHES[a]}${BRANCHES[b]} 육합` });
   if (CHUNG[a] === b) out.push({ type: '충', element: null, text: `${BRANCHES[a]}${BRANCHES[b]} 충` });
-  if ((HYUNG[a] || []).includes(b)) out.push({ type: '형', element: null, text: `${BRANCHES[a]}${BRANCHES[b]} 형` });
+  if ((HYUNG[a] || []).includes(b) || (HYUNG[b] || []).includes(a)) out.push({ type: '형', element: null, text: `${BRANCHES[a]}${BRANCHES[b]} 형` });
   if (PA[a] === b) out.push({ type: '파', element: null, text: `${BRANCHES[a]}${BRANCHES[b]} 파` });
   if (HAE[a] === b) out.push({ type: '해', element: null, text: `${BRANCHES[a]}${BRANCHES[b]} 해` });
   if (a !== b) {
@@ -2248,13 +2296,19 @@ export function analyzeCompanion(result, analysis) {
   if (chung !== undefined) {
     pushAvoid(chung, '충', '일지와 부딪혀 생활 리듬이 어긋나기 쉽습니다. 미워할 띠가 아니라 거리와 시간을 나눌 띠입니다.');
   }
-  (HYUNG[dayBranch] || []).forEach((b) => {
-    pushAvoid(b, '형', '일지와 형이 되어 말과 일이 꼬이기 쉽습니다. 함께 일할 때는 역할을 또렷이 나누세요.');
-  });
-  (HYUNG[monthBranch] || []).forEach((b) => {
-    if (b === dayBranch) return;
-    pushAvoid(b, '형', '월지와 형이 되어 일과 사회생활에서 부딪히기 쉽습니다.');
-  });
+  /* 형(刑) — branchPairs()와 같은 양방향 기준으로 후보 지지 0..11을 하나씩 맞대어 본다.
+     예전에는 HYUNG[일지]·HYUNG[월지]만 한 방향으로 훑어, 寅 일지가 申을 놓치는 식의
+     비대칭이 생겼다(巳·申은 서로 형인데 HYUNG[寅]에는 巳만 있음).
+     이제 후보 지지 b가 일지·월지 어느 쪽과 형을 이루면(어느 방향이든) 회피 띠로 올린다. */
+  for (let b = 0; b < 12; b += 1) {
+    const hyungWithDay = branchPairs(b, dayBranch).some((p) => p.type === '형');
+    const hyungWithMonth = b !== dayBranch && branchPairs(b, monthBranch).some((p) => p.type === '형');
+    if (hyungWithDay) {
+      pushAvoid(b, '형', '일지와 형이 되어 말과 일이 꼬이기 쉽습니다. 함께 일할 때는 역할을 또렷이 나누세요.');
+    } else if (hyungWithMonth) {
+      pushAvoid(b, '형', '월지와 형이 되어 일과 사회생활에서 부딪히기 쉽습니다.');
+    }
+  }
 
   const yongsin = (analysis.yongsin.yongsin || []).filter(Boolean);
   const people = yongsin.map((el) => ({
