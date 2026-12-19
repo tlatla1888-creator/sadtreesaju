@@ -113,6 +113,16 @@ def main():
             launch_kw["executable_path"] = chrome
         browser = pw.chromium.launch(**launch_kw)
         ctx = browser.new_context(viewport={"width": 430, "height": 932}, locale="ko-KR")
+        # 카드 뽑기는 무작위다. 3단 머리글(.dh)은 깊은 풀이가 있는 메이저 아르카나(0~21)에만
+        # 나오므로, 뽑히는 3장이 매번 같은 메이저 카드(19·20·13)가 되도록 Math.random 을
+        # 고정 씨앗(11) LCG 로 바꿔 재현성을 확보한다.
+        ctx.add_init_script("""(() => {
+            let s = 11;
+            Math.random = () => {
+                s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+                return s / 4294967296;
+            };
+        })();""")
         page = ctx.new_page()
         page.on("console", lambda m: console_errors.append(m.text[:300]) if m.type == "error" else None)
         page.on("pageerror", lambda e: page_errors.append(str(e)[:300]))
