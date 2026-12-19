@@ -200,7 +200,9 @@ prompts = {
 # 1. 4개 빌더 공통 v70 규칙
 # ---------------------------------------------------------------------------
 COMMON_RULES = [
-    ("모든 설명 이유·근거", "[왜 그런지:"),
+    ("모든 설명 이유·근거", "모든 설명마다 이유를 반드시 세트로 붙입니다"),
+    ("v71 자연어 이유 규칙", "대괄호 태그나 '왜 그런지' 같은 라벨을 붙이지 말고"),
+    ("v71 이유를 한 문장 안에", "자연스러운 한 문장 안에 이유를 녹여 쓰세요"),
     ("이유·근거 필수", "이유·근거 필수"),
     ("근거 꾸며내기 금지", "근거 꾸며내기 금지"),
     ("모르면 모른다고", "이 정보만으로는 판단하기 어렵다"),
@@ -241,7 +243,8 @@ for label, system in (
     ("TAROT_SYSTEM_PROMPT", api.TAROT_SYSTEM_PROMPT),
 ):
     for rule_name, needle in (
-        ("[왜 그런지:]", "[왜 그런지:"),
+        ("v71 자연어 이유 규칙", "대괄호 태그나 '왜 그런지' 같은 라벨을 붙이지 말고"),
+        ("v71 간지 경계 가드", "v71 연·월 간지 경계 가드"),
         ("근거 꾸며내기 금지", "근거 꾸며내기 금지"),
         ("이 정보만으로는 판단하기 어렵다", "이 정보만으로는 판단하기 어렵다"),
         ("원금 보장 단정 금지", "원금 보장 문구가 있으면 안전하다"),
@@ -432,7 +435,7 @@ for needle in (
     "맞춰 가는 현실 행동 1개",
     "조심할 말/타이밍 1개",
     "계산된 점수·밴드",
-    "계산값의 실제 글자를 붙입니다",
+    "계산값의 실제 글자를 이유가 담긴 자연스러운 문장 안에 붙입니다",
 ):
     check(f"궁합 프롬프트에 「{needle[:30]}」 포함", needle in gh, gh[:0])
 
@@ -531,7 +534,7 @@ check("thinkingBudget: 0 유지(2.5 계열)", (body.get("generationConfig") or {
       (body.get("generationConfig") or {}).get("thinkingConfig"))
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v70'", "const CACHE_NAME = 'saju-web-v70';" in sw, sw.splitlines()[0:10])
+check("sw.js CACHE_NAME = 'saju-web-v71'", "const CACHE_NAME = 'saju-web-v71';" in sw, sw.splitlines()[0:10])
 
 # 프론트(index.html)가 타로 '오늘의 운세'에도 점수·방위·하면 좋은 일을 싣는다
 idx = (ROOT / "index.html").read_text(encoding="utf-8")

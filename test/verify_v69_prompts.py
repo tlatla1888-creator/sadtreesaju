@@ -145,12 +145,12 @@ for stages in (["mirror"], ["weather", "step"]):
 follow_payload = {**tarot_payload, "followup": {"extra": "보증금이 2억이고 내일 계약금 500만 원을 걸어야 해요", "count": 1}}
 fp = api.build_tarot_prompt(follow_payload)
 for needle in [
-    "[사용자가 보탠 조건 — '아직 두루뭉실해요' 피드백 뒤 다시 묻는 요청]",
+    "[사용자가 보탠 상황 — '내 상황에 맞춰 다시 보기' 피드백 뒤 다시 풀어 달라는 요청]",
     "추가 정보: 보증금이 2억이고 내일 계약금 500만 원을 걸어야 해요",
-    "더 뾰족하게 다시 씁니다",
+    "알려 주신 상황에 맞춰 다시 씁니다",
 ]:
     check(f"followup 프롬프트에 「{needle[:30]}」 포함", needle in fp, "")
-check("followup 없는 payload에는 재질문 블록이 없다", "사용자가 보탠 조건" not in p)
+check("followup 없는 payload에는 재질문 블록이 없다", "사용자가 보탠 상황" not in p)
 
 # --- 사주(Saju) 단독 프롬프트 -----------------------------------------------
 saju_payload = {

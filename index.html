@@ -297,6 +297,23 @@
   }
   .ask-sub b{color:var(--gold);font-weight:700}
   .ask .q-input{margin-top:6px;background:var(--surface)}
+  /* v71 — 물어보기 입력칸 제출 버튼(모바일 키보드에서 엔터가 막혀도 한 번에 누르게).
+     좁은 폰 화면에서는 입력칸 아래에, 넓은 화면에서는 입력칸 옆에 둔다. */
+  .ask .q-ask-row{display:flex;gap:6px;align-items:flex-start;margin-top:6px;min-width:0}
+  .ask .q-ask-row .q-input{flex:1 1 auto;width:auto;min-width:0;margin-top:0}
+  .q-submit{
+    flex:0 0 auto;align-self:flex-start;appearance:none;font:inherit;font-size:13px;font-weight:800;letter-spacing:-.02em;
+    line-height:1.3;color:#231b31;background:linear-gradient(165deg,var(--gold-2),var(--gold));
+    border:1px solid var(--gold-2);border-radius:12px;padding:10px 14px;min-height:44px;
+    cursor:pointer;white-space:nowrap;word-break:keep-all;
+  }
+  .q-submit:active{filter:brightness(.96)}
+  .q-submit:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+  @media (max-width:520px){
+    .ask .q-ask-row{flex-direction:column;align-items:stretch}
+    .ask .q-ask-row .q-input{flex:0 0 auto;width:100%}
+    .q-submit{align-self:flex-end}
+  }
   .ask-hint{margin:8px 0 0;font-size:12.5px;font-weight:600;color:var(--danger);line-height:1.6}
   .ask-hint.is-info{color:var(--ink-2);font-weight:600}
   /* v69 — 질문 1줄 힌트 + 질문 뒤에 붙이는 1터치 칩 */
@@ -1454,7 +1471,7 @@
   .result-switch-note b{color:var(--gold);font-weight:800}
 
   /* ---------- result foot ---------- */
-  /* v69 — 결과 하단 1터치 피드백(속 시원했어요 / 아직 두루뭉실해요) */
+  /* v69 — 결과 하단 1터치 피드백(v71: 도움이 됐어요 / 내 상황에 맞춰 다시 보기) */
   .result-feedback{
     margin:26px 0 0;padding:14px 14px 13px;
     border:1px solid var(--line);border-radius:16px;background:var(--surface);
@@ -2130,8 +2147,11 @@
         <h2 class="ask-title" id="askTitle">💬 무엇이든 물어보기</h2>
         <p class="ask-sub">고민을 적거나 주제를 누르면 카드와 사주를 함께 풀어 드려요.</p>
         <label class="sr" for="qInput">궁금한 것</label>
-        <textarea id="qInput" class="q-input" rows="1" maxlength="120" enterkeyhint="send"
-          placeholder="예: 지금 하는 일을 계속해도 될까요?"></textarea>
+        <div class="q-ask-row">
+          <textarea id="qInput" class="q-input" rows="1" maxlength="120" enterkeyhint="send"
+            placeholder="예: 지금 하는 일을 계속해도 될까요?"></textarea>
+          <button type="button" class="q-submit" id="qSubmit">이 고민으로 보기</button>
+        </div>
         <p class="q-hint" id="qHint">누가·무엇을·언제까지 적으면 콕 집어 답해요.</p>
         <div class="q-tail-chips" id="qTailChips" role="group" aria-label="질문 뒤에 붙여 보기">
           <button type="button" class="q-tail-chip" data-tail="해도 될까요?" data-empty="지금 하는 일을 계속해도 될까요?">해도 될까요?</button>
@@ -2337,15 +2357,15 @@
       <div class="result-feedback" id="resultFeedback" hidden>
         <p class="rf-title">이 풀이, 어떠셨나요?</p>
         <div class="rf-btns">
-          <button type="button" class="rf-btn rf-btn--good" id="fbGood">속 시원했어요 👍</button>
-          <button type="button" class="rf-btn rf-btn--vague" id="fbVague">아직 두루뭉실해요 🤔</button>
+          <button type="button" class="rf-btn rf-btn--good" id="fbGood">도움이 됐어요 👍</button>
+          <button type="button" class="rf-btn rf-btn--vague" id="fbVague">내 상황에 맞춰 다시 보기</button>
         </div>
         <p class="rf-msg" id="fbMsg" role="status" hidden></p>
         <div class="rf-more" id="fbMore" hidden>
-          <label class="rf-label" for="fbExtra">어떤 조건이 빠졌나요? (예: 금액/상대 반응/원하는 날짜)</label>
+          <label class="rf-label" for="fbExtra">상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요</label>
           <div class="rf-row">
             <input id="fbExtra" class="rf-input" type="text" maxlength="80" placeholder="예: 500만 원이 3개월 안에 필요해요" autocomplete="off" enterkeyhint="done">
-            <button type="button" class="rf-submit" id="fbSubmit">더 뾰족하게</button>
+            <button type="button" class="rf-submit" id="fbSubmit">다시 풀이받기</button>
           </div>
         </div>
       </div>
@@ -6403,6 +6423,7 @@ TOPIC_DEEP.relation = {
   var backBtn = el("backBtn");
   var detailBody = el("detailBody");
   var qInput = el("qInput");
+  var qSubmit = el("qSubmit");
   var choicePanel = el("choicePanel");
   var choiceA = el("choiceA");
   var choiceB = el("choiceB");
@@ -8027,7 +8048,7 @@ TOPIC_DEEP.relation = {
       if(mNext) monthly.next = mNext;
       if(monthly.current || monthly.next) payload.monthly = monthly;
     }
-    /* v69 — '아직 두루뭉실해요' 피드백 뒤 보탠 조건 1개가 있으면 함께 보낸다. */
+    /* v69 — '내 상황에 맞춰 다시 보기' 피드백 뒤 보탠 상황 1줄이 있으면 함께 보낸다. */
     if(reading.followup && reading.followup.extra){
       payload.followup = { extra: String(reading.followup.extra).slice(0, 120), count: reading.followup.count || 1 };
     }
@@ -9570,14 +9591,14 @@ TOPIC_DEEP.relation = {
     if(fbGood) fbGood.classList.add("is-on");
     if(fbVague) fbVague.classList.remove("is-on");
     if(fbMore) fbMore.hidden = true;
-    setFbMsg("속 시원하셨다니 다행이에요. 오늘 할 행동 1개만 해 보시고, 다시 보기 날짜에 그 흐름이 맞았는지 확인해 보세요.");
+    setFbMsg("도움이 되셨다니 다행이에요. 오늘 할 행동 1개만 해 보시고, 다시 보기 날짜에 그 흐름이 맞았는지 확인해 보세요.");
   }
 
   function onFeedbackVague(){
     if(fbVague) fbVague.classList.add("is-on");
     if(fbGood) fbGood.classList.remove("is-on");
     if(fbMore) fbMore.hidden = false;
-    setFbMsg("어떤 조건이 빠졌는지 한 줄만 알려 주세요. 그 조건 하나로 더 뾰족하게 다시 써 드려요.");
+    setFbMsg("");
     try{ if(fbExtra) fbExtra.focus(); }catch(e){}
   }
 
@@ -9589,7 +9610,7 @@ TOPIC_DEEP.relation = {
     }
     var extra = fbExtra ? (fbExtra.value || "").replace(/\s+/g, " ").trim() : "";
     if(!extra){
-      setFbMsg("빠진 조건을 한 줄로 적어 주세요. 예: 금액, 상대 반응, 원하는 날짜.");
+      setFbMsg("상황을 한 줄로 적어 주세요. 예: 500만 원이 3개월 안에 필요해요.");
       try{ if(fbExtra) fbExtra.focus(); }catch(e){}
       return;
     }
@@ -9597,17 +9618,17 @@ TOPIC_DEEP.relation = {
     state.lastReading = next;
     saveReading(next);
     if(fbSubmit) fbSubmit.disabled = true;
-    setFbMsg("보탠 조건을 넣어 더 뾰족하게 다시 쓰고 있어요...");
+    setFbMsg("알려 주신 상황을 넣어 다시 풀이하고 있어요...");
     Promise.resolve(requestTarotAI(next, result, { force: true })).then(function(res){
       if(state.lastReading !== next) return;
       if(fbSubmit) fbSubmit.disabled = false;
       if(res && res.ok){
         if(fbMore) fbMore.hidden = true;
-        setFbMsg("‘" + extra + "’ 조건을 반영해 다시 썼어요. 위 풀이를 다시 확인해 주세요.");
+        setFbMsg("‘" + extra + "’ 상황을 반영해 다시 풀었어요. 위 풀이를 다시 확인해 주세요.");
       }else if(res && res.quota){
-        setFbMsg("지금은 무료 AI 작성량이 다 차서 다시 쓰지 못했어요. 조금 지나 다시 불러와 주세요.");
+        setFbMsg("지금은 무료 AI 작성량이 다 차서 다시 풀지 못했어요. 조금 지나 다시 불러와 주세요.");
       }else{
-        setFbMsg("다시 쓰지 못했어요. 잠시 뒤 ‘더 뾰족하게’를 한 번 더 눌러 주세요.");
+        setFbMsg("다시 풀지 못했어요. 잠시 뒤 ‘다시 풀이받기’를 한 번 더 눌러 주세요.");
       }
     });
   }
@@ -10447,6 +10468,32 @@ TOPIC_DEEP.relation = {
     return "today";
   }
 
+  /* v71 — ‘이 고민으로 보기’ 버튼(과 엔터). 모바일 키보드에서 엔터가 안 먹어도 버튼 한 번으로 묻고,
+     결과가 이미 떠 있던 상태(state.phase === "done")에서도 새 고민을 적어 누르면
+     새 질문 모드로 되돌린 뒤 바로 카드 세 장을 뽑는다(runAsk). */
+  function submitQuestion(){
+    var hint = el("askHint");
+    var q = ((qInput && qInput.value) || "").replace(/\s+/g, " ").trim();
+    if(!q){
+      if(hint){ hint.hidden = false; hint.classList.remove("is-info"); hint.textContent = "궁금한 것을 한 줄 먼저 적어 주세요. 주제는 고르지 않아도 됩니다."; }
+      try{ qInput.focus(); }catch(e){}
+      return;
+    }
+    if(state.phase === "shuffling" || state.phase === "revealing") return;
+    if(state.phase === "done" || state.phase === "spread"){
+      /* 결과(또는 카드 고르기)가 떠 있던 상태 — 지난 결과·고른 카드를 접고 새 질문 하나만 남긴다. */
+      if(state.topicQ && state.topicQ !== q){
+        state.topicKey = ""; state.topicLabel = ""; state.topicStatic = ""; state.topicQ = "";
+      }
+      state.lastReading = null;
+      state.picked = [];
+      state.fanCards = [];
+      state.fanEls = [];
+      state.aiCache = {};
+    }
+    runAsk(q);
+  }
+
   /* 맨 위 ‘무엇이든 물어보기’ — 카드를 바로 세 장 뽑아 3단 결과까지 바로 보여 준다. */
   function runAsk(forcedQ){
     var raw = (typeof forcedQ === "string") ? forcedQ : (qInput.value || "");
@@ -10895,7 +10942,7 @@ TOPIC_DEEP.relation = {
           if(hintEl){
             hintEl.hidden = false;
             hintEl.classList.add("is-info");
-            hintEl.textContent = "물음에 ‘" + tail + "’를 붙였어요. 다시 뽑으려면 결과 위 ‘다른 질문·메뉴로 돌아가기’를 누른 뒤 카드 뽑기를 눌러 주세요.";
+            hintEl.textContent = "물음에 ‘" + tail + "’를 붙였어요. ‘이 고민으로 보기’를 누르면 이 물음으로 카드를 새로 뽑아요.";
           }
         }
         try{ qInput.focus(); }catch(e){}
@@ -10933,13 +10980,14 @@ TOPIC_DEEP.relation = {
     var backBottom = el("resultBackBottom");
     if(backBottom) backBottom.addEventListener("click", backToStart);
 
+    if(qSubmit) qSubmit.addEventListener("click", submitQuestion);
     if(qInput){
       qInput.addEventListener("input", onQInput);
       /* 모바일 키보드의 ‘전송/완료’와 PC 엔터 모두 바로 물어보기로 이어진다. */
       qInput.addEventListener("keydown", function(e){
         if(e.key === "Enter" && !e.shiftKey && !e.isComposing){
           e.preventDefault();
-          runAsk();
+          submitQuestion();
         }
       });
       var chips = document.querySelectorAll(".topic-btn[data-q]");
