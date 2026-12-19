@@ -11111,6 +11111,10 @@ TOPIC_DEEP.relation = {
 
   const POS_KO = { year: '년', month: '월', day: '일', time: '시' };
   const KEYS = ['year', 'month', 'day', 'time'];
+  /* v70 — 용신 오행 → 방위·색. contents.js 의 yongsinPlaces() 와 같은 표기다.
+     타로 모드의 '오늘의 운세' 버튼(topic today)도 계산된 방위·색·점수를 받게 today payload에 싣는다. */
+  const ELEM_DIRECTION = { 목: '동쪽', 화: '남쪽', 토: '집 안·중앙', 금: '서쪽', 수: '북쪽' };
+  const ELEM_COLOR = { 목: '푸른색·초록', 화: '붉은색·주황', 토: '노란색·갈색', 금: '흰색·은색', 수: '검정·짙은 남색' };
 
   /* 생년월일시 → 만세력 계산 결과와 분석값 */
   function chartOf(birth) {
@@ -11281,6 +11285,11 @@ TOPIC_DEEP.relation = {
       const day = analyzeDay(result, y, m, d);
       const dp = dayPillarOf(y, m, d);
 
+      const yongEls = (analysis.yongsin && analysis.yongsin.yongsin) || [];
+      const todayLucky = {
+        color: yongEls.map((e) => ELEM_COLOR[e]).filter(Boolean).join(', '),
+        direction: yongEls.map((e) => ELEM_DIRECTION[e]).filter(Boolean).join(', '),
+      };
       const today = {
         dateText: `${y}년 ${m}월 ${d}일`,
         weekday: ['일', '월', '화', '수', '목', '금', '토'][k.getUTCDay()],
@@ -11293,6 +11302,9 @@ TOPIC_DEEP.relation = {
         animal: day.animal,
         stemTenGod: day.stemTenGod,
         branchTenGod: day.branchTenGod,
+        grade: day.grade, score: day.score, level: day.level,
+        good: (day.good || []).slice(0, 3), avoid: (day.avoid || []).slice(0, 3),
+        lucky: todayLucky,
         reasons: day.reasons,
         palaces: branchScoreAgainst(result, dp.branch).notes.map((n) => ({
           target: n.target, type: n.type, text: n.text,
