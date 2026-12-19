@@ -496,7 +496,7 @@ for needle in (
     "2027년 1월(辛丑) 조심할 달 '조심하세요' 기간: 시작일 2027-01-05 ~ 끝일 2027-02-03",
     "2027-01-05는 이 기간이 시작되는 날이며 '지나간 뒤'가 아닙니다",
     "이 기간이 지나간 뒤는 2027-02-03 다음 날부터입니다",
-    "'기간 M월 D일~M월 D일'은 시작일~끝일입니다",
+    "'M월 D일~M월 D일'은 시작일~끝일입니다",
     "앞 날짜(시작일)를 '조심할 달이 지나간 뒤'로 읽지 말고",
     "시작일과 끝일을 뒤집지 않습니다",
     "특정 날짜를 '길일'·'흉일'로 찍거나 없는 합충·일진·용신을 지어내지 않습니다",
@@ -514,7 +514,7 @@ for needle in (
     check(f"타로 프롬프트에 월운 경계 문구 「{needle[:30]}」", needle in tq, tq[:0])
 
 mp_text = api._months_pick_text(saju_payload["months"])
-for needle in ("기간 읽기", "시작일~끝일", "특정 날짜를 길일·흉일로 찍지 않습니다"):
+for needle in ("날짜 읽기", "시작일~끝일", "특정 날짜를 길일·흉일로 찍지 않습니다"):
     check(f"_months_pick_text에 「{needle}」", needle in mp_text, mp_text[:200])
 check("사주 프롬프트에 기간 읽는 법 포함", "기간 읽는 법" in prompts["build_prompt"] and "시작일~끝일" in prompts["build_prompt"], "")
 
@@ -534,7 +534,7 @@ check("thinkingBudget: 0 유지(2.5 계열)", (body.get("generationConfig") or {
       (body.get("generationConfig") or {}).get("thinkingConfig"))
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v72'", "const CACHE_NAME = 'saju-web-v72';" in sw, sw.splitlines()[0:10])
+check("sw.js CACHE_NAME = 'saju-web-v73'", "const CACHE_NAME = 'saju-web-v73';" in sw, sw.splitlines()[0:10])
 
 # 프론트(index.html)가 타로 '오늘의 운세'에도 점수·방위·하면 좋은 일을 싣는다
 idx = (ROOT / "index.html").read_text(encoding="utf-8")
