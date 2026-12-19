@@ -35,7 +35,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   *,*::before,*::after{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  /* 가로 넘침을 잘라 문서가 옆으로 밀려 내용이 잘리지 않게 한다(clip은 스크롤 상자를 만들지 않아 sticky를 해치지 않는다).
+     scroll-padding-top — 목차 등으로 스크롤해 왔을 때 위에 붙은 ‘돌아가기’ 줄 아래로 제목이 보이게. */
+  html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:calc(68px + env(safe-area-inset-top,0px))}
   :root{
     --bg:#f5f0e5;
     --bg-glow:#fdf9f1;
@@ -95,8 +97,9 @@
     word-break:keep-all;
     overflow-wrap:break-word;
     -webkit-font-smoothing:antialiased;
-    padding:22px 18px 26px;
+    padding:calc(22px + env(safe-area-inset-top,0px)) 18px 26px;
     padding-bottom:calc(30px + var(--safe));
+    overflow-x:clip;
   }
   [hidden]{display:none !important}
   .app{max-width:880px;margin:0 auto}
@@ -959,7 +962,7 @@
     color:var(--ink-2);font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap;
   }
   .rtoc__link:active{background:var(--gold-soft);border-color:var(--gold-2)}
-  .rstage,.letter{scroll-margin-top:10px}
+  .rstage,.letter{scroll-margin-top:8px}
 
   /* ---------- 맨 위 한 줄 결론 카드 (5060 첫눈에 핵심 잡기) ---------- */
   .verdict{
@@ -1185,13 +1188,21 @@
     margin:0 0 10px;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--gold);
   }
   .sj-rows{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
-  .sj-row{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.72}
+  /* 라벨 칸(76px)을 모든 행에 똑같이 잡아 본문 첫 글자가 한 세로선에 서게 한다. */
+  .sj-row{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:9px;align-items:start;font-size:13.5px;line-height:1.72}
   .sj-k{
-    flex:0 0 auto;min-width:58px;max-width:76px;padding-top:2px;font-size:10px;font-weight:800;
-    letter-spacing:.05em;line-height:1.5;color:var(--gold);
+    min-width:0;padding-top:2px;font-size:10px;font-weight:800;
+    letter-spacing:.03em;line-height:1.5;color:var(--gold);
+    word-break:keep-all;overflow-wrap:break-word;
   }
   .sj-t{min-width:0;color:var(--ink-2)}
   .sj-t b{color:var(--ink);font-weight:700}
+  /* ‘주요 합·충’ 행 둘째 줄에 붙는 한 줄 대처법 */
+  .sj-tip{
+    display:block;margin-top:5px;padding:7px 10px;border-radius:9px;
+    background:var(--gold-soft);border:1px dashed var(--line-2);
+    font-size:12.5px;line-height:1.68;color:var(--ink-2);
+  }
 
   .fuse-meet{
     display:flex;flex-direction:column;gap:5px;margin:0 0 14px;padding:12px 13px;
@@ -1388,16 +1399,13 @@
   }
 
   /* ---------- 결과 화면 위·아래 ‘다른 질문·메뉴로 돌아가기’ ---------- */
-  /* 풀이가 길어도 언제든 첫 화면(12칸 주제)으로 나갈 수 있게 위쪽 줄은 스크롤을 따라붙는다. */
+  /* 풀이가 길어도 언제든 첫 화면(12칸 주제)으로 나갈 수 있게 ‘돌아가기’ 줄만 스크롤을 따라붙는다.
+     주제 칩 12개까지 붙들면 폴드 펼친 화면에서 위를 135px 넘게 차지해 본문을 덮으므로, 칩 줄은 본문과 함께 흐르게 둔다.
+     상태 표시줄 아래까지 화면을 쓰는 기기(edge-to-edge)에서 단추가 가리지 않게 safe-area만큼 내려 앉힌다. */
   .result-topnav{
     position:sticky;top:0;z-index:20;
-    margin:26px 0 0;padding:8px 0 8px;background:var(--bg);
+    margin:20px 0 0;padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px;background:var(--bg);
     border-bottom:1px solid var(--line);
-  }
-  /* 줄 아래로 글자가 부드럽게 사라지도록 얇은 그라데이션을 둔다 */
-  .result-topnav::after{
-    content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;
-    background:linear-gradient(180deg,var(--bg) 0%,rgba(0,0,0,0) 100%);
   }
   .result-back{
     display:inline-flex;align-items:center;gap:7px;
@@ -1413,6 +1421,7 @@
   .result-switch{
     display:flex;flex-wrap:wrap;gap:5px;
     margin-top:7px;padding:1px 0 3px;
+    min-width:0;max-width:100%;
   }
   .switch-chip{
     flex:0 0 auto;appearance:none;font:inherit;font-size:11px;font-weight:600;letter-spacing:-.02em;
@@ -1629,7 +1638,7 @@
 
   /* ---------- wide ---------- */
   @media (min-width:760px){
-    body{padding:40px 32px;padding-bottom:calc(46px + var(--safe));font-size:17px}
+    body{padding:calc(40px + env(safe-area-inset-top,0px)) 32px;padding-bottom:calc(46px + var(--safe));font-size:17px}
     h1{font-size:34px}
     .tagline{font-size:14px}
     .modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -1932,7 +1941,7 @@
   /* 390×844 한 화면에 모은다 (모바일에서만 촘촘하게)                          */
   /* ===================================================================== */
   @media (max-width:619px){
-    body{padding-top:8px}
+    body{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 
     /* 머리말 — 음악 버튼을 지난 기록 줄로 옮겨 위쪽 빈 줄을 없앤다 */
     .masthead{padding-top:2px}
@@ -2263,8 +2272,9 @@
         <button type="button" class="btn result-back" id="resultBackTop">
           <span class="arw" aria-hidden="true">←</span> 다른 질문·메뉴로 돌아가기
         </button>
-        <div class="result-switch" id="resultSwitch" role="group" aria-label="같은 카드로 다른 주제 보기"></div>
       </div>
+      <!-- 주제 칩 줄은 고정 바 밖에 둔다 — 스크롤을 따라붙는 것은 ‘돌아가기’ 단추 하나뿐 -->
+      <div class="result-switch" id="resultSwitch" role="group" aria-label="같은 카드로 다른 주제 보기" hidden></div>
       <div class="result" id="result" hidden></div>
       <div class="result-foot" id="resultStaticFoot" hidden>
         <div class="foot-row">
@@ -2286,14 +2296,6 @@
         </button>
         <p class="back-note">첫 화면의 12가지 주제에서 다른 물음을 고르거나 새 카드를 뽑을 수 있어요. 저장해 둔 생년월일시는 그대로 남습니다.</p>
         <a class="prompt-link" id="staticPromptLink" href="./saju">내 사주 풀이 더 자세히 보기 →</a>
-        <a class="kakao-banner" href="http://pf.kakao.com/_xaUxdxmX/chat" target="_blank" rel="noopener noreferrer">
-          <span class="kakao-banner__ico" aria-hidden="true">💬</span>
-          <span class="kakao-banner__txt">
-            <span class="kakao-banner__title">매주 무료 띠별 운세 · 카톡 채널 바로가기</span>
-            <span class="kakao-banner__sub">카카오톡에서 이번 주 좋은 날을 10초 만에 받아 보세요</span>
-          </span>
-          <span class="kakao-banner__arrow" aria-hidden="true">→</span>
-        </a>
         <div class="amulet-msg" id="amuletMsg" hidden></div>
       </div>
 
@@ -7292,7 +7294,7 @@ TOPIC_DEEP.relation = {
     if(!willOpen) return;
     var target = connectCard || sajuBody;
     try{
-      var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+      var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
       window.scrollTo({ top:y, behavior:"smooth" });
     }catch(e){}
     window.setTimeout(function(){ try{ selYear.focus(); }catch(e){} }, 320);
@@ -7404,7 +7406,7 @@ TOPIC_DEEP.relation = {
       window.setTimeout(function(){
         var t = result.querySelector(".rstage--saju");
         if(!t) return;
-        var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+        var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
         try{ window.scrollTo({ top:y, behavior:"smooth" }); }catch(e){ window.scrollTo(0, y); }
       }, 350);
     }
@@ -7544,7 +7546,7 @@ TOPIC_DEEP.relation = {
       setSajuOpen(true);
       if(connectCard){
         try{
-          var cy = connectCard.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+          var cy = connectCard.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
           window.scrollTo({ top: cy, behavior: "smooth" });
         }catch(e){}
       }
@@ -7632,7 +7634,7 @@ TOPIC_DEEP.relation = {
       }
       window.setTimeout(function(){
         try{
-          var top = gunghapInline.getBoundingClientRect().top + (window.pageYOffset || 0) - 70;
+          var top = gunghapInline.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset(60);
           window.scrollTo({ top: top, behavior: "smooth" });
         }catch(e){}
       }, 120);
@@ -8303,6 +8305,45 @@ TOPIC_DEEP.relation = {
     return html;
   }
 
+  /* ---------- 오행별 ‘채우는 법’ — 색·소품 / 습관·행동 / 방위·시간 (목·화·토·금·수) ---------- */
+  var FILL_TIP = [
+    "초록색·나무 소품, 아침 산책과 기지개, 새로 배우기·화분 돌보기, 동쪽 방향·아침 시간이 좋아요.",
+    "붉은색 소품·따뜻한 조명, 햇볕 쬐기와 가벼운 운동, 좋아하는 사람과 웃기, 남쪽 방향·한낮 시간이 좋아요.",
+    "노란색·베이지 소품, 규칙적인 끼니와 제때 잠들기, 집 안 정리·작은 약속 지키기, 가까운 공원·오후 늦은 시간이 좋아요.",
+    "흰색·은색·회색 계열이나 금속 소품, 책상·지갑 정리하기, 미뤄 둔 결정 하나 매듭짓기, 서쪽 방향·저녁 시간 활용이 좋아요.",
+    "검은색·파란색 소품·유리·물병, 물 자주 마시기와 조용히 걷기, 밤에 적고 아침에 읽기, 북쪽 방향·밤 시간이 좋아요."
+  ];
+  /* 부족한 기운이 용신과 다를 때 덧붙이는 한마디 — 개수가 가장 적은 기운을 가볍게 보태는 법 */
+  var FILL_ADD = [
+    "햇살 드는 창가와 산책",
+    "붉은색 소품과 햇볕 쬐기",
+    "노란색 소품과 규칙적인 끼니",
+    "흰색 소품과 책상 정리",
+    "파란색 소품과 물 한 잔"
+  ];
+
+  /* ‘주요 합·충’에 충·형·파·해가 섞였을 때 풀어가는 법 — 우선순위 충 → 형 → 파·해, 많아야 두 문장. 합만 있으면 붙이지 않는다. */
+  var COMBO_TIP = {
+    chung:"부딪히는 기운(충)은 중요한 말·결정을 하루만 미루고, 글로 한 번 정리한 뒤 움직이면 훨씬 부드럽게 지나가요.",
+    hyeong:"마찰이 생기기 쉬운 기운(형)은 서두르거나 내 기준을 강요하지 말고, 규칙·약속·절차를 먼저 확인하면 크게 번지지 않아요.",
+    pahae:"어긋나기 쉬운 기운(파·해)은 기대를 조금 낮추고, 일정·돈 약속은 말 대신 메모로 남겨 두는 편이 편해요."
+  };
+  function comboCalmTip(combos){
+    if(!combos || !combos.length) return "";
+    var hasChung = false, hasHyeong = false, hasPaHae = false, i, t;
+    for(i = 0; i < combos.length; i++){
+      t = String((combos[i] && combos[i].type) || "");
+      if(t.indexOf("충") !== -1) hasChung = true;
+      else if(t.indexOf("형") !== -1) hasHyeong = true;
+      else if(t.indexOf("파") !== -1 || t.indexOf("해") !== -1) hasPaHae = true;
+    }
+    if(!hasChung && !hasHyeong && !hasPaHae) return "";
+    if(hasChung && hasHyeong) return COMBO_TIP.chung + " " + COMBO_TIP.hyeong;
+    if(hasChung) return COMBO_TIP.chung + (hasPaHae ? " " + COMBO_TIP.pahae : "");
+    if(hasHyeong) return COMBO_TIP.hyeong + (hasPaHae ? " " + COMBO_TIP.pahae : "");
+    return COMBO_TIP.pahae;
+  }
+
   function sajuStageHTML(b, reading){
     var mode = modeOf(reading.mode), topic = staticTopicOf(reading);
     var head = '<section class="rstage rstage--saju" id="taro-s2">' +
@@ -8337,6 +8378,12 @@ TOPIC_DEEP.relation = {
     var comboText = combos.length
       ? combos.slice(0, 6).map(function(x){ return '<b>' + esc(x.text) + '</b>' + (x.where ? ' <small>(' + esc(x.where) + ')</small>' : ''); }).join(' · ')
       : "여덟 글자 사이에 특별한 합·충이 없어요. 곧고 단순한 결이에요.";
+    var comboTip = comboCalmTip(combos);
+    var ysI = ysIdxOf(b);
+    var fillTip = FILL_TIP[ysI] || "";
+    var lackAdd = (b.lack !== ysI && cnt[b.lack] <= 1 && FILL_ADD[b.lack])
+      ? '개수가 가장 적은 ' + ELEM_NAME[b.lack] + elTail(ELEM_NAME[b.lack], "은", "는") + ' ' + FILL_ADD[b.lack] + josaTail(FILL_ADD[b.lack], "으로", "로") + ' 가볍게 보태 보세요.'
+      : "";
 
     return head +
       aiBlockHTML("weather") +
@@ -8353,7 +8400,7 @@ TOPIC_DEEP.relation = {
       '<ul class="sj-rows">' +
         '<li class="sj-row"><span class="sj-k">타고난 결</span><span class="sj-t"><b>' + st.han + '(' + ELEM_PLAIN[U] + ')</b> — ' + elLine +
           (excess ? ' ' + excess : '') + '</span></li>' +
-        '<li class="sj-row"><span class="sj-k">오늘 부는 바람</span><span class="sj-t">오늘 <b>' + ij.gz + '</b>' + josaTail(ij.ko, "은", "는") + ' 내 일간에게 <b>' + G.easy + '(' + G.name + ')</b>' + josaTail(G.easy, "으로", "로") + ' 들어와요. ' + G.short + '이 들어오는 날이에요. ' + godLine + '</span></li>' +
+        '<li class="sj-row"><span class="sj-k">오늘 부는 바람</span><span class="sj-t">오늘 <b>' + ij.gz + '</b>' + josaTail(ij.ko, "은", "는") + ' 내 일간에게 <b>' + G.easy + '(' + G.name + ')</b>' + josaTail(G.easy, "으로", "로") + ' 들어와요. ' + G.short + josaTail(G.short, "이", "가") + (godLine ? ' 흐르니, ' + godLine : ' 흐르는 날이에요.') + '</span></li>' +
         '<li class="sj-row"><span class="sj-k">사람과의 결</span><span class="sj-t">내 일지(태어난 날의 땅 기운) <b>' + db + '</b> ↔ 오늘 <b>' + SajuCore.JI[ij.b] + '</b> · <b>' + br.plain + '(' + br.name.replace(/\(.*?\)/, '') + ')</b> — ' + br.talk +
           ' ' + (TOPIC_SAJU.REL_TAIL[topic] || "") + '</span></li>' +
         (cnt[b.lack] <= 1
@@ -8361,8 +8408,9 @@ TOPIC_DEEP.relation = {
           : '') +
         '<li class="sj-row"><span class="sj-k">힘이 되는 기운(용신)</span><span class="sj-t"><b>' + ELEM_PLAIN[ysIdxOf(b)] + '</b>' + josaTail(ELEM_PLAIN[ysIdxOf(b)], "이", "가") + ' 내 사주에서 나를 받쳐 주는 기운이에요. ' + lackLine + '</span></li>' +
         (b.ysWhy ? '<li class="sj-row"><span class="sj-k">왜 필요한가</span><span class="sj-t">' + esc(b.ysWhy) + '</span></li>' : '') +
+        (fillTip ? '<li class="sj-row"><span class="sj-k">채우는 법</span><span class="sj-t">' + fillTip + (lackAdd ? ' ' + lackAdd : '') + '</span></li>' : '') +
         (b.yearGuide && b.yearGuide.text ? '<li class="sj-row"><span class="sj-k">올해의 결</span><span class="sj-t">' + esc(b.yearGuide.text) + '</span></li>' : '') +
-        (hasCombos ? '<li class="sj-row"><span class="sj-k">주요 합·충</span><span class="sj-t">' + comboText + '</span></li>' : '') +
+        (hasCombos ? '<li class="sj-row"><span class="sj-k">주요 합·충</span><span class="sj-t">' + comboText + (comboTip ? '<span class="sj-tip">' + comboTip + '</span>' : '') + '</span></li>' : '') +
       '</ul>' +
       '<p class="rstage-note">일간은 태어난 날의 하늘 기운(천간)으로, 내 마음과 성향의 바탕이에요. 십성은 오늘 하늘 기운이 그 일간과 어떤 사이로 만나는지를 이름 붙인 것이고, 오행 막대는 년·월·일' + (b.hasHour ? '·시' : '') + (b.hasHour ? ' 네 기둥' : ' 세 기둥') + '의 글자를 모두 센 값이고 비율은 합이 100%가 되게 맞췄어요.</p>' +
     '</section>';
@@ -8862,6 +8910,13 @@ TOPIC_DEEP.relation = {
     var anchor = (nav && !nav.hidden) ? nav : result;
     var top = anchor.getBoundingClientRect().top + (window.pageYOffset || 0);
     try{ window.scrollTo({ top: top, behavior:"smooth" }); }catch(e){ window.scrollTo(0, top); }
+  }
+
+  /* 스크롤을 따라붙는 ‘돌아가기’ 줄의 높이만큼 비켜서 스크롤한다 — 제목이 줄 아래로 숨지 않게. */
+  function stickyTopOffset(extra){
+    var nav = el("resultTopNav");
+    var h = (nav && !nav.hidden) ? nav.getBoundingClientRect().height : 0;
+    return h + 10 + (extra || 0);
   }
 
   /* ---------- 부적 카드 (PNG) ---------- */
@@ -9426,7 +9481,7 @@ TOPIC_DEEP.relation = {
         var target = connectCard || sajuBody;
         if(!target) return;
         try{
-          var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+          var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
           window.scrollTo({ top:y, behavior:"smooth" });
         }catch(e){}
         window.setTimeout(function(){ try{ selYear.focus(); }catch(e){} }, 320);
@@ -9494,6 +9549,7 @@ TOPIC_DEEP.relation = {
   function setResultChrome(show){
     var topNav = el("resultTopNav");
     if(topNav) topNav.hidden = !show;
+    if(resultSwitch) resultSwitch.hidden = !show;
     var staticFoot = el("resultStaticFoot");
     if(staticFoot) staticFoot.hidden = !show;
     /* 결과가 떠 있을 때는 주제 버튼이 ‘카드를 그대로 두고 주제만 바꾸는’ 일을 한다고 알려 준다. */
@@ -9724,7 +9780,7 @@ TOPIC_DEEP.relation = {
       }
       if(connectCard){
         try{
-          var cy = connectCard.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+          var cy = connectCard.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
           window.scrollTo({ top: cy, behavior: "smooth" });
         }catch(e){}
       }
@@ -9757,7 +9813,7 @@ TOPIC_DEEP.relation = {
       }
       window.setTimeout(function(){
         try{
-          var top = gunghapInline.getBoundingClientRect().top + (window.pageYOffset || 0) - 70;
+          var top = gunghapInline.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset(60);
           window.scrollTo({ top: top, behavior: "smooth" });
         }catch(e){}
       }, 120);
@@ -9986,7 +10042,7 @@ TOPIC_DEEP.relation = {
         window.setTimeout(function(){
           if(connectCard){
             try{
-              var y = connectCard.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+              var y = connectCard.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
               window.scrollTo({ top:y, behavior:"smooth" });
             }catch(e){}
           }
@@ -10430,7 +10486,7 @@ TOPIC_DEEP.relation = {
       if(!target) return;
       window.setTimeout(function(){
         try{
-          var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+          var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
           window.scrollTo({ top:y, behavior:"smooth" });
         }catch(e){}
       }, 80);
@@ -10444,7 +10500,7 @@ TOPIC_DEEP.relation = {
       setNyOpen(open);
       if(open && nyPanel){
         try{
-          var y = nyPanel.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+          var y = nyPanel.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
           window.scrollTo({ top:y, behavior:"smooth" });
         }catch(e){}
       }
@@ -10464,7 +10520,7 @@ TOPIC_DEEP.relation = {
     if(!target) return false;
     window.setTimeout(function(){
       try{
-        var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+        var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
         window.scrollTo({ top:y, behavior:"smooth" });
       }catch(e){}
     }, 80);
@@ -10498,7 +10554,7 @@ TOPIC_DEEP.relation = {
       if(nySaved){ nySaved.innerHTML = nySavedText(p); nySaved.hidden = false; }
       nyRender();
       try{
-        var top = nyOut.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+        var top = nyOut.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
         window.scrollTo({ top:top, behavior:"smooth" });
       }catch(e){}
     });
