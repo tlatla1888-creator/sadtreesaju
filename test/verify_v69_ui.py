@@ -4,10 +4,12 @@
 저장소를 로컬 HTTP로 띄우고 헤드리스 Chromium(Playwright)으로 확인한다.
   · 첫 화면: 질문 1줄 힌트(.q-hint) + 1터치 꼬리 칩 4개(.q-tail-chip)
   · 칩을 누르면 빈 질문은 채워지고, 적어 둔 질문 뒤에는 자연스럽게 붙는다
-  · 질문을 보내 결과가 나오면 하단 피드백 버튼(속 시원했어요 👍 / 아직 두루뭉실해요 🤔)이 보인다
-  · '아직 두루뭉실해요' → 1줄 입력창이 열리고, 조건 1개를 넣으면 followup·monthly payload로 재요청
+  · 질문을 보내 결과가 나오면 하단 피드백 버튼(v71: 도움이 됐어요 👍 / 내 상황에 맞춰 다시 보기)이 보인다
+  · '내 상황에 맞춰 다시 보기' → 1줄 입력창이 열리고, 상황 1줄을 넣으면 followup·monthly payload로 재요청
   · api/saju payload에 monthly(올해·2027 유리한 달/조심할 달, 기간)·followup.extra가 실린다
   · 390px에서 가로 넘침 0 · 콘솔 오류 0 · 페이지 오류 0
+  · v71: 질문 입력칸 옆 「이 고민으로 보기」 버튼 — 빈 입력 안내/포커스, 결과(state.phase === 'done')
+    상태에서도 새 고민을 누르면 새 질문으로 카드 뽑기(runAsk) 전환
   · 스크린샷 촬영(--shots 폴더)
 
 실행:
@@ -39,9 +41,9 @@ def fake_sections():
     body = ("지금 흐름에선 계약을 서두르지 않는 쪽이 유리해요. 다만 갱신 조건이 시세보다 높으면 그때 다시 보세요. "
             "사주에서는 일간 신금이 기운이 여린 편이라 큰 지출 결정에 부담이 큰 해예요. 타로에서는 펜타클 4의 붙잡음이 겹쳤어요. ")
     return [
-        {"key": "mirror", "title": "마음의 거울 — 카드가 비추는 지금", "body": body * 3},
-        {"key": "weather", "title": "현실의 날씨 — 사주가 보여 주는 배경", "body": body * 3},
-        {"key": "step", "title": "두 거울이 건네는 한 걸음", "body": body * 3},
+        {"key": "mirror", "title": "타로 풀이", "body": body * 3},
+        {"key": "weather", "title": "사주 풀이", "body": body * 3},
+        {"key": "step", "title": "타로·사주 통합 풀이", "body": body * 3},
     ]
 
 
@@ -197,8 +199,9 @@ def main():
         good = page.locator("#fbGood")
         vague = page.locator("#fbVague")
         check("결과 하단 피드백 블록 표시", fb.is_visible(), "")
-        check("피드백 버튼 「속 시원했어요 👍」 표시", good.is_visible() and "속 시원했어요" in good.inner_text(), good.inner_text() if good.count() else "")
-        check("피드백 버튼 「아직 두루뭉실해요 🤔」 표시", vague.is_visible() and "아직 두루뭉실해요" in vague.inner_text(), vague.inner_text() if vague.count() else "")
+        check("피드백 버튼 「도움이 됐어요 👍」 표시", good.is_visible() and "도움이 됐어요" in good.inner_text(), good.inner_text() if good.count() else "")
+        check("피드백 버튼 「내 상황에 맞춰 다시 보기」 표시", vague.is_visible() and "내 상황에 맞춰 다시 보기" in vague.inner_text(), vague.inner_text() if vague.count() else "")
+        check("옛 버튼 문구 「속 시원했어요」·「아직 두루뭉실해요」 제거", "속 시원했어요" not in fb.inner_text() and "아직 두루뭉실해요" not in fb.inner_text(), fb.inner_text())
         page.locator("#resultFeedback").scroll_into_view_if_needed()
         page.wait_for_timeout(200)
         sw2 = page.evaluate("() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)")
@@ -225,12 +228,13 @@ def main():
             check("monthly에 달마다의 결(12개월)", len(nxt.get("months") or []) == 12, str(len(nxt.get("months") or [])))
         check("요청 question이 보낸 물음과 같다", calls and calls[0].get("question") == q, str(calls[0].get("question"))[:60] if calls else "")
 
-        # 6) '아직 두루뭉실해요' → 1줄 입력창 → 조건 1개 보태 재요청
+        # 6) '내 상황에 맞춰 다시 보기' → 1줄 입력창 → 상황 1줄 보태 재요청
         vague.click()
         page.wait_for_timeout(200)
-        check("두루뭉실 클릭 시 1줄 입력창 열림", page.locator("#fbMore").is_visible() and page.locator("#fbExtra").is_visible(), "")
+        check("내 상황에 맞춰 다시 보기 클릭 시 1줄 입력창 열림", page.locator("#fbMore").is_visible() and page.locator("#fbExtra").is_visible(), "")
         label = page.locator(".rf-label").inner_text()
-        check("입력창 안내에 금액/상대 반응/원하는 날짜 예시", "금액" in label and "상대 반응" in label and "원하는 날짜" in label, label)
+        check("입력창 안내 「상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요」", "상황을 한 줄 더 알려 주시면" in label and "그에 맞춰 다시 풀이해 드려요" in label, label)
+        check("입력 버튼 문구 「다시 풀이받기」", "다시 풀이받기" in page.locator("#fbSubmit").inner_text(), page.locator("#fbSubmit").inner_text())
         shot(page, "v69_feedback_open_390.png", "#resultFeedback")
         before_calls = len(LocalHandler.api_calls)
         extra = "보증금이 2억이고 내일 계약금 500만 원을 걸어야 해요"
@@ -244,19 +248,57 @@ def main():
         check("재요청에도 monthly payload가 실린다", all(isinstance(c.get("monthly"), dict) for c in after_calls) and len(after_calls) > 0)
         page.wait_for_function("() => !document.getElementById('fbSubmit').disabled", timeout=8000)
         msg = page.locator("#fbMsg").inner_text()
-        check("재요청 뒤 안내 문구(조건 반영해 다시 씀)", "다시 썼어요" in msg and extra[:6] in msg, msg)
+        check("재요청 뒤 안내 문구(상황 반영해 다시 풂)", "다시 풀었어요" in msg and extra[:6] in msg, msg)
         check("재요청 뒤 입력창 접힘", not page.locator("#fbMore").is_visible(), "")
         page.wait_for_function("() => document.querySelectorAll('.tr-ai__body p').length >= 3", timeout=8000)
         check("재요청 뒤 AI 풀이가 다시 그려진다", page.locator(".tr-ai__body p").count() >= 3, str(page.locator(".tr-ai__body p").count()))
 
-        # 7) '속 시원했어요' → 감사 안내
+        # 7) '도움이 됐어요' → 감사 안내
         good.click()
         page.wait_for_timeout(150)
         msg2 = page.locator("#fbMsg").inner_text()
-        check("속 시원했어요 클릭 시 감사 안내", "다행이에요" in msg2, msg2)
+        check("도움이 됐어요 클릭 시 감사 안내", "다행이에요" in msg2, msg2)
         shot(page, "v69_feedback_good_390.png", "#resultFeedback")
 
-        # 8) 콘솔 오류 0
+        # 8) v71 — '이 고민으로 보기' 버튼: 결과가 떠 있는 상태에서도 새 고민 → 카드 뽑기로 전환
+        qbtn = page.locator("#qSubmit")
+        check("질문 입력칸 옆 「이 고민으로 보기」 버튼 표시",
+              qbtn.is_visible() and "이 고민으로 보기" in qbtn.inner_text(), qbtn.inner_text() if qbtn.count() else "")
+        qbtn.scroll_into_view_if_needed()
+        page.wait_for_timeout(150)
+        swq = page.evaluate("() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)")
+        check("질문 입력줄 390px 가로 넘침 0", swq <= 390, f"scrollWidth={swq}")
+        shot(page, "v71_qsubmit_390.png", ".q-ask-row")
+        # 빈 입력이면 카드를 뽑지 않고 입력칸에 포커스 + 안내
+        page.locator("#qInput").fill("")
+        qbtn.click()
+        page.wait_for_timeout(200)
+        check("빈 입력으로 버튼 클릭 시 안내 문구 + 입력칸 포커스",
+              page.locator("#askHint").is_visible() and "궁금한 것을 한 줄 먼저 적어 주세요" in page.locator("#askHint").inner_text()
+              and page.evaluate("() => document.activeElement && document.activeElement.id") == "qInput",
+              page.locator("#askHint").inner_text())
+        # 결과(state.phase === 'done')가 떠 있는 상태에서 새 고민을 적고 버튼 클릭 → 새 질문으로 카드 뽑기
+        before_q_calls = len(LocalHandler.api_calls)
+        newq = "올해 사업을 넓혀도 될까요?"
+        page.locator("#qInput").fill(newq)
+        qbtn.click()
+        page.wait_for_function("() => { var r = document.getElementById('result'); return r && !r.hidden && r.innerText.indexOf('올해 사업을 넓혀도 될까요?') !== -1; }", timeout=8000)
+        page.wait_for_timeout(300)
+        res_txt = page.locator("#result").inner_text()
+        check("결과 상태에서도 새 고민 버튼 → 새 질문으로 결과 전환", newq in res_txt and page.locator("#result").is_visible(), res_txt[:80])
+        check("새 질문 결과에 카드 3장이 그려진다", page.locator("#result .card").count() >= 3, str(page.locator("#result .card").count()))
+        for _ in range(20):
+            if len(LocalHandler.api_calls) > before_q_calls:
+                break
+            page.wait_for_timeout(150)
+        new_calls = LocalHandler.api_calls[before_q_calls:]
+        check("새 질문으로 api/saju를 다시 부른다", len(new_calls) > 0 and any(c.get("question") == newq for c in new_calls),
+              f"{before_q_calls} → {len(LocalHandler.api_calls)} / {[c.get('question') for c in new_calls][:3]}")
+        swq2 = page.evaluate("() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)")
+        check("새 질문 결과에서도 390px 가로 넘침 0", swq2 <= 390, f"scrollWidth={swq2}")
+        shot(page, "v71_qsubmit_after_390.png", "#result")
+
+        # 9) 콘솔 오류 0
         check("콘솔 오류(console.error) 0건", len(console_errors) == 0, " / ".join(console_errors[:5]))
         check("페이지 오류(pageerror) 0건", len(page_errors) == 0, " / ".join(page_errors[:5]))
 

@@ -200,7 +200,9 @@ prompts = {
 # 1. 4개 빌더 공통 v70 규칙
 # ---------------------------------------------------------------------------
 COMMON_RULES = [
-    ("모든 설명 이유·근거", "[왜 그런지:"),
+    ("모든 설명 이유·근거", "모든 설명마다 이유를 반드시 세트로 붙입니다"),
+    ("v71 자연어 이유 규칙", "대괄호 태그나 '왜 그런지' 같은 라벨을 붙이지 말고"),
+    ("v71 이유를 한 문장 안에", "자연스러운 한 문장 안에 이유를 녹여 쓰세요"),
     ("이유·근거 필수", "이유·근거 필수"),
     ("근거 꾸며내기 금지", "근거 꾸며내기 금지"),
     ("모르면 모른다고", "이 정보만으로는 판단하기 어렵다"),
@@ -241,7 +243,8 @@ for label, system in (
     ("TAROT_SYSTEM_PROMPT", api.TAROT_SYSTEM_PROMPT),
 ):
     for rule_name, needle in (
-        ("[왜 그런지:]", "[왜 그런지:"),
+        ("v71 자연어 이유 규칙", "대괄호 태그나 '왜 그런지' 같은 라벨을 붙이지 말고"),
+        ("v71 간지 경계 가드", "v71 연·월 간지 경계 가드"),
         ("근거 꾸며내기 금지", "근거 꾸며내기 금지"),
         ("이 정보만으로는 판단하기 어렵다", "이 정보만으로는 판단하기 어렵다"),
         ("원금 보장 단정 금지", "원금 보장 문구가 있으면 안전하다"),
@@ -432,7 +435,7 @@ for needle in (
     "맞춰 가는 현실 행동 1개",
     "조심할 말/타이밍 1개",
     "계산된 점수·밴드",
-    "계산값의 실제 글자를 붙입니다",
+    "계산값의 실제 글자를 이유가 담긴 자연스러운 문장 안에 붙입니다",
 ):
     check(f"궁합 프롬프트에 「{needle[:30]}」 포함", needle in gh, gh[:0])
 
@@ -458,9 +461,9 @@ garbled = {
 }
 secs, _ = api.normalize(garbled, api.TAROT_SECTION_KEYS)
 titles = {s["key"]: s["title"] for s in secs}
-check("normalize: step 모델 제목 '건ネ는' → 서버 상수 '건네는'", titles.get("step") == "두 거울이 건네는 한 걸음", titles)
-check("normalize: mirror 모델 제목 오타 → 서버 상수", titles.get("mirror") == "마음의 거울 — 카드가 비추는 지금", titles)
-check("normalize: weather 모델 제목 무시 → 서버 상수", titles.get("weather") == "현실의 날씨 — 사주가 보여 주는 배경", titles)
+check("normalize: step 모델 제목 '건ネ는' 무시 → 서버 상수 '타로·사주 통합 풀이'", titles.get("step") == "타로·사주 통합 풀이", titles)
+check("normalize: mirror 모델 제목 오타 → 서버 상수 '타로 풀이'", titles.get("mirror") == "타로 풀이", titles)
+check("normalize: weather 모델 제목 무시 → 서버 상수 '사주 풀이'", titles.get("weather") == "사주 풀이", titles)
 check("_fix_typos('건ネ는') → '건네는'", api._fix_typos("두 거울이 건ネ는 한 걸음") == "두 거울이 건네는 한 걸음", api._fix_typos("건ネ는"))
 
 # 오늘·궁합·사주 고정 제목도 모델 title로 바뀌지 않는다
@@ -482,7 +485,7 @@ for const_name, const in (
 check("_tarot_section_titles(신년운세) → NEWYEAR_SECTION_TITLES",
       api._tarot_section_titles({"topicKey": "newyear"}) == api.NEWYEAR_SECTION_TITLES, "")
 check("_tarot_section_titles(일반) → TAROT_SECTION_KEYS",
-      api._tarot_section_titles({"topicKey": "today"})["step"] == "두 거울이 건네는 한 걸음", "")
+      api._tarot_section_titles({"topicKey": "today"})["step"] == "타로·사주 통합 풀이", "")
 
 # ---------------------------------------------------------------------------
 # 5. 월운 2027-01-05 경계 문구
@@ -531,7 +534,7 @@ check("thinkingBudget: 0 유지(2.5 계열)", (body.get("generationConfig") or {
       (body.get("generationConfig") or {}).get("thinkingConfig"))
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v70'", "const CACHE_NAME = 'saju-web-v70';" in sw, sw.splitlines()[0:10])
+check("sw.js CACHE_NAME = 'saju-web-v71'", "const CACHE_NAME = 'saju-web-v71';" in sw, sw.splitlines()[0:10])
 
 # 프론트(index.html)가 타로 '오늘의 운세'에도 점수·방위·하면 좋은 일을 싣는다
 idx = (ROOT / "index.html").read_text(encoding="utf-8")
