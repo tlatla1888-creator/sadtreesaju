@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. sw.js CACHE_NAME = 'saju-web-v73'
+  1. sw.js CACHE_NAME = 'saju-web-v74' (v74에서 갱신 · v73 기능은 아래 6~7에서 계속 검증)
   2. 월운 프롬프트 표기 — _months_pick_text · _monthly_block 이 날짜 범위 앞에 '기간 '을 붙이지 않는다
      (예: '2027년 3월(癸卯) (3/6~4/4) 등급 상', '1월(辛丑) (1월 5일~2월 3일)')
      + 프롬프트 안내 문구(V70_DATE_SEMANTICS · 날짜 읽기 등)에 '기간 ' 접두어를 따라 적지 말라는 안내
@@ -62,7 +62,7 @@ def check(name, ok, detail=""):
 # 1. sw.js 캐시 버전
 # ---------------------------------------------------------------------------
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v73'", "const CACHE_NAME = 'saju-web-v73';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v74'", "const CACHE_NAME = 'saju-web-v74';" in sw, sw[:200])
 check("sw.js 예전 캐시 이름(saju-web-v72) 없음", "saju-web-v72" not in sw, "")
 
 # ---------------------------------------------------------------------------
@@ -313,10 +313,10 @@ for sec in secs:
 # ---------------------------------------------------------------------------
 ny_js = (ROOT / "newyear2027.js").read_text(encoding="utf-8")
 idx_html = (ROOT / "index.html").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v73' 유지(보강 후에도)", "const CACHE_NAME = 'saju-web-v73';" in sw, "")
+check("sw.js CACHE_NAME = 'saju-web-v74' 유지(보강 후에도)", "const CACHE_NAME = 'saju-web-v74';" in sw, "")
 for needle in [
     "2027 한 장 요약 성적표", "승부 걸 2달", "몸 사릴 2달", "2027 귀인일", "5060 현실 4대 체크",
-    "2027 피할 함정 1개", "개운 팁", "📸 2027 한 장 요약 저장", "🔮 타로로 2027년 심층 풀이 보기",
+    "2027 피할 함정 1개", "개운 팁", "📸 초대장형 2027 한 장 카드 저장", "🔮 타로로 2027년 심층 풀이 보기",
     "내 사주 × 2027 정미년(丁未) 궁합", "일(문서)", "가족·관계", "새 일·이사",
 ]:
     check(f"newyear2027.js: 「{needle}」 문구 있음", needle in ny_js, "")
@@ -327,12 +327,12 @@ check("newyear2027.js: 귀인일·2달·4대 체크 계산 함수 있음",
       "function guiinOf" in ny_js and "function twoMonthsOf" in ny_js
       and "function checksOf" in ny_js and "function trapTipOf" in ny_js, "")
 check("newyear2027.js: 신호등 아이콘 🟢🟡🔴", all(x in ny_js for x in ["🟢", "🟡", "🔴"]), "")
-check("newyear2027.js: 저장 버튼 id nySave · 심층 버튼 id nyDeep",
-      'id="nySave"' in ny_js and 'id="nyDeep"' in ny_js, "")
+check("newyear2027.js: 초대장 저장 버튼 id nyInviteSave · 심층 버튼 id nyDeep",
+      'id="nyInviteSave"' in ny_js and 'id="nyDeep"' in ny_js, "")
 check("newyear2027.js: 12달 표는 접힘(details ny-fold) 유지", 'class="ny-fold"' in ny_js and "monthsGridHTML(model.months)" in ny_js, "")
-check("index.html: 한 장 요약 캔버스 저장 헬퍼(makeNySummaryImage · nySaveSummaryImage) 있음",
-      "function makeNySummaryImage" in idx_html and "function nySaveSummaryImage" in idx_html, "")
-check("index.html: nySave 클릭 연결", 'el("nySave")' in idx_html and "nySaveSummaryImage" in idx_html, "")
+check("index.html: 초대장 카드 캔버스 저장 헬퍼(makeNyInviteImage · nySaveInviteImage) 있음",
+      "function makeNyInviteImage" in idx_html and "function nySaveInviteImage" in idx_html, "")
+check("index.html: nyInviteSave 클릭 연결", 'el("nyInviteSave")' in idx_html and "nySaveInviteImage" in idx_html, "")
 check("index.html: 저장 캔버스 1080×1620 · 실패 안전 안내",
       "var W = 1080, H = 1620;" in idx_html and "지금 화면에서는 이미지를 만들지 못했어요" in idx_html, "")
 check("index.html: 저장 실패 catch 안전 안내", idx_html.count("지금 화면에서는 이미지를 만들지 못했어요") >= 2, "")
@@ -426,7 +426,7 @@ def _run_ui(shots: str) -> None:
         page.goto(base + "/index.html", wait_until="load")
         page.wait_for_timeout(400)
         page.locator("#nyHomeBanner").click()
-        page.wait_for_selector("#nySave", timeout=8000)
+        page.wait_for_selector("#nyInviteSave", timeout=8000)
         page.wait_for_timeout(300)
 
         # --- 1) 맨 위: 2027 한 장 요약 성적표 ---
@@ -478,6 +478,10 @@ def _run_ui(shots: str) -> None:
         check_b("390px 가로 넘침 0 (성적표 구간)", top and top["sw"] <= 390 and all(r["right"] <= 390 for r in top["sigRects"]),
                 str(top and (top["sw"], top["sigRects"])))
 
+        # v74 — 승부 걸 2달·몸 사릴 2달·귀인일·4대 체크는 접힘(#nyMore) 안으로 내려갔다: 펼쳐서 확인한다
+        page.evaluate("() => { const f = document.getElementById('nyMore'); if (f) f.open = true; }")
+        page.wait_for_timeout(150)
+
         # --- 2) 중간: 승부 걸 2달 / 몸 사릴 2달 + 귀인일 ---
         moves = page.evaluate("""() => {
             const sec = document.getElementById('nyMoves'), gu = document.getElementById('nyGuiin');
@@ -492,7 +496,8 @@ def _run_ui(shots: str) -> None:
             const by = {}; m.months.forEach(r => { by[r.month] = r; });
             const fmt = (r) => r && r.period ? (r.period.from.month + '월 ' + r.period.from.day + '일~' + r.period.to.month + '월 ' + r.period.to.day + '일') : '';
             return {
-                winVisible: sec.offsetParent !== null, guVisible: gu.offsetParent !== null,
+                winVisible: sec.checkVisibility ? sec.checkVisibility() : sec.offsetParent !== null,
+                guVisible: gu.checkVisibility ? gu.checkVisibility() : gu.offsetParent !== null,
                 win: win, rest: rest, ranges: ranges, heads: heads, gd: gd,
                 expectWin: m.twoMonths.win.map(x => fmt(by[x.month])),
                 expectRest: m.twoMonths.rest.map(x => fmt(by[x.month])),
@@ -525,12 +530,15 @@ def _run_ui(shots: str) -> None:
         # --- 3) 아래: 5060 현실 4대 체크 + 피할 함정·개운 팁 ---
         checks = page.evaluate("""() => {
             const sec = document.getElementById('nyChecks');
+            const trapEl = document.getElementById('nyTrap');
             if (!sec) return null;
             const lis = [...sec.querySelectorAll('.ny-checks li')].map(e => e.innerText.replace(/\\s+/g, ' ').trim());
             return {
-                visible: sec.offsetParent !== null,
+                visible: sec.checkVisibility ? sec.checkVisibility() : sec.offsetParent !== null,
                 head: (sec.querySelector('.ny-sec__t') || {}).textContent || '',
                 lis: lis,
+                trapFrontK: trapEl ? [...trapEl.querySelectorAll('.ny-trap__k')].map(e => e.textContent.trim()) : [],
+                trapFrontT: trapEl ? [...trapEl.querySelectorAll('.ny-trap__t')].map(e => e.textContent.trim()) : [],
                 trapK: [...sec.querySelectorAll('.ny-trap__k')].map(e => e.textContent.trim()),
                 trapT: [...sec.querySelectorAll('.ny-trap__t')].map(e => e.textContent.trim()),
             };
@@ -541,20 +549,22 @@ def _run_ui(shots: str) -> None:
                 str(checks and checks["lis"])[:200])
         check_b("4대 체크 각 항목 1~2줄 행동 중심", checks and all(len(x) >= 30 for x in checks["lis"]),
                 str(checks and [len(x) for x in checks["lis"]]))
-        check_b("2027 피할 함정 1개 + 개운 팁(용신 기반 색·방향·습관)",
-                checks and any("2027 피할 함정 1개" in k for k in checks["trapK"])
+        check_b("2027 피할 함정 1개(무료 전면 #nyTrap) + 개운 팁(용신 기반 색·방향·습관)",
+                checks and any("2027 피할 함정 1개" in k for k in checks["trapFrontK"]) and len(checks["trapFrontT"]) == 1
                 and any("개운 팁" in k and "용신" in k for k in checks["trapK"])
-                and len(checks["trapT"]) == 2
-                and all(x in checks["trapT"][1] for x in ["색은", "방향은", "습관은"])
-                and ("금" in checks["trapT"][1] or "흰색" in checks["trapT"][1]),
-                str(checks and (checks["trapK"], checks["trapT"]))[:260])
+                and len(checks["trapT"]) == 1
+                and all(x in checks["trapT"][0] for x in ["색은", "방향은", "습관은"])
+                and ("금" in checks["trapT"][0] or "흰색" in checks["trapT"][0]),
+                str(checks and (checks["trapFrontK"], checks["trapK"], checks["trapT"]))[:260])
 
         # --- 4) 저장 · 심층 버튼 + 12달 접힘 ---
+        page.evaluate("() => { const f = document.getElementById('nyMore'); if (f) f.open = false; }")
+        page.wait_for_timeout(100)
         btns = page.evaluate("""() => {
-            const save = document.getElementById('nySave'), deep = document.getElementById('nyDeep');
+            const save = document.getElementById('nyInviteSave'), deep = document.getElementById('nyDeep');
             const fold = document.getElementById('nyMore');
             const out = document.getElementById('nyOut');
-            const vis = (e) => !!(e && e.offsetParent !== null && e.getBoundingClientRect().width > 60);
+            const vis = (e) => !!(e && (e.checkVisibility ? e.checkVisibility() : e.offsetParent !== null) && e.getBoundingClientRect().width > 60);
             return {
                 saveText: save ? save.textContent.trim() : '', saveVisible: vis(save),
                 deepText: deep ? deep.textContent.trim() : '', deepVisible: vis(deep),
@@ -565,7 +575,7 @@ def _run_ui(shots: str) -> None:
                 outHtml: out ? out.innerHTML : '',
             };
         }""")
-        check_b("저장 버튼 「📸 2027 한 장 요약 저장」 보임", btns["saveVisible"] and btns["saveText"] == "📸 2027 한 장 요약 저장", btns["saveText"])
+        check_b("저장 버튼 「📸 초대장형 2027 한 장 카드 저장」 보임", btns["saveVisible"] and btns["saveText"] == "📸 초대장형 2027 한 장 카드 저장", btns["saveText"])
         check_b("심층 버튼 「🔮 타로로 2027년 심층 풀이 보기」 보임", btns["deepVisible"] and btns["deepText"] == "🔮 타로로 2027년 심층 풀이 보기", btns["deepText"])
         check_b("12달 전체 표는 접힘(details 닫힘)으로 유지 · 12칸", btns["foldExists"] and not btns["foldOpen"] and btns["monthCells"] == 12,
                 f"fold={btns['foldExists']} open={btns['foldOpen']} cells={btns['monthCells']}")
@@ -579,17 +589,17 @@ def _run_ui(shots: str) -> None:
             top_clip = clip_of(page, "#nyOut .ny-hero", "#nyReport")
             page.screenshot(path=os.path.join(shots, "v73_newyear_top_390.png"), full_page=True, clip=top_clip)
             page.wait_for_timeout(80)
-            mid_clip = clip_of(page, "#nyMoves", ".ny-actions2")
+            mid_clip = clip_of(page, "#nyPick", "#nyCut")
             page.screenshot(path=os.path.join(shots, "v73_newyear_mid_390.png"), full_page=True, clip=mid_clip)
             print(f"  (스크린샷 저장: {shots}/v73_newyear_top_390.png · v73_newyear_mid_390.png)")
 
         # --- 6) 📸 저장 버튼 — 1080×1620 PNG 생성 + 실패 시 안전 안내 ---
-        page.locator("#nySave").scroll_into_view_if_needed()
-        page.locator("#nySave").click()
-        page.wait_for_function("() => { const m = document.getElementById('nySaveMsg'); return m && !m.hidden && (m.querySelector('img') || m.querySelector('.am-warn')); }", timeout=8000)
+        page.locator("#nyInviteSave").scroll_into_view_if_needed()
+        page.locator("#nyInviteSave").click()
+        page.wait_for_function("() => { const m = document.getElementById('nyInviteMsg'); return m && !m.hidden && (m.querySelector('img') || m.querySelector('.am-warn')); }", timeout=8000)
         page.wait_for_timeout(300)
         save_ok = page.evaluate("""() => {
-            const m = document.getElementById('nySaveMsg');
+            const m = document.getElementById('nyInviteMsg');
             const img = m.querySelector('img');
             const a = m.querySelector('a.vmsg__link');
             const box = m.getBoundingClientRect();
@@ -601,7 +611,7 @@ def _run_ui(shots: str) -> None:
                 right: Math.round(box.right), sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
             };
         }""")
-        check_b("「📸 2027 한 장 요약 저장」 누르면 1080×1620 요약 이미지 생성",
+        check_b("「📸 초대장형 2027 한 장 카드 저장」 누르면 1080×1620 이미지 생성",
                 save_ok["hasImg"] and save_ok["nw"] == 1080 and save_ok["nh"] == 1620 and save_ok["complete"] and save_ok["hasLink"],
                 str(save_ok))
         check_b("저장 결과 안내 + 다운로드 링크(.png) · 390px 넘침 0",
@@ -615,9 +625,9 @@ def _run_ui(shots: str) -> None:
             HTMLCanvasElement.prototype.toDataURL = function(){ throw new Error('blocked'); };
             HTMLCanvasElement.prototype.toBlob = null;
         }""")
-        page.locator("#nySave").click()
-        page.wait_for_function("() => { const m = document.getElementById('nySaveMsg'); return m && !!m.querySelector('.am-warn'); }", timeout=8000)
-        fail_msg = page.locator("#nySaveMsg").inner_text()
+        page.locator("#nyInviteSave").click()
+        page.wait_for_function("() => { const m = document.getElementById('nyInviteMsg'); return m && !!m.querySelector('.am-warn'); }", timeout=8000)
+        fail_msg = page.locator("#nyInviteMsg").inner_text()
         check_b("저장 실패 시 안전 안내(멈추지 않고 안내 문구)", "이미지를 만들지 못했어요" in fail_msg and "다시 시도" in fail_msg, fail_msg[:120])
         page.evaluate("""() => {
             HTMLCanvasElement.prototype.toDataURL = window.__origToDataURL;

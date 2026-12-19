@@ -39,6 +39,11 @@
     '조심하세요': '조심할 달',
   };
 
+  /* v74 — 초대장 카드·절단선이 쓰는 주소. 새 주소를 지어내지 않고 앱의 기존 주소를 그대로 쓴다. */
+  var NY_SITE_URL = 'https://sadtreesaju.vercel.app';          /* index.html SITE_URL · og:url */
+  var NY_DONATE_URL = 'https://litt.ly/sadtree/sale/DwG7WiV';  /* index.html #donateBtn(후원하기 · 복채 1,000원 단독 상품) */
+  var NY_LITTLY_URL = 'https://litt.ly/sadtree';               /* saju.html 「사주·상담 안내 페이지 보기」 리틀리 */
+
   /* v73 — 2027 한 장 요약 성적표 · 승부 2달 · 귀인일 · 현실 4대 체크용 표기.
      모두 만세력 계산값(십성·오행·합충·용신·월운 기간·길일)만으로 만든다. */
   var EL_COLOR = { 목: '푸른색·초록', 화: '붉은색·주황', 토: '노란색·갈색', 금: '흰색·은색', 수: '검정·짙은 남색' };
@@ -630,6 +635,298 @@
     };
   }
 
+  /* ---------------- v74 — 무료 전면 1달씩 · 초대장 문구 · 오프라인 QR ---------------- */
+
+  function shortDomain(key) {
+    return String(key || '').replace(/\(문서\)/, '');
+  }
+
+  /* 승부 걸 1달(가장 fit이 높은 달) · 몸 사릴 1달(가장 낮은 달) — 만세력 월운 계산값에서 고른다.
+     같으면 앞 달이 먼저다(계산 순서 1~12월 그대로). */
+  function pickOne(twoMonths, rows) {
+    var hi = null, lo = null, i;
+    for (i = 0; i < (rows || []).length; i++) {
+      if (!hi || rows[i].fit > hi.fit) hi = rows[i];
+      if (!lo || rows[i].fit < lo.fit) lo = rows[i];
+    }
+    function from(list, month) {
+      for (var k = 0; k < (list || []).length; k++) if (list[k].month === month) return list[k];
+      return (list && list.length) ? list[0] : null;
+    }
+    return {
+      win: from(twoMonths && twoMonths.win, hi ? hi.month : -1),
+      rest: from(twoMonths && twoMonths.rest, lo ? lo.month : -1),
+      winMonth: hi ? hi.month : 0,
+      restMonth: lo ? lo.month : 0,
+      winFit: hi ? hi.fit : 0,
+      restFit: lo ? lo.fit : 0,
+    };
+  }
+
+  /* 초대장 문구 — 계산된 값(세운 키워드 + 가장 무거운 신호등)만으로 만든다.
+     예) “나는 2027년 [책임이 실리는 해 · 건강 조심] 나왔어요! / 당신의 2027 키워드는?” */
+  function inviteOf(report, keywords) {
+    var items = (report && report.items) || [];
+    var kws = (report && report.keywords && report.keywords.length) ? report.keywords : (keywords || []);
+    var kw = String(kws[0] || '한 해를 세우는 해');
+    var worst = null, i;
+    for (i = 0; i < items.length; i++) {
+      if (!worst || items[i].score < worst.score) worst = items[i];
+    }
+    var tail;
+    if (worst && worst.signal === 'red') tail = shortDomain(worst.key) + ' 조심';
+    else if (worst && worst.signal === 'yellow') tail = shortDomain(worst.key) + ' 무난';
+    else tail = '흐름 좋은 해';
+    var tag = kw + ' · ' + tail;
+    return {
+      keyword: kw,
+      warn: tail,
+      tag: tag,
+      line1: '나는 2027년 [' + tag + '] 나왔어요!',
+      line2: '당신의 2027 키워드는?',
+      url: NY_SITE_URL,
+    };
+  }
+
+  /* 초대장 QR 코드 — 외부 CDN·서버 없이 브라우저 안에서 만든다.
+     byte 모드 · 오류정정 M · 버전 1~10 자동(29바이트면 버전 3, 29×29 모듈).
+     표준 QR(ISO/IEC 18004) 마스크 8종을 모두 재어 가장 읽기 좋은 것을 고른다. */
+  var QRCode = (function () {
+    var ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+    var BLOCK_LENS = [null, [16], [28], [44], [32, 32], [43, 43], [27, 27, 27, 27],
+      [31, 31, 31, 31], [38, 38, 39, 39], [36, 36, 36, 37, 37], [43, 43, 43, 43, 44]];
+    var ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+      [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+
+    function utf8Bytes(str) {
+      var out = [], i, c;
+      for (i = 0; i < str.length; i++) {
+        c = str.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+        else { out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); }
+      }
+      return out;
+    }
+    function gfMul(x, y) {
+      var z = 0;
+      for (var i = 7; i >= 0; i--) {
+        z = (z << 1) ^ ((z >>> 7) * 0x11d);
+        z ^= ((y >>> i) & 1) * x;
+      }
+      return z & 0xff;
+    }
+    function rsDivisor(degree) {
+      var result = [], i, j, root = 1;
+      for (i = 0; i < degree; i++) result.push(0);
+      result[degree - 1] = 1;
+      for (i = 0; i < degree; i++) {
+        for (j = 0; j < degree; j++) {
+          result[j] = gfMul(result[j], root);
+          if (j + 1 < degree) result[j] ^= result[j + 1];
+        }
+        root = gfMul(root, 2);
+      }
+      return result;
+    }
+    function rsRemainder(data, divisor) {
+      var out = [], i, j;
+      for (i = 0; i < divisor.length; i++) out.push(0);
+      for (i = 0; i < data.length; i++) {
+        var factor = data[i] ^ out.shift();
+        out.push(0);
+        for (j = 0; j < divisor.length; j++) out[j] ^= gfMul(divisor[j], factor);
+      }
+      return out;
+    }
+    function dataCodewords(bytes, ver) {
+      var lens = BLOCK_LENS[ver], ecLen = ECC_PER_BLOCK[ver], i, k;
+      var total = 0;
+      for (i = 0; i < lens.length; i++) total += lens[i];
+      var bits = [];
+      function push(val, len) { for (var b = len - 1; b >= 0; b--) bits.push((val >>> b) & 1); }
+      push(4, 4);
+      push(bytes.length, ver <= 9 ? 8 : 16);
+      for (i = 0; i < bytes.length; i++) push(bytes[i], 8);
+      var cap = total * 8;
+      for (i = 0; i < 4 && bits.length < cap; i++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+      var pad = [0xec, 0x11], pi = 0;
+      while (bits.length < cap) { push(pad[pi], 8); pi ^= 1; }
+      var data = [];
+      for (i = 0; i < bits.length; i += 8) {
+        var v = 0;
+        for (k = 0; k < 8; k++) v = (v << 1) | bits[i + k];
+        data.push(v);
+      }
+      var blocks = [], off = 0;
+      for (i = 0; i < lens.length; i++) { blocks.push(data.slice(off, off + lens[i])); off += lens[i]; }
+      var div = rsDivisor(ecLen);
+      var ecs = [];
+      for (i = 0; i < blocks.length; i++) ecs.push(rsRemainder(blocks[i], div));
+      var out = [], maxLen = 0;
+      for (i = 0; i < blocks.length; i++) if (blocks[i].length > maxLen) maxLen = blocks[i].length;
+      for (k = 0; k < maxLen; k++) for (i = 0; i < blocks.length; i++) if (k < blocks[i].length) out.push(blocks[i][k]);
+      for (k = 0; k < ecLen; k++) for (i = 0; i < blocks.length; i++) out.push(ecs[i][k]);
+      return out;
+    }
+    function maskHit(mask, x, y) {
+      switch (mask) {
+        case 0: return (x + y) % 2 === 0;
+        case 1: return y % 2 === 0;
+        case 2: return x % 3 === 0;
+        case 3: return (x + y) % 3 === 0;
+        case 4: return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0;
+        case 5: return (x * y) % 2 + (x * y) % 3 === 0;
+        case 6: return ((x * y) % 2 + (x * y) % 3) % 2 === 0;
+        default: return ((x + y) % 2 + (x * y) % 3) % 2 === 0;
+      }
+    }
+    function penalty(mod, size) {
+      var result = 0, x, y, k;
+      var pat1 = [true, false, true, true, true, false, true, false, false, false, false];
+      var pat2 = [false, false, false, false, true, false, true, true, true, false, true];
+      for (y = 0; y < size; y++) {
+        var rc = mod[y][0], rl = 1;
+        for (x = 1; x < size; x++) {
+          if (mod[y][x] === rc) { rl++; if (rl === 5) result += 3; else if (rl > 5) result += 1; }
+          else { rc = mod[y][x]; rl = 1; }
+        }
+      }
+      for (x = 0; x < size; x++) {
+        rc = mod[0][x]; rl = 1;
+        for (y = 1; y < size; y++) {
+          if (mod[y][x] === rc) { rl++; if (rl === 5) result += 3; else if (rl > 5) result += 1; }
+          else { rc = mod[y][x]; rl = 1; }
+        }
+      }
+      for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++) {
+        var c = mod[y][x];
+        if (mod[y][x + 1] === c && mod[y + 1][x] === c && mod[y + 1][x + 1] === c) result += 3;
+      }
+      for (y = 0; y < size; y++) for (x = 0; x <= size - 11; x++) {
+        var ok1 = true, ok2 = true;
+        for (k = 0; k < 11; k++) {
+          if (mod[y][x + k] !== pat1[k]) ok1 = false;
+          if (mod[y][x + k] !== pat2[k]) ok2 = false;
+        }
+        if (ok1) result += 40;
+        if (ok2) result += 40;
+      }
+      for (x = 0; x < size; x++) for (y = 0; y <= size - 11; y++) {
+        var ok3 = true, ok4 = true;
+        for (k = 0; k < 11; k++) {
+          if (mod[y + k][x] !== pat1[k]) ok3 = false;
+          if (mod[y + k][x] !== pat2[k]) ok4 = false;
+        }
+        if (ok3) result += 40;
+        if (ok4) result += 40;
+      }
+      var dark = 0, total = size * size;
+      for (y = 0; y < size; y++) for (x = 0; x < size; x++) if (mod[y][x]) dark++;
+      result += Math.floor(Math.abs(dark * 20 - total * 10) / total) * 10;
+      return result;
+    }
+    function buildMatrix(ver, codewords) {
+      var size = ver * 4 + 17, x, y, i, j;
+      var mod = [], fn = [];
+      for (y = 0; y < size; y++) {
+        var mr = [], fr = [];
+        for (x = 0; x < size; x++) { mr.push(false); fr.push(false); }
+        mod.push(mr); fn.push(fr);
+      }
+      function setFn(px, py, dark) {
+        if (px < 0 || py < 0 || px >= size || py >= size) return;
+        mod[py][px] = !!dark; fn[py][px] = true;
+      }
+      function finder(cx, cy) {
+        for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+          var dist = Math.max(Math.abs(dx), Math.abs(dy));
+          setFn(cx + dx, cy + dy, dist !== 2 && dist !== 4);
+        }
+      }
+      for (i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+      finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+      var ap = ALIGN[ver], last = ap.length - 1;
+      for (i = 0; i < ap.length; i++) for (j = 0; j < ap.length; j++) {
+        if ((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) continue;
+        for (var ady = -2; ady <= 2; ady++) for (var adx = -2; adx <= 2; adx++) {
+          setFn(ap[i] + adx, ap[j] + ady, Math.max(Math.abs(adx), Math.abs(ady)) !== 1);
+        }
+      }
+      function formatBits(mask) {
+        var data = mask; /* EC level M = 00 */
+        var rem = data;
+        for (var b = 0; b < 10; b++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        return ((data << 10) | rem) ^ 0x5412;
+      }
+      function drawFormat(mask) {
+        var bits = formatBits(mask);
+        function bit(k) { return ((bits >>> k) & 1) !== 0; }
+        for (var k = 0; k <= 5; k++) setFn(8, k, bit(k));
+        setFn(8, 7, bit(6)); setFn(8, 8, bit(7)); setFn(7, 8, bit(8));
+        for (k = 9; k < 15; k++) setFn(14 - k, 8, bit(k));
+        for (k = 0; k < 8; k++) setFn(size - 1 - k, 8, bit(k));
+        for (k = 8; k < 15; k++) setFn(8, size - 15 + k, bit(k));
+        setFn(8, size - 8, true);
+      }
+      drawFormat(0);
+      if (ver >= 7) {
+        var vrem = ver;
+        for (i = 0; i < 12; i++) vrem = (vrem << 1) ^ ((vrem >>> 11) * 0x1f25);
+        var vbits = (ver << 12) | vrem;
+        for (i = 0; i < 18; i++) {
+          var vb = ((vbits >>> i) & 1) !== 0;
+          var va = size - 11 + (i % 3), vc = Math.floor(i / 3);
+          setFn(va, vc, vb); setFn(vc, va, vb);
+        }
+      }
+      var bitIdx = 0, totalBits = codewords.length * 8;
+      for (var right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (var vert = 0; vert < size; vert++) {
+          for (var jj = 0; jj < 2; jj++) {
+            var xx = right - jj;
+            var upward = ((right + 1) & 2) === 0;
+            var yy = upward ? size - 1 - vert : vert;
+            if (!fn[yy][xx] && bitIdx < totalBits) {
+              mod[yy][xx] = ((codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1) !== 0;
+              bitIdx++;
+            }
+          }
+        }
+      }
+      var bestMask = 0, bestPen = Infinity, bestMod = null;
+      for (var m = 0; m < 8; m++) {
+        for (y = 0; y < size; y++) for (x = 0; x < size; x++) {
+          if (!fn[y][x] && maskHit(m, x, y)) mod[y][x] = !mod[y][x];
+        }
+        drawFormat(m);
+        var pen = penalty(mod, size);
+        if (pen < bestPen) {
+          bestPen = pen; bestMask = m;
+          bestMod = mod.map(function (row) { return row.slice(); });
+        }
+        for (y = 0; y < size; y++) for (x = 0; x < size; x++) {
+          if (!fn[y][x] && maskHit(m, x, y)) mod[y][x] = !mod[y][x];
+        }
+      }
+      return { version: ver, size: size, mask: bestMask, modules: bestMod };
+    }
+    function encode(text) {
+      var bytes = utf8Bytes(String(text || '')), ver = 0, i;
+      for (var v = 1; v <= 10; v++) {
+        var cw = 0;
+        for (i = 0; i < BLOCK_LENS[v].length; i++) cw += BLOCK_LENS[v][i];
+        var countBits = (v <= 9) ? 8 : 16;
+        if (bytes.length <= Math.floor((cw * 8 - 4 - countBits) / 8)) { ver = v; break; }
+      }
+      if (!ver) return null;
+      return buildMatrix(ver, dataCodewords(bytes, ver));
+    }
+    return { encode: encode };
+  })();
+
   /* ---------------- 계산값 → 문장 모델 ---------------- */
 
   function build(raw) {
@@ -746,6 +1043,7 @@
     });
     report.keywords = keywords.slice(0, 2);
     var twoMonths = twoMonthsOf(rows, best, caution);
+    var pick = pickOne(twoMonths, rows);
     var guiinDays = guiinOf(goodDays);
     var checks4 = checksOf({ sewun: seun, yongsin: yong, gisin: gisin, best: best, caution: caution, isBenmyeong: !!seun.isBenmyeong, isBogeum: !!seun.isBogeum });
     var trapTip = trapTipOf({ sewun: seun, yongsin: yong, gisin: gisin, isBenmyeong: !!seun.isBenmyeong });
@@ -799,10 +1097,12 @@
       tips: tipsText(yong, gisin, best, caution),
       report: report,
       twoMonths: twoMonths,
+      pick: pick,
       guiinDays: guiinDays,
       checks4: checks4,
       trapTip: trapTip,
     };
+    model.invite = inviteOf(model.report, keywords);
     /* 결과 화면 요약에도 같은 계산값을 그대로 쓴다 — AI 프롬프트에 넘길 값. */
     model.payload = payloadOf(model);
     return model;
@@ -1176,13 +1476,48 @@
     html += '</ul>';
     if (tt) {
       html += '<div class="ny-trap">' +
-        '<div class="ny-trap__box ny-trap__box--trap"><p class="ny-trap__k">⚠️ 2027 피할 함정 1개</p>' +
-          '<p class="ny-trap__t"><b>' + esc(tt.trap) + '</b> — ' + esc(tt.trapAction) + '</p></div>' +
-        '<div class="ny-trap__box ny-trap__box--tip"><p class="ny-trap__k">🍀 개운 팁 — 용신 ' + esc(tt.tip.el) + ' 기운</p>' +
+        '<div class="ny-trap__box ny-trap__box--tip" id="nyTip"><p class="ny-trap__k">🍀 개운 팁 — 용신 ' + esc(tt.tip.el) + ' 기운</p>' +
           '<p class="ny-trap__t">색은 ' + esc(tt.tip.color) + ' · 방향은 ' + esc(tt.tip.dir) + ' · 습관은 ' + esc(tt.tip.habit) + '</p></div>' +
       '</div>';
     }
     return html + '</section>';
+  }
+
+  /* v74 — 무료 전면에 남기는 ‘2027 피할 함정 1개’ */
+  function trapHTML(model) {
+    var tt = model.trapTip;
+    if (!tt) return '';
+    return '<section class="ny-sec" id="nyTrap">' +
+      '<div class="ny-trap__box ny-trap__box--trap"><p class="ny-trap__k">⚠️ 2027 피할 함정 1개</p>' +
+        '<p class="ny-trap__t"><b>' + esc(tt.trap) + '</b> — ' + esc(tt.trapAction) + '</p></div>' +
+    '</section>';
+  }
+
+  /* v74 — 무료 전면: 승부 걸 1달(가장 fit 높은 달) · 몸 사릴 1달(가장 낮은 달)만 남긴다 */
+  function pickHTML(model) {
+    var p = model.pick;
+    if (!p) return '';
+    function card(kind, icon, title, sub, m) {
+      if (!m) return '';
+      return '<div class="ny-move ny-move--' + kind + ' ny-pickcard" data-kind="' + kind + '" data-month="' + m.month + '">' +
+        '<p class="ny-move__h"><span aria-hidden="true">' + icon + '</span>' + title +
+          ' <span class="ny-move__sub">' + sub + '</span></p>' +
+        '<div class="ny-mo">' +
+          '<div class="ny-mo__no"><span class="ny-mo__m">' + m.month + '월</span>' +
+            '<span class="ny-mo__p">' + esc(m.pillar) + '</span></div>' +
+          '<div class="ny-mo__body">' +
+            (m.range ? '<span class="ny-mo__range">' + esc(m.range) + '</span>' : '') +
+            '<p class="ny-mo__why">' + esc(m.why) + '</p>' +
+            '<p class="ny-mo__act">→ ' + esc(m.action) + '</p>' +
+          '</div>' +
+        '</div></div>';
+    }
+    return '<section class="ny-sec ny-sec--pick" id="nyPick">' +
+      '<p class="ny-sec__t">2027 승부 걸 1달 · 몸 사릴 1달</p>' +
+      '<div class="ny-picks">' +
+        card('win', '🔥', '승부 걸 1달', '움직이기 좋은 달', p.win) +
+        card('rest', '🧘', '몸 사릴 1달', '멈춰 두기 좋은 달', p.rest) +
+      '</div></section>';
   }
 
   function panelHTML(model) {
@@ -1196,26 +1531,46 @@
       '<p class="ny-hero__one">' + esc(model.oneLine) + '</p>' +
       '</div>';
 
-    /* 1. 맨 위 — 2027 한 장 요약 성적표 */
+    /* ── 무료 전면 (v74 다이어트 — 강렬하게 딱 이것만) ──
+       ① 2027 한 장 요약 성적표: 키워드 + 재물·건강·가족·일 신호등 4칸 + 정미년 궁합 한 줄
+       ② 승부 걸 1달(최고) · 몸 사릴 1달(최저)
+       ③ 2027 피할 함정 1개 */
     html += reportHTML(model);
-    /* 2. 중간 — 승부 걸 2달 / 몸 사릴 2달 + 귀인일 */
+    html += pickHTML(model);
+    html += trapHTML(model);
+
+    /* ── 공유·연쇄 유입 (1차 목표): 초대장형 카드 저장 + 배우자·자식 바로 보기 ── */
+    html += '<section class="ny-share" id="nyShare">' +
+      '<p class="ny-share__t">📣 단톡방에 올릴 2027 초대장</p>' +
+      '<p class="ny-share__sub">내 결과를 초대장 한 장으로 저장해 가족·친구에게 보내 보세요. 받은 사람이 QR을 찍으면 10초 만에 자기 2027 키워드를 봐요.</p>' +
+      '<div class="ny-actions2">' +
+        '<button type="button" class="btn btn-gold ny-save" id="nyInviteSave">📸 초대장형 2027 한 장 카드 저장</button>' +
+        '<button type="button" class="btn btn-ghost ny-family" id="nyFamily">👨‍👩‍👧 배우자·자식 2027년 바로 보기</button>' +
+      '</div>' +
+      '<p class="ny-save-msg" id="nyInviteMsg" role="status" hidden></p>' +
+    '</section>';
+
+    /* ── 아래 가벼운 절단선 (작은 수금통): 12개월 전체·귀인일·피할 날짜 안내 + 리틀리 보조 버튼 ── */
+    html += '<section class="ny-cut" id="nyCut" aria-label="12개월 전체 체크리스트 · 보조 후원">' +
+      '<p class="ny-cut__seam" aria-hidden="true"><span>✂</span></p>' +
+      '<p class="ny-cut__t">12개월 전체 날짜 체크리스트 · 귀인일 · 피할 날짜</p>' +
+      '<p class="ny-cut__sub">달마다 날짜까지 정리한 상세본이에요. 무료로 보시려면 아래 ‘더 자세히 보기’를 펼쳐 주세요. 종이로 간직하거나 더 깊이 보고 싶을 때만 아래 버튼을 눌러 주세요.</p>' +
+      '<div class="ny-cut__btns">' +
+        '<a class="btn ny-cut__btn ny-cut__btn--pay" id="nySupport" href="' + NY_DONATE_URL + '" target="_blank" rel="noopener noreferrer">복채 1,000원 보내기</a>' +
+        '<a class="btn ny-cut__btn" id="nyPdf" href="' + NY_LITTLY_URL + '" target="_blank" rel="noopener noreferrer">2027 상세 체크리스트 PDF 보기</a>' +
+      '</div>' +
+      '<button type="button" class="btn btn-primary ny-cta" id="nyDeep">🔮 타로로 2027년 심층 풀이 보기</button>' +
+    '</section>';
+
+    html += '<p class="ny-fine">무료 AI 사용량이 다 찬 날에는 심층 풀이가 잠시 비어 있을 수 있어요. 그때는 위 만세력 풀이만으로도 한 해를 보실 수 있어요.</p>';
+
+    /* 12달 전체 표·2번째 달·귀인일·5060 현실 4대 체크·개운 팁·좋은 날 전체는 접힘으로 내린다 */
+    html += '<details class="ny-fold" id="nyMore"><summary>더 자세히 보기 — 12달 전체 표 · 귀인일 · 5060 현실 4대 체크 · 개운 팁</summary><div class="ny-fold__body">';
+    html += '<div class="ny-hero__special" style="margin-top:10px">🐑 ' + esc(model.yearTitle) + ' · ' + esc(model.oneLine) + '</div>';
+
     html += movesHTML(model);
     html += guiinHTML(model);
-    /* 3. 아래 — 5060 현실 4대 체크 + 피할 함정 1개 · 개운 팁 */
     html += checksHTML(model);
-
-    /* 4. 저장 · 심층 풀이 버튼 */
-    html += '<p class="ny-note">여기까지는 만세력 계산만으로 만든 풀이예요. 「2027 한 장 요약 저장」으로 성적표·핵심 2달·귀인일을 한 장 이미지로 저장하거나, 「타로로 2027년 심층 풀이 보기」를 눌러 카드 세 장을 뽑아 타로와 사주로 겹쳐 더 깊이 풀어 드려요. (AI 풀이는 한 번만 불러요)</p>' +
-      '<div class="ny-actions2">' +
-        '<button type="button" class="btn btn-gold ny-save" id="nySave">📸 2027 한 장 요약 저장</button>' +
-        '<button type="button" class="btn btn-primary ny-cta" id="nyDeep">🔮 타로로 2027년 심층 풀이 보기</button>' +
-      '</div>' +
-      '<p class="ny-save-msg" id="nySaveMsg" role="status" hidden></p>' +
-      '<p class="ny-fine">무료 AI 사용량이 다 찬 날에는 심층 풀이가 잠시 비어 있을 수 있어요. 그때는 위 만세력 풀이만으로도 한 해를 보실 수 있어요.</p>';
-
-    /* 12달 전체 표 등 기존 자세한 내용은 접힘으로 둔다 */
-    html += '<details class="ny-fold" id="nyMore"><summary>더 자세히 보기 — 세운·상하반기·월별 12달·좋은 날 전체</summary><div class="ny-fold__body">';
-    html += '<div class="ny-hero__special" style="margin-top:10px">🐑 ' + esc(model.yearTitle) + ' · ' + esc(model.oneLine) + '</div>';
 
     html += '<section class="ny-sec">' +
       '<p class="ny-sec__t">2027년 세운 — 내 사주에 이렇게 들어와요</p>' +
@@ -1315,5 +1670,9 @@
     panelHTML: panelHTML,
     summaryHTML: summaryHTML,
     payload: payloadOf,
+    qr: function (text) {
+      try { return QRCode.encode(String(text == null ? '' : text)); } catch (e) { return null; }
+    },
+    urls: { site: NY_SITE_URL, donate: NY_DONATE_URL, littly: NY_LITTLY_URL },
   };
 })();
