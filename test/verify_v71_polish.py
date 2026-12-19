@@ -6,7 +6,7 @@
 
 확인 범위
   1. index.html 피드백 버튼 문구 교체
-     (도움이 됐어요 👍 / 내 상황에 맞춰 다시 보기 / 상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요)
+     (도움이 됐어요 👍 / 내 상황에 맞춰 다시 보기[v72 원복] / 상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요)
      및 옛 문구(속 시원했어요·아직 두루뭉실해요·어떤 조건이 빠졌나요·더 뾰족하게) 제거
   2. sw.js CACHE_NAME = 'saju-web-v71'
   3. _strip_reason_tags(): 다양한 '[왜 그런지: …]'/라벨 패턴 자연어화, 일반 대괄호·본문 비훼손
@@ -64,8 +64,8 @@ check("피드백 블록 안에 새 버튼 두 개", "도움이 됐어요 👍" i
 check("피드백 블록 안에 새 입력 안내", "상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요" in fb_block, fb_block[:200])
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v71'", "const CACHE_NAME = 'saju-web-v71';" in sw, sw.splitlines()[:10])
-check("sw.js에 옛 CACHE_NAME(saju-web-v70) 없음", "saju-web-v70" not in sw, "")
+check("sw.js CACHE_NAME = 'saju-web-v72'", "const CACHE_NAME = 'saju-web-v72';" in sw, sw.splitlines()[:10])
+check("sw.js에 옛 CACHE_NAME(saju-web-v71) 없음", "saju-web-v71" not in sw, "")
 
 # ---------------------------------------------------------------------------
 # 2. _strip_reason_tags() 단위 테스트

@@ -792,21 +792,25 @@
   .stack.is-shuffling .stack-card:nth-child(3){animation:shufC 1.05s ease-in-out}
   .stack.is-shuffling .stack-card:nth-child(4){animation:shufD 1.05s ease-in-out}
 
-  /* ---------- fan ---------- */
+  /* ---------- fan (v72: 12장 4장×3줄 그리드 — 390px 가로 넘침·오터치 0) ---------- */
   .spread-area{margin-top:2px}
   .pick-guide{
     text-align:center;margin:0 0 10px;font-size:14px;color:var(--ink-2);
     line-height:1.6;
   }
   .pick-guide strong{color:var(--gold);font-weight:700}
-  .fan{position:relative;height:232px;margin:0 auto;max-width:420px}
+  .fan{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:9px 7px;margin:0 auto;max-width:420px;width:100%;
+  }
   .fan-card{
-    position:absolute;bottom:16px;top:auto;
+    position:relative;width:100%;aspect-ratio:1050 / 1807;
     appearance:none;border:0;padding:0;background:none;cursor:pointer;
     border-radius:9px;
     transition:transform .34s cubic-bezier(.2,.8,.3,1),opacity .3s ease;
     transform-origin:50% 100%;
     -webkit-tap-highlight-color:transparent;
+    min-width:0;
   }
   .fan-card .card-shell{
     display:flex;flex-direction:column;height:100%;
@@ -841,7 +845,7 @@
   }
   .fan-card .fan-front{transform:rotateY(180deg) translateZ(1px)}
   .fan-card .fan-front::after{content:none}
-  .fan-card.picked{transform:translateY(var(--lift,-28px)) rotate(0deg) scale(1.05);z-index:8}
+  .fan-card.picked{transform:translateY(-4px) scale(1.03);z-index:8}
   .fan-card.picked .card-shell{
     box-shadow:0 0 0 2px var(--gold-2),0 16px 30px rgba(30,22,42,.34);
   }
@@ -849,7 +853,9 @@
   .fan-card:disabled{opacity:1;cursor:default}
   .fan-card.dim:disabled{opacity:.4}
   .fan-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-  .spread-foot{text-align:center;margin-top:12px}
+  .spread-foot{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .spread-foot .btn{width:auto;min-height:42px}
+  #autoDrawBtn{border-color:var(--gold-2);color:var(--gold);background:var(--gold-soft)}
 
   /* ---------- tarot card ---------- */
   .card{
@@ -1472,7 +1478,7 @@
   .result-switch-note b{color:var(--gold);font-weight:800}
 
   /* ---------- result foot ---------- */
-  /* v69 — 결과 하단 1터치 피드백(v71: 도움이 됐어요 / 내 상황에 맞춰 다시 보기) */
+  /* v69 — 결과 하단 1터치 피드백(v71: 도움이 됐어요 👍 / 내 상황에 맞춰 다시 보기 — v72에서 문구는 v71 그대로 둔다) */
   .result-feedback{
     margin:26px 0 0;padding:14px 14px 13px;
     border:1px solid var(--line);border-radius:16px;background:var(--surface);
@@ -1487,6 +1493,9 @@
     border-radius:12px;padding:11px 6px;min-height:46px;cursor:pointer;word-break:keep-all;
     transition:background .18s ease,border-color .18s ease;
   }
+  /* v72 — 긴 쪽(내 상황에 맞춰 다시 보기)에 폭을 조금 더 줘 390px에서 한 줄에 들어오게 한다 */
+  .rf-btn--good{flex:1 1 0}
+  .rf-btn--vague{flex:1.28 1 0}
   .rf-btn--good.is-on{border-color:var(--gold-2);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold-2)}
   .rf-btn--vague.is-on{border-color:var(--gold-2);background:var(--gold-soft)}
   .rf-msg{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2);text-align:center}
@@ -2343,6 +2352,7 @@
         <p class="pick-guide" id="pickGuide" aria-live="polite"></p>
         <div class="fan" id="fan"></div>
         <div class="spread-foot">
+          <button type="button" class="btn btn-ghost btn-small" id="autoDrawBtn">바로 자동 뽑기</button>
           <button type="button" class="btn btn-ghost btn-small" id="reshuffleBtn">다시 섞기</button>
         </div>
       </div>
@@ -6224,7 +6234,7 @@ TOPIC_DEEP.relation = {
   var FLOW_W = [2,3,2,3,2,2,2,3,2,1,2,2,1,1,3,0,0,3,1,3,2,3];
 
   var PREFIX = "tarot_reading_";
-  var FAN_COUNT = 6;
+  var FAN_COUNT = 12;   /* v72 — 4장×3줄 그리드로 12장을 펼친다 */
   var REV_CHANCE = 0.25;
   var WEEK = ["일","월","화","수","목","금","토"];
 
@@ -6370,7 +6380,9 @@ TOPIC_DEEP.relation = {
                 /* 2인 궁합 칸을 눌러 상대방 입력칸을 펼쳐 둔 상태인지, 그때 잠시 바꿔 둔 질문 */
                 gunghap: false, ghPrevQ: "", ghAutoQ: false,
                 /* 이번 뽑기에서 이미 불러 둔 주제별 AI 풀이 — 다시 그 주제를 누르면 바로 보여 준다 */
-                aiCache: {}, detailReading: null };
+                aiCache: {}, detailReading: null,
+                /* v72 — 2027 신년운세 카드판에서 계산해 둔 2027 모델(다른 뽑기로 넘어가면 비운다) */
+                nyModel: null };
 
   function el(id){ return document.getElementById(id); }
 
@@ -6381,6 +6393,7 @@ TOPIC_DEEP.relation = {
   var spreadArea = el("spreadArea");
   var pickGuide = el("pickGuide");
   var fan = el("fan");
+  var autoDrawBtn = el("autoDrawBtn");
   var reshuffleBtn = el("reshuffleBtn");
   var result = el("result");
   /* v69 — 결과 하단 1터치 피드백 */
@@ -8043,9 +8056,9 @@ TOPIC_DEEP.relation = {
     if(reading.birth && typeof window.MonthlyFortuneForTarot === "function"){
       var nowY = new Date(reading.ts || Date.now()).getFullYear();
       var monthly = {}, mCur = null, mNext = null;
-      try{ mCur = window.MonthlyFortuneForTarot(reading.birth, nowY); }catch(e){ mCur = null; }
+      try{ mCur = window.MonthlyFortuneForTarot(reading.birth, nowY, reading.ts); }catch(e){ mCur = null; }
       if(mCur) monthly.current = mCur;
-      try{ mNext = (nowY === 2027) ? mCur : window.MonthlyFortuneForTarot(reading.birth, 2027); }catch(e){ mNext = null; }
+      try{ mNext = (nowY === 2027) ? mCur : window.MonthlyFortuneForTarot(reading.birth, 2027, reading.ts); }catch(e){ mNext = null; }
       if(mNext) monthly.next = mNext;
       if(monthly.current || monthly.next) payload.monthly = monthly;
     }
@@ -8847,33 +8860,15 @@ TOPIC_DEEP.relation = {
       dim = state.picked.length >= need && !picked;
       e.className = "fan-card" + (picked ? " picked is-flipped" : "") + (dim ? " dim" : "");
       e.disabled = dim || picked;
-      t = picked ? "translateY(-30px) rotate(0deg) scale(1.05)"
-                 : "rotate(" + e.getAttribute("data-ang") + "deg) translateY(" + e.getAttribute("data-lift") + "px)";
+      t = picked ? "translateY(-4px) scale(1.03)" : "none";
       e.style.transform = t;
       e.setAttribute("aria-pressed", picked ? "true" : "false");
     }
   }
 
+  /* v72 — 카드판은 4장×3줄 CSS 그리드가 자리를 잡는다. 자바스크립트는 상태(뽑힘·흐림)만 칠한다. */
   function layoutFan(){
-    var n = state.fanEls.length;
-    if(!n) return;
-    var w = fan.clientWidth || 340;
-    var cardW = Math.min(104, Math.max(70, (w - 40) / (1 + (n - 1) * 0.44)));
-    var pitch = cardW * 0.44;
-    var total = cardW + (n - 1) * pitch;
-    var startX = (w - total) / 2;
-    var h = cardW * 1.72;
-    var mid = (n - 1) / 2;
-    var i, e, off;
-    for(i = 0; i < n; i++){
-      e = state.fanEls[i];
-      off = i - mid;
-      e.style.width = cardW.toFixed(1) + "px";
-      e.style.height = h.toFixed(1) + "px";
-      e.style.left = (startX + i * pitch).toFixed(1) + "px";
-      e.setAttribute("data-ang", (off * 3.4).toFixed(2));
-      e.setAttribute("data-lift", (Math.abs(off) * 2.4).toFixed(1));
-    }
+    if(!state.fanEls.length) return;
     applyFanStates();
   }
 
@@ -8923,6 +8918,23 @@ TOPIC_DEEP.relation = {
     }
   }
 
+  /* v72 — ‘바로 자동 뽑기’ 보조 버튼: 펼쳐진 12장 중 세 장을 대신 골라 바로 결과로 넘어간다. */
+  function autoPickCards(){
+    if(state.phase !== "spread") return;
+    var need = MODES[state.mode].count;
+    if(state.picked.length >= need) return;
+    var idx = [], i;
+    for(i = 0; i < state.fanCards.length; i++) idx.push(i);
+    idx = shuffle(idx);
+    for(i = 0; i < idx.length && state.picked.length < need; i++){
+      if(state.picked.indexOf(idx[i]) === -1) state.picked.push(idx[i]);
+    }
+    applyFanStates();
+    updateGuide();
+    state.phase = "revealing";
+    setTimeout(finishPicks, 1000);
+  }
+
   function startShuffle(){
     /* 물음을 적었어도 카드는 직접 고른다 — 아래 안내(‘마음이 가는 카드를 골라’)와
        화면 동작을 맞춘다. 물음만 있고 바로 세 장을 뽑고 싶을 때는 맨 위 물어보기 칸에서
@@ -8942,6 +8954,7 @@ TOPIC_DEEP.relation = {
     if(state.phase === "shuffling" || state.phase === "revealing") return;
     state.phase = "shuffling";
     state.aiCache = {};
+    state.nyModel = null;
     state.lastReading = null;
     state.picked = [];
     result.hidden = true;
@@ -8975,6 +8988,13 @@ TOPIC_DEEP.relation = {
     spreadArea.hidden = false;
     buildFan();
     updateGuide();
+    /* v72 — ‘이 고민으로 보기’에서 바로 넘어온 손님이 12장 카드판을 한눈에 보도록 펼침 화면으로 스크롤한다. */
+    window.setTimeout(function(){
+      try{
+        var top = spreadArea.getBoundingClientRect().top + (window.pageYOffset || 0) - 12;
+        window.scrollTo({ top: top, behavior: "smooth" });
+      }catch(e){ try{ spreadArea.scrollIntoView(); }catch(e2){} }
+    }, 60);
   }
 
   function finishPicks(){
@@ -8993,7 +9013,14 @@ TOPIC_DEEP.relation = {
     };
     var q = (state.question || "").replace(/\s+/g, " ").trim();
     if(q) reading.q = q.slice(0, 120);
-    if(reading.mode === "ask") reading.topic = detectTopic(q);
+    if(reading.mode === "ask"){
+      /* 고른 주제 버튼이 있으면 그 주제의 정적 문장을 빌리고, 없으면 물음에서 주제를 알아낸다. */
+      reading.topic = state.topicKey ? (state.topicStatic || state.topicKey) : detectTopic(q);
+      if(state.topicKey){
+        reading.topicKey = state.topicKey;
+        reading.topicLabel = state.topicLabel || TOPIC_LABEL[state.topicKey] || "";
+      }
+    }
     /* 2인 궁합 — 두 사람을 함께 풀기 위해 상대방 사주 정보를 함께 남긴다. */
     if(state.partner){
       reading.partner = state.partner;
@@ -9012,6 +9039,19 @@ TOPIC_DEEP.relation = {
     }
     var prof = loadBirth(), bsnap = prof ? birthOf(prof) : null;
     if(bsnap) reading.birth = bsnap;
+    /* v72 — 2027 신년운세 타로도 직접 고른 카드 3장으로 2027 계산값(nyModel)을 함께 실어 보낸다. */
+    if(state.topicKey === "newyear" && bsnap){
+      var nyModel = state.nyModel || null;
+      if(!nyModel){ try{ nyModel = nyModelOf(prof); }catch(e){ nyModel = null; } }
+      if(nyModel){
+        reading.newyear = true;
+        reading.nyModel = nyModel;
+        reading.topic = "newyear";
+        reading.topicKey = "newyear";
+        reading.topicLabel = "2027 정미년 신년운세";
+        if(!reading.q) reading.q = "2027년은 나에게 어떻게 흘러갈까요?";
+      }
+    }
     state.lastReading = reading;
     saveReading(reading);
     state.phase = "done";
@@ -9592,7 +9632,7 @@ TOPIC_DEEP.relation = {
     if(fbGood) fbGood.classList.add("is-on");
     if(fbVague) fbVague.classList.remove("is-on");
     if(fbMore) fbMore.hidden = true;
-    setFbMsg("도움이 되셨다니 다행이에요. 오늘 할 행동 1개만 해 보시고, 다시 보기 날짜에 그 흐름이 맞았는지 확인해 보세요.");
+    setFbMsg("도움이 되셨다니 다행이에요. 오늘 할 행동 1개만 해 보시고, 안내한 날짜에 그 흐름이 맞았는지 확인해 보세요.");
   }
 
   function onFeedbackVague(){
@@ -10471,7 +10511,8 @@ TOPIC_DEEP.relation = {
 
   /* v71 — ‘이 고민으로 보기’ 버튼(과 엔터). 모바일 키보드에서 엔터가 안 먹어도 버튼 한 번으로 묻고,
      결과가 이미 떠 있던 상태(state.phase === "done")에서도 새 고민을 적어 누르면
-     새 질문 모드로 되돌린 뒤 바로 카드 세 장을 뽑는다(runAsk). */
+     새 질문 모드로 되돌린다. v72 — 바로 결과로 넘어가지 않고 12장 카드판(phase="spread")에서
+     멈춰 손님이 직접 3장을 고르게 한다(바로 뽑고 싶으면 ‘바로 자동 뽑기’ 보조 버튼). */
   function submitQuestion(){
     var hint = el("askHint");
     var q = ((qInput && qInput.value) || "").replace(/\s+/g, " ").trim();
@@ -10495,7 +10536,8 @@ TOPIC_DEEP.relation = {
     runAsk(q);
   }
 
-  /* 맨 위 ‘무엇이든 물어보기’ — 카드를 바로 세 장 뽑아 3단 결과까지 바로 보여 준다. */
+  /* 맨 위 ‘무엇이든 물어보기’ — 물음을 안고 카드판(12장)을 펼쳐, 손님이 직접 고른 3장으로 3단 결과를 보여 준다.
+     v72 — 예전처럼 자동으로 세 장을 골라 결과로 건너뛰지 않고 phase="spread"에서 멈춘다. */
   function runAsk(forcedQ){
     var raw = (typeof forcedQ === "string") ? forcedQ : (qInput.value || "");
     var q = raw.replace(/\s+/g, " ").trim();
@@ -10505,17 +10547,20 @@ TOPIC_DEEP.relation = {
       try{ qInput.focus(); }catch(e){}
       return;
     }
-    if(state.phase === "shuffling") return;
+    if(state.phase === "shuffling" || state.phase === "revealing") return;
     if(!prepareGunghap()) return;
 
     state.question = q;
     state.mode = "ask";
     state.phase = "shuffling";
     state.aiCache = {};            /* 새 카드를 뽑으면 지난 주제별 풀이는 버린다 */
+    state.nyModel = null;
     aiSeq++;                       /* 아직 오는 중인 지난 AI 응답은 버린다 */
     abortAi();
     state.lastReading = null;
     state.picked = [];
+    state.fanCards = [];
+    state.fanEls = [];
     if(hint){ hint.hidden = true; hint.classList.remove("is-info"); }
     result.hidden = true;
     result.innerHTML = "";
@@ -10527,39 +10572,7 @@ TOPIC_DEEP.relation = {
 
     window.setTimeout(function(){
       stack.classList.remove("is-shuffling");
-      var deck = shuffle(CARDS.map(function(c){ return c.n; }));
-      var items = [];
-      var i;
-      for(i = 0; i < 3; i++) items.push({ n: deck[i], rev: Math.random() < REV_CHANCE });
-      var reading = {
-        id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        ts: Date.now(),
-        mode: "ask",
-        /* 정적 3단 풀이는 기존 주제 문장(topic)을 빌려 쓰고, AI에는 고른 주제 키를 그대로 보낸다. */
-        topic: state.topicKey ? (state.topicStatic || state.topicKey) : detectTopic(q),
-        items: items,
-        q: q.slice(0, 120)
-      };
-      if(state.topicKey){
-        reading.topicKey = state.topicKey;
-        reading.topicLabel = state.topicLabel || TOPIC_LABEL[state.topicKey] || "";
-      }
-      /* 2인 궁합 — 상대방 사주를 함께 보내 두 사람을 하나로 풀게 한다. */
-      if(state.partner){
-        reading.partner = state.partner;
-        reading.topic = "relation";
-        reading.topicKey = "relation";
-        reading.topicLabel = "2인 궁합";
-      }
-      var prof = loadBirth(), bsnap = prof ? birthOf(prof) : null;
-      if(bsnap) reading.birth = bsnap;
-      state.lastReading = reading;
-      saveReading(reading);
-      state.phase = "done";
-      stage.hidden = true;
-      renderResult(reading, { animate:true });
-      refreshHistoryCount();
-      window.setTimeout(scrollToResult, 300);
+      showSpread();                /* v72 — 12장 카드판에서 멈춰 손님이 직접 3장을 고른다 */
     }, 900);
   }
 
@@ -10841,7 +10854,8 @@ TOPIC_DEEP.relation = {
     return html;
   }
 
-  /* 「🔮 타로로 2027년 심층 풀이 보기」 — 카드 세 장을 뽑아 3단 AI 풀이로 */
+  /* 「🔮 타로로 2027년 심층 풀이 보기」 — v72: 첫 화면과 똑같이 12장 카드판에서 멈춰
+     손님이 직접 3장을 고른 뒤 2027 신년운세 3단 AI 풀이로 넘어간다(바로 자동 뽑기도 유지). */
   function nyStartDeep(ev){
     if(ev) ev.preventDefault();
     var p = null;
@@ -10852,43 +10866,27 @@ TOPIC_DEEP.relation = {
     if(!model) return;
     var b = birthOf(p);
     if(!b) return;
-    var deck = shuffle(CARDS.map(function(c){ return c.n; }));
-    var items = [], i;
-    for(i = 0; i < 3; i++) items.push({ n: deck[i], rev: Math.random() < REV_CHANCE });
-    var reading = {
-      id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      ts: Date.now(),
-      mode: "ask",
-      topic: "today",
-      topicKey: "newyear",
-      topicLabel: "2027 정미년 신년운세",
-      items: items,
-      q: "2027년은 나에게 어떻게 흘러갈까요?",
-      birth: b,
-      newyear: true,
-      nyModel: model
-    };
-    state.question = reading.q;
+    var q = "2027년은 나에게 어떻게 흘러갈까요?";
+    state.question = q;
     state.mode = "ask";
-    state.phase = "done";
     state.aiCache = {};
+    state.lastReading = null;
     state.topicKey = "newyear";
     state.topicLabel = "2027 정미년 신년운세";
     state.topicStatic = "";
     state.topicQ = "";
     state.partner = null;
     state.gunghap = false;
+    state.nyModel = model;
     aiSeq++;
     abortAi();
-    state.lastReading = reading;
+    result.hidden = true;
+    result.innerHTML = "";
+    setResultChrome(false);
     stage.hidden = true;
-    spreadArea.hidden = true;
-    saveReading(reading);
-    /* 이 칸은 이달의 길일 달력 탭 안에 있어 결과(#viewRead)가 가려져 있다. 결과를 그리기 전에 오늘 사주·타로 탭으로 바로 옮긴다. */
+    /* 이 칸은 이달의 길일 달력 탭 안에 있어 카드판(#viewRead)이 가려져 있다. 카드판을 그리기 전에 타로 탭으로 바로 옮긴다. */
     if(typeof showView === "function" && viewRead && viewRead.hidden) showView("read");
-    renderResult(reading, { animate:true });
-    refreshHistoryCount();
-    window.setTimeout(scrollToResult, 400);
+    showSpread();
   }
 
   /* ---------- init ---------- */
@@ -10972,6 +10970,7 @@ TOPIC_DEEP.relation = {
     });
 
     shuffleBtn.addEventListener("click", startShuffle);
+    if(autoDrawBtn) autoDrawBtn.addEventListener("click", autoPickCards);
     reshuffleBtn.addEventListener("click", startShuffle);
     var againBtn = el("againBtn");
     if(againBtn) againBtn.addEventListener("click", startShuffle);
@@ -11368,24 +11367,36 @@ TOPIC_DEEP.relation = {
 
   /* v69 직답 개선 — 올해·2027 월운 요약(유리한 달/조심할 달, 등급, 기간).
      api/saju.py 가 이 값에 있는 달·기간만 인용해 유리한 달·조심할 달을 콕 집는다.
-     newyear2027.js 의 fit 계산(만세력 점수 + 힘이 되는/조심할 기운)과 같은 식을 쓴다. */
-  window.MonthlyFortuneForTarot = function (birth, year) {
+     newyear2027.js 의 fit 계산(만세력 점수 + 힘이 되는/조심할 기운)과 같은 식을 쓴다.
+     v72 — 기준일(ts, 없으면 지금 · 한국 시간)보다 이미 끝난 달은 유리한 달·조심할 달 후보와
+     달 목록에서 원천 제외한다. 남은 달이 3개 미만이면 어느 달이 좋다/조심이라고 고를 수 없으므로
+     best·caution은 비우고 남은 달 목록만 넘긴다. */
+  window.MonthlyFortuneForTarot = function (birth, year, ts) {
     try {
       const { result, analysis } = chartOf(birth);
       const y = Number(year) || new Date().getFullYear();
+      const nowMs = (typeof ts === 'number' && ts > 0) ? ts : Date.now();
+      const kt = new Date(nowMs + 9 * 3600000);
+      const today = [kt.getUTCFullYear(), kt.getUTCMonth() + 1, kt.getUTCDate()];
+      const ended = (ey, em, ed) => (ey < today[0] || (ey === today[0] && (em < today[1] || (em === today[1] && ed < today[2]))));
       const yong = (analysis.yongsin && analysis.yongsin.yongsin) || [];
       const gisin = (analysis.yongsin && analysis.yongsin.gisin) || [];
       const elFit = (el) => (yong.indexOf(el) >= 0 ? 0.8 : (gisin.indexOf(el) >= 0 ? -0.8 : 0));
       const seun = computeSewun(result, y);
       const months = computeMonthly(result, y);
-      const rows = months.map((m) => {
+      const rows = [];
+      months.forEach((m) => {
         const stemEl = STEM_ELEMENT[m.pillar.stem];
         const branchEl = BRANCH_ELEMENT[m.pillar.branch];
         const fit = Math.round(((m.score || 0) + elFit(stemEl) + elFit(branchEl)) * 10) / 10;
         const from = m.period && m.period.from;
         const to = m.period && m.period.to;
         const toYear = (to && from && to.month < from.month) ? y + 1 : y;
-        return {
+        /* 끝일이 오늘보다 이전이면 이미 지난 달 — 후보에서 뺀다. 기간이 없으면 그 달 말일 기준. */
+        const endM = to ? to.month : m.month;
+        const endD = to ? to.day : new Date(y, m.month, 0).getDate();
+        if (ended(to ? toYear : y, endM, endD)) return;
+        rows.push({
           month: m.month,
           pillar: m.pillar.text,
           stemTenGod: m.stemTenGod,
@@ -11396,12 +11407,13 @@ TOPIC_DEEP.relation = {
           period: (from && to) ? `${y}.${from.month}.${from.day}~${toYear}.${to.month}.${to.day}` : '',
           periodText: (from && to) ? `${from.month}월 ${from.day}일~${to.month}월 ${to.day}일` : '',
           relations: (m.relations || []).map((r) => (r && r.text) || String(r)),
-        };
+        });
       });
       const pack = (r) => ({ month: r.month, pillar: r.pillar, fitLabel: r.fitLabel, grade: r.grade, period: r.period, periodText: r.periodText, relations: r.relations });
       const byFit = rows.slice().sort((a, b) => b.fit - a.fit);
-      const best = byFit.slice(0, 2).map(pack).sort((a, b) => a.month - b.month);
-      const caution = byFit.slice(-2).reverse().map(pack).sort((a, b) => a.month - b.month);
+      const enough = rows.length >= 3;
+      const best = enough ? byFit.slice(0, 2).map(pack).sort((a, b) => a.month - b.month) : [];
+      const caution = enough ? byFit.slice(-2).reverse().map(pack).sort((a, b) => a.month - b.month) : [];
       return {
         year: y,
         ganzhi: seun.pillar ? seun.pillar.text : '',

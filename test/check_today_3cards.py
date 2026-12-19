@@ -135,7 +135,7 @@ def main():
         page.wait_for_timeout(200)
         guide = page.locator("#pickGuide").inner_text()
         check("뽑기 안내가 3장을 요청", "3장" in guide, guide)
-        check("팬 카드 6장", page.locator("#fan .fan-card").count() == 6, str(page.locator("#fan .fan-card").count()))
+        check("팬 카드 12장 (v72: 4장×3줄)", page.locator("#fan .fan-card").count() == 12, str(page.locator("#fan .fan-card").count()))
 
         for i in range(3):
             page.evaluate(f"document.querySelector('#fan .fan-card[data-i=\"{i}\"]').click()")
