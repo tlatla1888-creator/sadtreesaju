@@ -6,7 +6,7 @@
 
 확인 범위
   1. index.html 피드백 버튼 문구 교체
-     (도움이 됐어요 👍 / 상황 한 줄 보태 다시 풀이[v72] / 상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요)
+     (도움이 됐어요 👍 / 내 상황에 맞춰 다시 보기[v72 원복] / 상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요)
      및 옛 문구(속 시원했어요·아직 두루뭉실해요·어떤 조건이 빠졌나요·더 뾰족하게) 제거
   2. sw.js CACHE_NAME = 'saju-web-v71'
   3. _strip_reason_tags(): 다양한 '[왜 그런지: …]'/라벨 패턴 자연어화, 일반 대괄호·본문 비훼손
@@ -46,7 +46,7 @@ def check(name, ok, detail=""):
 idx = (ROOT / "index.html").read_text(encoding="utf-8")
 for needle in (
     'id="fbGood">도움이 됐어요 👍</button>',
-    'id="fbVague">상황 한 줄 보태 다시 풀이</button>',
+    'id="fbVague">내 상황에 맞춰 다시 보기</button>',
     '<label class="rf-label" for="fbExtra">상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요</label>',
     'id="fbSubmit">다시 풀이받기</button>',
     "도움이 되셨다니 다행이에요",
@@ -60,7 +60,7 @@ for old in ("속 시원했어요", "속 시원하셨다니", "아직 두루뭉�
 
 # 버튼·입력칸·안내가 같은 블록 안에서 새 문구로 바뀌었는지
 fb_block = idx[idx.find('id="resultFeedback"'): idx.find('id="resultFeedback"') + 900]
-check("피드백 블록 안에 새 버튼 두 개", "도움이 됐어요 👍" in fb_block and "상황 한 줄 보태 다시 풀이" in fb_block, fb_block[:120])
+check("피드백 블록 안에 새 버튼 두 개", "도움이 됐어요 👍" in fb_block and "내 상황에 맞춰 다시 보기" in fb_block, fb_block[:120])
 check("피드백 블록 안에 새 입력 안내", "상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요" in fb_block, fb_block[:200])
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")

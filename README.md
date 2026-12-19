@@ -313,7 +313,7 @@ v70 실측(12문항)에서 남은 흠을 다듬었습니다. `sw.js` 캐시는 `
 
 검증용: `python3 test/verify_v71_polish.py` (문구 교체·`_strip_reason_tags`·`_fix_v71_glitches`·프롬프트 4종·normalize·3단 역할 분리 검사 270건), `python3 test/verify_v69_ui.py` (390px UI 43건 — `이 고민으로 보기` 버튼·결과 상태 새 질문 전환 포함, `--shots`로 스크린샷)
 
-## v72 — 시점 오류 차단·직접 12장 뽑기·피드백 버튼 문구 (v72, 2026-12 추가)
+## v72 — 시점 오류 차단·직접 12장 뽑기·피드백 버튼 문구 원복 (v72, 2026-12 추가)
 
 셋톡 합의(`#1201~#1203`, `#1207~#1210`)로 시점 오류를 막고 카드 뽑기를 직접 고르는 방식으로 바꿨습니다. `sw.js` 캐시는 `saju-web-v72`. **풀이 순서는 기존 그대로** — 맨 위 한 줄 결론 → ① 타로 풀이 → ② 사주 풀이 → ③ 타로·사주 통합 풀이.
 
@@ -322,7 +322,7 @@ v70 실측(12문항)에서 남은 흠을 다듬었습니다. `sw.js` 캐시는 `
   - 프롬프트·시스템 프롬프트 4종에 `V72_TENSE_RULE`/`V72_TENSE_SYSTEM` — "이미 지난 날짜·달은 '좋다/조심하라/피하라/유리하다'처럼 앞일처럼 권하지 말고, 지나간 일은 과거 원인으로 최대 1줄만 짚거나 아예 다루지 않는다. 현재(지금 상황·오늘) → 미래(앞으로의 선택·행동)로 시제를 분명히 나눈다"를 명시합니다.
   - 클라이언트: `window.MonthlyFortuneForTarot(birth, year, ts)`가 기준일(ts, 없으면 지금 · KST)보다 이미 끝난 달을 빼고 `monthly`를 만듭니다. 남은 달이 3개 미만이면 어느 달을 좋다/조심이라고 고를 수 없어 `best`·`caution`은 비우고 남은 달 목록만 넘깁니다(2026-12-20 기준 2026년은 12월만 남음).
 - **직접 카드 뽑기 + 12장 4장×3줄 그리드 + `바로 자동 뽑기` (`index.html`)**: `이 고민으로 보기`(및 Enter, `submitQuestion()`→`runAsk()`)는 바로 결과로 가지 않고 `phase="spread"` 카드판에서 멈춥니다. 카드는 5장(6장)에서 **12장**으로 늘려 390px에서 **4장×3줄 CSS 그리드**(카드 폭 83px, 가로 넘침 0)로 펼치고, 카드판 아래에 작은 **`바로 자동 뽑기`** 보조 버튼(`#autoDrawBtn`, `autoPickCards()`)을 두어 기존 자동 선택 편의도 유지합니다. `finishPicks()`는 고른 주제(`topicKey`·`topicLabel`·`topicStatic`)를 그대로 실어 보냅니다.
-- **피드백 버튼 문구 (`index.html`)**: `내 상황에 맞춰 다시 보기` → **`상황 한 줄 보태 다시 풀이`**(`도움이 됐어요 👍` 유지). 390px에서 한 줄로 들어오도록 `.rf-btn--vague`에 폭을 조금 더 줬습니다(flex 1.28).
+- **피드백 버튼 문구 (`index.html`)**: v72에서 `상황 한 줄 보태 다시 풀이`로 바꿨다가 성민 님 요청으로 **`내 상황에 맞춰 다시 보기`**로 원복했습니다(`도움이 됐어요 👍` 유지). 390px에서 한 줄로 들어오도록 `.rf-btn--vague`에 폭을 조금 더 줬습니다(flex 1.28).
 
 검증용: `python3 test/verify_v72_time_and_draw.py` (시점 규칙·월운 필터·12장 그리드·자동 뽑기·버튼 문구·풀이 순서 89건, `--shots`로 스크린샷), `python3 test/verify_v71_polish.py` · `verify_v70_prompts.py` · `verify_v69_prompts.py` · `verify_phase2_prompts.py` · `verify_v66.mjs` · `verify_phase2.mjs` · `verify_phase1.mjs` · `verify_v69_ui.py` · `check_today_3cards.py`
 

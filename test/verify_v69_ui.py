@@ -4,8 +4,8 @@
 저장소를 로컬 HTTP로 띄우고 헤드리스 Chromium(Playwright)으로 확인한다.
   · 첫 화면: 질문 1줄 힌트(.q-hint) + 1터치 꼬리 칩 4개(.q-tail-chip)
   · 칩을 누르면 빈 질문은 채워지고, 적어 둔 질문 뒤에는 자연스럽게 붙는다
-  · 질문을 보내면 v72: 12장 카드판에서 멈춰 3장을 직접 고르고, 결과가 나오면 하단 피드백 버튼(도움이 됐어요 👍 / 상황 한 줄 보태 다시 풀이)이 보인다
-  · '상황 한 줄 보태 다시 풀이' → 1줄 입력창이 열리고, 상황 1줄을 넣으면 followup·monthly payload로 재요청
+  · 질문을 보내면 v72: 12장 카드판에서 멈춰 3장을 직접 고르고, 결과가 나오면 하단 피드백 버튼(도움이 됐어요 👍 / 내 상황에 맞춰 다시 보기)이 보인다
+  · '내 상황에 맞춰 다시 보기' → 1줄 입력창이 열리고, 상황 1줄을 넣으면 followup·monthly payload로 재요청
   · api/saju payload에 monthly(올해·2027 유리한 달/조심할 달, 기간)·followup.extra가 실린다
   · 390px에서 가로 넘침 0 · 콘솔 오류 0 · 페이지 오류 0
   · v71: 질문 입력칸 옆 「이 고민으로 보기」 버튼 — 빈 입력 안내/포커스, 결과(state.phase === 'done')
@@ -207,7 +207,7 @@ def main():
         vague = page.locator("#fbVague")
         check("결과 하단 피드백 블록 표시", fb.is_visible(), "")
         check("피드백 버튼 「도움이 됐어요 👍」 표시", good.is_visible() and "도움이 됐어요" in good.inner_text(), good.inner_text() if good.count() else "")
-        check("피드백 버튼 「상황 한 줄 보태 다시 풀이」 표시(v72)", vague.is_visible() and "상황 한 줄 보태 다시 풀이" in vague.inner_text(), vague.inner_text() if vague.count() else "")
+        check("피드백 버튼 「내 상황에 맞춰 다시 보기」 표시(v72 원복)", vague.is_visible() and "내 상황에 맞춰 다시 보기" in vague.inner_text(), vague.inner_text() if vague.count() else "")
         check("옛 버튼 문구 「속 시원했어요」·「아직 두루뭉실해요」 제거", "속 시원했어요" not in fb.inner_text() and "아직 두루뭉실해요" not in fb.inner_text(), fb.inner_text())
         page.locator("#resultFeedback").scroll_into_view_if_needed()
         page.wait_for_timeout(200)
@@ -238,10 +238,10 @@ def main():
             check("monthly에 달마다의 결(12개월)", len(nxt.get("months") or []) == 12, str(len(nxt.get("months") or [])))
         check("요청 question이 보낸 물음과 같다", calls and calls[0].get("question") == q, str(calls[0].get("question"))[:60] if calls else "")
 
-        # 6) '상황 한 줄 보태 다시 풀이' → 1줄 입력창 → 상황 1줄 보태 재요청
+        # 6) '내 상황에 맞춰 다시 보기' → 1줄 입력창 → 상황 1줄 보태 재요청
         vague.click()
         page.wait_for_timeout(200)
-        check("상황 한 줄 보태 다시 풀이 클릭 시 1줄 입력창 열림", page.locator("#fbMore").is_visible() and page.locator("#fbExtra").is_visible(), "")
+        check("내 상황에 맞춰 다시 보기 클릭 시 1줄 입력창 열림", page.locator("#fbMore").is_visible() and page.locator("#fbExtra").is_visible(), "")
         label = page.locator(".rf-label").inner_text()
         check("입력창 안내 「상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요」", "상황을 한 줄 더 알려 주시면" in label and "그에 맞춰 다시 풀이해 드려요" in label, label)
         check("입력 버튼 문구 「다시 풀이받기」", "다시 풀이받기" in page.locator("#fbSubmit").inner_text(), page.locator("#fbSubmit").inner_text())

@@ -1478,7 +1478,7 @@
   .result-switch-note b{color:var(--gold);font-weight:800}
 
   /* ---------- result foot ---------- */
-  /* v69 — 결과 하단 1터치 피드백(v71: 도움이 됐어요 👍 / v72: 상황 한 줄 보태 다시 풀이) */
+  /* v69 — 결과 하단 1터치 피드백(v71: 도움이 됐어요 👍 / 내 상황에 맞춰 다시 보기 — v72에서 문구는 v71 그대로 둔다) */
   .result-feedback{
     margin:26px 0 0;padding:14px 14px 13px;
     border:1px solid var(--line);border-radius:16px;background:var(--surface);
@@ -1493,7 +1493,7 @@
     border-radius:12px;padding:11px 6px;min-height:46px;cursor:pointer;word-break:keep-all;
     transition:background .18s ease,border-color .18s ease;
   }
-  /* v72 — 긴 쪽(상황 한 줄 보태 다시 풀이)에 폭을 조금 더 줘 390px에서 한 줄에 들어오게 한다 */
+  /* v72 — 긴 쪽(내 상황에 맞춰 다시 보기)에 폭을 조금 더 줘 390px에서 한 줄에 들어오게 한다 */
   .rf-btn--good{flex:1 1 0}
   .rf-btn--vague{flex:1.28 1 0}
   .rf-btn--good.is-on{border-color:var(--gold-2);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold-2)}
@@ -2369,7 +2369,7 @@
         <p class="rf-title">이 풀이, 어떠셨나요?</p>
         <div class="rf-btns">
           <button type="button" class="rf-btn rf-btn--good" id="fbGood">도움이 됐어요 👍</button>
-          <button type="button" class="rf-btn rf-btn--vague" id="fbVague">상황 한 줄 보태 다시 풀이</button>
+          <button type="button" class="rf-btn rf-btn--vague" id="fbVague">내 상황에 맞춰 다시 보기</button>
         </div>
         <p class="rf-msg" id="fbMsg" role="status" hidden></p>
         <div class="rf-more" id="fbMore" hidden>
@@ -8060,7 +8060,7 @@ TOPIC_DEEP.relation = {
       if(mNext) monthly.next = mNext;
       if(monthly.current || monthly.next) payload.monthly = monthly;
     }
-    /* v69 — '상황 한 줄 보태 다시 풀이' 피드백 뒤 보탠 상황 1줄이 있으면 함께 보낸다. */
+    /* v69 — '내 상황에 맞춰 다시 보기' 피드백 뒤 보탠 상황 1줄이 있으면 함께 보낸다. */
     if(reading.followup && reading.followup.extra){
       payload.followup = { extra: String(reading.followup.extra).slice(0, 120), count: reading.followup.count || 1 };
     }

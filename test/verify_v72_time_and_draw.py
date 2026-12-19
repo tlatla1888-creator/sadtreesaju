@@ -17,7 +17,7 @@
      · 카드 12장이 4장×3줄 그리드(가로 넘침 0, 카드 폭·행/열 배치 확인)
      · 카드판 아래 '바로 자동 뽑기' 보조 버튼(visible) → 누르면 자동 3장으로 결과
      · 3장 직접 고르기 → 결과 · 풀이 순서(한 줄 결론 → ① 타로 → ② 사주 → ③ 통합) 유지
-     · 피드백 버튼 `도움이 됐어요 👍` / `상황 한 줄 보태 다시 풀이`(390px 한 줄·넘침 0, 옛 문구 없음)
+     · 피드백 버튼 `도움이 됐어요 👍` / `내 상황에 맞춰 다시 보기`(v71 문구 원복 · 390px 한 줄·넘침 0, 바꿨던 문구 없음)
      · 클라이언트 MonthlyFortuneForTarot 필터(지난 달 제외, 남은 달 3개 미만이면 추천 비움)
      · api/saju payload.monthly에 지난 달 없음 · 콘솔/페이지 오류 0
      · 스크린샷 2장(v72_spread_12cards_390.png · v72_feedback_390.png)
@@ -470,7 +470,7 @@ def main():
                 len(order["toc"]) >= 3 and "① 타로 풀이" in order["toc"][0] and "② 사주 풀이" in order["toc"][1]
                 and "③ 타로·사주 통합 풀이" in order["toc"][2], order["toc"][:4])
 
-        # 3) 피드백 버튼 — 도움이 됐어요 👍 / 상황 한 줄 보태 다시 풀이
+        # 3) 피드백 버튼 — 도움이 됐어요 👍 / 내 상황에 맞춰 다시 보기(v72에서 문구 원복)
         page.locator("#resultFeedback").scroll_into_view_if_needed()
         page.wait_for_timeout(200)
         fb = page.evaluate("""() => {
@@ -489,8 +489,8 @@ def main():
             };
         }""")
         check_b("피드백 버튼 「도움이 됐어요 👍」 그대로", fb["goodVisible"] and fb["good"] == "도움이 됐어요 👍", fb["good"])
-        check_b("피드백 버튼 「상황 한 줄 보태 다시 풀이」", fb["vagueVisible"] and fb["vague"] == "상황 한 줄 보태 다시 풀이", fb["vague"])
-        check_b("옛 문구 「내 상황에 맞춰 다시 보기」 없음", "내 상황에 맞춰 다시 보기" not in fb["text"], "")
+        check_b("피드백 버튼 「내 상황에 맞춰 다시 보기」", fb["vagueVisible"] and fb["vague"] == "내 상황에 맞춰 다시 보기", fb["vague"])
+        check_b("바꿨던 문구 「상황 한 줄 보태 다시 풀이」 없음", "상황 한 줄 보태 다시 풀이" not in fb["text"], "")
         check_b("390px에서 버튼 글자 한 줄·넘침 0", fb["vagueLines"] <= 1 and fb["vagueH"] <= 52 and not fb["vagueOverflow"] and fb["sw"] <= 390,
                 f"lines={fb['vagueLines']} h={fb['vagueH']} overflow={fb['vagueOverflow']} sw={fb['sw']}")
         shot(page, "v72_feedback_390.png", "#resultFeedback")
