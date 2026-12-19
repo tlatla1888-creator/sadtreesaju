@@ -39,6 +39,35 @@
     '조심하세요': '조심할 달',
   };
 
+  /* v73 — 2027 한 장 요약 성적표 · 승부 2달 · 귀인일 · 현실 4대 체크용 표기.
+     모두 만세력 계산값(십성·오행·합충·용신·월운 기간·길일)만으로 만든다. */
+  var EL_COLOR = { 목: '푸른색·초록', 화: '붉은색·주황', 토: '노란색·갈색', 금: '흰색·은색', 수: '검정·짙은 남색' };
+  var EL_DIR = { 목: '동쪽', 화: '남쪽', 토: '집 안·중앙', 금: '서쪽', 수: '북쪽' };
+  var EL_HABIT_SHORT = {
+    목: '아침 산책과 푸른 잎 채소',
+    화: '햇볕과 따뜻한 차, 웃으며 이야기하기',
+    토: '끼니를 거르지 않고 흙길 걷기',
+    금: '서류와 지출을 정리해 매듭짓기',
+    수: '물을 자주 마시고 일찍 눕기',
+  };
+  var GOD_SHORT = {
+    비견: '내 힘', 겁재: '경쟁·지출', 식신: '베풀며 편안함', 상관: '말·재주',
+    편재: '큰 돈의 흐름', 정재: '성실한 수입', 편관: '책임', 정관: '질서·이름',
+    편인: '배움·문서', 정인: '배움·도움',
+  };
+  var GOD_ACTION = {
+    비견: '미뤄 둔 내 일을 직접 꺼내 보세요',
+    겁재: '돈 거래·동업은 조건을 먼저 적어 두세요',
+    식신: '먹고 나누는 자리·새로운 시도를 꺼내 보세요',
+    상관: '말·글·홍보로 풀어 보되 윗사람과의 언쟁은 피하세요',
+    편재: '영업·견적·소개 이야기를 꺼내 보세요',
+    정재: '수입·거래·장부를 챙겨 보세요',
+    편관: '책임이 실리는 달이니 무리한 추진보다 확인 위주로 가세요',
+    정관: '공적인 일·서류·면접을 잡아 보세요',
+    편인: '혼자 정리하고 공부하기 좋아요',
+    정인: '부탁·상담·서류 제출을 이 달에 몰아 보세요',
+  };
+
   var STEM_PRED = {
     비견: '내 힘으로 밀고 나가는 달이에요',
     겁재: '경쟁과 지출이 따라붙는 달이에요',
@@ -258,6 +287,349 @@
     return out;
   }
 
+  /* ---------------- v73 요약(성적표·2달·귀인일·4대 체크·함정/팁) ---------------- */
+
+  function relTextOf(list) {
+    var out = [], i, t;
+    for (i = 0; i < (list || []).length; i++) {
+      t = (list[i] && list[i].text) ? list[i].text : String(list[i] || '');
+      if (t) out.push(t);
+    }
+    return out.join(' · ');
+  }
+
+  function relWeightOf(list) {
+    var sum = 0, i;
+    for (i = 0; i < (list || []).length; i++) {
+      if (list[i] && typeof list[i].weight === 'number') sum += list[i].weight;
+    }
+    return sum;
+  }
+
+  function dot(t) {
+    var s = String(t == null ? '' : t).trim();
+    if (!s) return '';
+    return /[.!?]$/.test(s) ? s : s + '.';
+  }
+
+  function signalOf(score) {
+    if (score >= 1.5) return { key: 'green', icon: '🟢', label: '좋음' };
+    if (score <= -1.5) return { key: 'red', icon: '🔴', label: '조심' };
+    return { key: 'yellow', icon: '🟡', label: '무난' };
+  }
+
+  /* 신호등 4칸 + 궁합 한 줄 — 십성(세운 천간·지지) · 오행(용신/기신) · 합충 · 월운 흐름만으로 점수를 낸다.
+     단정형 예언이 아니라 '무엇을 먼저 하면 좋은지' 행동 문장으로만 쓴다. */
+  function scorecardOf(c) {
+    var s = c.sewun || {};
+    var gods = [s.stemTenGod || '', s.branchTenGod || ''];
+    function has(g) { return gods.indexOf(g) >= 0; }
+    var groups = {
+      bi: has('비견') || has('겁재'),
+      sik: has('식신') || has('상관'),
+      jae: has('정재') || has('편재'),
+      gwan: has('정관') || has('편관'),
+      in: has('정인') || has('편인'),
+    };
+    var relTxt = relTextOf(s.relations);
+    var relW = relWeightOf(s.relations);
+    var hasHyung = relTxt.indexOf('형') >= 0;
+    var hasChung = relTxt.indexOf('충') >= 0;
+    var hasPaHae = relTxt.indexOf('파') >= 0 || relTxt.indexOf('해') >= 0;
+    var badRel = hasHyung || hasChung || hasPaHae;
+    var goodRel = relTxt.indexOf('육합') >= 0 || relTxt.indexOf('반합') >= 0;
+    var yong = c.yongsin || [], gisin = c.gisin || [];
+    var stemEl = s.stemElement || '', branchEl = s.branchElement || '';
+    var els = [stemEl, branchEl];
+    var yongHit = 0, gisinHit = 0, yongEl = '', gisinEl = '', i, e;
+    for (i = 0; i < els.length; i++) {
+      e = els[i];
+      if (e && yong.indexOf(e) >= 0) { yongHit++; if (!yongEl) yongEl = e; }
+      if (e && gisin.indexOf(e) >= 0) { gisinHit++; if (!gisinEl) gisinEl = e; }
+    }
+    var bestNames = c.best.map(function (b) { return b.month + '월'; }).join('·');
+    var cautionNames = c.caution.map(function (x) { return x.month + '월'; }).join('·');
+    var rowBy = {}, j, cr, br;
+    for (j = 0; j < c.rows.length; j++) rowBy[c.rows[j].month] = c.rows[j];
+    var monthBadRel = 0;
+    for (j = 0; j < c.caution.length; j++) {
+      cr = rowBy[c.caution[j].month];
+      if (cr && /충|형|파|해/.test(relTextOf(cr.relations))) monthBadRel++;
+    }
+
+    /* 재물 — 재성·겁재·상관 + 용신/기신 + 합충 */
+    var money = 0;
+    if (groups.jae) money += 2.5;
+    if (has('겁재')) money -= 2;
+    if (has('상관')) money -= 0.5;
+    money += yongHit * 0.7 - gisinHit * 0.7;
+    if (badRel) money -= 1;
+    if (goodRel) money += 0.5;
+
+    /* 건강 — 기신 오행이 들어오는지 · 용신이 받쳐 주는지 · 조심할 달에 충형이 있는지 */
+    var health = 0;
+    health += yongHit * 0.8 - gisinHit * 1.5;
+    if (badRel) health -= 0.5;
+    if (goodRel) health += 0.5;
+    if (c.isBenmyeong) health -= 0.5;
+    if (monthBadRel > 0) health -= 1.0;
+
+    /* 가족 — 세운 지지 합충 가중치 + 인성(조언) · 비겁(견줌) */
+    var family = 0;
+    family += relW * 1.5;
+    if (groups.in) family += 1;
+    if (has('비견') || has('겁재')) family -= 1;
+    if (has('정관')) family += 0.5;
+    if (monthBadRel > 0) family -= 0.5;
+    if (c.best.length) family += 0.5;
+
+    /* 일(문서) — 관성·인성·식상 + 형충(말·서류 다툼) + 용신/기신 */
+    var work = 0;
+    if (has('정관')) work += 2;
+    if (has('편관')) work += 0.5;
+    if (groups.in) work += 1.5;
+    if (groups.sik) work += 1;
+    if (hasHyung) work -= 1.5;
+    if (hasChung) work -= 1;
+    if (hasPaHae) work -= 0.5;
+    work += yongHit * 0.5 - gisinHit * 0.5;
+    if (monthBadRel > 0) work -= 0.5;
+
+    var moneySig = signalOf(money), healthSig = signalOf(health);
+    var familySig = signalOf(family), workSig = signalOf(work);
+    var gisinBody = gisinEl ? EL_BODY[gisinEl] : '';
+    var bodyMain = EL_BODY[stemEl] || EL_BODY[branchEl] || '몸';
+
+    var moneyC;
+    if (moneySig.key === 'green') moneyC = bestNames + '에 수입·견적을 꺼내고,' + (cautionNames ? ' ' + cautionNames + ' 큰 지출은 한 번 더 확인하세요' : ' 들어온 돈은 장부에 남기세요');
+    else if (moneySig.key === 'red') moneyC = '지출·보증이 새기 쉬워요.' + (cautionNames ? ' ' + cautionNames : '') + ' 큰돈 거래는 한 달 두고 서면으로 남기세요';
+    else moneyC = (groups.jae ? bestNames + '에 수입·견적을 꺼내되 ' : '새 수입보다 새는 돈부터. ') + (cautionNames ? cautionNames + ' 큰 지출·보증은 한 번 더 확인하세요' : '큰 지출·보증은 한 번 더 확인하세요');
+
+    var healthC;
+    var focusBody = gisinBody || bodyMain;
+    if (healthSig.key === 'red') healthC = focusBody + '부터. 상반기 검진과 과로 줄이기를 미루지 마세요';
+    else if (healthSig.key === 'green') healthC = '몸이 크게 흔들리는 자리는 적어요. 잠·식사 챙기고 상반기 검진 한 번';
+    else healthC = focusBody + ' 쪽을 살펴보세요. 밤잠·식사를 규칙으로, 상반기 검진 한 번';
+
+    var familyC;
+    var familyLead = groups.in ? '조언해 주는 사람이 붙어요. ' : (goodRel ? '사람 사이가 부드럽게 풀려요. ' : '');
+    if (familySig.key === 'green') familyC = familyLead + bestNames + '에 먼저 연락하고 안부를 나눠 보세요';
+    else if (familySig.key === 'red') familyC = '부딪히는 자리가 있어요.' + (cautionNames ? ' ' + cautionNames + '에는' : '') + ' 다툼을 미루고 서운함을 말로 확인하세요';
+    else familyC = '말과 약속이 어긋나기 쉬워요.' + (cautionNames ? ' ' + cautionNames + '에는' : '') + ' 말을 아끼고 구두 약속은 문자로 남기세요';
+
+    var workC;
+    if (workSig.key === 'green') workC = ((groups.gwan || groups.in) ? '책임과 배움이 함께 와요. ' : '') + bestNames + '에 서류·상담·공식 일을 몰아 보세요';
+    else if (workSig.key === 'red') workC = (hasHyung ? '말·서류에서 다툼이 나기 쉬워요. ' : '서류·일에서 막히는 자리가 있어요. ') + (cautionNames ? cautionNames + '에는' : '') + ' 구두 약속 대신 서면으로 남기세요';
+    else workC = (hasHyung ? '말·서류 다툼이 나기 쉬워요. ' : '새 일보다 정리·확인이 먼저예요. ') + (cautionNames ? cautionNames + '에는' : '') + ' 서두른 서명을 피하고 서류를 한 번 더 읽으세요';
+
+    var items = [
+      { domain: 'money', key: '재물', icon: moneySig.icon, signal: moneySig.key, label: moneySig.label, score: Math.round(money * 10) / 10, comment: moneyC },
+      { domain: 'health', key: '건강', icon: healthSig.icon, signal: healthSig.key, label: healthSig.label, score: Math.round(health * 10) / 10, comment: healthC },
+      { domain: 'family', key: '가족', icon: familySig.icon, signal: familySig.key, label: familySig.label, score: Math.round(family * 10) / 10, comment: familyC },
+      { domain: 'work', key: '일(문서)', icon: workSig.icon, signal: workSig.key, label: workSig.label, score: Math.round(work * 10) / 10, comment: workC },
+    ];
+
+    /* 궁합 한 줄 — 일간 기준 정미년 십성 · 합충 · 본명년/복음(계산된 값만) */
+    var fitChips = [];
+    if (c.dayMaster) fitChips.push('일간 ' + c.dayMaster + (c.dayMasterElement ? '(' + c.dayMasterElement + ')' : ''));
+    if (s.stemTenGod) fitChips.push((s.stemChar || '丁') + ' ' + s.stemTenGod);
+    if (s.branchTenGod) fitChips.push((s.branchChar || '未') + ' ' + s.branchTenGod);
+    for (j = 0; j < (s.relations || []).length; j++) {
+      var rt = String((s.relations[j] && s.relations[j].text) || '');
+      if (rt) fitChips.push(rt.replace(/^.*와\s*/, ''));
+    }
+    if (c.isBenmyeong) fitChips.push('본명년(회갑)');
+    else if (c.isBogeum) fitChips.push('일주 복음');
+
+    var stemGodTxt = s.stemTenGod ? s.stemTenGod + (GOD_SHORT[s.stemTenGod] ? '(' + GOD_SHORT[s.stemTenGod] + ')' : '') + josa(s.stemTenGod, '이', '가') : '';
+    var branchGodTxt = s.branchTenGod ? s.branchTenGod + (GOD_SHORT[s.branchTenGod] ? '(' + GOD_SHORT[s.branchTenGod] + ')' : '') + josa(s.branchTenGod, '이', '가') : '';
+    var gs = [];
+    if (stemGodTxt) gs.push('위로 ' + stemGodTxt);
+    if (branchGodTxt) gs.push('아래로 ' + branchGodTxt);
+    var line1 = '정미년 丁未는 ' + (gs.length ? gs.join(', ') + ' 들어오는 해예요.' : '들어오는 해예요.');
+    if (c.dayMaster) line1 = '일간 ' + c.dayMaster + (c.dayMasterElement ? '(' + c.dayMasterElement + ')' : '') + '에게 ' + line1;
+
+    var whyParts = [];
+    if (stemEl && gisin.indexOf(stemEl) >= 0) whyParts.push('위의 ' + EL_PLAIN[stemEl] + '(' + stemEl + ') 기운은 조심할 기운이라 서두르지 말고');
+    else if (stemEl && yong.indexOf(stemEl) >= 0) whyParts.push('위의 ' + EL_PLAIN[stemEl] + '(' + stemEl + ') 기운이 힘을 보태 주고');
+    if (branchEl && yong.indexOf(branchEl) >= 0) whyParts.push('아래의 ' + EL_PLAIN[branchEl] + '(' + branchEl + ') 기운이 바닥을 받쳐 줘요');
+    else if (branchEl && gisin.indexOf(branchEl) >= 0) whyParts.push('아래의 ' + EL_PLAIN[branchEl] + '(' + branchEl + ') 기운은 조심해서 써야 해요');
+    var why1 = whyParts.length ? dot(whyParts.join(', ')) : '';
+    var tails = [];
+    if (c.isBenmyeong) tails.push('태어난 해와 같은 간지가 60년 만에 돌아온 본명년이에요');
+    else if (c.isBogeum) tails.push('태어난 날과 같은 간지가 돌아오는 복음의 해예요');
+    if (relTxt) tails.push(c.relationLine || seunRelationLine(s));
+    var line2 = [why1].concat(tails.map(dot)).filter(Boolean).join(' ');
+
+    return {
+      keywords: [],
+      items: items,
+      fit: { title: '내 사주 × 2027 정미년(丁未) 궁합', chips: fitChips, line1: line1, line2: line2 },
+    };
+  }
+
+  function rangeOf(row) {
+    var p = row && row.period;
+    if (!p || !p.from || !p.to) return '';
+    return p.from.month + '월 ' + p.from.day + '일~' + p.to.month + '월 ' + p.to.day + '일';
+  }
+
+  function whyTail(why) {
+    var t = String(why || '').trim();
+    var i = t.indexOf('. ');
+    t = i >= 0 ? t.slice(i + 2) : t;
+    var j = t.indexOf('. ');
+    if (j >= 0) t = t.slice(0, j + 1);
+    return dot(t);
+  }
+
+  /* 승부 걸 2달(유리) / 몸 사릴 2달(조심) — 만세력 월운 기간·이유에서 그대로 만든다 */
+  function twoMonthsOf(rows, best, caution) {
+    var by = {}, i;
+    for (i = 0; i < rows.length; i++) by[rows[i].month] = rows[i];
+    function make(list, kind) {
+      var out = [], k, row, action;
+      for (k = 0; k < list.length; k++) {
+        row = by[list[k].month];
+        if (!row) continue;
+        if (kind === 'win') {
+          action = GOD_ACTION[row.stemTenGod] || GOD_ACTION[row.branchTenGod] || '미뤄 둔 일을 꺼내 보세요';
+        } else {
+          action = '새 계약·큰 지출·이사는 이 달을 피하세요';
+        }
+        out.push({
+          month: row.month, pillar: row.pillar, range: rangeOf(row),
+          fitLabel: row.fitLabel, tone: row.tone,
+          why: whyTail(list[k].why || row.note), action: action,
+        });
+      }
+      return out;
+    }
+    return { win: make(best, 'win'), rest: make(caution, 'rest') };
+  }
+
+  function goodHint(why) {
+    var tokens = String(why || '').split(' · '), got = [], i, t;
+    for (i = 0; i < tokens.length; i++) {
+      t = tokens[i];
+      if (!t) continue;
+      if (t === '귀인일' || t === '문창일') continue;
+      if (/일$/.test(t) && t.length <= 4) continue;   /* 갑인일 같은 간지 이름 */
+      got.push(t);
+    }
+    return got.slice(0, 2).join(' · ') || '부탁·상담·중요한 약속';
+  }
+
+  /* 귀인일 — goodDays(계산된 좋은 날)에서 천을귀인·문창성 날을 고르게 2~4개 */
+  function guiinOf(goodDays) {
+    var list = goodDays || [], pool = [], i, why, tag, d;
+    for (i = 0; i < list.length; i++) {
+      why = String(list[i].why || '');
+      tag = why.indexOf('귀인일') >= 0 ? '귀인일' : (why.indexOf('문창일') >= 0 ? '문창일' : '');
+      if (!tag) continue;
+      pool.push({ text: list[i].text, tag: tag, hint: goodHint(why) });
+    }
+    if (!pool.length) {
+      for (i = 0; i < list.length; i++) {
+        pool.push({ text: list[i].text, tag: '좋은 날', hint: goodHint(list[i].why) });
+      }
+    }
+    if (pool.length <= 4) return pool;
+    var n = pool.length;
+    var idx = [0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1];
+    var out = [], seen = {};
+    for (i = 0; i < idx.length; i++) {
+      d = pool[idx[i]];
+      if (!d || seen[idx[i]]) continue;
+      seen[idx[i]] = 1;
+      out.push(d);
+    }
+    return out;
+  }
+
+  /* 5060 현실 4대 체크 — 돈·문서 / 건강 / 가족·관계 / 새 일·이사 */
+  function checksOf(c) {
+    var s = c.sewun || {};
+    var gods = [s.stemTenGod || '', s.branchTenGod || ''];
+    function has(g) { return gods.indexOf(g) >= 0; }
+    var yong = c.yongsin || [], gisin = c.gisin || [];
+    var els = [s.stemElement || '', s.branchElement || ''];
+    var gisinEl = '', yongEl = '', i;
+    for (i = 0; i < els.length; i++) {
+      if (!gisinEl && els[i] && gisin.indexOf(els[i]) >= 0) gisinEl = els[i];
+      if (!yongEl && els[i] && yong.indexOf(els[i]) >= 0) yongEl = els[i];
+    }
+    var bestNames = c.best.map(function (b) { return b.month + '월'; }).join('·');
+    var cautionNames = c.caution.map(function (x) { return x.month + '월'; }).join('·');
+    var good = bestNames ? bestNames + '에' : '흐름 좋은 달에';
+    var care = cautionNames ? cautionNames + '에' : '조심할 달에';
+    var relTxt = relTextOf(s.relations);
+    var hasJae = has('정재') || has('편재');
+    var gisinBody = gisinEl ? EL_BODY[gisinEl] : '';
+
+    var docLine = (hasJae ? '돈이 움직이는 자리가 세운에 들어와요. ' : '새로 크게 벌이기보다 나가는 돈을 막는 해예요. ')
+      + '수입·견적은 ' + good + ' 꺼내고, 큰 지출·보증은 ' + care + ' 미루세요. '
+      + (/형|충/.test(relTxt) ? '계약서는 서명 전에 한 번 더 읽고 문자로 남기세요.' : '계약서는 서명 전에 한 번 더 읽으세요.');
+
+    var healthLine = (gisinBody ? gisinBody + '이 조심할 기운이에요. ' : '')
+      + '상반기 검진을 잡고 밤잠·끼니를 규칙적으로 챙기세요.'
+      + (yongEl ? ' 힘은 ' + EL_HABIT_SHORT[yongEl] + '에서 보태요.' : '');
+
+    var famLine = (has('정인') || has('편인') ? '조언을 주는 사람이 붙어요. ' : '')
+      + good + ' 먼저 연락하고 마음을 나누기 좋아요. '
+      + care + ' 말을 아끼고 서운함을 미루지 마세요.';
+
+    var newLine = '새 계약·이사·먼 길은 ' + good + ' 잡고, ' + care + ' 미루세요. '
+      + (c.isBenmyeong ? '회갑 해라 크게 벌이기보다 지나온 삶을 돌아보고 새로 세우는 쪽이 좋아요.'
+        : (c.isBogeum ? '태어난 날과 같은 간지가 돌아오니 그날의 마음가짐을 돌아보며 시작하세요.'
+          : '큰일 날짜는 위 흐름 좋은 달 안에서 고르세요.'));
+
+    return [
+      { k: '돈·문서', t: docLine },
+      { k: '건강', t: healthLine },
+      { k: '가족·관계', t: famLine },
+      { k: '새 일·이사', t: newLine },
+    ];
+  }
+
+  /* 2027 피할 함정 1개 + 개운 팁(용신 기반 색·방향·습관) */
+  function trapTipOf(c) {
+    var s = c.sewun || {};
+    var gods = [s.stemTenGod || '', s.branchTenGod || ''];
+    function has(g) { return gods.indexOf(g) >= 0; }
+    var relTxt = relTextOf(s.relations);
+    var yong = c.yongsin || [], gisin = c.gisin || [];
+    var stemEl = s.stemElement || '', branchEl = s.branchElement || '';
+    var gisinEl = '';
+    if (stemEl && gisin.indexOf(stemEl) >= 0) gisinEl = stemEl;
+    else if (branchEl && gisin.indexOf(branchEl) >= 0) gisinEl = branchEl;
+
+    var trap;
+    if (has('겁재')) trap = '보증·동업·큰 지출을 그때 기분 따라 정하는 것';
+    else if (has('상관')) trap = '말이 앞서 윗사람·가족과 다투거나 구두로만 약속하는 것';
+    else if (/형|충/.test(relTxt)) trap = '구두 약속만 믿고 서류·확인을 미뤄 두는 것';
+    else if (gisinEl) trap = EL_PLAIN[gisinEl] + ' 기운이 앞설 때 흥분해서 그 자리에서 바로 결정하는 것';
+    else if (c.isBenmyeong) trap = '회갑 해라며 한꺼번에 크게 벌이는 것';
+    else trap = '큰 결정을 하루 두고 보지 않고 바로 정하는 것';
+
+    var colors = [], dirs = [], i;
+    for (i = 0; i < yong.length; i++) {
+      if (EL_COLOR[yong[i]]) colors.push(EL_COLOR[yong[i]]);
+      if (EL_DIR[yong[i]]) dirs.push(EL_DIR[yong[i]]);
+    }
+    var y = yong[0] || '토';
+    return {
+      trap: trap,
+      trapAction: '큰 지출·계약은 하루 두고 서면으로 확인하세요.',
+      tip: {
+        el: yong.length ? yong.join('·') : '토',
+        color: colors.join(', ') || EL_COLOR[y] || '흰색·은색',
+        dir: dirs.join(', ') || EL_DIR[y] || '서쪽',
+        habit: EL_TIP[y] || '규칙적인 잠과 식사',
+      },
+    };
+  }
+
   /* ---------------- 계산값 → 문장 모델 ---------------- */
 
   function build(raw) {
@@ -365,6 +737,19 @@
     var oneLine = '2027년은 ' + String(STEM_KW[seun.stemTenGod] || '한 해를 세우는 해').replace(/\s*해$/, '') + ' 한 해예요. '
       + '힘은 ' + bestNames.join('·') + '에 실리고, ' + canNames.join('·') + '에는 속도를 늦추시면 좋아요.';
 
+    var relationLine = seunRelationLine(seun);
+    var report = scorecardOf({
+      dayMaster: raw.dayMaster || '', dayMasterElement: raw.dayMasterElement || '',
+      sewun: seun, yongsin: yong, gisin: gisin, rows: rows, best: best, caution: caution,
+      relationLine: relationLine,
+      isBenmyeong: !!seun.isBenmyeong, isBogeum: !!seun.isBogeum,
+    });
+    report.keywords = keywords.slice(0, 2);
+    var twoMonths = twoMonthsOf(rows, best, caution);
+    var guiinDays = guiinOf(goodDays);
+    var checks4 = checksOf({ sewun: seun, yongsin: yong, gisin: gisin, best: best, caution: caution, isBenmyeong: !!seun.isBenmyeong, isBogeum: !!seun.isBogeum });
+    var trapTip = trapTipOf({ sewun: seun, yongsin: yong, gisin: gisin, isBenmyeong: !!seun.isBenmyeong });
+
     var model = {
       year: raw.year || 2027,
       yearTitle: '2027 정미년(丁未年)',
@@ -393,7 +778,7 @@
         relations: seun.relations || [],
       },
       seunLine: seunSentence(seun, stemEl, branchEl, yong, gisin),
-      relationLine: seunRelationLine(seun),
+      relationLine: relationLine,
       special: seun.isBenmyeong
         ? '태어난 해와 같은 간지가 60년 만에 돌아오는 본명년이에요. 회갑을 맞는 자리라, 한 해를 크게 벌이기보다 지나온 삶을 돌아보고 새로 세우기 좋아요.'
         : (seun.isBogeum ? '태어난 날과 같은 간지가 돌아오는 해예요. 그날의 마음가짐이 그대로 다시 오니, 스스로를 다독이며 시작하면 좋아요.' : ''),
@@ -412,6 +797,11 @@
       health: healthText(stemEl, branchEl, yong, gisin, seun),
       relation: relationText(seun, yong, gisin, best, caution),
       tips: tipsText(yong, gisin, best, caution),
+      report: report,
+      twoMonths: twoMonths,
+      guiinDays: guiinDays,
+      checks4: checks4,
+      trapTip: trapTip,
     };
     /* 결과 화면 요약에도 같은 계산값을 그대로 쓴다 — AI 프롬프트에 넘길 값. */
     model.payload = payloadOf(model);
@@ -699,9 +1089,104 @@
     return html + '</ul>';
   }
 
+  /* ---------- v73 보강 화면 조각 — 한 장 요약 성적표 · 2달 · 귀인일 · 4대 체크 ---------- */
+
+  function reportHTML(model) {
+    var r = model.report;
+    if (!r) return '';
+    var html = '<section class="ny-report" id="nyReport">';
+    html += '<div class="ny-report__head"><p class="ny-report__t">📊 2027 한 장 요약 성적표</p><div class="ny-report__kw">';
+    for (var i = 0; i < r.keywords.length; i++) html += '<span class="ny-kw">' + esc(r.keywords[i]) + '</span>';
+    html += '</div></div>';
+    html += '<div class="ny-signals">';
+    for (i = 0; i < r.items.length; i++) {
+      var it = r.items[i];
+      html += '<div class="ny-sig ny-sig--' + it.signal + '" data-domain="' + it.domain + '" data-signal="' + it.signal + '">' +
+        '<div class="ny-sig__top"><span class="ny-sig__ico" aria-hidden="true">' + it.icon + '</span>' +
+          '<span class="ny-sig__k">' + esc(it.key) + '</span>' +
+          '<span class="ny-sig__label">' + esc(it.label) + '</span></div>' +
+        '<p class="ny-sig__t">' + esc(it.comment) + '</p></div>';
+    }
+    html += '</div>';
+    html += '<div class="ny-fit">' +
+      '<p class="ny-fit__t">' + esc(r.fit.title) + '</p>' +
+      '<div class="ny-fit__chips">' +
+        r.fit.chips.map(function (x) { return '<span class="ny-fit__chip">' + esc(x) + '</span>'; }).join('') +
+      '</div>' +
+      '<p class="ny-fit__line">' + esc(r.fit.line1) + '</p>' +
+      '<p class="ny-fit__why">' + esc(r.fit.line2) + '</p>' +
+    '</div>';
+    html += '</section>';
+    return html;
+  }
+
+  function movesHTML(model) {
+    var tm = model.twoMonths;
+    if (!tm) return '';
+    function card(kind, icon, title, sub, list) {
+      var h = '<div class="ny-move ny-move--' + kind + '">' +
+        '<p class="ny-move__h"><span aria-hidden="true">' + icon + '</span>' + title +
+          ' <span class="ny-move__sub">' + sub + '</span></p>';
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        h += '<div class="ny-mo">' +
+          '<div class="ny-mo__no"><span class="ny-mo__m">' + m.month + '월</span>' +
+            '<span class="ny-mo__p">' + esc(m.pillar) + '</span></div>' +
+          '<div class="ny-mo__body">' +
+            (m.range ? '<span class="ny-mo__range">' + esc(m.range) + '</span>' : '') +
+            '<p class="ny-mo__why">' + esc(m.why) + '</p>' +
+            '<p class="ny-mo__act">→ ' + esc(m.action) + '</p>' +
+          '</div></div>';
+      }
+      return h + '</div>';
+    }
+    return '<section class="ny-sec" id="nyMoves">' +
+      '<p class="ny-sec__t">승부 걸 2달 · 몸 사릴 2달</p>' +
+      '<div class="ny-moves">' +
+      card('win', '🔥', '승부 걸 2달', '움직이기 좋은 달', tm.win) +
+      card('rest', '🧘', '몸 사릴 2달', '멈춰 두기 좋은 달', tm.rest) +
+      '</div></section>';
+  }
+
+  function guiinHTML(model) {
+    var list = model.guiinDays || [];
+    var html = '<section class="ny-sec" id="nyGuiin"><p class="ny-sec__t">2027 귀인일 — 부탁·상담·약속에 좋은 날</p>';
+    if (!list.length) {
+      var bestNames = (model.best || []).map(function (b) { return b.month + '월'; }).join('·');
+      html += '<p class="ny-empty">이 사주에는 2027년에 ‘길’ 등급으로 계산된 날이 없어요. 흐름 좋은 달(' + esc(bestNames) + ') 안에서 날짜를 골라 잡아 보세요.</p>';
+    } else {
+      html += '<ul class="ny-guiin">';
+      for (var i = 0; i < list.length; i++) {
+        html += '<li><b>' + esc(list[i].text) + '</b>' +
+          '<span class="ny-guiin__tag">' + esc(list[i].tag) + '</span>' +
+          '<span class="ny-guiin__hint">' + esc(list[i].hint) + '</span></li>';
+      }
+      html += '</ul>';
+      html += '<p class="ny-fine">천을귀인·문창성이 드는 날 가운데 한 해에 고르게 건진 날이에요. 중요한 부탁·상담·약속을 이 날에 잡아 보세요.</p>';
+    }
+    return html + '</section>';
+  }
+
+  function checksHTML(model) {
+    var list = model.checks4 || [], tt = model.trapTip;
+    var html = '<section class="ny-sec" id="nyChecks"><p class="ny-sec__t">5060 현실 4대 체크</p><ul class="ny-checks">';
+    for (var i = 0; i < list.length; i++) {
+      html += '<li><span class="ny-checks__k">' + esc(list[i].k) + '</span><p class="ny-checks__t">' + esc(list[i].t) + '</p></li>';
+    }
+    html += '</ul>';
+    if (tt) {
+      html += '<div class="ny-trap">' +
+        '<div class="ny-trap__box ny-trap__box--trap"><p class="ny-trap__k">⚠️ 2027 피할 함정 1개</p>' +
+          '<p class="ny-trap__t"><b>' + esc(tt.trap) + '</b> — ' + esc(tt.trapAction) + '</p></div>' +
+        '<div class="ny-trap__box ny-trap__box--tip"><p class="ny-trap__k">🍀 개운 팁 — 용신 ' + esc(tt.tip.el) + ' 기운</p>' +
+          '<p class="ny-trap__t">색은 ' + esc(tt.tip.color) + ' · 방향은 ' + esc(tt.tip.dir) + ' · 습관은 ' + esc(tt.tip.habit) + '</p></div>' +
+      '</div>';
+    }
+    return html + '</section>';
+  }
+
   function panelHTML(model) {
     if (!model) return '';
-    var s = model.sewun;
     var html = '<div class="ny-out">';
 
     html += '<div class="ny-hero">' +
@@ -709,9 +1194,28 @@
       '<p class="ny-hero__title">' + esc(model.yearTitle) + ' · ' + esc(model.animal) + '의 해</p>' +
       (model.ageText ? '<p class="ny-hero__age">' + esc(model.ageText) + '</p>' : '') +
       '<p class="ny-hero__one">' + esc(model.oneLine) + '</p>' +
-      keywordChipsHTML(model.keywords) +
-      (model.special ? '<p class="ny-hero__special">🐑 ' + esc(model.special) + '</p>' : '') +
       '</div>';
+
+    /* 1. 맨 위 — 2027 한 장 요약 성적표 */
+    html += reportHTML(model);
+    /* 2. 중간 — 승부 걸 2달 / 몸 사릴 2달 + 귀인일 */
+    html += movesHTML(model);
+    html += guiinHTML(model);
+    /* 3. 아래 — 5060 현실 4대 체크 + 피할 함정 1개 · 개운 팁 */
+    html += checksHTML(model);
+
+    /* 4. 저장 · 심층 풀이 버튼 */
+    html += '<p class="ny-note">여기까지는 만세력 계산만으로 만든 풀이예요. 「2027 한 장 요약 저장」으로 성적표·핵심 2달·귀인일을 한 장 이미지로 저장하거나, 「타로로 2027년 심층 풀이 보기」를 눌러 카드 세 장을 뽑아 타로와 사주로 겹쳐 더 깊이 풀어 드려요. (AI 풀이는 한 번만 불러요)</p>' +
+      '<div class="ny-actions2">' +
+        '<button type="button" class="btn btn-gold ny-save" id="nySave">📸 2027 한 장 요약 저장</button>' +
+        '<button type="button" class="btn btn-primary ny-cta" id="nyDeep">🔮 타로로 2027년 심층 풀이 보기</button>' +
+      '</div>' +
+      '<p class="ny-save-msg" id="nySaveMsg" role="status" hidden></p>' +
+      '<p class="ny-fine">무료 AI 사용량이 다 찬 날에는 심층 풀이가 잠시 비어 있을 수 있어요. 그때는 위 만세력 풀이만으로도 한 해를 보실 수 있어요.</p>';
+
+    /* 12달 전체 표 등 기존 자세한 내용은 접힘으로 둔다 */
+    html += '<details class="ny-fold" id="nyMore"><summary>더 자세히 보기 — 세운·상하반기·월별 12달·좋은 날 전체</summary><div class="ny-fold__body">';
+    html += '<div class="ny-hero__special" style="margin-top:10px">🐑 ' + esc(model.yearTitle) + ' · ' + esc(model.oneLine) + '</div>';
 
     html += '<section class="ny-sec">' +
       '<p class="ny-sec__t">2027년 세운 — 내 사주에 이렇게 들어와요</p>' +
@@ -766,9 +1270,7 @@
         '<li>' + esc(model.tips[2]) + '</li>' +
       '</ol></section>';
 
-    html += '<p class="ny-note">여기까지는 만세력 계산만으로 만든 풀이예요. 아래 버튼을 누르면 카드 세 장을 뽑아, 2027년을 타로와 사주로 겹쳐 더 깊이 풀어 드려요. (AI 풀이는 한 번만 불러요)</p>' +
-      '<button type="button" class="btn btn-primary ny-cta" id="nyDeep">🔮 타로로 2027년 심층 풀이 보기</button>' +
-      '<p class="ny-fine">무료 AI 사용량이 다 찬 날에는 풀이가 잠시 비어 있을 수 있어요. 그때는 위 만세력 풀이만으로도 한 해를 보실 수 있어요.</p>';
+    html += '</div></details>';
 
     html += '</div>';
     return html;
