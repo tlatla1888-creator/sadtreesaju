@@ -6380,7 +6380,9 @@ TOPIC_DEEP.relation = {
                 /* 2인 궁합 칸을 눌러 상대방 입력칸을 펼쳐 둔 상태인지, 그때 잠시 바꿔 둔 질문 */
                 gunghap: false, ghPrevQ: "", ghAutoQ: false,
                 /* 이번 뽑기에서 이미 불러 둔 주제별 AI 풀이 — 다시 그 주제를 누르면 바로 보여 준다 */
-                aiCache: {}, detailReading: null };
+                aiCache: {}, detailReading: null,
+                /* v72 — 2027 신년운세 카드판에서 계산해 둔 2027 모델(다른 뽑기로 넘어가면 비운다) */
+                nyModel: null };
 
   function el(id){ return document.getElementById(id); }
 
@@ -8952,6 +8954,7 @@ TOPIC_DEEP.relation = {
     if(state.phase === "shuffling" || state.phase === "revealing") return;
     state.phase = "shuffling";
     state.aiCache = {};
+    state.nyModel = null;
     state.lastReading = null;
     state.picked = [];
     result.hidden = true;
@@ -9036,6 +9039,19 @@ TOPIC_DEEP.relation = {
     }
     var prof = loadBirth(), bsnap = prof ? birthOf(prof) : null;
     if(bsnap) reading.birth = bsnap;
+    /* v72 — 2027 신년운세 타로도 직접 고른 카드 3장으로 2027 계산값(nyModel)을 함께 실어 보낸다. */
+    if(state.topicKey === "newyear" && bsnap){
+      var nyModel = state.nyModel || null;
+      if(!nyModel){ try{ nyModel = nyModelOf(prof); }catch(e){ nyModel = null; } }
+      if(nyModel){
+        reading.newyear = true;
+        reading.nyModel = nyModel;
+        reading.topic = "newyear";
+        reading.topicKey = "newyear";
+        reading.topicLabel = "2027 정미년 신년운세";
+        if(!reading.q) reading.q = "2027년은 나에게 어떻게 흘러갈까요?";
+      }
+    }
     state.lastReading = reading;
     saveReading(reading);
     state.phase = "done";
@@ -9616,7 +9632,7 @@ TOPIC_DEEP.relation = {
     if(fbGood) fbGood.classList.add("is-on");
     if(fbVague) fbVague.classList.remove("is-on");
     if(fbMore) fbMore.hidden = true;
-    setFbMsg("도움이 되셨다니 다행이에요. 오늘 할 행동 1개만 해 보시고, 다시 보기 날짜에 그 흐름이 맞았는지 확인해 보세요.");
+    setFbMsg("도움이 되셨다니 다행이에요. 오늘 할 행동 1개만 해 보시고, 안내한 날짜에 그 흐름이 맞았는지 확인해 보세요.");
   }
 
   function onFeedbackVague(){
@@ -10538,6 +10554,7 @@ TOPIC_DEEP.relation = {
     state.mode = "ask";
     state.phase = "shuffling";
     state.aiCache = {};            /* 새 카드를 뽑으면 지난 주제별 풀이는 버린다 */
+    state.nyModel = null;
     aiSeq++;                       /* 아직 오는 중인 지난 AI 응답은 버린다 */
     abortAi();
     state.lastReading = null;
@@ -10837,7 +10854,8 @@ TOPIC_DEEP.relation = {
     return html;
   }
 
-  /* 「🔮 타로로 2027년 심층 풀이 보기」 — 카드 세 장을 뽑아 3단 AI 풀이로 */
+  /* 「🔮 타로로 2027년 심층 풀이 보기」 — v72: 첫 화면과 똑같이 12장 카드판에서 멈춰
+     손님이 직접 3장을 고른 뒤 2027 신년운세 3단 AI 풀이로 넘어간다(바로 자동 뽑기도 유지). */
   function nyStartDeep(ev){
     if(ev) ev.preventDefault();
     var p = null;
@@ -10848,43 +10866,27 @@ TOPIC_DEEP.relation = {
     if(!model) return;
     var b = birthOf(p);
     if(!b) return;
-    var deck = shuffle(CARDS.map(function(c){ return c.n; }));
-    var items = [], i;
-    for(i = 0; i < 3; i++) items.push({ n: deck[i], rev: Math.random() < REV_CHANCE });
-    var reading = {
-      id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      ts: Date.now(),
-      mode: "ask",
-      topic: "today",
-      topicKey: "newyear",
-      topicLabel: "2027 정미년 신년운세",
-      items: items,
-      q: "2027년은 나에게 어떻게 흘러갈까요?",
-      birth: b,
-      newyear: true,
-      nyModel: model
-    };
-    state.question = reading.q;
+    var q = "2027년은 나에게 어떻게 흘러갈까요?";
+    state.question = q;
     state.mode = "ask";
-    state.phase = "done";
     state.aiCache = {};
+    state.lastReading = null;
     state.topicKey = "newyear";
     state.topicLabel = "2027 정미년 신년운세";
     state.topicStatic = "";
     state.topicQ = "";
     state.partner = null;
     state.gunghap = false;
+    state.nyModel = model;
     aiSeq++;
     abortAi();
-    state.lastReading = reading;
+    result.hidden = true;
+    result.innerHTML = "";
+    setResultChrome(false);
     stage.hidden = true;
-    spreadArea.hidden = true;
-    saveReading(reading);
-    /* 이 칸은 이달의 길일 달력 탭 안에 있어 결과(#viewRead)가 가려져 있다. 결과를 그리기 전에 오늘 사주·타로 탭으로 바로 옮긴다. */
+    /* 이 칸은 이달의 길일 달력 탭 안에 있어 카드판(#viewRead)이 가려져 있다. 카드판을 그리기 전에 타로 탭으로 바로 옮긴다. */
     if(typeof showView === "function" && viewRead && viewRead.hidden) showView("read");
-    renderResult(reading, { animate:true });
-    refreshHistoryCount();
-    window.setTimeout(scrollToResult, 400);
+    showSpread();
   }
 
   /* ---------- init ---------- */

@@ -274,6 +274,61 @@ check("TAROT_SECTION_KEYS 순서 유지(타로 풀이 → 사주 풀이 → 타�
       api.TAROT_SECTION_KEYS)
 
 # ---------------------------------------------------------------------------
+# 2-b. v72 후속 — 본문 '다시 보기 —' 고정 라벨 제거 · 자연어 안내 · 후처리(보수적)
+#     피드백 버튼 '내 상황에 맞춰 다시 보기'와 followup 프롬프트(20번 규칙)는 그대로 둔다.
+# ---------------------------------------------------------------------------
+_txts = {
+    "TAROT_SYSTEM_PROMPT": api.TAROT_SYSTEM_PROMPT,
+    "SYSTEM_PROMPT": api.SYSTEM_PROMPT,
+    "TODAY_SYSTEM_PROMPT": api.TODAY_SYSTEM_PROMPT,
+    "GUNGHAP_SYSTEM_PROMPT": api.GUNGHAP_SYSTEM_PROMPT,
+    "build_tarot_prompt": p_tarot,
+    "build_prompt": p_saju,
+    "build_today_prompt": p_today,
+    "build_gunghap_prompt": p_gunghap,
+}
+for _label, _txt in _txts.items():
+    check(f"{_label}: 본문 고정 라벨 '다시 보기 —' 없음", "다시 보기 —" not in _txt, "")
+check("TAROT_SYSTEM_PROMPT: 재방문 안내 규칙 — 라벨 없이 자연어 문장",
+      "19. 재방문 안내" in api.TAROT_SYSTEM_PROMPT
+      and "앞에 딱딱한 라벨 없이 '2027년 ○월 ○일부터, ~ 조건이 맞을 때 다시 생각해 보세요.'처럼 씁니다" in api.TAROT_SYSTEM_PROMPT, "")
+check("TAROT_SYSTEM_PROMPT: 피드백 버튼 이름 '내 상황에 맞춰 다시 보기' 유지 (20번 규칙)",
+      "20. 사용자가 '내 상황에 맞춰 다시 보기' 피드백 뒤" in api.TAROT_SYSTEM_PROMPT, "")
+check("build_tarot_prompt: 통합 풀이 재방문 안내 — '○월 ○일부터, ① ~ ② ~ 조건이 맞을 때 다시 생각해 보세요'",
+      "○월 ○일부터, ① ~ ② ~ 조건이 맞을 때 다시 생각해 보세요" in p_tarot, "")
+check("build_tarot_prompt: 통합 풀이 재방문 날짜·조건·행동 안내 유지",
+      "그 전에는 다시 보지 않아도 돼요" in p_tarot and "이번 주에 확인해 둘 것 1가지" in p_tarot, "")
+check("build_prompt: companion 재방문 안내 — '2027년 ○월 ○일부터, ○○ 조건일 때 다시 생각해 보세요.'",
+      "2027년 ○월 ○일부터, ○○ 조건일 때 다시 생각해 보세요." in p_saju
+      and "딱딱한 라벨 없이" in p_saju, "")
+check("build_tarot_prompt: followup(보탠 상황) 블록·버튼 이름 유지",
+      "'내 상황에 맞춰 다시 보기' 피드백 뒤 다시 풀어 달라는 요청" in api.build_tarot_prompt(
+          {**tarot_payload, "followup": {"extra": "보증금이 2억이에요", "count": 1}}), "")
+
+R = api._strip_revisit_label
+check("_strip_revisit_label: 문장 앞 '다시 보기 —' 라벨만 걷고 날짜·조건 보존",
+      R("다시 보기 — 2027년 2월 3일 이후에, ① 서면 약속 ② 조건이 맞을 때 다시 생각해 보세요.")
+      == "2027년 2월 3일 이후에, ① 서면 약속 ② 조건이 맞을 때 다시 생각해 보세요.", "")
+check("_strip_revisit_label: 문장 앞 '다시 보기는' 라벨만 걷는다",
+      R("다시 보기는 2027년 2월 3일 이후에, 조건이 맞을 때 다시 보세요.")
+      == "2027년 2월 3일 이후에, 조건이 맞을 때 다시 보세요.", "")
+_got = R("오늘은 무난해요. 다시 보기 — 2027년 2월 3일 이후에, 조건이 맞을 때 다시 보세요. 그 전에는 쉬어요.")
+check("_strip_revisit_label: 문단 중간 문장 앞 라벨도 걷는다",
+      _got == "오늘은 무난해요. 2027년 2월 3일 이후에, 조건이 맞을 때 다시 보세요. 그 전에는 쉬어요.", _got)
+check("_strip_revisit_label: '내 상황에 맞춰 다시 보기' 버튼 문구는 건드리지 않는다",
+      R("내 상황에 맞춰 다시 보기 버튼은 그대로예요.") == "내 상황에 맞춰 다시 보기 버튼은 그대로예요.", "")
+check("_strip_revisit_label: 문장 중간의 '다시 보기'는 건드리지 않는다",
+      R("다시 보기 날짜는 2027년 2월 3일 이후입니다.") == "다시 보기 날짜는 2027년 2월 3일 이후입니다.", "")
+check("_strip_revisit_label: 멱등(두 번 적용해도 동일)",
+      R(R("다시 보기 — 2027년 2월 3일 이후에, 조건이 맞을 때 다시 보세요."))
+      == R("다시 보기 — 2027년 2월 3일 이후에, 조건이 맞을 때 다시 보세요."), "")
+_norm_in = {"sections": [{"key": "step", "title": "무시", "body": "지금은 기다리세요. 다시 보기는 2027년 1월 5일 이후에, 조건이 맞을 때 다시 보세요."}]}
+_norm_out, _ = api.normalize(_norm_in, api.TAROT_SECTION_KEYS, {"today": {"dateText": "2026년 12월 20일"}})
+_nb = _norm_out[0]["body"] if _norm_out else ""
+check("normalize: '다시 보기는' 라벨 제거 + 날짜 경계 보정 유지(2027년 2월 3일 이후에)",
+      "다시 보기" not in _nb and "2027년 2월 3일 이후에, 조건이 맞을 때 다시 보세요." in _nb, _nb)
+
+# ---------------------------------------------------------------------------
 # 3. 브라우저 UI (390×844)
 # ---------------------------------------------------------------------------
 try:
@@ -560,6 +615,70 @@ def main():
         new_calls = LocalHandler.api_calls[before_auto:]
         check_b("자동 뽑기 결과도 새 물음으로 api/saju 호출", any(c.get("question") == newq for c in new_calls),
                 f"{before_auto}→{len(LocalHandler.api_calls)}")
+
+        # 6-b) 2027 정미년 신년운세 → 「🔮 타로로 2027년 심층 풀이 보기」도 12장 카드판에서 멈춘다
+        before_ny = len(LocalHandler.api_calls)
+        page.evaluate("window.scrollTo(0, 0)")
+        page.locator("#nyHomeBanner").click()
+        page.wait_for_selector("#nyDeep", timeout=8000)
+        page.locator("#nyDeep").scroll_into_view_if_needed()
+        page.locator("#nyDeep").click()
+        page.wait_for_selector("#fan .fan-card", timeout=8000)
+        page.wait_for_timeout(650)
+        ny_layout = page.evaluate("""() => {
+            const cards = [...document.querySelectorAll('#fan .fan-card')];
+            const rects = cards.map(c => { const r = c.getBoundingClientRect(); return {x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height)}; });
+            const rows = {};
+            rects.forEach(r => { (rows[r.y] = rows[r.y] || []).push(r); });
+            const rowKeys = Object.keys(rows).map(Number).sort((a,b)=>a-b);
+            const colXs = [...new Set(rects.map(r => r.x))].sort((a,b)=>a-b);
+            return {
+              viewVisible: !document.getElementById('viewRead').hidden,
+              calendarHidden: document.getElementById('viewCalendar').hidden,
+              spreadVisible: !document.getElementById('spreadArea').hidden,
+              resultHidden: document.getElementById('result').hidden,
+              stageHidden: document.getElementById('stage').hidden,
+              n: cards.length, rowCount: rowKeys.length, perRow: rowKeys.map(k => rows[k].length), colCount: colXs.length,
+              guide: document.getElementById('pickGuide').innerText,
+              autoVisible: !!document.getElementById('autoDrawBtn') && document.getElementById('autoDrawBtn').offsetParent !== null,
+              sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+              calls: 0,
+            };
+        }""")
+        check_b("2027 신년운세 → 타로 보기: 결과로 건너뛰지 않고 12장 카드판에서 멈춘다",
+                ny_layout["viewVisible"] and ny_layout["calendarHidden"] and ny_layout["spreadVisible"]
+                and ny_layout["resultHidden"] and ny_layout["stageHidden"] and ny_layout["n"] == 12
+                and len(LocalHandler.api_calls) == before_ny,
+                f"view={ny_layout['viewVisible']} calHidden={ny_layout['calendarHidden']} spread={ny_layout['spreadVisible']} resultHidden={ny_layout['resultHidden']} n={ny_layout['n']} calls={before_ny}→{len(LocalHandler.api_calls)}")
+        check_b("2027 신년운세 카드판: 4장×3줄 그리드 · 390px 넘침 0 · 「바로 자동 뽑기」 유지",
+                ny_layout["rowCount"] == 3 and ny_layout["perRow"] == [4, 4, 4] and ny_layout["colCount"] == 4
+                and ny_layout["autoVisible"] and ny_layout["sw"] <= 390 and "3장" in ny_layout["guide"],
+                f"rows={ny_layout['rowCount']} perRow={ny_layout['perRow']} cols={ny_layout['colCount']} auto={ny_layout['autoVisible']} sw={ny_layout['sw']} guide={ny_layout['guide']}")
+        shot(page, "v72_newyear_spread_390.png")
+        page.locator("#autoDrawBtn").click()
+        page.wait_for_function("() => { var r = document.getElementById('result'); return r && !r.hidden && r.innerText.indexOf('2027 정미년 신년운세') !== -1; }", timeout=8000)
+        page.wait_for_timeout(400)
+        ny_res = page.evaluate("""() => {
+            const r = document.getElementById('result');
+            return {
+              text: r.innerText.slice(0, 900),
+              cards: r.querySelectorAll('.card').length,
+              hasNewyearTitle: r.innerText.indexOf('2027 정미년 신년운세') !== -1,
+              hasTarotStage: r.innerText.indexOf('타로가 보는 2027년') !== -1,
+              spreadHidden: document.getElementById('spreadArea').hidden,
+            };
+        }""")
+        check_b("2027 신년운세 카드판에서 3장 고르면 2027 신년운세 결과가 나온다",
+                ny_res["hasNewyearTitle"] and ny_res["hasTarotStage"] and ny_res["cards"] == 3 and ny_res["spreadHidden"],
+                f"title={ny_res['hasNewyearTitle']} stage={ny_res['hasTarotStage']} cards={ny_res['cards']} spreadHidden={ny_res['spreadHidden']}")
+        for _ in range(20):
+            if len(LocalHandler.api_calls) > before_ny:
+                break
+            page.wait_for_timeout(150)
+        ny_calls = LocalHandler.api_calls[before_ny:]
+        check_b("2027 신년운세 AI 요청: topicKey=newyear · readingYear=2027 · newyear payload 실림",
+                bool(ny_calls) and all(c.get("topicKey") == "newyear" and c.get("readingYear") == 2027 and isinstance(c.get("newyear"), dict) for c in ny_calls),
+                f"{len(ny_calls)} calls: " + (str({k: ny_calls[-1].get(k) for k in ('topicKey','readingYear','question')}) if ny_calls else "none"))
 
         # 7) 콘솔·페이지 오류 0
         check_b("콘솔 오류(console.error) 0건", len(console_errors) == 0, " / ".join(console_errors[:5]))

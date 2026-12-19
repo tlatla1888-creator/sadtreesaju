@@ -103,7 +103,7 @@ for label, system in (("SYSTEM_PROMPT", api.SYSTEM_PROMPT), ("TAROT_SYSTEM_PROMP
     ]:
         check(f"{label}에 「{needle}」 포함", needle in system, system[:0])
 
-for needle in ["1장=진짜 원인", "2장=놓치는 함정", "3장=이번 주 할 일 1가지", "오늘 할 행동 1개", "다시 보기"]:
+for needle in ["1장=진짜 원인", "2장=놓치는 함정", "3장=이번 주 할 일 1가지", "오늘 할 행동 1개", "재방문 안내"]:
     check(f"TAROT_SYSTEM_PROMPT에 「{needle}」 포함", needle in api.TAROT_SYSTEM_PROMPT, "")
 check("SYSTEM_PROMPT에 재방문 기준 포함", "재방문 기준" in api.SYSTEM_PROMPT and "다시 확인" in api.SYSTEM_PROMPT)
 check("SYSTEM_PROMPT에 사주 단독 직답 규칙 포함", "유리한 달" in api.SYSTEM_PROMPT and "월운" in api.SYSTEM_PROMPT)
@@ -121,7 +121,7 @@ check("TOPIC_GUIDE[decision]의 '재촉하지 마세요' 유보 규칙이 빠졌
 p = api.build_tarot_prompt(tarot_payload)
 for needle in [
     "첫 3줄 직답", "1장=진짜 원인", "2장=놓치는 함정", "3장=이번 주 할 일 1가지",
-    "금기 행동 1개", "오늘 할 행동 1개", "다시 보기 — ○월 ○일 이후",
+    "금기 행동 1개", "오늘 할 행동 1개", "○월 ○일부터, ① ~ ② ~ 조건이 맞을 때 다시 생각해 보세요",
     "[월운 — 유리한 달·조심할 달", "2027년 세운 丁未",
     "3월(癸卯) 기간 3월 6일~4월 4일 '아주 좋아요'",
     "1월(壬寅) 기간 1월 5일~2월 3일 '조심하세요'",
@@ -170,9 +170,12 @@ for needle in [
     "[유리한 달·조심할 달 — 위 월별 월건 표에서 고른 것",
     "2027년 3월(癸卯) 기간 3/6~4/4 등급 상",
     "2027년 1월(壬寅) 기간 1/5~2/3 등급 주의",
-    "다시 보기 — 2027년 ○월 ○일 이후",
+    "2027년 ○월 ○일부터, ○○ 조건일 때 다시 생각해 보세요.",
 ]:
     check(f"사주 프롬프트에 「{needle[:34]}」 포함", needle in sp, sp[:0])
+
+check("v72: 고정 라벨 '다시 보기 —'가 시스템 프롬프트·프롬프트에서 빠졌다",
+      "다시 보기 —" not in api.TAROT_SYSTEM_PROMPT and "다시 보기 —" not in p and "다시 보기 —" not in sp)
 
 if failures:
     print(f"FAIL — {len(failures)}건 실패 (통과 {passed}건)")
