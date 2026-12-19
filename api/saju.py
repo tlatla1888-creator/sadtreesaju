@@ -390,9 +390,10 @@ V70_GUNGHAP_FIRST3 = (
     "각각에 'A의 일지 ○와 B의 일지 ○가 육합이라서 …'처럼 계산값의 실제 글자를 이유가 담긴 자연스러운 문장 안에 붙입니다."
 )
 V70_DATE_SEMANTICS = (
-    "v70 기간 읽는 법 — '기간 1월 5일~2월 3일'·'1/5~2/3' 같은 표기는 시작일~끝일입니다. "
+    "v70 기간 읽는 법 — '1월 5일~2월 3일'·'1/5~2/3' 같은 표기는 시작일~끝일입니다. "
     "앞 날짜는 그 달(기간)이 시작되는 날이지 '이전 달이 끝난 뒤'가 아닙니다. 시작일을 '조심할 달이 지나간 뒤'로 쓰지 말고, "
-    "시작일이면 '그 기간이 시작되는 ○월 ○일부터', 끝일이면 '기간이 끝나는 ○월 ○일 이후'로 풀어 씁니다. 시작일과 끝일을 뒤집지 않습니다."
+    "시작일이면 '그 기간이 시작되는 ○월 ○일부터', 끝일이면 '기간이 끝나는 ○월 ○일 이후'로 풀어 씁니다. 시작일과 끝일을 뒤집지 않습니다. "
+    "날짜 범위를 쓸 때 앞에 '기간'이라는 말을 붙이지 말고 '1월은 1월 5일~2월 3일 사이에'처럼 날짜만 씁니다."
 )
 V70_NO_FABRICATION = (
     "v70 근거 꾸며내기 금지(강화) — 주어진 payload·표·계산값에 없는 합충·용신·신살·일진·십성·방위·날짜·수치·카드 뜻을 지어내지 않습니다. "
@@ -916,7 +917,7 @@ def _months_pick_text(months: list, today: date | None = None) -> str:
         grade = m.get("grade") or ""
         bits = [head + (f"({pillar})" if pillar else "")]
         if period:
-            bits.append(f"기간 {period}")
+            bits.append(f"({period})")
         if grade:
             bits.append(f"등급 {grade}")
         return " ".join(bits)
@@ -930,8 +931,9 @@ def _months_pick_text(months: list, today: date | None = None) -> str:
         f"- 기준일: {today.year}년 {today.month}월 {today.day}일(한국 시간) — 이미 지난 달은 후보에서 뺐습니다.\n"
         f"- 유리한 달: {'; '.join(_label(m) for m in best_pick)}\n"
         f"- 조심할 달: {'; '.join(_label(m) for m in worst_pick)}\n"
-        "- 기간 읽기: 위 '기간 1/5~2/3' 표기는 시작일~끝일입니다. 앞 날짜(시작일)를 '그 달이 끝난 뒤'로 쓰지 말고 "
-        "'○월 ○일부터' 또는 '끝일 ○월 ○일 이후'로 풀어 씁니다. 월운에 있는 것은 달(기간)·등급뿐이므로 특정 날짜를 길일·흉일로 찍지 않습니다."
+        "- 날짜 읽기: 위 '(1/5~2/3)' 표기는 시작일~끝일입니다. 앞 날짜(시작일)를 '그 달이 끝난 뒤'로 쓰지 말고 "
+        "'○월 ○일부터' 또는 '끝일 ○월 ○일 이후'로 풀어 씁니다. 날짜 앞에 '기간'이라는 말을 붙이지 말고 '1월 5일~2월 3일'처럼 날짜만 씁니다. "
+        "월운에 있는 것은 달(기간)·등급뿐이므로 특정 날짜를 길일·흉일로 찍지 않습니다."
     )
 
 
@@ -957,7 +959,7 @@ def _monthly_block(monthly: dict, today: date | None = None) -> str:
         fit = r.get("fitLabel") or r.get("grade") or ""
         bits = [head + (f"({pillar})" if pillar else "")]
         if period:
-            bits.append(f"기간 {period}")
+            bits.append(f"({period})")
         if fit:
             bits.append(f"'{fit}'")
         text = " ".join(bits)
@@ -1022,8 +1024,9 @@ def _monthly_block(monthly: dict, today: date | None = None) -> str:
         + ("\n[월운 기간 시작일·끝일 — 날짜를 뒤집지 말 것]\n" + "\n".join(span_notes) if span_notes else "")
         + "\n- 날짜 규칙: 바로 위 월운에 적힌 달과 기간만 그대로 인용하고, 없는 달·날짜를 새로 만들지 않습니다. "
         "(월운이 없으면 아래 오늘 일진의 실제 날짜만 인용합니다.) "
-        "'기간 M월 D일~M월 D일'은 시작일~끝일입니다. 앞 날짜(시작일)를 '조심할 달이 지나간 뒤'로 읽지 말고, "
+        "'M월 D일~M월 D일'은 시작일~끝일입니다. 앞 날짜(시작일)를 '조심할 달이 지나간 뒤'로 읽지 말고, "
         "시작일은 '그 기간이 시작되는 ○월 ○일부터', 끝일은 '기간이 끝나는 ○월 ○일 이후'로 풀어 씁니다. "
+        "날짜 범위 앞에 '기간'이라는 말을 붙이지 말고 '1월은 1월 5일~2월 3일 사이에'처럼 날짜만 씁니다. "
         "예: '1월 5일~2월 3일'이면 1월 5일은 시작일이고, '이 달이 지나간 뒤'는 2월 4일부터입니다. 시작일과 끝일을 뒤집지 않습니다. "
         "월운에 있는 것은 달(기간)·등급·기간 날짜뿐이므로 특정 날짜를 '길일'·'흉일'로 찍거나 없는 합충·일진·용신을 지어내지 않습니다."
     )
@@ -2967,6 +2970,37 @@ def _strip_revisit_label(text: str) -> str:
     return _apply_to_sentences(t, _one)
 
 
+# v73 — 모델이 '기간 8월 8일~9월 7일'처럼 날짜 범위 앞에 '기간 '을 붙여 쓴 어색한 문구만 걷어 낸다.
+#   "8월은 기간 8월 8일~9월 7일 사이에"  → "8월은 8월 8일~9월 7일 사이에"
+#   "기간 11월 8일~12월 6일 사이에"       → "11월 8일~12월 6일 사이에"
+# 일반 명사로 쓰인 '그 기간'·'이 기간에는'·'기간을'과 날짜 범위가 아닌 '기간'은 건드리지 않는다.
+_V73_AWKWARD_PERIOD_RE = re.compile(
+    r"(?P<month>(?<!\d)\d{1,2}월(?:은|는|의|에는|에도)?\s*)?기간\s*(?=\d{1,2}월\s*\d{1,2}일\s*[~–—-])"
+)
+_V73_PERIOD_DETERMINERS = ("그 ", "이 ", "저 ", "해당 ", "같은 ", "이번 ", "그간 ", "앞 ")
+
+
+def _strip_awkward_period(text: str) -> str:
+    """v73 — '기간 ○월 ○일~○월 ○일'처럼 날짜 범위 앞에 붙은 어색한 '기간 '만 보수적으로 제거한다.
+
+    바로 앞에 '8월은'·'11월의' 같은 달 표기가 있으면 그 달 표기는 남기고 '기간 '만 걷어 낸다.
+    '그 기간'·'이 기간'·'해당 기간'처럼 일반 명사로 쓰인 '기간'은 그대로 둔다.
+    """
+    t = str(text or "")
+    if "기간" not in t:
+        return t
+
+    def _one(m):
+        month = m.group("month")
+        if month is None:
+            before = t[:m.start()]
+            if any(before.endswith(det) for det in _V73_PERIOD_DETERMINERS):
+                return m.group(0)
+        return month or ""
+
+    return _V73_AWKWARD_PERIOD_RE.sub(_one, t)
+
+
 def _fix_v71_glitches(text: str, payload: dict | None = None) -> str:
     """v71 — 실측에서 나온 날짜·간지 경계 오기만 보수적으로 바로잡는다(정상 문장 비훼손).
 
@@ -3078,10 +3112,11 @@ def normalize(data: dict, keys: list | None = None, payload: dict | None = None)
         # v70 — 단 제목은 모델이 반환한 JSON title을 쓰지 않고 서버 상수 고정 제목(keys의 title)으로 강제한다.
         # 모델이 임의 제목·오타(예: '타로 풀이' 자리에 옛 제목 '두 거울이 건ネ는 한 걸음')를 섞어도 화면에 나오지 않는다.
         # v71 — '[왜 그런지: …]' 태그를 걷어 내고, 날짜·간지 경계 오기를 보수적으로 고친다.
+        # v73 — '기간 8월 8일~9월 7일'처럼 날짜 범위 앞에 붙은 어색한 '기간 '을 걷어 낸다.
         cleaned = _strip_reason_tags(_fix_typos(_clean_text(body)))
         section = {"key": key, "title": _clean_text(title),
-                   "body": _strip_revisit_label(_fix_v71_glitches(cleaned, payload))}
-        summary = _strip_revisit_label(_strip_reason_tags(_clean_text(item.get("summary") or ""))) if item else ""
+                   "body": _strip_revisit_label(_strip_awkward_period(_fix_v71_glitches(cleaned, payload)))}
+        summary = _strip_revisit_label(_strip_awkward_period(_strip_reason_tags(_clean_text(item.get("summary") or "")))) if item else ""
         if summary:
             section["summary"] = summary[:120]
         ordered.append(section)
@@ -3101,8 +3136,8 @@ def normalize(data: dict, keys: list | None = None, payload: dict | None = None)
             months.append({
                 "month": month,
                 "grade": str(item.get("grade") or "").strip(),
-                "summary": str(item.get("summary") or "").strip(),
-                "advice": str(item.get("advice") or item.get("body") or "").strip(),
+                "summary": _strip_awkward_period(str(item.get("summary") or "").strip()),
+                "advice": _strip_awkward_period(str(item.get("advice") or item.get("body") or "").strip()),
             })
     months.sort(key=lambda m: m["month"])
     return ordered, months
@@ -3396,7 +3431,7 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
         _join_section_paras(data)
         secs, _months = normalize(data, stage_keys, payload)
         if data.get("headline") and not state["headline"]:
-            head = _fix_typos(_clean_text(data.get("headline") or ""))
+            head = _strip_awkward_period(_fix_typos(_clean_text(data.get("headline") or "")))
             if head:
                 state["headline"] = head
         for raw in secs:
@@ -3505,8 +3540,8 @@ def generate(payload: dict) -> dict:
                     "months": months,
                 }
                 if is_today:
-                    out["headline"] = _fix_typos(_clean_text(data.get("headline") or ""))[:80]
-                    out["mindline"] = _fix_typos(_clean_text(data.get("mindline") or ""))[:120]
+                    out["headline"] = _strip_awkward_period(_fix_typos(_clean_text(data.get("headline") or "")))[:80]
+                    out["mindline"] = _strip_awkward_period(_fix_typos(_clean_text(data.get("mindline") or "")))[:120]
                 return out
             errors.append("gemini: sections empty")
         except Exception as exc:  # noqa: BLE001 - 어떤 실패든 다음 공급자로 넘어간다
