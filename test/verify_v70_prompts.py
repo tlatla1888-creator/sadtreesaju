@@ -12,6 +12,9 @@
   · 서버 고정 제목 덮어쓰기(모델이 '건ネ는'을 보내도 '건네는')
   · 월운 2027-01-05 시작일·끝일 경계 문구(조심할 달의 시작일을 '지나간 뒤'로 오독 방지)
   · v68 출생 계절 규칙·v69 상투어/직답 규칙·모델/thinking 설정 유지, sw.js v70
+  · 보완(루카 코드리뷰): _today_verdict() 우선순위 분리(level → grade → score)와 충돌 조합·경계값,
+    [우선순위] 판정은 분명하게, 말투는 따뜻하게 규칙, 오늘의 운세 첫 문단(판정+핵심 근거)과
+    바로 다음 문단(돈·방향·피할 행동·오늘 할 행동) 가독성 분리
 """
 import re
 import sys
@@ -289,6 +292,115 @@ for sample, expected in (
 ):
     got = api._today_verdict(sample)
     check(f"_today_verdict({sample}) → {expected!r}", got == expected, got)
+
+# ---------------------------------------------------------------------------
+# 2-b. v70 보완 — _today_verdict() 우선순위 분리 (level → grade → score)
+#   기존에는 level과 grade를 한 문자열로 합쳐 키워드를 찾아, 화면 표기('평범한 날')와
+#   등급('길')이 다르면 다른 쪽 단어가 판정을 덮어썼다. 이제 level만 먼저 독립 판정한다.
+# ---------------------------------------------------------------------------
+for sample, expected in (
+    # ① 화면 표기 level이 먼저 — grade·score와 충돌해도 level이 이긴다
+    ({"level": "평범한 날", "grade": "길", "score": 3.0}, "무난한 날"),
+    ({"level": "조심할 날", "grade": "길", "score": 3.0}, "조심할 날"),
+    ({"level": "좋은 날", "grade": "주의", "score": -2.0}, "좋은 날"),
+    ({"level": "무난히 좋은 날", "grade": "조심"}, "좋은 날"),
+    ({"level": "살짝 조심할 날", "grade": "길"}, "조심할 날"),
+    ({"level": "천간이 지지를 돕는 좋은 날이에요", "grade": "주의"}, "좋은 날"),
+    ({"level": "조심이 필요한 날이에요", "grade": "길"}, "조심할 날"),
+    ({"level": "평범하고 무난한 날이에요", "grade": "길"}, "무난한 날"),
+    # ② level이 비어 있을 때만 grade
+    ({"level": "", "grade": "길"}, "좋은 날"),
+    ({"level": "", "grade": "조금 좋음"}, "좋은 날"),
+    ({"level": "", "grade": "평범"}, "무난한 날"),
+    ({"level": "", "grade": "약간 주의"}, "조심할 날"),
+    ({"level": "", "grade": "조심"}, "조심할 날"),
+    ({"level": "", "grade": "상"}, "좋은 날"),
+    ({"level": "", "grade": "중"}, "무난한 날"),
+    ({"level": "", "grade": "주의"}, "조심할 날"),
+    ({"level": None, "grade": "길"}, "좋은 날"),
+    ({"level": "   ", "grade": "길"}, "좋은 날"),
+    # ③ 둘 다 없거나 해석 불가일 때만 숫자형 score (기존 기준 유지: >=1.4 좋은 날, <=-1.0 조심할 날)
+    ({"level": "", "grade": "", "score": 80}, "좋은 날"),
+    ({"level": "", "grade": "", "score": 55}, "좋은 날"),
+    ({"level": "", "grade": "", "score": 30}, "좋은 날"),
+    ({"level": "", "grade": "", "score": 1.4}, "좋은 날"),
+    ({"level": "", "grade": "", "score": 1.39}, "무난한 날"),
+    ({"level": "", "grade": "", "score": 0.2}, "무난한 날"),
+    ({"level": "", "grade": "", "score": -0.99}, "무난한 날"),
+    ({"level": "", "grade": "", "score": -1.0}, "조심할 날"),
+    ({"level": "", "grade": "", "score": -2.5}, "조심할 날"),
+    # 경계값 — 예상 밖 문자열·None·숫자형 문자열
+    ({"level": "알 수 없는 표기", "grade": "길"}, "좋은 날"),
+    ({"level": "알 수 없는 표기", "grade": ""}, ""),
+    ({"level": "알 수 없는 표기", "grade": "", "score": 0.2}, "무난한 날"),
+    ({"level": "80", "grade": "길"}, "좋은 날"),
+    ({"level": 80, "grade": "", "score": 0.2}, "무난한 날"),
+    ({"level": None, "grade": None, "score": None}, ""),
+    ({"level": "", "grade": "???"}, ""),
+    ({"level": "", "grade": "", "score": "2.0"}, "좋은 날"),
+    ({"level": "", "grade": "", "score": "-1.5"}, "조심할 날"),
+    ({"level": "", "grade": "", "score": "0.2"}, "무난한 날"),
+    ({"level": "", "grade": "", "score": "점수없음"}, ""),
+    ({"level": "", "grade": "", "score": True}, ""),
+    ({"score": float("nan")}, ""),
+):
+    got = api._today_verdict(sample)
+    check(f"_today_verdict 우선순위/경계 {sample} → {expected!r}", got == expected, got)
+check("_today_verdict(None) → ''", api._today_verdict(None) == "", api._today_verdict(None))
+# 5월 초 기존 합산 방식의 대표적 오염 사례: level='평범한 날' + grade='길'은 이제 무난한 날
+check("충돌 조합(평범한 날+길)은 더 이상 '좋은 날'로 덮이지 않는다",
+      api._today_verdict({"level": "평범한 날", "grade": "길", "score": 3.0}) == "무난한 날", "")
+
+# ---------------------------------------------------------------------------
+# 2-c. v70 보완 — [우선순위] 판정은 분명하게, 말투는 따뜻하게 + 오늘의 운세 가독성 분리
+# ---------------------------------------------------------------------------
+for label, system in (
+    ("SYSTEM_PROMPT", api.SYSTEM_PROMPT),
+    ("GUNGHAP_SYSTEM_PROMPT", api.GUNGHAP_SYSTEM_PROMPT),
+    ("TODAY_SYSTEM_PROMPT", api.TODAY_SYSTEM_PROMPT),
+    ("TAROT_SYSTEM_PROMPT", api.TAROT_SYSTEM_PROMPT),
+):
+    check(f"{label}: [우선순위] 판정은 분명하게, 말투는 따뜻하게 규칙",
+          "[우선순위] 판정은 분명하게, 말투는 따뜻하게" in system, system[-240:])
+    check(f"{label}: 우선순위 예시('지금은 지출을 미루는 쪽이 유리해요')",
+          "지금은 지출을 미루는 쪽이 유리해요" in system, system[-240:])
+    check(f"{label}: 공격적인 명령조만 회피 명시",
+          "공격적인 명령조" in system, system[-240:])
+check("TODAY_SYSTEM_PROMPT: 기존 다정한 권유형 규칙을 지우지 않고 우선순위를 명시",
+      "다정한 권유형으로 씁니다" in api.TODAY_SYSTEM_PROMPT and "이 말투 규칙보다 [우선순위]" in api.TODAY_SYSTEM_PROMPT,
+      api.TODAY_SYSTEM_PROMPT[:0])
+check("GUNGHAP_SYSTEM_PROMPT: 기존 다정한 권유형 규칙 유지 + 우선순위 명시",
+      "다정한 권유형으로 씁니다" in api.GUNGHAP_SYSTEM_PROMPT and "이 말투 규칙보다 [우선순위]" in api.GUNGHAP_SYSTEM_PROMPT,
+      api.GUNGHAP_SYSTEM_PROMPT[:0])
+
+for needle in (
+    "첫 문단은 첫 두세 문장만으로 ① 핵심 판정 ② 핵심 근거 1개까지만 담고",
+    "바로 다음 문단에서 오늘 챙길 것을 한 줄씩 나누어 담습니다",
+):
+    check(f"V70_TODAY_FIRST3 가독성 분리: 「{needle[:30]}」", needle in api.V70_TODAY_FIRST3, api.V70_TODAY_FIRST3[:0])
+check("오늘의 운세 프롬프트: 첫 문단은 판정+핵심 근거 1개, 바로 다음 문단에 돈·방향·행동 분리",
+      "첫 문단(2~3문장)은 핵심 판정과 핵심 근거 1개까지만" in tp and "둘째 문단은 오늘 챙길 것을 한 줄씩" in tp, tp[:0])
+check("오늘의 운세 프롬프트: 예전처럼 첫 세 문장에 다섯 가지를 몰아넣지 않는다",
+      "첫 세 문장 안에 다음 다섯 가지를 모두 담습니다" not in tp
+      and "첫 세 문장 안에 다음 다섯 가지를 모두 담습니다" not in api.V70_TODAY_FIRST3, tp[:0])
+check("오늘의 운세 프롬프트: 판정 단어를 첫 문단 첫 문장에 인용",
+      "그 단어를 첫 문단 첫 문장에 그대로 인용합니다" in tp, tp[:0])
+check("TODAY_SYSTEM_PROMPT: 첫 두세 문장 판정+근거, 다음 문단 행동 규칙 포함",
+      "첫 두세 문장만으로 ① 핵심 판정 ② 핵심 근거 1개" in api.TODAY_SYSTEM_PROMPT
+      and "바로 다음 문단에서 오늘 챙길 것을 한 줄씩" in api.TODAY_SYSTEM_PROMPT, api.TODAY_SYSTEM_PROMPT[:0])
+for label in ("build_tarot_prompt(오늘 운세/질문 없음)", "build_tarot_prompt(오늘 운세/프리셋 질문)"):
+    p = prompts[label]
+    check(f"{label}: 첫 문단 첫 두세 문장 = 판정+핵심 근거 1개 분리",
+          "첫 문단 첫 두세 문장은" in p and "핵심 근거 1개" in p, p[:0])
+    check(f"{label}: 바로 다음 문단에 돈·방향·피할 행동·오늘 할 행동 한 줄씩",
+          "바로 다음 문단에서" in p and "한 줄씩 나누어" in p, p[:0])
+check("TAROT_SYSTEM_PROMPT: 오늘의 운세 첫 두세 문장·다음 문단 분리 규칙",
+      "'오늘의 운세'(today) 주제면 첫 문단 첫 두세 문장은" in api.TAROT_SYSTEM_PROMPT
+      and "바로 다음 문단에서 돈을 써도 되는지/아껴야 하는지" in api.TAROT_SYSTEM_PROMPT, api.TAROT_SYSTEM_PROMPT[:0])
+check("TOPIC_GUIDE['today']: 첫 두세 문장 판정+근거, 다음 문단 돈·방향·행동 분리",
+      "첫 문단 첫 두세 문장은" in api.TOPIC_GUIDE["today"]
+      and "바로 다음 문단에서" in api.TOPIC_GUIDE["today"] and "한 줄씩 나누어" in api.TOPIC_GUIDE["today"],
+      api.TOPIC_GUIDE["today"][:0])
 
 # 타로 모드 '오늘의 운세' 버튼(질문 없음·프리셋 질문 모두)
 for label in ("build_tarot_prompt(오늘 운세/질문 없음)", "build_tarot_prompt(오늘 운세/프리셋 질문)"):
