@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. sw.js CACHE_NAME = 'saju-web-v75' (v74 없음)
+  1. sw.js CACHE_NAME = 'saju-web-v76' (v74 없음)
   2. 정적 확인 — index.html · api/saju.py
      · 주제별 가중치(돈=재성, 계약=관성·인성, 건강=충·형·기신, 가족=합·식상·비겁) · 5일 일진 · 지난 날짜 제외
      · 2단 사주 풀이용 [고민 주제별 달·일진] · [v75 관점 연결 — 총운과 이 고민의 차이]
@@ -78,7 +78,7 @@ TOPIC_KEYS = ["money", "contract", "health", "family"]
 # 1. sw.js 캐시 버전
 # ---------------------------------------------------------------------------
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v75'", "const CACHE_NAME = 'saju-web-v75';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v76'", "const CACHE_NAME = 'saju-web-v76';" in sw, sw[:200])
 check("sw.js 예전 캐시 이름(saju-web-v74) 없음", "saju-web-v74" not in sw, "")
 
 # ---------------------------------------------------------------------------
@@ -93,10 +93,10 @@ for needle in [
     "window.MonthlyFortuneForTarot = function (birth, year, ts, topicArg)",
     "for (let i = 0; i < 5; i++)", "topic.days = {", "topic.thisMonth = ",
     "monthly.topic = { key: mCur.topic.key", "v75Topic = window.TopicDatesKeyOf(v75Src, reading.q)",
-    "money: { label: '돈·재물', focus: '재성(정재·편재)에 무게' }",
-    "contract: { label: '일·계약·문서', focus: '관성·인성(정관·편관·정인·편인)에 무게' }",
-    "health: { label: '건강·컨디션', focus: '충·형과 조심할 기운(기신)에 무게' }",
-    "family: { label: '가족·관계', focus: '합·식상·비겁의 조화에 무게' }",
+    "money: { label: '돈·재물', focus: '재성(정재·편재)에 무게', field: '재물'",
+    "contract: { label: '일·계약·문서', focus: '관성·인성(정관·편관·정인·편인)에 무게', field: '일·계약'",
+    "health: { label: '건강·컨디션', focus: '충·형과 조심할 기운(기신)에 무게', field: '건강'",
+    "family: { label: '가족·관계', focus: '합·식상·비겁의 조화에 무게', field: '가족 관계'",
 ]:
     check(f"index.html: 「{needle[:46]}」 있음", needle in idx, "")
 
@@ -245,17 +245,17 @@ mb_money = api._monthly_block(MONTHLY_MONEY, TODAY, "money")
 check("_monthly_block(topic='money'): [고민 주제별 달·일진] 블록 포함",
       "[고민 주제별 달·일진 — 질문 주제 '돈·재물' 기준 (v75 결정론적 계산)]" in mb_money, mb_money[-300:])
 check("_monthly_block(topic): 주제별 유리한 달(2월·3월)·조심할 달(1월·10월)·이유 포함",
-      "2027년 이 주제에 유리한 달: 2월(壬寅) (2월 4일~3월 5일) '아주 좋아요' — 재성 1글자" in mb_money
+      "2027년 재물 면에서는 유리한 달: 2월(壬寅) (2월 4일~3월 5일) '아주 좋아요' — 재성 1글자" in mb_money
       and "3월(癸卯)" in mb_money
-      and "2027년 이 주제에 조심할 달: 1월(辛丑)" in mb_money and "10월(庚戌)" in mb_money, "")
+      and "2027년 재물 면에서는 조심할 달: 1월(辛丑)" in mb_money and "10월(庚戌)" in mb_money, "")
 check("_monthly_block(topic): 지난 달 후보(2026년 9월 丁酉)는 블록에 없다",
       "丁酉" not in mb_money and "2026년 9월" not in mb_money, "")
 check("_monthly_block(topic): 이번 달(2026년 12월) · 이번 주 일진(오늘부터 5일) · 지난 날짜(12월 19일) 없음",
-      "이번 달(2026년 12월, 庚子)" in mb_money and "이번 주 일진 중 이 주제에 유리한 날: 12월 21일(월)" in mb_money
+      "이번 달(2026년 12월, 庚子)" in mb_money and "이번 주 일진 중 재물 면에서는 유리한 날: 12월 21일(월)" in mb_money
       and "12월 19일" not in mb_money, "")
 check("_monthly_block(topic): [v75 관점 연결] — 총운 8월 vs 돈 2월 한 줄 연결 문장",
       "[v75 관점 연결 — 총운과 이 고민의 차이]" in mb_money
-      and "총운 기준은 8월이 강하지만, 이번 돈·재물 쪽만 보면 2월이 더 맞습니다." in mb_money, "")
+      and "이번 돈·재물 흐름만 보면 2월이 가장 맞습니다(전체 흐름이 강한 8월과 초점이 다릅니다)." in mb_money, "")
 _topic_part = mb_money.split("[고민 주제별 달·일진")[1]
 check("_monthly_block(topic): '기간 ○월 ○일' 접두어 없음(v73 규칙 유지)",
       not re.search(r"기간\s*\d{1,2}월\s*\d{1,2}일", mb_money) and "기간 " not in _topic_part, "")
@@ -272,7 +272,7 @@ _same["next"]["topic"]["best"] = [
 ]
 mb_same = api._monthly_block(_same, TODAY, "money")
 check("_monthly_block: 총운과 같은 달이면 '모두 2027년 8월(戊申)' — 관점 차이 문장 없음",
-      "모두 2027년 8월(戊申) '아주 좋아요'입니다" in mb_same and "총운 기준은 8월이 강하지만" not in mb_same, "")
+      "이번 돈·재물 흐름만 보면 2027년 8월이 가장 맞습니다(전체 흐름과도 초점이 같습니다)" in mb_same and "총운 기준은 8월이 강하지만" not in mb_same, "")
 
 # 주제 추천 달이 없을 때(남은 달 3개 미만)
 _none = json.loads(json.dumps(MONTHLY_MONEY))
@@ -280,7 +280,7 @@ _none["next"]["topic"]["best"] = []
 _none["next"]["topic"]["caution"] = []
 mb_none = api._monthly_block(_none, TODAY, "money")
 check("_monthly_block: 주제 추천 달이 비면 '남은 달이 3개 미만' + 관점 차이 문장 없음",
-      "남은 달이 3개 미만이라 이 주제의 유리한 달·조심할 달은 고르지 않았습니다" in mb_none
+      "남은 달이 3개 미만이라 재물 면에서는 유리한 달·조심할 달은 고르지 않았습니다" in mb_none
       and "관점 차이 문장은 넣지 않습니다" in mb_none and "총운 기준은" not in mb_none, "")
 
 # build_tarot_prompt — 실제 프롬프트에 주제 블록·관점 연결이 실리는지
@@ -332,7 +332,7 @@ p_step = api.build_tarot_prompt(money_payload, ["step"])
 p_mirror = api.build_tarot_prompt(money_payload, ["mirror"])
 check("build_tarot_prompt(돈 질문): [고민 주제별 달·일진]·관점 연결 문장 포함",
       "[고민 주제별 달·일진 — 질문 주제 '돈·재물' 기준" in p_full
-      and "총운 기준은 8월이 강하지만, 이번 돈·재물 쪽만 보면 2월이 더 맞습니다." in p_full, "")
+      and "이번 돈·재물 흐름만 보면 2월이 가장 맞습니다(전체 흐름이 강한 8월과 초점이 다릅니다)." in p_full, "")
 check("build_tarot_prompt(돈 질문): 2단(weather)·3단(step) 프롬프트에 주제 블록 포함",
       "[고민 주제별 달·일진" in p_weather and "[v75 관점 연결" in p_weather
       and "[고민 주제별 달·일진" in p_step and "[v75 관점 연결" in p_step, "")
@@ -398,7 +398,7 @@ def fake_sections():
         {"key": "mirror", "title": "타로 풀이",
          "body": mk("타로", "첫 카드 그림이 지금 마음의 자리를 보여 주는 흐름이에요.")},
         {"key": "weather", "title": "사주 풀이",
-         "body": ("총운 기준은 8월이 강하지만, 이번 돈·재물 쪽만 보면 2월이 더 맞습니다. "
+         "body": ("이번 돈·재물 흐름만 보면 2월이 가장 맞습니다(전체 흐름이 강한 8월과 초점이 다릅니다). "
                   + mk("사주", "재성이 힘을 받아 들어오는 돈을 지키는 결이에요."))},
         {"key": "step", "title": "타로·사주 통합 풀이",
          "body": ("이번 주에는 12월 22일에 확인하고 24일은 쉬어 가는 편이 좋아요. "
@@ -737,7 +737,7 @@ def main():
           const cv = (e) => !!(e && e.checkVisibility && e.checkVisibility());
           return {text: r.innerText, cards: r.querySelectorAll('.card').length,
                   fbGood: g ? g.textContent.trim() : '', fbVague: v ? v.textContent.trim() : '',
-                  bothVisible: cv(g) && cv(v), bridge: r.innerText.indexOf('총운 기준은 8월이 강하지만') >= 0};
+                  bothVisible: cv(g) && cv(v), bridge: r.innerText.indexOf('이번 돈·재물 흐름만 보면 2월이 가장 맞습니다') >= 0};
         }""")
         check_b("QA[돈 결과]: 카드 3장 · 피드백 버튼 2개 보임 · AI 3단 본문 표시",
                 money_result["cards"] == 3 and money_result["bothVisible"]

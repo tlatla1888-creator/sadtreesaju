@@ -28,6 +28,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="사주타로">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%232b2119'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%23e8c86a' font-family='serif'%3E%E5%9B%9B%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2202,6 +2203,35 @@
       .ask-topics--main:not(.ask-topics--more) .topic-card__t{font-size:11px}
     }
   }
+
+  /* ---------- v76 — 쇼츠 유입 ?preset= 랜딩 (비영속 미리보기) ---------- */
+  .preset-landing{margin:0 0 14px;padding:16px 15px 14px;border:1.5px solid var(--gold-2);border-radius:18px;
+    background:linear-gradient(160deg,#fff8e6 0%,#fbecc9 55%,#f5dc9e 100%);box-shadow:var(--shadow);
+    color:#2c2114;word-break:keep-all;overflow-wrap:anywhere}
+  .preset-landing[hidden]{display:none}
+  .preset-badge{display:inline-block;margin:0 0 7px;padding:4px 10px;border-radius:999px;background:#2c2114;color:#ffe9b3;
+    font-size:11px;font-weight:800;line-height:1.45;letter-spacing:.01em}
+  .preset-head{margin:0 0 7px;font-family:"Hahmlet",Georgia,serif;font-size:19px;font-weight:700;line-height:1.42;letter-spacing:-.01em;color:#251a0c}
+  .preset-sub{margin:0 0 11px;font-size:12.5px;line-height:1.65;color:rgba(48,35,17,.82)}
+  .preset-cta{width:100%;min-height:50px;font-size:15px;font-weight:800}
+  .preset-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .preset-actions .btn{flex:1 1 140px;min-height:42px;font-size:12.5px;padding-left:10px;padding-right:10px}
+  .preset-note{margin:8px 0 0;font-size:11px;line-height:1.6;color:rgba(48,35,17,.72)}
+  @media (max-width:359px){
+    .preset-head{font-size:16.5px}
+    .preset-landing{padding:13px 12px 12px}
+  }
+  .connect__gender{margin:6px 0 0;padding:0 2px;font-size:11px;line-height:1.6;color:var(--ink-3);word-break:keep-all}
+  .connect__gender[hidden]{display:none}
+  .saju-privacy{margin-top:8px;color:var(--ink-3)}
+  .ny-term-note{margin:7px 0 0;font-size:11px;line-height:1.6;color:var(--ink-3);word-break:keep-all}
+  .ny-m__range{font-size:9.5px;line-height:1.25;color:var(--ink-3);text-align:center}
+  .ny-gender-note,.gender-ref-note{margin:6px 0 0;font-size:11.5px;line-height:1.65;color:var(--ink-3);word-break:keep-all}
+  .ny-gender-note[hidden],.gender-ref-note[hidden]{display:none}
+  .ny-privacy{margin:5px 0 0;font-size:10.5px;line-height:1.6;color:var(--ink-3);word-break:keep-all}
+  .disclaimer-line{margin:10px 0 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);
+    font-size:11px;line-height:1.65;color:var(--ink-3);word-break:keep-all}
+  .site-ver{font-size:11px;opacity:.55}
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -2234,6 +2264,18 @@
 
   <main>
     <section class="view" id="viewRead">
+      <section class="preset-landing" id="presetLanding" hidden aria-live="polite">
+        <p class="preset-badge" id="presetBadge">1967년 양띠 · 2027 정미년 미리보기</p>
+        <h2 class="preset-head" id="presetHead">1967년 양띠, 2027 정미년 조심할 달부터 바로 확인하세요</h2>
+        <p class="preset-sub" id="presetSub">2027 정미년에 조심할 달과 그때 미뤄 둘 일을 먼저 보여 드려요.</p>
+        <button type="button" class="btn btn-primary preset-cta" id="presetCta">✦ 1967년 기준으로 카드 3장 뽑기</button>
+        <div class="preset-actions">
+          <button type="button" class="btn btn-ghost" id="presetSave">이 생년월일로 내 사주 저장</button>
+          <button type="button" class="btn btn-ghost" id="presetReset">다른 띠·연도로 보기 / 초기화</button>
+        </div>
+        <p class="preset-note" id="presetNote">미리보기예요. ‘이 생년월일로 내 사주 저장’을 누르기 전에는 이 기기의 기존 생년월일시를 바꾸지 않아요.</p>
+      </section>
+
       <section class="showcase" aria-label="마음을 읽는 사주타로 소개">
         <div class="showcase__art" aria-hidden="true">
           <img src="cards/03.jpg" alt="" width="120" height="180" decoding="async">
@@ -2253,11 +2295,11 @@
         <span class="ny-home__body">
           <span class="ny-home__eyebrow">
             <span class="ny-home__badge ny-home__badge--free">무료</span>
-            <span class="ny-home__badge ny-home__badge--hot">연말 인기</span>
+            <span class="ny-home__badge ny-home__badge--hot" id="nyHomeHot">연말 인기</span>
             <span class="ny-home__year">2027 양의 해</span>
           </span>
           <span class="ny-home__title">🐑 2027 정미년 신년운세 보기</span>
-          <span class="ny-home__sub">내 사주로 보는 내년 총운·좋은 달·길일 한눈에</span>
+          <span class="ny-home__sub" id="nyHomeSub">내 사주로 보는 내년 총운·좋은 달·길일 한눈에</span>
         </span>
         <span class="ny-home__arrow" aria-hidden="true">→</span>
       </button>
@@ -2373,6 +2415,9 @@
                 <label class="field"><span class="field-label">성별</span><select id="ghGender" aria-label="상대방 성별"><option value="">모름</option><option value="male">남성</option><option value="female">여성</option></select></label>
                 <label class="field"><span class="field-label">음력 윤달</span><select id="ghLeap" aria-label="음력 윤달"><option value="">아니에요</option><option value="1">윤달이에요</option></select></label>
               </div>
+              <p class="gh-inline__note" id="ghPartnerNote">상대방 정보는 이 기기에만 저장돼 다음 궁합 때 저절로 채워 드려요. 밤 11시 이후 출생은 조자시 기준입니다. 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</p>
+              <p class="gh-inline__note">생년월일시는 이 기기에만 저장되며, 풀이를 요청할 때 계산값이 AI 요청으로 전달됩니다.</p>
+              <button type="button" class="link-clear" id="ghPartnerClear" hidden>상대방 정보 지우기</button>
               <p class="gh-inline__note" id="ghInlineNote" role="status">상대방 생년월일시를 넣고 아래 <b>카드 뽑기</b>를 누르면, 두 사람의 사주와 카드 세 장을 함께 풀어 드려요.</p>
               <button type="button" class="btn btn-saju" id="ghUseNow" hidden>💕 이 카드 그대로 궁합 보기</button>
               <a class="gh-inline__link" href="./saju?mode=gunghap">상대 사주와 궁합 점수까지 표로 보기 →</a>
@@ -2391,6 +2436,7 @@
           </div>
           <button type="button" class="connect__btn" id="connectBtn" aria-expanded="false" aria-controls="sajuBody">☾ 연결하기</button>
         </div>
+        <p class="connect__gender" id="connectGenderNote" hidden>참고용 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</p>
         <div class="connect__body" id="sajuBody" hidden>
           <div class="saju-badge" id="sajuBadge" hidden></div>
           <p class="saju-note" id="sajuCalNote">달력에 적힌 <strong>양력</strong> 생년월일을 골라 주세요. 음력이면 ‘달력’을 <strong>음력</strong>으로 바꾸시면 양력 날짜를 함께 계산해 드려요. 태어난 시각을 모르시면 ‘모름’ 그대로 두셔도 괜찮아요.</p>
@@ -2431,16 +2477,17 @@
           <label class="field field-wide">
             <span class="field-label">성별 <span class="field-hint">(대운의 방향을 정할 때 써요)</span></span>
             <select id="selGender" aria-label="성별">
-              <option value="">모름 (대운은 남성 기준으로 임시 계산)</option>
+              <option value="">모름 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</option>
               <option value="male">남성</option>
               <option value="female">여성</option>
             </select>
-            <span class="field-note">성별을 ‘모름’으로 두시면 대운의 방향만 남성 기준으로 잠시 계산해 드려요. 사주와 카드 풀이는 그대로 봐 드립니다.</span>
+            <span class="field-note">성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</span>
           </label>
           <div class="saju-actions">
             <button type="button" class="btn btn-saju" id="sajuSave">사주 저장하고 함께 보기</button>
             <button type="button" class="link-clear" id="sajuClear" hidden>사주 지우기</button>
           </div>
+          <p class="saju-note saju-privacy" id="sajuPrivacyNote">생년월일시는 이 기기에만 저장되며, 풀이를 요청할 때 계산값이 AI 요청으로 전달됩니다.</p>
           <p class="saju-error" id="sajuError" hidden></p>
           <p class="saju-ok" id="sajuOk" role="status" hidden></p>
         </div>
@@ -2521,7 +2568,7 @@
         </span>
         <span class="kakao-banner__arrow" aria-hidden="true">→</span>
       </a>
-      <p class="foot-note"><span class="foot-note__mark" aria-hidden="true">ⓘ</span> 타로는 앞일을 정해 주기보다, 지금 마음을 비추는 거울이에요. 편안한 마음으로 읽어 주세요.</p>
+      <p class="foot-note"><span class="foot-note__mark" aria-hidden="true">ⓘ</span> 타로는 앞일을 정해 주기보다, 지금 마음을 비추는 거울이에요. 편안한 마음으로 읽어 주세요.<br>건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.</p>
     </section>
 
     <section class="view" id="viewCalendar" hidden>
@@ -2541,7 +2588,7 @@
         </div>
         <div class="gcal-grid" id="gcalGrid" role="group" aria-labelledby="gcalTitle"></div>
         <div class="gcal-detail" id="gcalDetail" aria-live="polite"></div>
-        <p class="gcal-foot">날짜를 누르면 그날의 일진(간지)과 추천 활동을 아래에 보여 드려요. 좋은 날·조심할 날은 만세력의 일진과 내 사주를 겹쳐 계산한 결이에요.</p>
+        <p class="gcal-foot">날짜를 누르면 그날의 일진(간지)과 추천 활동을 아래에 보여 드려요. 좋은 날·조심할 날은 만세력의 일진과 내 사주를 겹쳐 계산한 결이에요.<br>건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.</p>
       </section>
 
       <button type="button" class="ny-banner" id="nyBanner" aria-expanded="false" aria-controls="nyPanel">
@@ -2583,10 +2630,11 @@
           <label class="field field-wide"><span class="field-label">태어난 시각</span><select id="nyHour" aria-label="태어난 시각"></select></label>
           <label class="field field-wide"><span class="field-label">성별 <span class="field-hint">(대운의 방향을 정할 때 써요)</span></span>
             <select id="nyGender" aria-label="성별">
-              <option value="">모름 (대운은 남성 기준으로 임시 계산)</option>
+              <option value="">모름 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</option>
               <option value="male">남성</option>
               <option value="female">여성</option>
             </select>
+            <span class="field-note">성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</span>
           </label>
           <div class="ny-actions">
             <button type="button" class="btn btn-primary" id="nyGo">2027 신년운세 보기</button>
@@ -2595,6 +2643,8 @@
           <p class="saju-error" id="nyError" hidden></p>
         </div>
         <p class="ny-saved" id="nySaved" hidden></p>
+        <p class="ny-privacy" id="nyPrivacyNote">생년월일시는 이 기기에만 저장되며, 풀이를 요청할 때 계산값이 AI 요청으로 전달됩니다.</p>
+        <p class="ny-gender-note" id="nyGenderNote" hidden>참고용 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</p>
         <button type="button" class="link-clear" id="nyEdit" hidden>내 생년월일 바꾸기</button>
         <div class="ny-out-wrap" id="nyOut" hidden></div>
       </section>
@@ -2622,7 +2672,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로</p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v76</span></p>
 </div>
 
 <script>
@@ -6640,6 +6690,7 @@ TOPIC_DEEP.relation = {
   var ghInlineNote = el("ghInlineNote");
   var ghUseNow = el("ghUseNow");
   var ghToggleBtn = el("ghToggleBtn");
+  var ghPartnerClear = el("ghPartnerClear");
   var ghInlineDefaultNote = ghInlineNote ? ghInlineNote.innerHTML : "";
   var shareBtn = el("shareBtn");
   var shareMsg = el("shareMsg");
@@ -6851,28 +6902,30 @@ TOPIC_DEEP.relation = {
     '</section>';
   }
 
+  /* v76 — 쇼츠 유입 ?preset= 의 미리보기 생년월일. 메모리에만 두고, 사용자가
+     ‘이 생년월일로 내 사주 저장’을 누르기 전에는 localStorage를 절대 건드리지 않는다. */
+  var previewPreset = null;
+
   function loadBirth(){
+    /* 미리보기 중이면 저장값 대신 메모리의 미리보기 생년월일을 쓴다(비영속). */
+    if(previewPreset && previewPreset.birth) return previewPreset.birth;
     var raw = null, p = null;
+    var sajuQ = null;
     try{ raw = localStorage.getItem(BIRTH_KEY); }catch(e){ return null; }
+    try{ sajuQ = JSON.parse(localStorage.getItem("saju_profile_v1") || "null"); }catch(e){ sajuQ = null; }
     /* 사주 풀이 화면에서 저장해 둔 값(saju_profile_v1)도 같은 내 사주로 본다.
-       그 화면은 음력(음력 윤달)으로도 저장하므로 cal·leap를 그대로 살려 온다. */
+       그 화면은 음력(음력 윤달)·야자시 설정까지 저장하므로 cal·leap·jasi를 그대로 살려 온다. */
     if(!raw){
-      try{ raw = localStorage.getItem("saju_profile_v1"); }catch(e){ return null; }
-      if(raw){
-        try{
-          var q = JSON.parse(raw);
-          var conv = null;
-          if(q && Number(q.y) && Number(q.m) && Number(q.d)){
-            conv = {
-              y:Number(q.y), m:Number(q.m), d:Number(q.d),
-              h:(typeof q.hh === "number" && q.hh >= 0) ? q.hh : -1
-            };
-            if(q.cal === "lunar"){ conv.cal = "lunar"; conv.leap = !!q.leap; }
-            if(q.g === "male" || q.g === "female") conv.g = q.g;
-            if(!solarDatesOf(conv)) conv = null;
-          }
-          raw = conv ? JSON.stringify(conv) : null;
-        }catch(e){ raw = null; }
+      if(sajuQ && Number(sajuQ.y) && Number(sajuQ.m) && Number(sajuQ.d)){
+        var conv = {
+          y:Number(sajuQ.y), m:Number(sajuQ.m), d:Number(sajuQ.d),
+          h:(typeof sajuQ.hh === "number" && sajuQ.hh >= 0) ? sajuQ.hh : -1,
+          jasi:(sajuQ.jasi === "yaja") ? "yaja" : "josi"
+        };
+        if(sajuQ.cal === "lunar"){ conv.cal = "lunar"; conv.leap = !!sajuQ.leap; }
+        if(sajuQ.g === "male" || sajuQ.g === "female") conv.g = sajuQ.g;
+        if(!solarDatesOf(conv)) conv = null;
+        raw = conv ? JSON.stringify(conv) : null;
       }
     }
     if(!raw) return null;
@@ -6880,11 +6933,22 @@ TOPIC_DEEP.relation = {
     if(typeof p.h !== "number" || p.h < 0 || p.h > 23) p.h = -1;
     p.cal = (p.cal === "lunar") ? "lunar" : "solar";
     p.leap = (p.cal === "lunar") ? !!p.leap : false;
+    /* v76 — tarot_birth_profile에는 없는 jasi를, 같은 생년월일의 saju_profile_v1에서 살린다.
+       (/saju 본인 폼에서 야자시로 저장한 값을 첫 화면이 조자시로 덮어 버리지 않게) */
+    if(sajuQ && Number(sajuQ.y) === Number(p.y) && Number(sajuQ.m) === Number(p.m) && Number(sajuQ.d) === Number(p.d)){
+      p.jasi = (sajuQ.jasi === "yaja") ? "yaja" : "josi";
+    }else{
+      p.jasi = (p.jasi === "yaja") ? "yaja" : "josi";
+    }
+    /* v76 — 미래 연도(예: 2030년생 → 만 -3세)는 저장값이어도 받지 않는다. */
+    if(Number(p.y) > new Date().getFullYear()) return null;
     if(!solarDatesOf(p)) return null;
     return p;
   }
 
   function saveBirth(p){
+    /* v76 — 미래 연도는 저장하지 않는다. */
+    if(!p || !Number(p.y) || Number(p.y) > new Date().getFullYear()) return false;
     try{ localStorage.setItem(BIRTH_KEY, JSON.stringify(p)); }catch(e){ return false; }
     /* 사주 풀이(/saju) 화면과 같은 값을 쓰도록 한 벌 더 저장한다 — 음력이면 양력·음력·윤달을 함께.
        /saju 에서 적어 둔 이름·분·야자시 설정은 덮어쓰지 않고 그대로 살린다. */
@@ -6913,8 +6977,9 @@ TOPIC_DEEP.relation = {
     var h = (typeof p.h === "number") ? p.h : -1;
     /* 사주 기둥은 /saju·2027·오늘의 운세와 같은 만세력 엔진(manseryeok.js)으로 계산한다.
        엔진이 아직 준비되지 않았을 때만 예전 인라인 계산으로 그린다(모듈이 뜨면 다시 그린다). */
+    var jasi = (p.jasi === "yaja") ? "yaja" : "josi";
     var pil = (typeof window.SajuPillarsOf === "function")
-      ? window.SajuPillarsOf({ y:s.y, m:s.m, d:s.d, h:h })
+      ? window.SajuPillarsOf({ y:s.y, m:s.m, d:s.d, h:h, jasi:jasi })
       : SajuCore.pillars(s.y, s.m, s.d, h);
     if(!pil) return null;
     /* 용신은 /saju 화면·AI 풀이와 같은 만세력 엔진(manseryeok.js)으로 계산한다.
@@ -6923,7 +6988,7 @@ TOPIC_DEEP.relation = {
     var yo = yongsinOf(s, p);
     var pct = (pil.pct && pil.pct.length === 5) ? pil.pct : elPctOf(pil.count);
     return {
-      y:s.y, m:s.m, d:s.d, h:h, cal:"solar",
+      y:s.y, m:s.m, d:s.d, h:h, cal:"solar", jasi:jasi,
       g:(p.g === "male" || p.g === "female") ? p.g : "",
       st:pil.dayStem, cnt:pil.count, pct:pct, lack:pil.lack, strong:pil.strong,
       ysIdx: yo ? yo.yongsin[0] : pil.lack,
@@ -6950,6 +7015,7 @@ TOPIC_DEEP.relation = {
         y:s.y, m:s.m, d:s.d, h:(typeof p.h === "number") ? p.h : -1,
         /* s는 solarDatesOf(p)로 이미 양력으로 바꾼 날짜다 — 음력이면 두 번 바뀌지 않게 늘 양력으로 넘긴다. */
         cal:"solar", leap:false,
+        jasi:(p.jasi === "yaja") ? "yaja" : "josi",
         g:(p.g === "male" || p.g === "female") ? p.g : ""
       });
       if(!out || !out.yongsin || !out.yongsin.length) return null;
@@ -7492,10 +7558,12 @@ TOPIC_DEEP.relation = {
 
   function fillSelects(){
     var i, dec;
+    /* v76 — 미래 연도(2030년생 → 만 -3세)를 고를 수 없게 올해까지만 연다. */
+    var maxYear = new Date().getFullYear();
     var yh = '<option value="">선택</option>';
-    for(dec = 1920; dec <= 2050; dec += 10){
+    for(dec = 1920; dec <= maxYear; dec += 10){
       yh += '<optgroup label="' + dec + '년대">';
-      for(i = dec; i <= Math.min(dec + 9, 2050); i++){
+      for(i = dec; i <= Math.min(dec + 9, maxYear); i++){
         yh += '<option value="' + i + '">' + i + '년</option>';
       }
       yh += '</optgroup>';
@@ -7574,6 +7642,198 @@ TOPIC_DEEP.relation = {
     updateDays();
   }
 
+  /* ---------- v76 — 쇼츠 유입 ?preset= 랜딩 (비영속 메모리 미리보기) ----------
+     지원: ?preset=1967-goat-2027(&topic=caution|money|health|family),
+           ?topic=money|health&year=1967, ?mode=2027&caution=true
+     기존 localStorage(saju_profile_v1·tarot_birth_profile)는 절대 덮어쓰지 않고,
+     아래 previewPreset 메모리로만 임시 적용한다. ‘이 생년월일로 내 사주 저장’을 눌렀을 때만 saveBirth(). */
+  var ZODIAC_ANIMALS = ['원숭이','닭','개','돼지','쥐','소','호랑이','토끼','용','뱀','말','양'];
+  var PRESET_TOPICS = {
+    caution: {
+      key: 'newyear', label: '2027 정미년 신년운세', staticKey: '',
+      q: '2027년 정미년에 조심할 달은 언제이고, 그 달에 무엇을 주의하면 좋을까요?',
+      head: '2027 정미년 조심할 달부터 바로 확인하세요',
+      sub: '2027 정미년에 조심할 달과 그때 미뤄 둘 일을 먼저 보여 드려요.'
+    },
+    money: {
+      key: 'money', label: '돈·재물', staticKey: 'money',
+      q: '2027년 정미년에 돈과 재물의 흐름이 궁금해요. 들어오는 돈과 나가는 돈이 어떨까요?',
+      head: '2027 정미년 돈·재물 흐름부터 바로 확인하세요',
+      sub: '2027 정미년에 돈이 들어오는 달과 지출을 조심할 달을 먼저 보여 드려요.'
+    },
+    health: {
+      key: 'health', label: '건강', staticKey: 'health',
+      q: '2027년 정미년에 건강과 컨디션은 어떨까요? 조심할 때가 궁금해요.',
+      head: '2027 정미년 건강·컨디션부터 바로 확인하세요',
+      sub: '2027 정미년에 몸을 사려야 할 달과 회복에 좋은 달을 먼저 보여 드려요.'
+    },
+    family: {
+      key: 'family', label: '가족·부부', staticKey: 'relation',
+      q: '2027년 정미년에 가족과의 관계는 어떻게 흐를까요? 조심할 달이 궁금해요.',
+      head: '2027 정미년 가족 관계 흐름부터 바로 확인하세요',
+      sub: '2027 정미년에 가족 사이가 편해지는 달과 말을 조심할 달을 먼저 보여 드려요.'
+    }
+  };
+  var open2027OnLoad = false;
+
+  function initPreviewPreset(){
+    var sp = null;
+    try{ sp = new URLSearchParams(location.search || ""); }catch(e){ sp = null; }
+    if(!sp) return;
+    var preset = (sp.get("preset") || "").toLowerCase();
+    var topicParam = (sp.get("topic") || "").toLowerCase();
+    var yearParam = parseInt(sp.get("year") || "", 10);
+    var mode = (sp.get("mode") || "").toLowerCase();
+    var caution = (sp.get("caution") || "").toLowerCase();
+    var topic = PRESET_TOPICS[topicParam] ? topicParam : "";
+    var yearVal = 0, maxY = new Date().getFullYear();
+    if(preset === "1967-goat-2027"){
+      yearVal = 1967;
+      if(!topic) topic = "caution";
+    }else if(yearParam >= 1920 && yearParam <= maxY){
+      yearVal = yearParam;
+      if(!topic) topic = "caution";
+    }
+    if(mode === "2027") open2027OnLoad = true;
+    if(caution === "true" && topic === "") topic = "caution";
+    if(yearVal){
+      previewPreset = {
+        zodiacYear: yearVal,
+        animal: ZODIAC_ANIMALS[yearVal % 12],
+        topic: topic || "caution",
+        saved: false,
+        birth: { y: yearVal, m: 3, d: 8, h: -1, cal: "solar", leap: false, jasi: "josi" }
+      };
+    }
+  }
+
+  function presetCopy(){
+    var p = previewPreset;
+    var t = PRESET_TOPICS[p.topic] || PRESET_TOPICS.caution;
+    var who = p.zodiacYear + "년 " + p.animal + "띠";
+    return {
+      badge: who + " · 2027 정미년 미리보기",
+      head: who + ", " + t.head,
+      sub: t.sub,
+      cta: "✦ " + p.zodiacYear + "년 기준으로 카드 3장 뽑기"
+    };
+  }
+
+  function renderPreviewLanding(){
+    var box = el("presetLanding");
+    if(!box) return;
+    if(!previewPreset){ box.hidden = true; return; }
+    var c = presetCopy();
+    if(el("presetBadge")) el("presetBadge").textContent = c.badge;
+    if(el("presetHead")) el("presetHead").textContent = c.head;
+    if(el("presetSub")) el("presetSub").textContent = c.sub;
+    var cta = el("presetCta"); if(cta) cta.textContent = c.cta;
+    var save = el("presetSave");
+    if(save){
+      save.textContent = previewPreset.saved ? "저장됨 ✓" : "이 생년월일로 내 사주 저장";
+      save.disabled = !!previewPreset.saved;
+    }
+    var note = el("presetNote");
+    if(note) note.textContent = previewPreset.saved
+      ? "이 생년월일을 내 사주로 저장했어요. 이 기기에만 저장됩니다."
+      : "미리보기예요. ‘이 생년월일로 내 사주 저장’을 누르기 전에는 이 기기의 기존 생년월일시를 바꾸지 않아요.";
+    box.hidden = false;
+  }
+
+  function presetStartDraw(){
+    if(!previewPreset) return;
+    var t = PRESET_TOPICS[previewPreset.topic] || PRESET_TOPICS.caution;
+    if(qInput){ qInput.value = t.q; try{ fitQInputHeight(); }catch(e){} }
+    state.question = t.q;
+    state.mode = "ask";
+    state.topicKey = t.key;
+    state.topicLabel = t.label;
+    state.topicStatic = t.staticKey;
+    state.topicQ = t.q;
+    state.gunghap = false;
+    state.partner = null;
+    state.nyModel = null;
+    try{ syncChips(); }catch(e){}
+    runAsk(t.q);
+  }
+
+  function presetSaveBirth(){
+    if(!previewPreset) return;
+    var b = previewPreset.birth;
+    var ok = saveBirth({ y:b.y, m:b.m, d:b.d, h:b.h, cal:b.cal, leap:b.leap, jasi:b.jasi || "josi" });
+    if(!ok){
+      var note = el("presetNote");
+      if(note) note.textContent = "저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.";
+      return;
+    }
+    previewPreset.saved = true;
+    renderPreviewLanding();
+    renderSaju();
+    gcalState.data = null; gcalState.key = "";
+    if(sajuOk){
+      sajuOk.hidden = false;
+      sajuOk.textContent = "이 생년월일을 내 사주로 저장했어요. 이 기기에만 저장됩니다.";
+      window.setTimeout(function(){ sajuOk.hidden = true; }, 4500);
+    }
+  }
+
+  function resetPreviewPreset(){
+    var presetQs = Object.keys(PRESET_TOPICS).map(function(k){ return PRESET_TOPICS[k].q; });
+    previewPreset = null;
+    renderPreviewLanding();
+    if(qInput && presetQs.indexOf(qInput.value) >= 0){
+      qInput.value = ""; state.question = "";
+      try{ fitQInputHeight(); }catch(e){}
+    }
+    if(presetQs.indexOf(state.topicQ || "") >= 0){
+      state.topicKey = ""; state.topicLabel = ""; state.topicStatic = ""; state.topicQ = "";
+      try{ syncChips(); }catch(e){}
+    }
+    renderSaju();
+    setSajuOpen(true);
+    gcalState.data = null; gcalState.key = "";
+  }
+
+  /* 성별 ‘모름’ 참고용 줄은 생년월일이 있고 성별이 비어 있을 때만 보인다. */
+  function bindGenderNote(id, p){
+    var n = el(id);
+    if(!n) return;
+    var g = p ? p.g : "";
+    var unknown = !!p && g !== "male" && g !== "female";
+    n.hidden = !unknown;
+  }
+
+  function syncNyGenderNote(p){
+    var n = el("nyGenderNote");
+    if(!n) return;
+    var g = p ? p.g : "";
+    n.hidden = !(p && g !== "male" && g !== "female");
+  }
+
+  /* v76 — 연초 분기: 2027-01-01(KST)부터 ‘연말 인기’→‘올해 인기’, ‘내년 총운’→‘올해 총운’ */
+  function nySyncBannerWording(){
+    var after = false;
+    try{
+      if(window.NY2027 && typeof window.NY2027.isThisYear === "function") after = !!window.NY2027.isThisYear();
+      else after = new Date(Date.now() + 9 * 3600000).getUTCFullYear() >= 2027;
+    }catch(e){ after = false; }
+    var hot = el("nyHomeHot"), sub = el("nyHomeSub");
+    if(hot) hot.textContent = after ? "올해 인기" : "연말 인기";
+    if(sub) sub.textContent = "내 사주로 보는 " + (after ? "올해" : "내년") + " 총운·좋은 달·길일 한눈에";
+  }
+
+  /* v76 — 상대방 정보(saju_partner_v1) 삭제 버튼 */
+  function hasSavedPartner(){
+    try{
+      var s = JSON.parse(localStorage.getItem("saju_partner_v1") || "null");
+      return !!(s && s.birth && Number(s.birth.y) && Number(s.birth.m) && Number(s.birth.d));
+    }catch(e){ return false; }
+  }
+
+  function syncPartnerClearBtn(){
+    if(ghPartnerClear) ghPartnerClear.hidden = !hasSavedPartner();
+  }
+
   function setSajuOpen(open){
     if(!sajuBody) return;
     sajuBody.hidden = !open;
@@ -7604,6 +7864,20 @@ TOPIC_DEEP.relation = {
     if(!connectCard) return;
     var p = loadBirth(), b = p ? birthOf(p) : null;
     var open = !!(sajuBody && !sajuBody.hidden);
+    bindGenderNote("connectGenderNote", b);
+    if(previewPreset){
+      var whoP = previewPreset.zodiacYear + "년 " + previewPreset.animal + "띠";
+      connectCard.classList.add("is-done");
+      if(connectTitle) connectTitle.textContent = (previewPreset.saved ? "저장된 내 정보 · " : "미리보기 · ") + whoP + " (" + birthDatesText(previewPreset.birth) + ")";
+      if(connectSub){
+        connectSub.hidden = false;
+        connectSub.textContent = previewPreset.saved
+          ? "이 생년월일을 내 사주로 저장했어요."
+          : "미리보기 — 아래 ‘이 생년월일로 내 사주 저장’을 누르기 전에는 기존 생년월일시를 바꾸지 않아요.";
+      }
+      if(connectBtn) connectBtn.textContent = open ? "접기" : "변경";
+      return;
+    }
     if(b){
       var who = (b.g === "female") ? "여성" : (b.g === "male" ? "남성" : "");
       var when = birthDatesText(p);
@@ -7630,7 +7904,7 @@ TOPIC_DEEP.relation = {
       var st = STEM_TEXT[b.st];
       sajuBadge.innerHTML = sajuBadgeHTML(b);
       sajuBadge.hidden = false;
-      sajuClear.hidden = false;
+      sajuClear.hidden = !!previewPreset;   /* v76 — 미리보기 중에는 저장값을 지우는 버튼을 숨긴다 */
       if(selCalendar) selCalendar.value = (p.cal === "lunar") ? "lunar" : "solar";
       if(selLeapWrap) selLeapWrap.hidden = (p.cal !== "lunar");
       if(selLeap) selLeap.value = (p.cal === "lunar" && p.leap) ? "1" : "";
@@ -7654,6 +7928,12 @@ TOPIC_DEEP.relation = {
     sajuOk.hidden = true;
     if(!y || !m || !d){
       sajuError.textContent = "태어난 해·달·날을 모두 골라 주세요.";
+      sajuError.hidden = false;
+      return;
+    }
+    var maxBirthYear = new Date().getFullYear();
+    if(y < 1920 || y > maxBirthYear){
+      sajuError.textContent = "출생 연도는 1920~" + maxBirthYear + "년 사이에서 골라 주세요. 미래 연도는 넣을 수 없어요.";
       sajuError.hidden = false;
       return;
     }
@@ -7712,6 +7992,7 @@ TOPIC_DEEP.relation = {
   }
 
   function onSajuClear(){
+    if(previewPreset){ resetPreviewPreset(); return; }
     try{ localStorage.removeItem(BIRTH_KEY); }catch(e){}
     try{ localStorage.removeItem("saju_profile_v1"); }catch(e){}
     sajuError.hidden = true;
@@ -7750,10 +8031,11 @@ TOPIC_DEEP.relation = {
 
   function ghFillSelects(){
     if(!ghYear || !ghMonth || !ghDay || !ghHour) return;
+    var maxYear = new Date().getFullYear();
     var i, dec, yh = '<option value="">선택</option>';
-    for(dec = 1920; dec <= 2050; dec += 10){
+    for(dec = 1920; dec <= maxYear; dec += 10){
       yh += '<optgroup label="' + dec + '년대">';
-      for(i = dec; i <= Math.min(dec + 9, 2050); i++){
+      for(i = dec; i <= Math.min(dec + 9, maxYear); i++){
         yh += '<option value="' + i + '">' + i + '년</option>';
       }
       yh += '</optgroup>';
@@ -7809,6 +8091,7 @@ TOPIC_DEEP.relation = {
     if(!ghYear) return null;
     var y = parseInt(ghYear.value, 10), m = parseInt(ghMonth.value, 10), d = parseInt(ghDay.value, 10);
     if(!y || !m || !d) return null;
+    if(y > new Date().getFullYear()) return null;
     var cal = (ghCalendar && ghCalendar.value === "lunar") ? "lunar" : "solar";
     var leap = !!(cal === "lunar" && ghLeap && ghLeap.value === "1");
     if(!solarDatesOf({ y:y, m:m, d:d, cal:cal, leap:leap })) return null;
@@ -7834,6 +8117,23 @@ TOPIC_DEEP.relation = {
   function rememberPartner(person){
     if(!person || !person.birth) return;
     try{ localStorage.setItem("saju_partner_v1", JSON.stringify(person)); }catch(e){}
+    syncPartnerClearBtn();
+  }
+
+  if(ghPartnerClear){
+    ghPartnerClear.addEventListener("click", function(){
+      try{ localStorage.removeItem("saju_partner_v1"); }catch(e){}
+      if(ghName) ghName.value = "";
+      if(ghYear) ghYear.value = "";
+      if(ghMonth) ghMonth.value = "";
+      if(ghDay) ghDay.value = "";
+      if(ghHour) ghHour.value = "";
+      if(ghLeap) ghLeap.value = "";
+      if(ghGender) ghGender.value = "";
+      ghUpdateDays();
+      syncPartnerClearBtn();
+      ghSetNote("저장한 상대방 정보를 이 기기에서 지웠어요.", false);
+    });
   }
 
   /* 카드를 뽑기 전에 확인 — 내 사주와 상대방 날짜가 모두 있어야 두 사람을 함께 풀 수 있다. */
@@ -8249,7 +8549,7 @@ TOPIC_DEEP.relation = {
       if(mCur) monthly.current = mCur;
       try{ mNext = (nowY === 2027) ? mCur : window.MonthlyFortuneForTarot(reading.birth, 2027, reading.ts, v75Topic); }catch(e){ mNext = null; }
       if(mNext) monthly.next = mNext;
-      if(v75Topic && mCur && mCur.topic) monthly.topic = { key: mCur.topic.key, label: mCur.topic.label, focus: mCur.topic.focus };
+      if(v75Topic && mCur && mCur.topic) monthly.topic = { key: mCur.topic.key, label: mCur.topic.label, focus: mCur.topic.focus, field: mCur.topic.field, fieldPhrase: mCur.topic.fieldPhrase };
       if(monthly.current || monthly.next) payload.monthly = monthly;
     }
     /* v69 — '내 상황에 맞춰 다시 보기' 피드백 뒤 보탠 상황 1줄이 있으면 함께 보낸다. */
@@ -10773,10 +11073,11 @@ TOPIC_DEEP.relation = {
 
   function nyFillSelects(){
     if(!nyYear) return;
+    var maxYear = new Date().getFullYear();
     var i, dec, html = '<option value="">선택</option>';
-    for(dec = 1920; dec <= 2050; dec += 10){
+    for(dec = 1920; dec <= maxYear; dec += 10){
       html += '<optgroup label="' + dec + '년대">';
-      for(i = dec; i <= Math.min(dec + 9, 2050); i++) html += '<option value="' + i + '">' + i + '년</option>';
+      for(i = dec; i <= Math.min(dec + 9, maxYear); i++) html += '<option value="' + i + '">' + i + '년</option>';
       html += '</optgroup>';
     }
     nyYear.innerHTML = html;
@@ -10831,6 +11132,8 @@ TOPIC_DEEP.relation = {
     }
     if(nyError){ nyError.hidden = true; }
     if(!y || !m || !d) return fail("태어난 해·달·날을 모두 골라 주세요.");
+    var maxBirthYear = new Date().getFullYear();
+    if(y < 1920 || y > maxBirthYear) return fail("출생 연도는 1920~" + maxBirthYear + "년 사이에서 골라 주세요. 미래 연도는 넣을 수 없어요.");
     if(lunar){
       if(typeof LunarConvert === "undefined") return fail("음력 계산을 불러오지 못했어요. 화면을 새로 고친 뒤 다시 해 주세요.");
       if(leap && LunarConvert.leapMonth(y) !== m) return fail(y + "년 음력 " + m + "월에는 윤달이 없어요. ‘음력 윤달’을 ‘아니에요’로 바꿔 주세요.");
@@ -10856,7 +11159,10 @@ TOPIC_DEEP.relation = {
   }
 
   function nySavedText(p){
-    return "저장된 내 생년월일시로 계산했어요 — <b>" + esc(birthDatesText(p)) + "</b>";
+    var pre = (previewPreset && !previewPreset.saved)
+      ? "미리보기 생년월일시로 계산했어요(아직 저장 안 됨) — "
+      : "저장된 내 생년월일시로 계산했어요 — ";
+    return pre + "<b>" + esc(birthDatesText(p)) + "</b>";
   }
 
   /* v74 — 전환 숫자 4개 측정 훅 (이 기기 안에만 기록 · 외부 서버로 보내지 않는다)
@@ -10905,6 +11211,7 @@ TOPIC_DEEP.relation = {
 
   function nyRender(){
     var p = loadBirth();
+    syncNyGenderNote(p);
     if(!p || !nyOut) return false;
     var model = null;
     try{ model = nyModelOf(p); }catch(e){ model = null; }
@@ -10927,6 +11234,7 @@ TOPIC_DEEP.relation = {
   /* v74 — 가족(배우자·자식) 2027 결과: 같은 칸에 ‘가족 결과’ 표시와 함께 그리고, 내 생년월일은 건드리지 않는다 */
   function nyRenderGuest(p, model){
     if(!nyOut || !model) return false;
+    syncNyGenderNote(p);
     nyGuestActive = true;
     nyGuestBirth = p;
     nyGuestModel = model;
@@ -11269,11 +11577,13 @@ TOPIC_DEEP.relation = {
       if(nyForm) nyForm.hidden = true;
       if(nyEdit) nyEdit.hidden = false;
       if(nySaved){ nySaved.innerHTML = nySavedText(p); nySaved.hidden = false; }
+      syncNyGenderNote(p);
       nyRender();
     }else{
       if(nyForm) nyForm.hidden = false;
       if(nyEdit) nyEdit.hidden = true;
       if(nySaved) nySaved.hidden = true;
+      syncNyGenderNote(null);
       if(nyError) nyError.hidden = true;
       nyPrefill();
       try{ nyYear.focus(); }catch(e){}
@@ -11489,6 +11799,8 @@ TOPIC_DEEP.relation = {
 
     /* 2027 정미년 신년운세 칸의 생년월일시 선택칸 */
     nyFillSelects();
+    /* v76 — ?preset= / ?topic=&year= / ?mode=2027&caution=true 쇼츠 유입 쿼리 읽기 (메모리만) */
+    initPreviewPreset();
 
     /* 결과 화면 위의 주제 줄 — 첫 화면 12칸 주제를 그대로 복제해 둔다. */
     buildSwitchStrip();
@@ -11624,6 +11936,12 @@ TOPIC_DEEP.relation = {
 
     fillSelects();
     renderSaju();
+    renderPreviewLanding();
+    if(el("presetCta")) el("presetCta").addEventListener("click", presetStartDraw);
+    if(el("presetSave")) el("presetSave").addEventListener("click", presetSaveBirth);
+    if(el("presetReset")) el("presetReset").addEventListener("click", resetPreviewPreset);
+    syncPartnerClearBtn();
+    nySyncBannerWording();
     if(connectBtn) connectBtn.addEventListener("click", function(){ toggleSajuDrawer(); });
     selYear.addEventListener("change", updateDays);
     selMonth.addEventListener("change", updateDays);
@@ -11721,6 +12039,19 @@ TOPIC_DEEP.relation = {
     showView("read");
     /* #2027·?ny=1로 들어왔으면 첫 화면을 깐 뒤 2027 신년운세 칸을 열어 준다. */
     nyOpenFromHash();
+    /* v76 — ?mode=2027&caution=true : 2027 신년운세 칸을 바로 열고 조심할 달 카드로 이동 */
+    if(open2027OnLoad){
+      if(viewCalendar && viewCalendar.hidden) showView("calendar");
+      setNyOpen(true);
+      window.setTimeout(function(){
+        try{
+          var t = el("nyPick") || el("nyPanel");
+          if(!t) return;
+          var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
+          window.scrollTo({ top:y, behavior:"smooth" });
+        }catch(e){}
+      }, 180);
+    }
   }
 
   /* 이달의 길일 달력 — 저장된 생년월일시를 만세력 모듈에 넘긴다(양력으로 바꾼 값 + 사람이 읽는 문구). */
@@ -11730,7 +12061,7 @@ TOPIC_DEEP.relation = {
       if(!p) return null;
       var b = birthOf(p);
       if(!b) return null;
-      return { y:b.y, m:b.m, d:b.d, h:b.h, cal:"solar", g:b.g || "", text: birthDatesText(p) };
+      return { y:b.y, m:b.m, d:b.d, h:b.h, cal:"solar", jasi:b.jasi || "josi", g:b.g || "", text: birthDatesText(p) };
     }catch(e){ return null; }
   };
 
@@ -11762,7 +12093,8 @@ TOPIC_DEEP.relation = {
     const calendar = birth.cal === 'lunar' ? 'lunar' : 'solar';
     const result = computeSaju({
       year: birth.y, month: birth.m, day: birth.d, hour, minute: 0,
-      calendar, isLeapMonth: Boolean(birth.leap), jasiMode: 'josi',
+      calendar, isLeapMonth: Boolean(birth.leap),
+      jasiMode: birth.jasi === 'yaja' ? 'yaja' : 'josi',
     });
     const gender = (birth.g === 'male' || birth.g === 'female') ? birth.g : null;
     const analysis = analyzeChart(result, { gender: gender || 'male', currentYear: new Date().getFullYear() });
@@ -11871,8 +12203,8 @@ TOPIC_DEEP.relation = {
         minute: 0,
         calendar: 'solar',
         isLeapMonth: false,
-        jasiMode: 'josi',   // 첫 화면·/saju·2027 모두 조자시 기준(23시부터 다음 날 일진)
-      });
+        jasiMode: birth.jasi === 'yaja' ? 'yaja' : 'josi',
+      });   // /saju 본인 폼에서 저장한 자시 기준을 따르고, 없으면 조자시(기본)
     } catch (error) {
       return null;
     }
@@ -11962,11 +12294,11 @@ TOPIC_DEEP.relation = {
      십성(재성·관성·인성·식상·비겁)과 합·충·형, 기신(조심할 기운)에 주제별 가중치를 더한다.
      계산은 모두 결정론적이며, 오늘(KST)보다 이미 끝난 달·날짜는 후보에서 뺀다. */
   const V75_TOPIC = {
-    money: { label: '돈·재물', focus: '재성(정재·편재)에 무게' },
-    contract: { label: '일·계약·문서', focus: '관성·인성(정관·편관·정인·편인)에 무게' },
-    health: { label: '건강·컨디션', focus: '충·형과 조심할 기운(기신)에 무게' },
-    family: { label: '가족·관계', focus: '합·식상·비겁의 조화에 무게' },
-  };
+    money: { label: '돈·재물', focus: '재성(정재·편재)에 무게', field: '재물', fieldPhrase: '재물 면에서는' },
+    contract: { label: '일·계약·문서', focus: '관성·인성(정관·편관·정인·편인)에 무게', field: '일·계약', fieldPhrase: '일·계약 면에서는' },
+    health: { label: '건강·컨디션', focus: '충·형과 조심할 기운(기신)에 무게', field: '건강', fieldPhrase: '건강 면에서는' },
+    family: { label: '가족·관계', focus: '합·식상·비겁의 조화에 무게', field: '가족 관계', fieldPhrase: '가족 관계에서는' },
+  };   /* v76 — 모든 추천 달·날짜 문구에 붙일 분야명(field·fieldPhrase) */
   const V75_TOPIC_MAP = {
     money: 'money',
     job: 'contract', contract: 'contract',
@@ -12133,6 +12465,9 @@ TOPIC_DEEP.relation = {
       const enough = rows.length >= 3;
       const best = enough ? byFit.slice(0, 2).map(pack).sort((a, b) => a.month - b.month) : [];
       const caution = enough ? byFit.slice(-2).reverse().map(pack).sort((a, b) => a.month - b.month) : [];
+      /* v76 — 유리한 달과 조심할 달은 절대 겹치지 않는다(남은 달이 3개인 경계에서도). */
+      (function(){ var bm = {}; best.forEach(function(r){ bm[r.month] = 1; });
+        for(var i = caution.length - 1; i >= 0; i--){ if(bm[caution[i].month]) caution.splice(i, 1); } })();
       const out = {
         year: y,
         ganzhi: seun.pillar ? seun.pillar.text : '',
@@ -12155,11 +12490,16 @@ TOPIC_DEEP.relation = {
           key: topicKey,
           label: V75_TOPIC[topicKey].label,
           focus: V75_TOPIC[topicKey].focus,
+          field: V75_TOPIC[topicKey].field,
+          fieldPhrase: V75_TOPIC[topicKey].fieldPhrase,
           best: enough ? byT.slice(0, 2).map(packT).sort((a, b) => a.month - b.month) : [],
           caution: enough ? byT.slice(-2).reverse().map(packT).sort((a, b) => a.month - b.month) : [],
           thisMonth: null,
           days: null,
         };
+        /* v76 — 주제 기준도 유리한 달·조심할 달 겹침 0건(경계 포함). */
+        (function(){ var bm = {}; topic.best.forEach(function(r){ bm[r.month] = 1; });
+          for(var i = topic.caution.length - 1; i >= 0; i--){ if(bm[topic.caution[i].month]) topic.caution.splice(i, 1); } })();
         if (y === today[0]) {
           const curRow = rows.filter((r) => r.month === today[1])[0] || null;
           if (curRow) topic.thisMonth = { month: curRow.month, pillar: curRow.pillar, fitLabel: curRow.topicFitLabel, topicFit: curRow.topicFit, why: curRow.topicWhy };
@@ -12323,7 +12663,8 @@ TOPIC_DEEP.relation = {
         const hour = (typeof prof.h === 'number' && prof.h >= 0) ? prof.h : null;
         result = computeSaju({
           year: prof.y, month: prof.m, day: prof.d, hour, minute: 0,
-          calendar: 'solar', isLeapMonth: false, jasiMode: 'josi',
+          calendar: 'solar', isLeapMonth: false,
+          jasiMode: prof.jasi === 'yaja' ? 'yaja' : 'josi',
         });
       }
       const total = new Date(year, month, 0).getDate();

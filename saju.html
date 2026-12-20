@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>마음을 읽는 사주타로 — 내 사주 풀이 · 2인 궁합 · 오늘의 운세</title>
 <meta name="description" content="생년월일시로 만세력에 맞춰 사주팔자 여덟 글자·십성·대운을 계산하고, 재물운·건강운·연애·배우자운·맞는 직업과 진급운·곁에 두면 좋은 사람(귀인)·월별 운세를 풀어 드립니다. 두 사람의 생년월일시로 2인 궁합도, 오늘 날짜의 일진(日辰)으로 오늘의 운세도, 카드로 보는 사주·타로도 무료로 봐 드립니다.">
 <link rel="canonical" href="https://sadtreesaju.vercel.app/saju">
@@ -121,8 +121,10 @@
           <select class="select" id="birth-hour" aria-label="태어난 시"></select>
           <select class="select" id="birth-minute" aria-label="태어난 분"></select>
         </div>
-        <p class="field__note">시각을 모르시면 ‘모름’을 골라 주세요. 시주(時柱)만 빠지고 나머지는 그대로 봐 드립니다. 성별을 ‘모름’으로 두시면 대운 방향은 남성 기준으로 계산해 드려요.</p>
+        <p class="field__note">시각을 모르시면 ‘모름’을 골라 주세요. 시주(時柱)만 빠지고 나머지는 그대로 봐 드립니다. 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</p>
       </div>
+
+      <p class="field__note saju-privacy" id="solo-privacy-note">생년월일시는 이 기기에만 저장되며, 풀이를 요청할 때 계산값이 AI 요청으로 전달됩니다.</p>
 
       <button class="button button--primary" type="submit" id="submit-btn">내 사주 보기</button>
       <button class="button button--ghost" type="button" id="example-btn">예시로 먼저 볼까요?</button>
@@ -347,7 +349,8 @@
 
     <p class="disclaimer">
       <span class="disclaimer__mark" aria-hidden="true">ⓘ</span>
-      사주는 태어난 때의 하늘 기운을 옛사람의 방식으로 읽는 것입니다. 입춘과 24절기(한국 표준시)를 기준으로 계산하며, 즐거운 마음으로 참고해 주세요.
+      사주는 태어난 때의 하늘 기운을 옛사람의 방식으로 읽는 것입니다. 입춘과 24절기(한국 표준시)를 기준으로 계산하며, 즐거운 마음으로 참고해 주세요.<br>
+      건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.
     </p>
   </section>
 
@@ -374,6 +377,15 @@
         <p class="person__divider" aria-hidden="true">💞</p>
         <div class="person" id="person-b"></div>
 
+        <div class="saved" id="saved-partner" hidden>
+          <p class="saved__title">저장해 둔 상대방 정보 <span class="saved__hint">(이 기기에만 저장돼요)</span></p>
+          <p class="saved__value" id="saved-partner-value"></p>
+          <div class="saved__actions">
+            <button class="button button--mini-ghost" type="button" id="saved-partner-clear">상대방 정보 지우기</button>
+          </div>
+          <p class="saved__note" id="saved-partner-note" role="status" hidden></p>
+        </div>
+
         <div class="field">
           <span class="field__label">두 사람의 관계</span>
           <div class="segment segment--three" role="radiogroup" aria-label="두 사람의 관계">
@@ -384,7 +396,9 @@
           <p class="field__note">관계에 따라 조언의 결이 달라집니다.</p>
         </div>
 
-        <p class="field__note">시각을 모르시면 ‘모름’을 골라 주세요. 밤 11시 이후 출생은 조자시(밤 11시부터 다음 날 일진)로 계산합니다.</p>
+        <p class="field__note">시각을 모르시면 ‘모름’을 골라 주세요. 밤 11시 이후 출생은 조자시(밤 11시부터 다음 날 일진) 기준으로 계산합니다. 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</p>
+        <p class="field__note">상대방 정보는 이 기기에만 저장돼 다음 궁합 때 B 칸에 저절로 채워집니다. ‘상대방 정보 지우기’를 누르면 이 기기에서 지워집니다.</p>
+        <p class="field__note saju-privacy" id="gunghap-privacy-note">생년월일시는 이 기기에만 저장되며, 풀이를 요청할 때 계산값이 AI 요청으로 전달됩니다.</p>
 
         <button class="button button--primary" type="submit" id="gunghap-submit">💞 두 사람의 궁합 보기</button>
         <button class="button button--ghost" type="button" id="gunghap-example">예시로 먼저 볼까요?</button>
@@ -399,6 +413,7 @@
         <p class="result__flag" id="gh-example-flag" hidden>예시로 채운 생년월일시로 본 결과예요 · 내 생일로 보려면 ‘다시 보기’</p>
         <p class="result__owner" id="gh-owner"></p>
         <p class="result__dates" id="gh-dates"></p>
+        <p class="field__note gender-ref-note" id="gh-gender-note" hidden>참고용 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</p>
       </div>
 
       <nav class="rtoc" aria-label="이 궁합 풀이의 목차">
@@ -489,7 +504,8 @@
 
       <p class="disclaimer">
         <span class="disclaimer__mark" aria-hidden="true">ⓘ</span>
-        두 사람의 사주를 나란히 놓고 합·충과 오행의 보완을 본 것입니다. 사람을 가르는 잣대가 아니라 서로를 이해하는 참고로 써 주세요.
+        두 사람의 사주를 나란히 놓고 합·충과 오행의 보완을 본 것입니다. 사람을 가르는 잣대가 아니라 서로를 이해하는 참고로 써 주세요.<br>
+      건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.
       </p>
     </section>
 
@@ -521,6 +537,9 @@
 
         <div class="person" id="today-person"></div>
 
+        <p class="field__note">시각을 모르시면 ‘모름’을 골라 주세요. 밤 11시 이후 출생은 조자시(밤 11시부터 다음 날 일진) 기준으로 계산합니다. 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</p>
+        <p class="field__note saju-privacy" id="today-privacy-note">생년월일시는 이 기기에만 저장되며, 풀이를 요청할 때 계산값이 AI 요청으로 전달됩니다.</p>
+
         <button class="button button--primary" type="submit" id="today-submit">📅 오늘의 운세 보기</button>
         <button class="button button--ghost" type="button" id="today-example">예시로 먼저 볼까요?</button>
 
@@ -534,6 +553,7 @@
         <p class="result__flag" id="today-example-flag" hidden>예시로 채운 생년월일시로 본 결과예요 · 내 생일로 보려면 ‘다시 보기’</p>
         <p class="result__owner" id="today-owner"></p>
         <p class="result__dates" id="today-dates"></p>
+        <p class="field__note gender-ref-note" id="today-gender-note" hidden>참고용 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</p>
       </div>
 
       <nav class="rtoc" aria-label="오늘의 운세 목차">
@@ -610,14 +630,15 @@
 
       <p class="disclaimer">
         <span class="disclaimer__mark" aria-hidden="true">ⓘ</span>
-        오늘의 일진은 한국 표준시 날짜를 기준으로 계산합니다. 무서운 날을 알려 주는 것이 아니라, 미루면 되는 일을 알려 드리는 것입니다.
+        오늘의 일진은 한국 표준시 날짜를 기준으로 계산합니다. 무서운 날을 알려 주는 것이 아니라, 미루면 되는 일을 알려 드리는 것입니다.<br>
+        건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.
       </p>
     </section>
 
   </div>
 
   <footer class="footer">
-    <p>© 늘 슬픈 나무 · 마음을 읽는 사주타로</p>
+    <p>© 늘 슬픈 나무 · 마음을 읽는 사주타로 <span class="site-ver" style="font-size:11px;opacity:.55">v76</span></p>
   </footer>
 </main>
 
