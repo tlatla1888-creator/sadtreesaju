@@ -44,6 +44,21 @@
   var NY_DONATE_URL = 'https://litt.ly/sadtree/sale/DwG7WiV';  /* index.html #donateBtn(후원하기 · 복채 1,000원 단독 상품) */
   var NY_LITTLY_URL = 'https://litt.ly/sadtree';               /* saju.html 「사주·상담 안내 페이지 보기」 리틀리 */
 
+  /* v76 — 절기월 안내 · 면책 한 줄 · 연초 ‘올해’ 분기용 문구 */
+  var NY_TERM_NOTE = '※ 사주의 달은 절기 기준입니다(예: 2월 = 2/4~3/5)';
+  var NY_MEDICAL_NOTE = '건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.';
+
+  /* 한국 시간 기준 연도 — 2027-01-01 00:00 KST부터 2027 정미년이 ‘내년’이 아니라 ‘올해’가 된다. */
+  function kstYearOf(ms) {
+    var t = (typeof ms === 'number' && ms > 0) ? ms : Date.now();
+    return new Date(t + 9 * 3600000).getUTCFullYear();
+  }
+  function nyIsThisYear(ms) { return kstYearOf(ms) >= 2027; }
+  function nyBannerHot(ms) { return nyIsThisYear(ms) ? '올해 인기' : '연말 인기'; }
+  function nyBannerSub(ms) {
+    return '내 사주로 보는 ' + (nyIsThisYear(ms) ? '올해' : '내년') + ' 총운·좋은 달·길일 한눈에';
+  }
+
   /* v73 — 2027 한 장 요약 성적표 · 승부 2달 · 귀인일 · 현실 4대 체크용 표기.
      모두 만세력 계산값(십성·오행·합충·용신·월운 기간·길일)만으로 만든다. */
   var EL_COLOR = { 목: '푸른색·초록', 화: '붉은색·주황', 토: '노란색·갈색', 금: '흰색·은색', 수: '검정·짙은 남색' };
@@ -958,6 +973,7 @@
         branchElement: m.branchElement,
         relations: m.relations || [],
         period: m.period || null,
+        range: rangeOf({ period: m.period || null }),
       });
     }
 
@@ -970,10 +986,10 @@
       rows[i].note = monthNote(rows[i], yong, gisin);
     }
     best = best.map(function (r) {
-      return { month: r.month, pillar: r.pillar, why: monthWhy(r, true), note: r.note, tone: r.tone };
+      return { month: r.month, pillar: r.pillar, why: monthWhy(r, true), note: r.note, tone: r.tone, range: r.range };
     }).sort(function (a, b) { return a.month - b.month; });
     caution = caution.map(function (r) {
-      return { month: r.month, pillar: r.pillar, why: monthWhy(r, false), note: r.note, tone: r.tone };
+      return { month: r.month, pillar: r.pillar, why: monthWhy(r, false), note: r.note, tone: r.tone, range: r.range };
     }).sort(function (a, b) { return a.month - b.month; });
 
     function findRow(mon) {
@@ -1307,11 +1323,17 @@
         first: model.half.first.verdict + ' — ' + model.half.first.text,
         second: model.half.second.verdict + ' — ' + model.half.second.text,
       },
-      best: model.best.map(function (b) { return { month: b.month, pillar: b.pillar, why: b.why }; }),
-      caution: model.caution.map(function (c) { return { month: c.month, pillar: c.pillar, why: c.why }; }),
-      months: model.months.map(function (m) {
-        return { month: m.month, pillar: m.pillar, stemTenGod: m.stemTenGod, branchTenGod: m.branchTenGod, fitLabel: m.fitLabel };
+      best: model.best.map(function (b) {
+        return { month: b.month, pillar: b.pillar, why: b.why, periodText: b.range || '' };
       }),
+      caution: model.caution.map(function (c) {
+        return { month: c.month, pillar: c.pillar, why: c.why, periodText: c.range || '' };
+      }),
+      months: model.months.map(function (m) {
+        return { month: m.month, pillar: m.pillar, stemTenGod: m.stemTenGod, branchTenGod: m.branchTenGod,
+                 fitLabel: m.fitLabel, periodText: m.range || '' };
+      }),
+      termNote: NY_TERM_NOTE,
       goodDays: model.goodDays.map(function (d) { return d.text + ' — ' + d.why; }),
       cautionDays: model.cautionDays.map(function (d) { return d.text + ' — ' + d.why; }),
       money: model.money,
@@ -1330,12 +1352,14 @@
   }
 
   function monthsGridHTML(rows) {
-    var html = '<div class="ny-months">', i, r;
-    for (i = 0; i < rows.length; i++) {
-      r = rows[i];
+    var html = '<p class="ny-term-note">' + esc(NY_TERM_NOTE) + '</p>';
+    html += '<div class="ny-months">';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
       html += '<details class="ny-m ny-m--' + r.tone + '">' +
         '<summary><span class="ny-m__no">' + r.month + '월</span>' +
           '<span class="ny-m__pillar">' + esc(r.pillar) + '</span>' +
+          (r.range ? '<span class="ny-m__range">' + esc(r.range) + '</span>' : '') +
           '<span class="ny-m__fit">' + esc(r.fitLabel) + '</span></summary>' +
         '<p class="ny-m__note">' + esc(r.note) + '</p>' +
       '</details>';
@@ -1660,6 +1684,7 @@
         '<div class="ny-sum__box"><p class="ny-sum__k">조심할 날</p><p class="ny-sum__v">' +
           esc(model.cautionDays.slice(0, 3).map(function (d) { return d.text; }).join(' · ') + moreText(model.cautionDays.length)) + '</p></div>' +
       '</div>' +
+      '<p class="ny-term-note">' + esc(NY_TERM_NOTE) + '</p>' +
       '<p class="ny-note">아래 ①~③은 방금 뽑은 카드 세 장과 이 2027 계산값을 겹쳐 쓴 풀이예요. AI가 쓴 글은 「✦ AI 통합 풀이」로 표시돼요.</p>' +
     '</section>';
     return html;
@@ -1670,6 +1695,12 @@
     panelHTML: panelHTML,
     summaryHTML: summaryHTML,
     payload: payloadOf,
+    termNote: NY_TERM_NOTE,
+    medicalNote: NY_MEDICAL_NOTE,
+    kstYearOf: kstYearOf,
+    isThisYear: nyIsThisYear,
+    bannerHot: nyBannerHot,
+    bannerSub: nyBannerSub,
     qr: function (text) {
       try { return QRCode.encode(String(text == null ? '' : text)); } catch (e) { return null; }
     },

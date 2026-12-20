@@ -980,6 +980,20 @@ V75_TOPIC_FOCUS = {
     "health": "충·형과 조심할 기운(기신)에 무게",
     "family": "합·식상·비겁의 조화에 무게",
 }
+# v76 — 달·날짜를 말할 때마다 붙이는 분야명. 같은 날이 돈은 주의·가족은 유리처럼 달라질 때
+# “12월 23일은 좋은 날” 같은 분야 없는 단정으로 오해하지 않게 한다.
+V75_TOPIC_FIELD = {
+    "money": "재물",
+    "contract": "일·계약",
+    "health": "건강",
+    "family": "가족 관계",
+}
+V75_TOPIC_FIELD_PHRASE = {
+    "money": "재물 면에서는",
+    "contract": "일·계약 면에서는",
+    "health": "건강 면에서는",
+    "family": "가족 관계에서는",
+}
 V75_TOPIC_ALIASES = {
     "money": "money",
     "job": "contract", "contract": "contract",
@@ -1083,6 +1097,8 @@ def _v75_topic_month_block(monthly: dict, today: date, topic_class: str) -> str:
     if not label or not isinstance(monthly, dict):
         return ""
     focus = V75_TOPIC_FOCUS.get(topic_class, "")
+    field = V75_TOPIC_FIELD.get(topic_class, label)
+    field_phrase = V75_TOPIC_FIELD_PHRASE.get(topic_class, f"{label} 면에서는")
     best_lines, caution_lines, this_lines, day_best_lines, day_caution_lines = [], [], [], [], []
     total_rows, topic_rows = [], []   # (year, row)
     seen_topic_years = set()
@@ -1106,18 +1122,18 @@ def _v75_topic_month_block(monthly: dict, today: date, topic_class: str) -> str:
         tb_best = [r for r in (tb.get("best") or []) if isinstance(r, dict)]
         tb_caution = [r for r in (tb.get("caution") or []) if isinstance(r, dict)]
         if tb_best and not dup_year:
-            best_lines.append(f"- {head} 이 주제에 유리한 달: " + "; ".join(_v75_topic_row_text(r) for r in tb_best))
+            best_lines.append(f"- {head} {field_phrase} 유리한 달: " + "; ".join(_v75_topic_row_text(r) for r in tb_best))
         if tb_best:
             for r in tb_best:
                 topic_rows.append((year, r))
         if tb_caution and not dup_year:
-            caution_lines.append(f"- {head} 이 주제에 조심할 달: " + "; ".join(_v75_topic_row_text(r) for r in tb_caution))
+            caution_lines.append(f"- {head} {field_phrase} 조심할 달: " + "; ".join(_v75_topic_row_text(r) for r in tb_caution))
         if (not tb_best and not tb_caution and not dup_year) and (item.get("months") or []):
-            best_lines.append(f"- {head}: 남은 달이 3개 미만이라 이 주제의 유리한 달·조심할 달은 고르지 않았습니다.")
+            best_lines.append(f"- {head}: 남은 달이 3개 미만이라 {field_phrase} 유리한 달·조심할 달은 고르지 않았습니다.")
         tm = tb.get("thisMonth")
         if isinstance(tm, dict):
             this_lines.append(
-                f"- 이번 달({head} {tm.get('month')}월, {tm.get('pillar') or '-'}): 이 주제 기준 '{tm.get('fitLabel') or '-'}'"
+                f"- 이번 달({head} {tm.get('month')}월, {tm.get('pillar') or '-'}): {field_phrase} '{tm.get('fitLabel') or '-'}'"
                 + (f" — {tm.get('why')}" if tm.get("why") else "")
             )
         days = tb.get("days")
@@ -1129,9 +1145,9 @@ def _v75_topic_month_block(monthly: dict, today: date, topic_class: str) -> str:
             db = [d for d in (days.get("best") or []) if isinstance(d, dict)]
             dc = [d for d in (days.get("caution") or []) if isinstance(d, dict)]
             if db:
-                day_best_lines.append("- 이번 주 일진 중 이 주제에 유리한 날: " + "; ".join(_v75_day_row_text(d) for d in db))
+                day_best_lines.append(f"- 이번 주 일진 중 {field_phrase} 유리한 날: " + "; ".join(_v75_day_row_text(d) for d in db))
             if dc:
-                day_caution_lines.append("- 이번 주 일진 중 이 주제에 조심할 날: " + "; ".join(_v75_day_row_text(d) for d in dc))
+                day_caution_lines.append(f"- 이번 주 일진 중 {field_phrase} 조심할 날: " + "; ".join(_v75_day_row_text(d) for d in dc))
 
     if not (best_lines or caution_lines or this_lines or day_best_lines or day_caution_lines):
         return ""
@@ -1139,6 +1155,7 @@ def _v75_topic_month_block(monthly: dict, today: date, topic_class: str) -> str:
         f"[고민 주제별 달·일진 — 질문 주제 '{label}' 기준 (v75 결정론적 계산)]",
         f"- 기준: 질문 주제 '{label}' — {focus}. 기준일 {today.year}년 {today.month}월 {today.day}일(한국 시간)보다 이미 지난 달·지난 날짜는 빠져 있습니다.",
         "- 위 총운(유리한 달·조심할 달)과 이 주제 기준은 다를 수 있습니다. 이 고민의 좋은 달·조심할 달·이번 주 날짜는 이 블록에 적힌 것만 인용합니다.",
+        f"- [v76 분야명 표시 — 필수] 이 고민의 달·날짜를 말할 때마다 반드시 분야명을 붙입니다. 예: '{field_phrase} 유리', '{field_phrase} 주의'. 같은 날짜가 다른 분야에서 다르게 나올 수 있으므로 '12월 23일은 좋은 날'처럼 분야명 없는 단정은 쓰지 않습니다. 한 문장에서 여러 분야를 말할 때도 각각 분야명을 붙입니다(예: '재물 면에서는 주의', '가족 관계에서는 유리').",
         "- 이 블록의 이번 주 날짜들은 만세력 일진(오늘부터 5일)으로 계산한 실제 날짜입니다. 이 블록에 있는 날짜만 인용하고, 새로운 길일·흉일을 지어내지는 않습니다.",
     ]
     lines.extend(best_lines)
@@ -1163,8 +1180,10 @@ def _v75_topic_month_block(monthly: dict, today: date, topic_class: str) -> str:
         topic_name = _v75_month_name(topic_year, topic_top)
         same = (total_year == topic_year and total_top.get("month") == topic_top.get("month"))
         if same:
+            same_m = total_top.get("month")
+            same_text = f"{total_year}년 {same_m}월" if total_year else f"{same_m}월"
             bridge.append(
-                f"- 총운 기준 가장 강한 달과 이번 '{label}' 고민 기준 가장 맞는 달이 모두 {total_name}입니다. "
+                f"- 이번 {label} 흐름만 보면 {same_text}이 가장 맞습니다(전체 흐름과도 초점이 같습니다). "
                 "관점 차이 한 줄 없이 이 달을 중심으로 풀어 주세요."
             )
         else:
@@ -1173,17 +1192,21 @@ def _v75_topic_month_block(monthly: dict, today: date, topic_class: str) -> str:
             same_year = (total_year == topic_year)
             total_m_text = f"{total_m}월" if same_year else f"{total_year}년 {total_m}월"
             topic_m_text = f"{topic_m}월" if same_year else f"{topic_year}년 {topic_m}월"
-            bridge.append(f"- 총운 기준 가장 강한 달: {total_name}")
-            bridge.append(f"- 이번 '{label}' 고민 기준 가장 맞는 달: {topic_name}")
+            bridge.append(f"- 전체 흐름이 강한 달(총운): {total_name}")
+            bridge.append(f"- 이번 {label} 흐름만 볼 때 가장 맞는 달: {topic_name}")
             bridge.append(
-                f"- 2단(사주 풀이)에서 시기를 다루는 문단 첫머리에 \"총운 기준은 {total_m_text}이 강하지만, 이번 {label} 쪽만 보면 {topic_m_text}이 더 맞습니다.\"처럼 관점 차이를 딱 한 문장으로 먼저 짚고, "
-                "이 고민의 좋은 달·날짜는 위 고민 주제별 블록의 달과 날짜로 말하세요. 총운 달을 이 고민의 좋은 달로 바꿔 부르지 않습니다."
+                f"- [v76 결론 먼저·이유 뒤] 2단(사주 풀이)에서 시기를 다루는 문단 첫머리에 "
+                f"\"이번 {label} 흐름만 보면 {topic_m_text}이 가장 맞습니다(전체 흐름이 강한 {total_m_text}과 초점이 다릅니다).\"처럼 "
+                "결론을 먼저 쓰고 이유(전체 흐름과의 차이)를 괄호로 뒤에 붙여 딱 한 문장으로 짚습니다. "
+                "\"…이 강하지만, 이번 쪽만 보면 …이 더 맞습니다\"처럼 말을 뒤집는 순서로 쓰지 않습니다. "
+                f"이 고민의 달·날짜를 말할 때는 '{field_phrase}'처럼 분야명을 붙이고, "
+                "좋은 달·날짜는 위 고민 주제별 블록의 달과 날짜로 말하세요. 총운 달을 이 고민의 좋은 달로 바꿔 부르지 않습니다."
             )
     elif total_top is not None and topic_top is None:
-        bridge.append(f"- 총운 기준 가장 강한 달: {_v75_month_name(total_year, total_top)}")
+        bridge.append(f"- 전체 흐름이 강한 달(총운): {_v75_month_name(total_year, total_top)}")
         bridge.append(
-            f"- 이번 '{label}' 고민 기준으로는 남은 달이 적어 유리한 달을 고르지 않았습니다. "
-            "이번 달과 이번 주 날짜만 인용하고, 관점 차이 문장은 넣지 않습니다."
+            f"- 이번 {label} 흐름으로는 남은 달이 적어 유리한 달을 고르지 않았습니다. "
+            f"이번 달과 이번 주 날짜만 인용하고('{field_phrase}' 분야명을 붙입니다), 관점 차이 문장은 넣지 않습니다."
         )
     if len(bridge) > 1:
         lines.append("\n".join(bridge))
@@ -1301,7 +1324,9 @@ def build_prompt(payload: dict) -> str:
     lunar = birth.get("lunar") or {}
     has_time = bool(birth.get("hasTime"))
     hour = birth.get("hour")
-    year_label = payload.get("readingYear") or seun.get("year") or ""
+    # v76 — 해 넘김: 세운·월운·제목 연도가 어긋나지 않게 세운의 연도를 먼저 기준으로 잡는다.
+    # (2027-01-01에 클라이언트가 보낸 seun.year=2027·months=2027과 readingYear가 서로 같은 값임을 보장)
+    year_label = seun.get("year") or payload.get("readingYear") or ""
     today_ref = _payload_today_date(payload)
     # v72 — 오늘보다 이미 끝난 달은 [월별 월건] 표와 유리한 달·조심할 달 후보에서 뺀다.
     _month_year = seun.get("year") or payload.get("readingYear") or today_ref.year
@@ -2261,11 +2286,18 @@ def _newyear_block(ny: dict) -> str:
             month = _ny_text(item.get("month"))
             pillar = _ny_text(item.get("pillar"))
             why = _ny_text(item.get("why"))
-            rows.append(f"  · {month}월({pillar}) — {why}" if pillar else f"  · {month}월 — {why}")
+            period = _ny_text(item.get("periodText") or item.get("period") or "")
+            head = f"{month}월({pillar})" if pillar else f"{month}월"
+            # v76 — 달 행마다 절기월 기간을 병기한다(예: 8월(戊申) (8월 8일~9월 7일)).
+            if period:
+                head += f" ({period})"
+            rows.append(f"  · {head} — {why}" if why else f"  · {head}")
         return "\n".join(rows) or "  · 계산값 없음"
 
     month_line = " · ".join(
-        f"{_ny_text(m.get('month'))}월({_ny_text(m.get('pillar'))}) {_ny_text(m.get('fitLabel'))}"
+        (f"{_ny_text(m.get('month'))}월({_ny_text(m.get('pillar'))})"
+         + (f" ({_ny_text(m.get('periodText'))})" if _ny_text(m.get('periodText')) else "")
+         + f" {_ny_text(m.get('fitLabel'))}")
         for m in months
     ) or "계산값 없음"
 
@@ -2294,6 +2326,7 @@ def _newyear_block(ny: dict) -> str:
 - 조심할 달 두 곳(이 달들을 반드시 본문에서 인용):
 {month_rows(caution)}
 - 달마다의 결: {month_line}
+- 사주의 달은 절기 기준입니다(예: 2월 = 2/4~3/5). 달 이름만 쓰지 말고 위 괄호의 기간을 함께 인용합니다.
 - 좋은 날(큰일 잡기 좋은 날 — 아래 날짜만 인용합니다):
 {_day_rows(good_days)}
 - 조심할 날(계약·먼 길을 피하면 좋은 날 — 아래 날짜만 인용합니다):

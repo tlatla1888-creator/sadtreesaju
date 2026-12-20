@@ -19,7 +19,12 @@ const $ = (id) => document.getElementById(id);
 const JIJIN = ['자시', '축시', '인시', '묘시', '진시', '사시', '오시', '미시', '신시', '유시', '술시', '해시'];
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const NOW = new Date();
-const READING_YEAR = NOW.getFullYear() + 1;
+/* v76 — 해 넘김: 12월에는 다음 해를 신년 미리보기로, 1~11월에는 당해 연도를 본다.
+   (예전에는 늘 +1이라 2027-01-01부터 세운 2028 + 월운 2027 + readingYear 2028이 섞였다) */
+const READING_YEAR = (NOW.getMonth() === 11) ? NOW.getFullYear() + 1 : NOW.getFullYear();
+/* 성별 ‘모름’일 때 쓰는 한 문장 — 폼 안내와 결과·궁합·오늘의 참고용 줄이 모두 같은 문장을 쓴다. */
+const GENDER_UNKNOWN_NOTE = '성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.';
+const PARTNER_KEY = 'saju_partner_v1';
 
 /* ---------------- 입력 컨트롤 준비 ---------------- */
 
@@ -135,6 +140,10 @@ form.addEventListener('submit', (event) => {
 
   if (!year || !month || !day) {
     showError('태어난 연도·달·날을 모두 골라 주세요.');
+    return;
+  }
+  if (year < 1901 || year > NOW.getFullYear()) {
+    showError(`출생 연도는 1901~${NOW.getFullYear()}년 사이에서 골라 주세요.`);
     return;
   }
 
@@ -454,7 +463,7 @@ function renderStructure(ctx) {
   const now = analysis.daewun.current;
   const dir = analysis.daewun.forward ? '순행' : '역행';
   const genderNote = (ctx.gender === 'male' || ctx.gender === 'female')
-    ? '' : ' 성별을 ‘모름’으로 두어 대운 방향은 남성 기준으로 계산했어요. 여성이면 방향이 반대가 됩니다.';
+    ? '' : ` 참고용 — ${GENDER_UNKNOWN_NOTE}`;
   $('daewun-note').textContent = (now
     ? `인생의 큰 계절(대운)은 ${dir}이라 ${analysis.daewun.startAge}세에 첫 계절이 들어와 10년마다 바뀝니다. `
       + `지금은 ${now.pillar.text} 대운(만 ${now.ageFrom}~${now.ageTo}세, ${now.yearFrom}~${now.yearTo}년) — `
@@ -1493,6 +1502,8 @@ function initPerson(prefix) {
   }
 })();
 
+renderPartnerSavedBar();
+
 function fillExamplePerson(prefix, ex) {
   $(`${prefix}-name`).value = ex.name;
   document.querySelector(`input[name="${prefix}-gender"][value="${ex.gender}"]`).checked = true;
@@ -1521,6 +1532,9 @@ function readGunghapPerson(prefix, label) {
   const day = Number($(`${prefix}-day`).value);
   if (!year || !month || !day) {
     throw new Error(`${label}의 태어난 연도·달·날을 모두 골라 주세요.`);
+  }
+  if (year < 1901 || year > NOW.getFullYear()) {
+    throw new Error(`${label}의 출생 연도는 1901~${NOW.getFullYear()}년 사이에서 골라 주세요.`);
   }
   const genderEl = document.querySelector(`input[name="${prefix}-gender"]:checked`);
   const gender = genderEl ? genderEl.value : '';
@@ -1630,6 +1644,8 @@ function renderGunghap(ctx) {
   $('gh-owner').textContent = `${nameA} · ${nameB}의 궁합`;
   if ($('gh-example-flag')) $('gh-example-flag').hidden = !exampleMode.gunghap;
   $('gh-dates').innerHTML = `${escapeHtml(personDateText(a, nameA))}<br>${escapeHtml(personDateText(b, nameB))}`;
+  const ghGenderNote = $('gh-gender-note');
+  if (ghGenderNote) ghGenderNote.hidden = Boolean(a.gender && b.gender);
 
   $('gh-persons').innerHTML = ghPersonCard(g.A, 'A') + ghPersonCard(g.B, 'B');
 
@@ -1759,7 +1775,7 @@ function gunghapPayload(ctx) {
     relation: g.relation,
     relationLabel: RELATION_LABEL[g.relation],
     thisYear,
-    readingYear: READING_YEAR,
+    readingYear: thisYear,
     people: [person(a, 'A', g.A.zodiac, seunA), person(b, 'B', g.B.zodiac, seunB)],
     gunghap: {
       score: g.score,
@@ -1942,6 +1958,8 @@ function renderToday(ctx) {
   $('today-owner').textContent = name ? `${name} 님의 오늘` : '오늘의 운세';
   if ($('today-example-flag')) $('today-example-flag').hidden = !exampleMode.today;
   $('today-dates').textContent = `${date.year}년 ${date.month}월 ${date.day}일 (${date.weekday}) · ${d.ganji}(${d.ganjiKo})일`;
+  const todayGenderNote = $('today-gender-note');
+  if (todayGenderNote) todayGenderNote.hidden = Boolean(person.gender);
 
   $('today-pillar').innerHTML = `
     <div class="today-pillar__pair">
@@ -2233,6 +2251,51 @@ function clearProfile() {
   try { localStorage.removeItem(TAROT_BIRTH_KEY); } catch (error) { /* 무시 */ }
 }
 
+/* v76 — 상대방 정보(saju_partner_v1)는 첫 화면 궁합 칸이 자동 저장한다.
+   /saju 궁합 폼에서도 저장돼 있다는 걸 알리고, 한 번에 지울 수 있게 한다. */
+function readPartnerSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PARTNER_KEY) || 'null');
+    return saved && saved.birth ? saved : null;
+  } catch (error) { return null; }
+}
+
+function renderPartnerSavedBar(noteText) {
+  const box = $('saved-partner');
+  if (!box) return;
+  const saved = readPartnerSaved();
+  if (!saved) { box.hidden = true; return; }
+  const b = saved.birth;
+  const g = b.g === 'female' ? '여성' : (b.g === 'male' ? '남성' : '성별 모름');
+  const time = (typeof b.h === 'number' && b.h >= 0) ? ` ${String(b.h).padStart(2, '0')}시` : ' 시각 모름';
+  const cal = b.cal === 'lunar' ? `음력${b.leap ? ' 윤달' : ''}` : '양력';
+  const valueEl = $('saved-partner-value');
+  if (valueEl) valueEl.textContent = `${saved.name ? saved.name + ' · ' : ''}${b.y}년 ${b.m}월 ${b.d}일${time} · ${g} · ${cal}`;
+  box.hidden = false;
+  if (noteText) {
+    const note = $('saved-partner-note');
+    if (note) {
+      note.textContent = noteText;
+      note.hidden = false;
+      window.setTimeout(() => { note.hidden = true; }, 6000);
+    }
+  }
+}
+
+$('saved-partner-clear')?.addEventListener('click', () => {
+  try { localStorage.removeItem(PARTNER_KEY); } catch (error) { /* 무시 */ }
+  if ($('b-name')) $('b-name').value = '';
+  const g = document.querySelector('input[name="b-gender"][value="male"]');
+  if (g) g.checked = true;
+  const cal = document.querySelector('input[name="b-calendar"][value="solar"]');
+  if (cal) cal.checked = true;
+  if ($('b-leap-wrap')) $('b-leap-wrap').hidden = true;
+  if ($('b-leap')) $('b-leap').checked = false;
+  ['b-year', 'b-month', 'b-day', 'b-hour', 'b-minute'].forEach((id) => { if ($(id)) $(id).value = ''; });
+  if ($('b-month') && $('b-day')) refreshPersonDays('b');
+  renderPartnerSavedBar('저장한 상대방 정보를 지웠어요. 이 기기에서 다시 불러오지 않아요.');
+});
+
 function formatProfile(p) {
   const g = p.g === 'female' ? '여성' : (p.g === 'male' ? '남성' : '');
   const cal = p.cal === 'lunar' ? `음력${p.leap ? ' 윤달' : ''}` : '양력';
@@ -2421,6 +2484,21 @@ $('saved-line-edit')?.addEventListener('click', () => {
 (function autoLoadSavedProfile() {
   const p = readProfile();
   if (!p) return;
+
+  /* v76 — 화면에서 고를 수 있는 연도(1901~올해) 밖의 저장값은 조용히 ‘날짜를 모두 골라 주세요’로
+     뭉개지 말고, 무엇이 문제인지 정확히 알려 준다. (예: 예전에 저장된 2030년생 → 만 -3세 방지) */
+  const minYear = 1901, maxYear = NOW.getFullYear();
+  if (p.y < minYear || p.y > maxYear) {
+    const msg = `저장된 생년월일의 연도(${p.y}년)는 화면에서 고를 수 있는 범위(${minYear}~${maxYear}년)를 벗어났어요. 생년월일을 다시 골라 주세요.`;
+    if (initialPanel === 'solo') {
+      expandSoloForm();
+      showError(msg);
+    } else {
+      const box = $(initialPanel === 'gunghap' ? 'gunghap-error' : 'today-error');
+      if (box) { box.textContent = msg; box.hidden = false; }
+    }
+    return;
+  }
 
   // 지금 보고 있는 화면의 칸에 저장된 값을 채운다.
   if (initialPanel === 'solo') {
