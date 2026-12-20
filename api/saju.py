@@ -774,6 +774,32 @@ def _filter_monthly_for_today(monthly: dict, today: date | None = None) -> dict:
         item2["best"] = _active_months(list(item.get("best") or []), yy, today)
         item2["caution"] = _active_months(list(item.get("caution") or []), yy, today)
         item2["months"] = _active_months(list(item.get("months") or []), yy, today)
+        # v75 — 질문 주제별 달·이번 주 일진도 같은 기준(오늘 KST 이후만)으로 거른다.
+        tb = item.get("topic")
+        if isinstance(tb, dict):
+            tb2 = dict(tb)
+            tb2["best"] = _active_months(list(tb.get("best") or []), yy, today)
+            tb2["caution"] = _active_months(list(tb.get("caution") or []), yy, today)
+            days = tb.get("days")
+            if isinstance(days, dict):
+                def _day_kept(d) -> bool:
+                    if not isinstance(d, dict):
+                        return False
+                    ds = str(d.get("date") or "").strip()
+                    try:
+                        return date.fromisoformat(ds) >= today
+                    except ValueError:
+                        return False
+                days2 = dict(days)
+                days2["best"] = [d for d in (days.get("best") or []) if _day_kept(d)]
+                days2["caution"] = [d for d in (days.get("caution") or []) if _day_kept(d)]
+                tb2["days"] = days2 if (days2["best"] or days2["caution"]) else None
+            tm = tb.get("thisMonth")
+            if isinstance(tm, dict):
+                tm_row = dict(tm)
+                tm_row["year"] = yy
+                tb2["thisMonth"] = tm if not _month_row_ended(tm_row, yy, today) else None
+            item2["topic"] = tb2
         out[key] = item2
     return out
 
@@ -937,7 +963,234 @@ def _months_pick_text(months: list, today: date | None = None) -> str:
     )
 
 
-def _monthly_block(monthly: dict, today: date | None = None) -> str:
+# ---------------------------------------------------------------------------
+# v75 — 질문 주제별(돈·재물 / 일·계약·문서 / 건강·컨디션 / 가족·관계) 달·이번 주 일진
+#   index.html MonthlyFortuneForTarot 가 주제별로 결정론적으로 계산해 payload.monthly.topic 으로 보낸다.
+#   서버는 오늘(KST) 이후만 남기고, 2단 사주 풀이용 블록과 총운 관점 연결 한 줄을 만든다.
+# ---------------------------------------------------------------------------
+V75_TOPIC_LABEL = {
+    "money": "돈·재물",
+    "contract": "일·계약·문서",
+    "health": "건강·컨디션",
+    "family": "가족·관계",
+}
+V75_TOPIC_FOCUS = {
+    "money": "재성(정재·편재)에 무게",
+    "contract": "관성·인성(정관·편관·정인·편인)에 무게",
+    "health": "충·형과 조심할 기운(기신)에 무게",
+    "family": "합·식상·비겁의 조화에 무게",
+}
+V75_TOPIC_ALIASES = {
+    "money": "money",
+    "job": "contract", "contract": "contract",
+    "health": "health", "rest": "health",
+    "family": "family", "relation": "family", "person": "family", "child": "family",
+}
+V75_TOPIC_WORDS = (
+    ("money", ("돈", "투자", "재물", "재산", "매매", "수입", "월급", "급여", "수금", "대출", "빚", "주식", "코인", "부동산", "매수", "매도", "적금", "예금", "연금", "장사", "수익", "지출", "목돈", "세금", "보험")),
+    ("contract", ("직장", "계약", "문서", "이직", "시험", "승진", "서류", "면접", "취업", "전세", "월세", "보증금", "창업", "거래처", "사업", "회사", "관청", "자격증", "합격", "서명", "특약", "위약금", "등기", "이사")),
+    ("health", ("건강", "병원", "컨디션", "수술", "휴식", "아프", "치료", "검진", "수면", "불면", "피로", "다이어트", "운동", "회복", "통증", "혈압", "당뇨", "몸이", "몸도", "지쳐", "지침", "번아웃")),
+    ("family", ("가족", "연애", "부부", "자식", "인간관계", "사람", "아내", "남편", "배우자", "부모", "어머니", "아버지", "아들", "딸", "자녀", "손주", "친구", "동료", "상사", "이별", "결혼", "소개팅", "관계", "형제", "자매", "며느리", "사위", "친정", "시댁")),
+)
+V75_FIT_RANK = {"아주 좋아요": 4, "좋아요": 3, "무난해요": 2, "살짝 조심": 1, "조심하세요": 0}
+
+
+def _v75_topic_class(topic_key, question) -> str:
+    """질문·주제 버튼에서 v75 주제 분류를 고른다(서버 쪽 보조 분류 — index.html TopicDatesKeyOf 와 같은 규칙).
+
+    '2027 신년운세'는 빈 값. 알려진 주제 버튼 키가 있으면 그것을 먼저 쓰고, 없으면 질문 글의 키워드로 찾는다.
+    '오늘의 운세'는 질문에 주제 낱말이 없으면 빈 값이라 총운 기준만 유지된다.
+    """
+    k = str(topic_key or "").strip().lower()
+    if k == "newyear":
+        return ""
+    if k in V75_TOPIC_ALIASES:
+        return V75_TOPIC_ALIASES[k]
+    q = str(question or "")
+    for key, words in V75_TOPIC_WORDS:
+        if any(w in q for w in words):
+            return key
+    return ""
+
+
+def _v75_topic_row_text(r: dict) -> str:
+    month = r.get("month")
+    pillar = r.get("pillar") or ""
+    period = r.get("periodText") or r.get("period") or ""
+    fit = r.get("fitLabel") or r.get("grade") or ""
+    why = r.get("why") or ""
+    bits = [f"{month}월" + (f"({pillar})" if pillar else "")]
+    if period:
+        bits.append(f"({period})")
+    if fit:
+        bits.append(f"'{fit}'")
+    text = " ".join(bits)
+    if why:
+        text += f" — {why}"
+    return text
+
+
+def _v75_day_row_text(d: dict) -> str:
+    date_text = d.get("dateText") or d.get("date") or ""
+    wd = d.get("weekday") or ""
+    head = f"{date_text}({wd})" if wd else str(date_text)
+    ganji = d.get("ganji") or ""
+    gko = d.get("ganjiKo") or ""
+    level = d.get("level") or ""
+    why = d.get("why") or ""
+    one = head + (f" {ganji}" if ganji else "") + (f"({gko})" if gko else "")
+    bits = [one]
+    if level:
+        bits.append(f"'{level}'")
+    text = " ".join(bits)
+    if why:
+        text += f" — {why}"
+    return text
+
+
+def _v75_strongest(rows: list) -> dict | None:
+    """유리한 달 후보 중 가장 강한 달 — 표기 등급이 높은 달(같으면 목록 앞)."""
+    best = None
+    best_rank = -1
+    for r in rows or []:
+        if not isinstance(r, dict):
+            continue
+        rank = V75_FIT_RANK.get(str(r.get("fitLabel") or ""), 0)
+        if rank > best_rank:
+            best_rank = rank
+            best = r
+    return best
+
+
+def _v75_month_name(year, row: dict) -> str:
+    month = row.get("month") if isinstance(row, dict) else ""
+    pillar = (row.get("pillar") or "") if isinstance(row, dict) else ""
+    label = (row.get("fitLabel") or "") if isinstance(row, dict) else ""
+    head = f"{year}년 {month}월" if year else f"{month}월"
+    if pillar:
+        head += f"({pillar})"
+    if label:
+        head += f" '{label}'"
+    return head
+
+
+def _v75_topic_month_block(monthly: dict, today: date, topic_class: str) -> str:
+    """v75 — 질문 주제 기준으로 계산된 유리한 달·조심할 달·이번 주 일진과 총운 관점 연결 한 줄.
+
+    monthly 는 이미 _filter_monthly_for_today 를 거친 값이다(지난 달·지난 날짜 없음).
+    """
+    label = V75_TOPIC_LABEL.get(topic_class or "", "")
+    if not label or not isinstance(monthly, dict):
+        return ""
+    focus = V75_TOPIC_FOCUS.get(topic_class, "")
+    best_lines, caution_lines, this_lines, day_best_lines, day_caution_lines = [], [], [], [], []
+    total_rows, topic_rows = [], []   # (year, row)
+    seen_topic_years = set()
+    day_from, day_to = "", ""
+    for key, fallback in (("current", "올해"), ("next", "내년")):
+        item = monthly.get(key) or {}
+        if not isinstance(item, dict) or not item:
+            continue
+        year = item.get("year") or ""
+        if isinstance(year, str) and year.isdigit():
+            year = int(year)
+        head = f"{year}년" if year else fallback
+        for r in item.get("best") or []:
+            if isinstance(r, dict):
+                total_rows.append((year, r))
+        tb = item.get("topic")
+        if not isinstance(tb, dict):
+            continue
+        dup_year = year in seen_topic_years and bool(year)
+        seen_topic_years.add(year)
+        tb_best = [r for r in (tb.get("best") or []) if isinstance(r, dict)]
+        tb_caution = [r for r in (tb.get("caution") or []) if isinstance(r, dict)]
+        if tb_best and not dup_year:
+            best_lines.append(f"- {head} 이 주제에 유리한 달: " + "; ".join(_v75_topic_row_text(r) for r in tb_best))
+        if tb_best:
+            for r in tb_best:
+                topic_rows.append((year, r))
+        if tb_caution and not dup_year:
+            caution_lines.append(f"- {head} 이 주제에 조심할 달: " + "; ".join(_v75_topic_row_text(r) for r in tb_caution))
+        if (not tb_best and not tb_caution and not dup_year) and (item.get("months") or []):
+            best_lines.append(f"- {head}: 남은 달이 3개 미만이라 이 주제의 유리한 달·조심할 달은 고르지 않았습니다.")
+        tm = tb.get("thisMonth")
+        if isinstance(tm, dict):
+            this_lines.append(
+                f"- 이번 달({head} {tm.get('month')}월, {tm.get('pillar') or '-'}): 이 주제 기준 '{tm.get('fitLabel') or '-'}'"
+                + (f" — {tm.get('why')}" if tm.get("why") else "")
+            )
+        days = tb.get("days")
+        if isinstance(days, dict):
+            if days.get("from"):
+                day_from = str(days.get("from"))
+            if days.get("to"):
+                day_to = str(days.get("to"))
+            db = [d for d in (days.get("best") or []) if isinstance(d, dict)]
+            dc = [d for d in (days.get("caution") or []) if isinstance(d, dict)]
+            if db:
+                day_best_lines.append("- 이번 주 일진 중 이 주제에 유리한 날: " + "; ".join(_v75_day_row_text(d) for d in db))
+            if dc:
+                day_caution_lines.append("- 이번 주 일진 중 이 주제에 조심할 날: " + "; ".join(_v75_day_row_text(d) for d in dc))
+
+    if not (best_lines or caution_lines or this_lines or day_best_lines or day_caution_lines):
+        return ""
+    lines = [
+        f"[고민 주제별 달·일진 — 질문 주제 '{label}' 기준 (v75 결정론적 계산)]",
+        f"- 기준: 질문 주제 '{label}' — {focus}. 기준일 {today.year}년 {today.month}월 {today.day}일(한국 시간)보다 이미 지난 달·지난 날짜는 빠져 있습니다.",
+        "- 위 총운(유리한 달·조심할 달)과 이 주제 기준은 다를 수 있습니다. 이 고민의 좋은 달·조심할 달·이번 주 날짜는 이 블록에 적힌 것만 인용합니다.",
+        "- 이 블록의 이번 주 날짜들은 만세력 일진(오늘부터 5일)으로 계산한 실제 날짜입니다. 이 블록에 있는 날짜만 인용하고, 새로운 길일·흉일을 지어내지는 않습니다.",
+    ]
+    lines.extend(best_lines)
+    lines.extend(caution_lines)
+    lines.extend(this_lines)
+    lines.extend(day_best_lines)
+    lines.extend(day_caution_lines)
+    if day_best_lines or day_caution_lines:
+        span = f" ({day_from}~{day_to})" if (day_from and day_to) else ""
+        lines.append(f"- 이번 주 일진 범위{span}: 오늘(한국 시간)부터 앞으로 5일입니다. 지난 날짜는 하나도 없습니다.")
+        lines.append("- 이번 주 날짜는 화면 표기가 '평범한 날'이거나 근거가 약하면 '무난한 날'로 안내하고, 억지로 큰일을 권하지 않습니다.")
+    lines.append("- 날짜 규칙: 위 '(○월 ○일~○월 ○일)'은 시작일~끝일입니다. 이 블록의 달과 날짜만 인용하고, 없는 달·날짜를 새로 만들지 않습니다. 지난 달·지난 날짜를 앞일처럼 권하지 않습니다.")
+
+    # 총운 관점 연결 한 줄 — 2단 사주 풀이가 총운과 이 고민의 차이를 한 문장으로 설명하게 한다.
+    total_top = _v75_strongest([r for _, r in total_rows])
+    total_year = next((y for y, r in total_rows if r is total_top), None)
+    topic_top = _v75_strongest([r for _, r in topic_rows])
+    topic_year = next((y for y, r in topic_rows if r is topic_top), None)
+    bridge = ["[v75 관점 연결 — 총운과 이 고민의 차이]"]
+    if total_top is not None and topic_top is not None:
+        total_name = _v75_month_name(total_year, total_top)
+        topic_name = _v75_month_name(topic_year, topic_top)
+        same = (total_year == topic_year and total_top.get("month") == topic_top.get("month"))
+        if same:
+            bridge.append(
+                f"- 총운 기준 가장 강한 달과 이번 '{label}' 고민 기준 가장 맞는 달이 모두 {total_name}입니다. "
+                "관점 차이 한 줄 없이 이 달을 중심으로 풀어 주세요."
+            )
+        else:
+            total_m = total_top.get("month")
+            topic_m = topic_top.get("month")
+            same_year = (total_year == topic_year)
+            total_m_text = f"{total_m}월" if same_year else f"{total_year}년 {total_m}월"
+            topic_m_text = f"{topic_m}월" if same_year else f"{topic_year}년 {topic_m}월"
+            bridge.append(f"- 총운 기준 가장 강한 달: {total_name}")
+            bridge.append(f"- 이번 '{label}' 고민 기준 가장 맞는 달: {topic_name}")
+            bridge.append(
+                f"- 2단(사주 풀이)에서 시기를 다루는 문단 첫머리에 \"총운 기준은 {total_m_text}이 강하지만, 이번 {label} 쪽만 보면 {topic_m_text}이 더 맞습니다.\"처럼 관점 차이를 딱 한 문장으로 먼저 짚고, "
+                "이 고민의 좋은 달·날짜는 위 고민 주제별 블록의 달과 날짜로 말하세요. 총운 달을 이 고민의 좋은 달로 바꿔 부르지 않습니다."
+            )
+    elif total_top is not None and topic_top is None:
+        bridge.append(f"- 총운 기준 가장 강한 달: {_v75_month_name(total_year, total_top)}")
+        bridge.append(
+            f"- 이번 '{label}' 고민 기준으로는 남은 달이 적어 유리한 달을 고르지 않았습니다. "
+            "이번 달과 이번 주 날짜만 인용하고, 관점 차이 문장은 넣지 않습니다."
+        )
+    if len(bridge) > 1:
+        lines.append("\n".join(bridge))
+    return "\n".join(lines)
+
+
+def _monthly_block(monthly: dict, today: date | None = None, topic_class: str = "") -> str:
     """v69 — 타로 payload.monthly(올해·2027 월운 요약)를 프롬프트 글로 만든다.
 
     v72 — 오늘(KST)보다 이미 끝난 달은 유리한 달·조심할 달 후보와 달 목록에서 원천 제외한다.
@@ -1016,7 +1269,7 @@ def _monthly_block(monthly: dict, today: date | None = None) -> str:
                     )
     if not lines:
         return ""
-    return (
+    base = (
         "[월운 — 유리한 달·조심할 달 (날짜로 콕 집을 근거)]\n"
         + f"- 기준일: {today.year}년 {today.month}월 {today.day}일(한국 시간) — 오늘보다 이미 끝난 달은 유리한 달·조심할 달 후보와 달 목록에서 뺐습니다. "
         "여기 적힌 달만 진행 중이거나 앞으로 올 달입니다.\n"
@@ -1030,6 +1283,11 @@ def _monthly_block(monthly: dict, today: date | None = None) -> str:
         "예: '1월 5일~2월 3일'이면 1월 5일은 시작일이고, '이 달이 지나간 뒤'는 2월 4일부터입니다. 시작일과 끝일을 뒤집지 않습니다. "
         "월운에 있는 것은 달(기간)·등급·기간 날짜뿐이므로 특정 날짜를 '길일'·'흉일'로 찍거나 없는 합충·일진·용신을 지어내지 않습니다."
     )
+    if topic_class:
+        tb = _v75_topic_month_block(monthly, today, topic_class)
+        if tb:
+            base += "\n\n" + tb
+    return base
 
 
 def build_prompt(payload: dict) -> str:
@@ -2224,8 +2482,23 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
         )
     # v69 — 직답 개선: 올해·2027 월운 요약(유리한 달·조심할 달·기간)과 재질문 조건 1개.
     # v72 — 기준일(payload.today.dateText, 없으면 KST 오늘)보다 이미 끝난 달은 목록에서 뺀다.
+    # v75 — 질문 주제별 달·이번 주 일진(payload.monthly.topic)을 2단·3단 프롬프트에만 붙인다.
+    #        오늘의 운세·2027 신년운세·2인 궁합은 monthly.topic 없이 총운 기준만 유지한다.
     today_ref = _payload_today_date(payload)
-    monthly_block = _monthly_block(payload.get("monthly") or {}, today_ref)
+    monthly_raw = payload.get("monthly") or {}
+    v75_class = ""
+    if not is_newyear and not partner and isinstance(monthly_raw, dict):
+        _mt = monthly_raw.get("topic")
+        _mk = str(_mt.get("key") or "").strip().lower() if isinstance(_mt, dict) else ""
+        if _mk in V75_TOPIC_LABEL:
+            v75_class = _mk
+            # '오늘의 운세' 프리셋(topicKey=today)은 총운 기준만 유지한다.
+            # (자유 질문이 주제 낱말 없이 today 로 떨어진 경우는 질문 키워드가 맞을 때만 허용)
+            if topic_key == "today" and _v75_topic_class(topic_key, question) != _mk:
+                v75_class = ""
+    # 1단(타로 풀이)에도 기존처럼 총운 월운 블록은 넣되, v75 주제별 달·일진 블록은 2단·3단에만 붙인다.
+    _v75_usable = v75_class if (("weather" in wanted) or ("step" in wanted)) else ""
+    monthly_block = _monthly_block(monthly_raw, today_ref, _v75_usable)
     _follow = payload.get("followup") or {}
     _extra = str(_follow.get("extra") or "").strip() if isinstance(_follow, dict) else ""
     followup_block = ""
