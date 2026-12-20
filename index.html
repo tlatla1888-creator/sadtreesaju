@@ -597,6 +597,116 @@
   .ny-sum__box{padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
   .ny-sum__k{margin:0;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--gold)}
   .ny-sum__v{margin:2px 0 0;font-size:12px;font-weight:600;line-height:1.5}
+  /* v73 — 2027 한 장 요약 성적표 · 승부 2달 · 귀인일 · 4대 체크 · 저장 버튼 */
+  .ny-report{margin-top:14px;padding:13px 12px;border:1px solid var(--gold-2);border-radius:16px;background:var(--surface)}
+  .ny-report__head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .ny-report__t{margin:0;font-family:"Hahmlet",Georgia,serif;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+  .ny-report__kw{display:flex;flex-wrap:wrap;gap:4px}
+  .ny-report__kw .ny-kw{margin:0;font-size:10.5px;padding:4px 8px}
+  .ny-signals{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  .ny-sig{display:flex;flex-direction:column;gap:4px;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .ny-sig--green{border-color:rgba(61,122,79,.38);background:rgba(61,122,79,.07)}
+  .ny-sig--red{border-color:rgba(150,65,58,.38);background:rgba(150,65,58,.06)}
+  .ny-sig__top{display:flex;align-items:center;gap:4px;min-width:0}
+  .ny-sig__ico{flex:0 0 auto;font-size:13px;line-height:1}
+  .ny-sig__k{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .ny-sig__label{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+  .ny-sig__t{margin:0;font-size:11px;line-height:1.55;color:var(--ink-2);word-break:keep-all}
+  .ny-fit{margin-top:10px;padding:11px 12px;border:1px solid var(--gold-2);border-radius:12px;background:var(--gold-soft)}
+  .ny-fit__t{margin:0;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:-.01em}
+  .ny-fit__chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .ny-fit__chip{font-size:10px;font-weight:700;line-height:1.3;color:var(--ink-2);background:var(--surface);border:1px solid var(--gold-2);border-radius:999px;padding:3px 8px}
+  .ny-fit__line{margin:8px 0 0;font-size:12px;font-weight:600;line-height:1.65;color:var(--ink)}
+  .ny-fit__why{margin:4px 0 0;font-size:11.5px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
+  .ny-moves{display:grid;gap:8px}
+  .ny-move{padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  .ny-move--win{border-color:rgba(61,122,79,.42);background:linear-gradient(160deg,var(--surface) 0%,rgba(61,122,79,.08) 100%)}
+  .ny-move--rest{border-color:rgba(150,65,58,.36);background:linear-gradient(160deg,var(--surface) 0%,rgba(150,65,58,.07) 100%)}
+  .ny-move__h{margin:0 0 6px;display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .ny-move--win .ny-move__h{color:#2f6b45}
+  .ny-move--rest .ny-move__h{color:var(--danger)}
+  .ny-move__sub{font-size:10.5px;font-weight:600;color:var(--ink-3)}
+  .ny-mo{display:flex;gap:9px;padding:9px 0;border-top:1px dashed var(--line)}
+  .ny-mo:first-of-type{border-top:0;padding-top:2px}
+  .ny-mo__no{flex:0 0 46px;display:flex;flex-direction:column;gap:1px}
+  .ny-mo__m{font-size:16px;font-weight:800;line-height:1.15;color:var(--ink)}
+  .ny-mo__p{font-size:10px;color:var(--ink-3)}
+  .ny-mo__body{flex:1 1 auto;min-width:0}
+  .ny-mo__range{display:inline-block;font-size:11px;font-weight:700;line-height:1.4;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .ny-mo__why{margin:5px 0 0;font-size:11.5px;line-height:1.55;color:var(--ink-2);word-break:keep-all}
+  .ny-mo__act{margin:4px 0 0;font-size:11.5px;font-weight:600;line-height:1.55;color:var(--ink);word-break:keep-all}
+  .ny-guiin{margin:0;padding:0;list-style:none;border:1px solid var(--gold-2);border-radius:12px;background:var(--surface);overflow:hidden}
+  .ny-guiin li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;padding:8px 11px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.5}
+  .ny-guiin li:first-child{border-top:0}
+  .ny-guiin b{flex:0 0 auto;font-size:12.5px;color:#2f6b45}
+  .ny-guiin__tag{flex:0 0 auto;font-size:9.5px;font-weight:700;line-height:1.3;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-2);border-radius:999px;padding:2px 7px}
+  .ny-guiin__hint{flex:1 1 100%;font-size:11px;color:var(--ink-2)}
+  .ny-empty{margin:0;padding:10px 12px;border:1px dashed var(--line-2);border-radius:12px;font-size:11.5px;line-height:1.65;color:var(--ink-2)}
+  .ny-checks{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+  .ny-checks li{display:flex;gap:9px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .ny-checks__k{flex:0 0 58px;font-size:11.5px;font-weight:700;line-height:1.55;color:var(--gold)}
+  .ny-checks__t{margin:0;flex:1 1 auto;min-width:0;font-size:12px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
+  .ny-trap{margin-top:8px;display:grid;gap:6px}
+  .ny-trap__box{padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .ny-trap__box--trap{border-color:rgba(150,65,58,.36);background:rgba(150,65,58,.05)}
+  .ny-trap__box--tip{border-color:var(--gold-2);background:var(--gold-soft)}
+  .ny-trap__k{margin:0;font-size:11px;font-weight:700;color:var(--danger)}
+  .ny-trap__box--tip .ny-trap__k{color:var(--gold)}
+  .ny-trap__t{margin:4px 0 0;font-size:12px;line-height:1.65;color:var(--ink);word-break:keep-all}
+  .ny-actions2{display:grid;gap:8px;margin-top:10px}
+  .ny-actions2 .ny-cta{width:100%;margin-top:0;font-size:15px}
+  .ny-save{width:100%;min-height:46px;font-size:14px}
+  .ny-save-msg{margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.75;color:var(--ink-2)}
+  .ny-save-msg img{display:block;width:100%;max-width:330px;margin:11px auto 0;border-radius:12px;box-shadow:var(--shadow-card)}
+  .ny-save-msg .am-warn{display:block;color:var(--danger)}
+  .ny-save-msg .vmsg__link{display:inline-block;margin:6px 0 0;font-size:12.5px;font-weight:700;color:var(--gold);text-decoration:underline}
+  .ny-fold{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+  .ny-fold > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:11px 13px;font-size:12px;font-weight:700;color:var(--ink)}
+  .ny-fold > summary::-webkit-details-marker{display:none}
+  .ny-fold > summary::after{content:"▾";margin-left:auto;color:var(--gold);font-size:13px}
+  .ny-fold[open] > summary::after{transform:rotate(180deg)}
+  .ny-fold__body{padding:0 12px 13px;border-top:1px solid var(--line)}
+  .ny-fold__body .ny-hero__special{margin-top:10px}
+  /* v74 — 무료 전면 다이어트 · 초대장 저장 · 가족 바로 보기 · 가벼운 절단선 */
+  .ny-sec--pick .ny-picks{display:grid;gap:8px}
+  .ny-pickcard .ny-mo{padding-top:2px;border-top:0}
+  .ny-share{margin-top:14px;padding:12px 12px 13px;border:1px solid var(--gold-2);border-radius:16px;
+    background:linear-gradient(160deg,var(--surface) 0%,var(--gold-soft) 100%)}
+  .ny-share__t{margin:0;font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+  .ny-share__sub{margin:4px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+  .ny-share .ny-actions2{margin-top:9px}
+  .ny-family{width:100%;min-height:46px;font-size:14px;border-color:var(--gold-2);color:var(--ink);background:var(--surface)}
+  .ny-cut{position:relative;margin-top:16px;padding:15px 12px 13px;border:1.5px dashed var(--gold-2);border-radius:16px;background:var(--surface)}
+  .ny-cut__seam{margin:0;text-align:center;font-size:14px;line-height:1;color:var(--gold);letter-spacing:.1em}
+  .ny-cut__seam span{display:inline-block}
+  .ny-cut__t{margin:6px 0 0;text-align:center;font-size:13px;font-weight:800;line-height:1.45;color:var(--ink);letter-spacing:-.01em;word-break:keep-all}
+  .ny-cut__sub{margin:5px 0 0;font-size:11px;line-height:1.6;color:var(--ink-2);text-align:center;word-break:keep-all}
+  .ny-cut__btns{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+  .ny-cut__btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 6px;
+    border:1px solid var(--gold-2);border-radius:11px;background:var(--surface-2);color:var(--ink);
+    font-size:11.5px;font-weight:700;line-height:1.35;text-align:center;text-decoration:none;word-break:keep-all}
+  .ny-cut__btn--pay{background:var(--gold-soft);color:var(--gold)}
+  .ny-cut .ny-cta{margin-top:8px;width:100%;font-size:15px}
+  .ny-actions{display:grid;gap:7px}
+  .ny-actions .btn-ghost{width:100%;min-height:44px;font-size:13.5px}
+  .ny-form__mode{margin:0 0 9px;padding:8px 10px;border-radius:10px;background:var(--gold-soft);
+    border:1px solid var(--gold-2);font-size:11.5px;line-height:1.55;color:var(--ink);font-weight:600}
+  .ny-guestbar{margin-bottom:10px;padding:10px 12px;border:1px solid var(--gold-2);border-radius:13px;background:var(--gold-soft)}
+  .ny-guestbar__t{margin:0;font-size:13px;font-weight:800;color:var(--ink)}
+  .ny-guestbar__sub{margin:3px 0 0;font-size:11.5px;line-height:1.55;color:var(--ink-2);word-break:keep-all}
+  .ny-guestbar .btn{margin-top:8px;font-size:12px}
+  @media (max-width:359px){
+    .ny-cut__btns{grid-template-columns:1fr}
+  }
+  @media (max-width:359px){
+    .ny-signals{grid-template-columns:1fr}
+  }
+  @media (prefers-color-scheme: dark){
+    .ny-move--win .ny-move__h,.ny-guiin b{color:#a9d8b8}
+    .ny-move--rest .ny-move__h{color:#f0b3a2}
+    .ny-sig--green{background:rgba(142,201,161,.10)}
+    .ny-sig--red{background:rgba(237,167,146,.10)}
+  }
   @media (prefers-color-scheme: dark){
     .ny-m--good .ny-m__fit{background:rgba(142,201,161,.16);color:#a9d8b8}
     .ny-m--bad .ny-m__fit{background:rgba(237,167,146,.15);color:#f0b3a2}
@@ -2448,6 +2558,7 @@
         <h2 class="ny-panel__title" id="nyPanelTitle">🐑 2027 정미년 신년운세</h2>
         <p class="ny-panel__sub">내 사주에 2027년이 어떻게 들어오는지 만세력으로 먼저 계산해 드려요. AI를 부르지 않고 바로 나와서 화면이 비지 않아요. 카드와 함께 더 깊이 보시려면 맨 아래 버튼을 눌러 주세요.</p>
         <div class="ny-form" id="nyForm" hidden>
+          <p class="ny-form__mode" id="nyFormMode" hidden>👨‍👩‍👧 가족(배우자·자식) 2027년 보기 — 넣은 생년월일시는 저장하지 않아요. 내 생년월일은 그대로 남아요.</p>
           <div class="cal-row">
             <label class="field">
               <span class="field-label">달력</span>
@@ -2479,6 +2590,7 @@
           </label>
           <div class="ny-actions">
             <button type="button" class="btn btn-primary" id="nyGo">2027 신년운세 보기</button>
+            <button type="button" class="btn btn-ghost" id="nyGuestCancel" hidden>취소 — 내 2027 결과로 돌아오기</button>
           </div>
           <p class="saju-error" id="nyError" hidden></p>
         </div>
@@ -6476,6 +6588,7 @@ TOPIC_DEEP.relation = {
   var nyEdit = el("nyEdit");
   var nyGo = el("nyGo");
   var nyError = el("nyError");
+  var nyLastModel = null;
   var nyCalendar = el("nyCalendar");
   var nyLeapWrap = el("nyLeapWrap");
   var nyLeap = el("nyLeap");
@@ -10669,6 +10782,50 @@ TOPIC_DEEP.relation = {
     return "저장된 내 생년월일시로 계산했어요 — <b>" + esc(birthDatesText(p)) + "</b>";
   }
 
+  /* v74 — 전환 숫자 4개 측정 훅 (이 기기 안에만 기록 · 외부 서버로 보내지 않는다)
+     result_view · share_save · family_recheck · support_click
+     localStorage 카운터(sadtree_ny2027_metrics) + window.dataLayer + ‘sadtree:metric’ 이벤트 */
+  var NY_METRICS_KEY = "sadtree_ny2027_metrics";
+  function nyTrack(eventName){
+    if(!eventName) return;
+    var key = String(eventName);
+    try{
+      var data = {}, raw = null;
+      try{ raw = localStorage.getItem(NY_METRICS_KEY); }catch(e){ raw = null; }
+      if(raw){
+        var parsed = null;
+        try{ parsed = JSON.parse(raw); }catch(e){ parsed = null; }
+        if(parsed && typeof parsed === "object" && Object.prototype.toString.call(parsed) !== "[object Array]") data = parsed;
+      }
+      var cur = (typeof data[key] === "number" && isFinite(data[key])) ? data[key] : 0;
+      data[key] = cur + 1;
+      data.lastEvent = key;
+      data.lastAt = new Date().toISOString();
+      try{ localStorage.setItem(NY_METRICS_KEY, JSON.stringify(data)); }catch(e){}
+    }catch(e){}
+    try{
+      window.dataLayer = window.dataLayer || [];
+      if(typeof window.dataLayer.push === "function"){
+        window.dataLayer.push({ event: "sadtree_metric", module: "ny2027", metric: key });
+      }
+    }catch(e){}
+    try{
+      var ev;
+      if(typeof window.CustomEvent === "function"){
+        ev = new window.CustomEvent("sadtree:metric", { detail: { module: "ny2027", metric: key } });
+      } else if(document.createEvent){
+        ev = document.createEvent("CustomEvent");
+        ev.initCustomEvent("sadtree:metric", false, false, { module: "ny2027", metric: key });
+      }
+      if(ev) window.dispatchEvent(ev);
+    }catch(e){}
+  }
+  try{ window.nyTrack = nyTrack; }catch(e){}
+
+  var nyGuestActive = false;
+  var nyGuestBirth = null;
+  var nyGuestModel = null;
+
   function nyRender(){
     var p = loadBirth();
     if(!p || !nyOut) return false;
@@ -10684,9 +10841,344 @@ TOPIC_DEEP.relation = {
     }
     nyOut.innerHTML = window.NY2027.panelHTML(model);
     nyOut.hidden = false;
+    nyLastModel = model;
+    nyBindPanel();
+    nyTrack("result_view");
+    return true;
+  }
+
+  /* v74 — 가족(배우자·자식) 2027 결과: 같은 칸에 ‘가족 결과’ 표시와 함께 그리고, 내 생년월일은 건드리지 않는다 */
+  function nyRenderGuest(p, model){
+    if(!nyOut || !model) return false;
+    nyGuestActive = true;
+    nyGuestBirth = p;
+    nyGuestModel = model;
+    nyOut.innerHTML = '<div class="ny-guestbar" id="nyGuestBar">' +
+        '<p class="ny-guestbar__t">👨‍👩‍👧 가족 2027 결과</p>' +
+        '<p class="ny-guestbar__sub">' + esc(birthDatesText(p)) + ' 출생 기준이에요. 내 생년월일과 내 2027 결과는 그대로 남아 있어요.</p>' +
+        '<button type="button" class="btn btn-ghost btn-small" id="nyGuestBack">← 내 2027 결과로 돌아오기</button>' +
+      '</div>' + window.NY2027.panelHTML(model);
+    nyOut.hidden = false;
+    nyLastModel = model;
+    nyBindPanel();
+    nyTrack("result_view");
+    return true;
+  }
+
+  /* 다시 그린 2027 칸 안의 버튼 연결 (innerHTML 교체 뒤마다 새로 붙인다) */
+  function nyBindPanel(){
     var deep = el("nyDeep");
     if(deep) deep.addEventListener("click", nyStartDeep);
-    return true;
+    var invite = el("nyInviteSave");
+    if(invite) invite.addEventListener("click", nySaveInviteImage);
+    var fam = el("nyFamily");
+    if(fam) fam.addEventListener("click", function(){
+      nyTrack("family_recheck");
+      nyOpenGuestForm();
+    });
+    var sup = el("nySupport"), pdf = el("nyPdf");
+    if(sup) sup.addEventListener("click", function(){ nyTrack("support_click"); });
+    if(pdf) pdf.addEventListener("click", function(){ nyTrack("support_click"); });
+    var back = el("nyGuestBack");
+    if(back) back.addEventListener("click", nyExitGuest);
+  }
+
+  function nyResetFormMode(){
+    if(nyForm){
+      nyForm.classList.remove("ny-form--guest");
+      var mode = el("nyFormMode"); if(mode) mode.hidden = true;
+      var go = el("nyGo"); if(go) go.textContent = "2027 신년운세 보기";
+      var cancel = el("nyGuestCancel"); if(cancel) cancel.hidden = true;
+    }
+  }
+
+  /* 가족 입력칸은 비워 두거나, 직전에 본 가족의 이름값으로 다시 채운다 */
+  function nyPrefillGuest(){
+    var p = nyGuestBirth;
+    if(nyCalendar) nyCalendar.value = "solar";
+    if(nyLeapWrap) nyLeapWrap.hidden = true;
+    if(nyLeap) nyLeap.value = "";
+    if(nyYear) nyYear.value = p ? String(p.y) : "";
+    if(nyMonth) nyMonth.value = p ? String(p.m) : "";
+    nyUpdateDays();
+    if(nyDay) nyDay.value = p ? String(p.d) : "";
+    if(nyHour) nyHour.value = (p && p.h >= 0) ? String(hourBranchOf(p.h)) : "";
+    if(nyGender) nyGender.value = (p && (p.g === "male" || p.g === "female")) ? p.g : "";
+  }
+
+  function nyOpenGuestForm(){
+    nyGuestActive = true;
+    if(nyForm){
+      nyForm.hidden = false;
+      nyForm.classList.add("ny-form--guest");
+      var mode = el("nyFormMode"); if(mode) mode.hidden = false;
+      var go = el("nyGo"); if(go) go.textContent = "가족 2027년 보기";
+      var cancel = el("nyGuestCancel"); if(cancel) cancel.hidden = false;
+    }
+    if(nyError) nyError.hidden = true;
+    if(nySaved) nySaved.hidden = true;
+    if(nyEdit) nyEdit.hidden = true;
+    nyPrefillGuest();
+    try{ if(nyPanel) nyPanel.scrollIntoView({ behavior:"smooth", block:"start" }); }catch(e){}
+    try{ if(nyYear && nyYear.focus) nyYear.focus(); }catch(e){}
+  }
+
+  function nyCloseGuestForm(){
+    if(nyForm) nyForm.hidden = true;
+    if(nyError) nyError.hidden = true;
+  }
+
+  /* 가족 결과 → 내 결과로 돌아오기 */
+  function nyExitGuest(){
+    nyGuestActive = false;
+    nyGuestBirth = null;
+    nyGuestModel = null;
+    if(nyForm) nyForm.hidden = true;
+    nyResetFormMode();
+    var p = null;
+    try{ p = loadBirth(); }catch(e){ p = null; }
+    if(p){
+      if(nyEdit) nyEdit.hidden = false;
+      if(nySaved){ nySaved.innerHTML = nySavedText(p); nySaved.hidden = false; }
+      nyRender();
+    }else{
+      if(nySaved) nySaved.hidden = true;
+      if(nyEdit) nyEdit.hidden = true;
+      if(nyForm) nyForm.hidden = false;
+      if(nyOut) nyOut.hidden = true;
+      nyPrefill();
+    }
+  }
+
+  /* ---------- v74 — 초대장형 2027 한 장 카드 (1080×1620 PNG · QR 오프라인 생성) ----------
+     “나는 2027년 [책임이 실리는 해 · 건강 조심] 나왔어요! / 당신의 2027 키워드는?”
+     + 4대 신호등 미니 요약 + 주소 + 스캔 가능한 QR. 단톡방에 올리는 ‘초대장’이다. */
+  function makeNyInviteImage(model, cb){
+    if(!model || !model.invite){ cb("", ""); return; }
+    var W = 1080, H = 1620;
+    var cvs = document.createElement("canvas");
+    cvs.width = W; cvs.height = H;
+    var g = null;
+    try{ g = cvs.getContext("2d"); }catch(e){ g = null; }
+    if(!g){ cb("", ""); return; }
+
+    var inv = model.invite;
+    var r = model.report || { items: [], keywords: [] };
+    var items = (r.items || []).slice(0, 4);
+    var COL = { green: "#8ec9a1", yellow: "#e7c98f", red: "#eda792" };
+    var SIG = { green: "좋음", yellow: "무난", red: "조심" };
+    var i;
+
+    function drawLines(text, x, startY, maxW, lh, maxLines, align){
+      var ls = wrapCanvasText(g, text, maxW);
+      if(maxLines && ls.length > maxLines){
+        ls = ls.slice(0, maxLines);
+        var last = ls[maxLines - 1];
+        while(last.length > 1 && g.measureText(last + "…").width > maxW) last = last.slice(0, -1);
+        ls[maxLines - 1] = last + "…";
+      }
+      g.textAlign = align || "left";
+      for(var k = 0; k < ls.length; k++) g.fillText(ls[k], x, startY + k * lh);
+      return startY + ls.length * lh - lh;
+    }
+
+    /* 배경 · 테두리 */
+    var bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#1c1629"); bg.addColorStop(0.52, "#161122"); bg.addColorStop(1, "#0d0a13");
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    var glow = g.createRadialGradient(W / 2, 260, 30, W / 2, 260, 860);
+    glow.addColorStop(0, "rgba(224,189,123,0.20)"); glow.addColorStop(1, "rgba(224,189,123,0)");
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(224,189,123,0.72)"; g.lineWidth = 2; g.strokeRect(38, 38, W - 76, H - 76);
+    g.strokeStyle = "rgba(224,189,123,0.28)"; g.lineWidth = 1; g.strokeRect(54, 54, W - 108, H - 108);
+
+    g.textBaseline = "alphabetic";
+    g.textAlign = "center";
+    g.fillStyle = "#e7c98f";
+    g.font = "600 32px Hahmlet, Georgia, serif";
+    g.fillText("마음을 읽는 사주타로", W / 2, 108);
+    g.fillStyle = "rgba(224,189,123,0.66)";
+    g.font = "600 16px Pretendard, sans-serif";
+    g.fillText("2027 정미년 신년운세 · 만세력 계산 초대장", W / 2, 140);
+    var lg = g.createLinearGradient(230, 0, W - 230, 0);
+    lg.addColorStop(0, "rgba(224,189,123,0)"); lg.addColorStop(0.5, "rgba(224,189,123,0.55)"); lg.addColorStop(1, "rgba(224,189,123,0)");
+    g.fillStyle = lg; g.fillRect(230, 160, W - 460, 1.5);
+
+    /* 초대장 문구 — “나는 2027년 [책임이 실리는 해 · 건강 조심] 나왔어요!” */
+    g.textAlign = "center";
+    g.fillStyle = "#f8eed8";
+    g.font = "700 46px Hahmlet, Georgia, serif";
+    g.fillText("나는 2027년", W / 2, 250);
+
+    var tag = "[" + inv.tag + "]";
+    var fs = 48, tw = 0;
+    while(fs > 30){
+      g.font = "800 " + fs + "px Hahmlet, Georgia, serif";
+      tw = g.measureText(tag).width;
+      if(tw + 74 <= W - 150) break;
+      fs -= 3;
+    }
+    g.font = "800 " + fs + "px Hahmlet, Georgia, serif";
+    tw = g.measureText(tag).width;
+    var pillW = Math.min(W - 140, tw + 74), pillH = 94;
+    var px = (W - pillW) / 2, py = 280;
+    rrectPath(g, px, py, pillW, pillH, 28);
+    g.fillStyle = "rgba(224,189,123,0.16)"; g.fill();
+    g.strokeStyle = "rgba(224,189,123,0.72)"; g.lineWidth = 2.5; g.stroke();
+    g.fillStyle = "#ffe9b3";
+    g.textAlign = "center";
+    g.fillText(tag, W / 2, py + pillH / 2 + fs * 0.35);
+
+    g.fillStyle = "#f8eed8";
+    g.font = "700 46px Hahmlet, Georgia, serif";
+    g.fillText("나왔어요!", W / 2, 444);
+
+    g.fillStyle = "#e7c98f";
+    g.font = "800 46px Hahmlet, Georgia, serif";
+    g.fillText(inv.line2, W / 2, 528);
+
+    var lg2 = g.createLinearGradient(300, 0, W - 300, 0);
+    lg2.addColorStop(0, "rgba(224,189,123,0)"); lg2.addColorStop(0.5, "rgba(224,189,123,0.4)"); lg2.addColorStop(1, "rgba(224,189,123,0)");
+    g.fillStyle = lg2; g.fillRect(300, 556, W - 600, 1.5);
+
+    /* 4대 신호등 미니 요약 (재물·건강·가족·일) */
+    var boxW = 214, boxH = 112, gapX = 14, gx = 90, top = 578;
+    for(i = 0; i < 4; i++){
+      var it = items[i] || { key: "", signal: "yellow" };
+      var bx = gx + i * (boxW + gapX);
+      rrectPath(g, bx, top, boxW, boxH, 16);
+      g.fillStyle = it.signal === "green" ? "rgba(61,122,79,0.22)" : (it.signal === "red" ? "rgba(150,65,58,0.24)" : "rgba(224,189,123,0.10)");
+      g.fill();
+      g.strokeStyle = it.signal === "green" ? "rgba(142,201,161,0.62)" : (it.signal === "red" ? "rgba(237,167,146,0.64)" : "rgba(224,189,123,0.46)");
+      g.lineWidth = 1.5; g.stroke();
+      g.beginPath(); g.arc(bx + 30, top + 36, 10, 0, Math.PI * 2);
+      g.fillStyle = COL[it.signal] || COL.yellow; g.fill();
+      g.textAlign = "left";
+      g.fillStyle = "#f8eed8"; g.font = "700 24px Pretendard, sans-serif";
+      g.fillText(it.key, bx + 48, top + 44);
+      g.fillStyle = COL[it.signal] || COL.yellow; g.font = "700 20px Pretendard, sans-serif";
+      g.fillText(SIG[it.signal] || "", bx + 24, top + 86);
+    }
+
+    /* QR 코드 — 오프라인 생성(외부 CDN 없음). 흰 바탕 + 4모듈 여백 */
+    var qx = 90, qy = 726, qmax = 360;
+    var mat = null;
+    try{ mat = (window.NY2027 && window.NY2027.qr) ? window.NY2027.qr(inv.url) : null; }catch(e){ mat = null; }
+    var qrOk = false;
+    if(mat && mat.size){
+      var quiet = 4;
+      var scale = Math.floor(qmax / (mat.size + quiet * 2));
+      if(scale < 1) scale = 1;
+      var qrPx = (mat.size + quiet * 2) * scale;
+      var boxX = qx + (qmax - qrPx) / 2, boxY = qy + (qmax - qrPx) / 2;
+      rrectPath(g, boxX, boxY, qrPx, qrPx, 18);
+      g.fillStyle = "#ffffff"; g.fill();
+      g.fillStyle = "#14101f";
+      for(var ry = 0; ry < mat.size; ry++){
+        for(var rx = 0; rx < mat.size; rx++){
+          if(mat.modules[ry][rx]) g.fillRect(boxX + (rx + quiet) * scale, boxY + (ry + quiet) * scale, scale, scale);
+        }
+      }
+      qrOk = true;
+    }
+    if(!qrOk){
+      rrectPath(g, qx, qy, qmax, qmax, 18);
+      g.fillStyle = "rgba(255,255,255,0.08)"; g.fill();
+      g.strokeStyle = "rgba(224,189,123,0.5)"; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = "#f0b3a2"; g.textAlign = "center"; g.font = "700 24px Pretendard, sans-serif";
+      g.fillText("QR을 만들지 못했어요", qx + qmax / 2, qy + 168);
+      g.fillStyle = "rgba(242,228,201,0.85)"; g.font = "500 20px Pretendard, sans-serif";
+      g.fillText("아래 주소를 직접 입력해 주세요", qx + qmax / 2, qy + 204);
+    }
+
+    /* QR 옆 안내 */
+    var tx = 492;
+    g.textAlign = "left";
+    g.fillStyle = "#e7c98f"; g.font = "700 19px Pretendard, sans-serif";
+    g.fillText("카메라로 QR을 찍으면", tx, qy + 76);
+    g.fillStyle = "#f8eed8"; g.font = "700 34px Hahmlet, Georgia, serif";
+    g.fillText("바로 열려요", tx, qy + 126);
+    g.fillStyle = "rgba(242,228,201,0.85)"; g.font = "500 22px Pretendard, sans-serif";
+    g.fillText("설치 없이 · 로그인 0초", tx, qy + 194);
+    g.fillText("10초면 내 2027 키워드", tx, qy + 232);
+    g.fillStyle = "rgba(224,189,123,0.85)"; g.font = "600 21px Pretendard, sans-serif";
+    g.fillText("키워드 · 4대 신호등", tx, qy + 292);
+    g.fillText("승부 걸 1달 · 피할 함정 1개", tx, qy + 328);
+
+    /* 주소 크게 */
+    g.textAlign = "center";
+    g.fillStyle = "#ffe9b3";
+    g.font = "800 40px Pretendard, sans-serif";
+    g.fillText("https://sadtreesaju.vercel.app", W / 2, 1178);
+
+    var lg3 = g.createLinearGradient(230, 0, W - 230, 0);
+    lg3.addColorStop(0, "rgba(224,189,123,0)"); lg3.addColorStop(0.5, "rgba(224,189,123,0.45)"); lg3.addColorStop(1, "rgba(224,189,123,0)");
+    g.fillStyle = lg3; g.fillRect(230, 1222, W - 460, 1.5);
+
+    g.fillStyle = "#f8eed8"; g.font = "700 25px Pretendard, sans-serif";
+    g.fillText("2027 한 장 성적표 · 승부 걸 1달 · 몸 사릴 1달 · 피할 함정 1개", W / 2, 1288);
+    g.fillStyle = "rgba(242,228,201,0.62)"; g.font = "500 21px Pretendard, sans-serif";
+    g.fillText("무료 · 설치·로그인 없이 10초 · 만세력으로 바로 계산", W / 2, 1336);
+
+    /* 출처 */
+    g.fillStyle = "#e7c98f"; g.font = "700 26px Pretendard, sans-serif";
+    g.fillText("무료로 보기 →  sadtreesaju.vercel.app", W / 2, H - 126);
+    g.fillStyle = "rgba(230,214,188,0.62)"; g.font = "500 18px Hahmlet, Georgia, serif";
+    g.fillText("늘 슬픈 나무  ·  마음을 읽는 사주타로", W / 2, H - 86);
+
+    var dataUrl = "";
+    try{ dataUrl = cvs.toDataURL("image/png"); }catch(err){ dataUrl = ""; }
+    var name = "2027-신년운세-초대장.png";
+    if(cvs.toBlob){
+      try{
+        cvs.toBlob(function(blob){
+          var url = dataUrl;
+          if(blob && window.URL && window.URL.createObjectURL){
+            try{ url = window.URL.createObjectURL(blob); }catch(e2){ url = dataUrl; }
+          }
+          cb(url, name);
+        }, "image/png");
+        return;
+      }catch(e3){}
+    }
+    cb(dataUrl, name);
+  }
+
+  function nySaveInviteImage(){
+    var msg = el("nyInviteMsg");
+    if(!msg) return;
+    nyTrack("share_save");
+    if(!nyLastModel){
+      msg.hidden = false;
+      msg.innerHTML = '<span class="am-warn">2027 결과를 먼저 불러와 주세요. 잠시 뒤 다시 시도해 주세요.</span>';
+      return;
+    }
+    msg.hidden = false;
+    msg.innerHTML = "초대장 카드를 만들고 있어요…";
+    try{
+      makeNyInviteImage(nyLastModel, function(url, name){
+        if(!url){
+          msg.innerHTML = '<span class="am-warn">지금 화면에서는 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.</span>';
+          return;
+        }
+        var autoTried = false;
+        try{
+          var a = document.createElement("a");
+          a.href = url; a.download = name; a.rel = "noopener";
+          document.body.appendChild(a);
+          a.click();
+          autoTried = true;
+          window.setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} }, 0);
+        }catch(e){}
+        msg.innerHTML =
+          '<span>' + (autoTried ? '초대장 카드를 저장했어요. 저장이 안 되면 아래 버튼을 누르거나 그림을 길게 눌러 저장해 주세요.' : '초대장 카드를 만들었어요. 아래 버튼을 누르거나 그림을 길게 눌러 저장해 주세요.') + '</span>' +
+          '<div style="text-align:center"><a class="vmsg__link" href="' + url + '" download="' + name + '">📥 초대장 카드 저장하기</a></div>' +
+          '<img src="' + url + '" alt="2027 정미년 신년운세 초대장 카드">';
+        try{ msg.scrollIntoView({ behavior:"smooth", block:"nearest" }); }catch(e){}
+      });
+    }catch(err){
+      msg.innerHTML = '<span class="am-warn">지금 화면에서는 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.</span>';
+    }
   }
 
   function setNyOpen(open){
@@ -10696,6 +11188,7 @@ TOPIC_DEEP.relation = {
     if(!open) return;
     var p = loadBirth();
     if(p){
+      if(nyGuestActive){ nyGuestActive = false; nyGuestBirth = null; nyGuestModel = null; nyResetFormMode(); }
       if(nyForm) nyForm.hidden = true;
       if(nyEdit) nyEdit.hidden = false;
       if(nySaved){ nySaved.innerHTML = nySavedText(p); nySaved.hidden = false; }
@@ -10777,6 +11270,23 @@ TOPIC_DEEP.relation = {
     nyGo.addEventListener("click", function(){
       var p = nyCollectBirth();
       if(!p) return;
+      if(nyGuestActive){
+        /* v74 — 가족(배우자·자식) 2027년: 저장하지 않고 같은 칸에 결과를 보여 준다.
+           내 생년월일(tarot_birth_profile·saju_profile_v1)은 그대로 둔다. */
+        var gm = null;
+        try{ gm = nyModelOf(p); }catch(e){ gm = null; }
+        if(!gm){
+          if(nyError){ nyError.textContent = "2027 계산을 불러오지 못했어요. 화면을 새로 고친 뒤 다시 해 주세요."; nyError.hidden = false; }
+          return;
+        }
+        nyCloseGuestForm();
+        nyRenderGuest(p, gm);
+        try{
+          var gtop = nyOut.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
+          window.scrollTo({ top:gtop, behavior:"smooth" });
+        }catch(e){}
+        return;
+      }
       if(!saveBirth(p)){
         if(nyError){ nyError.textContent = "저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요."; nyError.hidden = false; }
         return;
@@ -10792,8 +11302,13 @@ TOPIC_DEEP.relation = {
       }catch(e){}
     });
   }
+  if(nyGuestCancel){
+    nyGuestCancel.addEventListener("click", nyExitGuest);
+  }
   if(nyEdit){
     nyEdit.addEventListener("click", function(){
+      nyGuestActive = false; nyGuestBirth = null; nyGuestModel = null;
+      nyResetFormMode();
       if(nyForm) nyForm.hidden = false;
       nyEdit.hidden = true;
       nyPrefill();
@@ -10858,8 +11373,8 @@ TOPIC_DEEP.relation = {
      손님이 직접 3장을 고른 뒤 2027 신년운세 3단 AI 풀이로 넘어간다(바로 자동 뽑기도 유지). */
   function nyStartDeep(ev){
     if(ev) ev.preventDefault();
-    var p = null;
-    try{ p = loadBirth(); }catch(e){ p = null; }
+    var p = (nyGuestActive && nyGuestBirth) ? nyGuestBirth : null;
+    if(!p){ try{ p = loadBirth(); }catch(e){ p = null; } }
     if(!p){ setNyOpen(true); return; }
     var model = null;
     try{ model = nyModelOf(p); }catch(e){ model = null; }
