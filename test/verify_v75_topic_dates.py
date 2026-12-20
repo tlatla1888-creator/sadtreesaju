@@ -109,6 +109,10 @@ check("index.html v75TopicScore: 건강=충·형·파·해 + 기신(조심할 �
       "rel['충']" in idx and "rel['형']" in idx and "rel['해']" in idx and "gisin.indexOf(row.stemEl)" in idx, "")
 check("index.html v75TopicScore: 가족=합·식신·상관·비견·겁재 조화 가중",
       "rel['합']" in idx and "t === '식신'" in idx and "t === '비견'" in idx and "t === '겁재'" in idx, "")
+check("index.html: ③ 통합 '채울 것'은 LACK이 아니라 전용 FILL 문장 사용 · ②→③ 같은 문장 되풀이 0",
+      "TOPIC_SAJU.FILL[ysIdxOf(b)]" in idx
+      and "var sajuStep = TOPIC_SAJU.LACK[" not in idx
+      and all(x in idx for x in ["FILL:[", "오늘 새로 배운 것 한 가지를 메모해 두세요."]), "")
 check("index.html: 이번 주 일진은 오늘(KST)부터 5일(오늘 이후만) · analyzeDay·dayPillarOf·branchScoreAgainst 사용",
       "const dt = new Date(Date.UTC(today[0], today[1] - 1, today[2] + i));" in idx
       and "const ad = analyzeDay(result, dy, dm, dd);" in idx
@@ -513,9 +517,8 @@ def main():
         d = page.evaluate(TEXTCHK)
         check_b(f"QA[{tag}]: undefined/null/NaN 없음 · 지난 달 노출 0 · '기간 ' 0",
                 not d["bad"] and not d["nullHit"] and not d["past"] and d["gap"] == 0, d)
-        static_echo_ok = len(d["dupsAll"]) <= 1 and all(c == 2 for _, c in d["dupsAll"])
-        check_b(f"QA[{tag}]: 같은 문장 반복 — AI 3단 본문 0건 · 정적 ②→③ 한 문장 되풀이만(최대 1문장)",
-                (not d["dupsAi"]) and static_echo_ok, {"ai": d["dupsAi"], "all": d["dupsAll"]})
+        check_b(f"QA[{tag}]: 같은 문장 반복 — AI 3단 본문 0건 · 정적 ②↔③ 되풀이 0건",
+                (not d["dupsAi"]) and (not d["dupsAll"]), {"ai": d["dupsAi"], "all": d["dupsAll"]})
         check_b(f"QA[{tag}]: 390px 가로 넘침 0 · 이름 없는/깨진 보이는 버튼 0",
                 d["sw"] <= 390 and d["emptyBtns"] == 0 and d["broken"] == 0, d)
         return d
@@ -528,6 +531,8 @@ def main():
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="ko-KR")
         ctx.add_init_script("""(() => {
             try { localStorage.setItem('tarot_birth_profile', JSON.stringify({y:1967,m:3,d:8,h:-1,cal:'solar',g:'male'})); } catch (e) {}
+            /* QA 재현성 — 실행 날짜가 넘어가도 기준일(2026-12-20 09:00 KST)로 고정 */
+            try { Date.now = () => Date.UTC(2026, 11, 20, 0, 0); } catch (e) {}
         })();""")
         page = ctx.new_page()
         page.on("console", lambda m: console_errors.append(m.text[:300]) if m.type == "error" else None)
