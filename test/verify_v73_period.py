@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. sw.js CACHE_NAME = 'saju-web-v76' (v75에서 갱신 · v73 기능은 아래 6~7에서 계속 검증)
+  1. sw.js CACHE_NAME = 'saju-web-v77' (v75에서 갱신 · v73 기능은 아래 6~7에서 계속 검증)
   2. 월운 프롬프트 표기 — _months_pick_text · _monthly_block 이 날짜 범위 앞에 '기간 '을 붙이지 않는다
      (예: '2027년 3월(癸卯) (3/6~4/4) 등급 상', '1월(辛丑) (1월 5일~2월 3일)')
      + 프롬프트 안내 문구(V70_DATE_SEMANTICS · 날짜 읽기 등)에 '기간 ' 접두어를 따라 적지 말라는 안내
@@ -62,7 +62,7 @@ def check(name, ok, detail=""):
 # 1. sw.js 캐시 버전
 # ---------------------------------------------------------------------------
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v76'", "const CACHE_NAME = 'saju-web-v76';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v77'", "const CACHE_NAME = 'saju-web-v77';" in sw, sw[:200])
 check("sw.js 예전 캐시 이름(saju-web-v72·v74) 없음", "saju-web-v72" not in sw and "saju-web-v74" not in sw, "")
 
 # ---------------------------------------------------------------------------
@@ -313,7 +313,7 @@ for sec in secs:
 # ---------------------------------------------------------------------------
 ny_js = (ROOT / "newyear2027.js").read_text(encoding="utf-8")
 idx_html = (ROOT / "index.html").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v76' 유지(보강 후에도)", "const CACHE_NAME = 'saju-web-v76';" in sw, "")
+check("sw.js CACHE_NAME = 'saju-web-v77' 유지(보강 후에도)", "const CACHE_NAME = 'saju-web-v77';" in sw, "")
 for needle in [
     "2027 한 장 요약 성적표", "승부 걸 2달", "몸 사릴 2달", "2027 귀인일", "5060 현실 4대 체크",
     "2027 피할 함정 1개", "개운 팁", "📸 초대장형 2027 한 장 카드 저장", "🔮 타로로 2027년 심층 풀이 보기",

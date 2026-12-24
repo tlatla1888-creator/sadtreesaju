@@ -2031,6 +2031,79 @@
   .gcal-navbtn:hover{background:var(--surface-2)}
   .gcal-navbtn--today{padding:8px 12px;color:var(--gold);border-color:var(--gold-2);background:var(--gold-soft)}
   .gcal-navbtn:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+  /* v77 — 2027년 1월 바로 보기 · 대길 TOP 3 / 조심 TOP 2 · 한 장 카드 */
+  .gcal-jump{display:flex;gap:8px;margin:8px 0 0}
+  .gcal-jumpbtn{
+    appearance:none;font:inherit;cursor:pointer;flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:12px;
+    border:1px solid var(--gold-2);background:var(--gold-soft);color:var(--gold);
+    font-size:13.5px;font-weight:800;letter-spacing:-.01em;
+  }
+  .gcal-jumpbtn:hover{background:var(--surface-2)}
+  .gcal-jumpbtn.is-on{background:var(--gold);border-color:var(--gold);color:#fff}
+  .gcal-jumpbtn:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+  .gcal-hls{margin:12px 0 0;display:grid;gap:10px}
+  .gcal-monthline{
+    margin:0;padding:10px 12px;border-radius:14px;border:1px solid var(--gold-2);
+    background:var(--gold-soft);font-size:12.5px;line-height:1.6;color:var(--ink-2);text-align:center;
+  }
+  .gcal-monthline b{color:var(--ink)}
+  .gcal-monthline__pill{
+    display:inline-block;margin:0 4px 2px 0;padding:2px 9px;border-radius:999px;background:var(--gold);color:#fff;
+    font-size:10.5px;font-weight:800;letter-spacing:.02em;vertical-align:1px;
+  }
+  .gcal-monthline__t{margin:3px 0 0;color:var(--ink);font-weight:700;font-size:13px;line-height:1.5}
+  .gcal-top{border-radius:16px;border:1px solid var(--line-2);background:var(--surface);overflow:hidden}
+  .gcal-top--good{border-color:rgba(61,122,79,.4)}
+  .gcal-top--caution{border-color:rgba(150,65,58,.38)}
+  .gcal-top__head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;color:#fff}
+  .gcal-top--good .gcal-top__head{background:#2f6547}
+  .gcal-top--caution .gcal-top__head{background:#98382c}
+  .gcal-top__title{font-size:13px;font-weight:800;letter-spacing:-.01em}
+  .gcal-top__hint{font-size:10px;font-weight:600;opacity:.88;white-space:nowrap}
+  @media (max-width:430px){ .gcal-top__hint{display:none} }
+  .gcal-top__list{margin:0;padding:8px;list-style:none;display:grid;gap:7px}
+  .gcal-hl{display:flex;align-items:stretch;gap:9px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+  .gcal-top--good .gcal-hl{border-color:rgba(61,122,79,.3);background:#f4f9f4}
+  .gcal-top--caution .gcal-hl{border-color:rgba(150,65,58,.28);background:#fdf3f0}
+  .gcal-hl__date{
+    appearance:none;font:inherit;cursor:pointer;flex:0 0 58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    padding:5px 2px;border-radius:10px;border:1px solid rgba(61,122,79,.35);background:#e9f3eb;color:#285b3d;
+  }
+  .gcal-top--caution .gcal-hl__date{border-color:rgba(150,65,58,.32);background:#f9e4df;color:#8a3227}
+  .gcal-hl__date:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+  .gcal-hl__d{font-size:17px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+  .gcal-hl__wd{font-size:10.5px;font-weight:700;line-height:1.1}
+  .gcal-hl__body{flex:1 1 auto;min-width:0}
+  .gcal-hl__meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;margin:0;font-size:11.5px;line-height:1.4;color:var(--gold)}
+  .gcal-hl__rank{display:inline-block;padding:1px 7px;border-radius:999px;background:#2f6547;color:#fff;font-size:10px;font-weight:800}
+  .gcal-hl__rank--caution{background:#98382c}
+  .gcal-hl__gz{font-weight:800;color:var(--ink-2);font-size:11.5px}
+  .gcal-hl__key{margin:3px 0 0;font-size:13.5px;font-weight:800;line-height:1.42;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+  .gcal-hl__good,.gcal-hl__avoid,.gcal-hl__tip{margin:3px 0 0;font-size:11.5px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  .gcal-hl__good{color:#2b6141}
+  .gcal-top--caution .gcal-hl__good{color:#8a3227}
+  .gcal-hl__avoid,.gcal-hl__tip{color:var(--ink-3)}
+  .gcal-noprof{padding:12px;border-radius:14px;border:1px dashed var(--gold-2);background:var(--surface);text-align:center}
+  .gcal-noprof__t{margin:0;font-size:13px;font-weight:700;line-height:1.6;color:var(--ink)}
+  .gcal-noprof__t b{color:var(--gold)}
+  .gcal-noprof__s{margin:5px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink-3)}
+  .gcal-noprof__btn{margin:9px auto 0;min-height:44px;font-size:13px;padding:8px 16px}
+  .gcal-cardbar{margin:12px 0 0;text-align:center}
+  .gcal-cardbtn{width:100%;min-height:50px;font-size:15px;font-weight:800}
+  .gcal-cardnote{margin:6px 0 0;font-size:11px;line-height:1.55;color:var(--ink-3)}
+  .gcal-cardmsg{margin:9px 0 0;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:12px;line-height:1.6;color:var(--ink-2);text-align:center}
+  .gcal-cardmsg .am-warn{display:block;color:var(--danger)}
+  .gcal-cardmsg .vmsg__link{
+    appearance:none;font:inherit;cursor:pointer;display:inline-block;margin:8px 4px 0;padding:9px 14px;border:0;border-radius:999px;
+    background:var(--gold);color:#fff;font-size:12.5px;font-weight:800;text-decoration:none;
+  }
+  .gcal-cardmsg img{display:block;width:100%;max-width:270px;height:auto;margin:8px auto 0;border-radius:10px;border:1px solid var(--line-2)}
+  @media (max-width:359px){
+    .gcal-top__hint{display:none}
+    .gcal-hl__date{flex-basis:52px}
+    .gcal-hl__key{font-size:12.5px}
+    .gcal-monthline{font-size:12px}
+  }
   .gcal-personal{
     margin:12px 0 0;padding:9px 11px;border-radius:12px;border:1px solid var(--line);
     background:var(--surface);font-size:12.5px;line-height:1.6;color:var(--ink-2);
@@ -2120,6 +2193,13 @@
     .gcal-act__box--good{background:rgba(61,122,79,.14)}
     .gcal-day--good .gcal-day__tag,.gcal-badge--good{background:#3d7a4f}
     .gcal-day--caution .gcal-day__tag,.gcal-badge--caution{background:#a4493c}
+    .gcal-hl{background:var(--surface)}
+    .gcal-top--good .gcal-hl{background:rgba(61,122,79,.16);border-color:rgba(142,201,161,.4)}
+    .gcal-top--caution .gcal-hl{background:rgba(150,65,58,.18);border-color:rgba(237,167,146,.4)}
+    .gcal-hl__date{background:rgba(61,122,79,.22);color:#b9e2c6;border-color:rgba(142,201,161,.45)}
+    .gcal-top--caution .gcal-hl__date{background:rgba(150,65,58,.24);color:#f2c0b5;border-color:rgba(237,167,146,.45)}
+    .gcal-hl__good{color:#9fd3b0}
+    .gcal-top--caution .gcal-hl__good{color:#f0b3a2}
   }
 
   /* ===================================================================== */
@@ -2580,7 +2660,11 @@
           <button type="button" class="gcal-navbtn gcal-navbtn--today" id="gcalToday">오늘</button>
           <button type="button" class="gcal-navbtn" id="gcalNext">다음 달 ›</button>
         </div>
+        <div class="gcal-jump">
+          <button type="button" class="gcal-jumpbtn" id="gcalJumpJan" aria-pressed="false">📅 2027년 1월 바로 보기</button>
+        </div>
         <p class="gcal-personal" id="gcalPersonal"></p>
+        <div class="gcal-hls" id="gcalHighlights" aria-live="polite"></div>
         <div class="gcal-legend" aria-label="색 표시 안내">
           <span class="gcal-legend__item gcal-legend__item--good"><i aria-hidden="true"></i>좋은 날(길일)</span>
           <span class="gcal-legend__item gcal-legend__item--calm"><i aria-hidden="true"></i>무난한 날</span>
@@ -2588,6 +2672,11 @@
         </div>
         <div class="gcal-grid" id="gcalGrid" role="group" aria-labelledby="gcalTitle"></div>
         <div class="gcal-detail" id="gcalDetail" aria-live="polite"></div>
+        <div class="gcal-cardbar" id="gcalCardBar" hidden>
+          <button type="button" class="btn btn-primary gcal-cardbtn" id="gcalCardBtn">🖼️ 카톡용 한 장 카드 저장 (PNG)</button>
+          <p class="gcal-cardnote">1080×1920 세로 카드 · 카톡 ‘나에게 보내기’로 저장해 두면 편해요</p>
+        </div>
+        <div class="gcal-cardmsg" id="gcalCardMsg" hidden></div>
         <p class="gcal-foot">날짜를 누르면 그날의 일진(간지)과 추천 활동을 아래에 보여 드려요. 좋은 날·조심할 날은 만세력의 일진과 내 사주를 겹쳐 계산한 결이에요.<br>건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.</p>
       </section>
 
@@ -2672,7 +2761,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v76</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v77</span></p>
 </div>
 
 <script>
@@ -6728,6 +6817,12 @@ TOPIC_DEEP.relation = {
   var gcalPersonal = el("gcalPersonal");
   var gcalGrid = el("gcalGrid");
   var gcalDetail = el("gcalDetail");
+  /* v77 — 2027년 1월 바로 보기 · 대길 TOP 3/조심 TOP 2 · 카톡용 한 장 카드 */
+  var gcalJumpJan = el("gcalJumpJan");
+  var gcalHighlights = el("gcalHighlights");
+  var gcalCardBar = el("gcalCardBar");
+  var gcalCardBtn = el("gcalCardBtn");
+  var gcalCardMsg = el("gcalCardMsg");
 
   /* ---------- helpers ---------- */
 
@@ -10644,7 +10739,7 @@ TOPIC_DEEP.relation = {
   }
 
   /* ---------- 이달의 길일 달력 ---------- */
-  var gcalState = { y: 0, m: 0, sel: 0, data: null, key: "" };
+  var gcalState = { y: 0, m: 0, sel: 0, data: null, key: "", hl: null };
   var GCAL_BUCKET = {
     good: { cls: "good", label: "좋은 날(길일)", tag: "길일" },
     calm: { cls: "calm", label: "무난한 날", tag: "무난" },
@@ -10671,8 +10766,341 @@ TOPIC_DEEP.relation = {
   }
 
   function gcalSetMonth(y, m){
-    gcalState.y = y; gcalState.m = m; gcalState.sel = 0; gcalState.data = null; gcalState.key = "";
+    gcalState.y = y; gcalState.m = m; gcalState.sel = 0; gcalState.data = null; gcalState.key = ""; gcalState.hl = null;
+    if(gcalCardMsg){ gcalCardMsg.hidden = true; gcalCardMsg.innerHTML = ""; }
     renderCalendar();
+  }
+
+  /* v77 — 내 생년월일 입력칸으로 데려간다(개인 달력·요약 카드 안내 버튼 공용). */
+  function gcalOpenProfileForm(){
+    showView("read");
+    setSajuOpen(true);
+    window.setTimeout(function(){
+      if(connectCard){
+        try{
+          var y = connectCard.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
+          window.scrollTo({ top:y, behavior:"smooth" });
+        }catch(e){}
+      }
+      try{ selYear.focus(); }catch(e){}
+    }, 90);
+  }
+
+  /* v77 — 대길 TOP 3 / 조심 TOP 2 요약 카드 (SajuCalendarHighlights 결과를 그린다) */
+  function gcalHLItemHTML(it, kind){
+    var tags = (it.keyTags || []).slice(0, 3).join(" · ");
+    var rankLabel = "";
+    if(kind === "good"){
+      if(it.rank && it.rank <= 2) rankLabel = "이달 " + it.rank + "위";
+      else rankLabel = (it.topicBadges || []).join(" · ") || "움직이기 좋은 날";
+    }else{
+      rankLabel = "조심 " + it.rank + "위";
+    }
+    var wd = WEEK[it.weekday] || "";
+    var html = '<li class="gcal-hl">' +
+      '<button type="button" class="gcal-hl__date" data-gcal-day="' + it.day + '" aria-label="' +
+        esc(it.month + "월 " + it.day + "일 " + wd + "요일 자세히 보기") + '">' +
+        '<span class="gcal-hl__d">' + it.month + '/' + it.day + '</span>' +
+        '<span class="gcal-hl__wd">(' + esc(wd) + ')</span>' +
+      '</button>' +
+      '<div class="gcal-hl__body">' +
+        '<p class="gcal-hl__meta"><span class="gcal-hl__rank' + (kind === "caution" ? " gcal-hl__rank--caution" : "") + '">' + esc(rankLabel) + '</span>' +
+          '<span class="gcal-hl__gz">' + esc(it.ganji) + ' · ' + (it.score > 0 ? "+" : "") + it.score + '</span></p>' +
+        '<p class="gcal-hl__key">' + esc(tags) + '</p>';
+    if(kind === "good"){
+      if(it.good && it.good.length) html += '<p class="gcal-hl__good">추천 ' + esc(it.good.slice(0, 3).join(" · ")) + '</p>';
+      if(it.avoid && it.avoid.length) html += '<p class="gcal-hl__avoid">참고 ' + esc(it.avoid.slice(0, 2).join(" · ")) + '</p>';
+    }else{
+      if(it.avoid && it.avoid.length) html += '<p class="gcal-hl__good">피하기 ' + esc(it.avoid.slice(0, 3).join(" · ")) + '</p>';
+      if(it.tip) html += '<p class="gcal-hl__tip">' + esc(it.tip) + '</p>';
+    }
+    html += '</div></li>';
+    return html;
+  }
+
+  function gcalSummaryHTML(hl){
+    var i, html = "";
+    if(hl.monthLine){
+      html += '<div class="gcal-monthline">' +
+        '<span class="gcal-monthline__pill">이달 한 줄 총평</span> ' +
+        '<b>' + esc(hl.monthLabel || "") + '</b>' +
+        '<p class="gcal-monthline__t">' + esc(hl.monthLine) + '</p>' +
+      '</div>';
+    }
+    if(hl.good && hl.good.length){
+      html += '<div class="gcal-top gcal-top--good">' +
+        '<div class="gcal-top__head"><span class="gcal-top__title">🟢 대길 · 움직이기 좋은 날 TOP ' + hl.good.length + '</span>' +
+          '<span class="gcal-top__hint">카톡에 저장해 두고 보세요</span></div>' +
+        '<ol class="gcal-top__list">';
+      for(i = 0; i < hl.good.length; i++) html += gcalHLItemHTML(hl.good[i], "good");
+      html += '</ol></div>';
+    }
+    if(hl.caution && hl.caution.length){
+      html += '<div class="gcal-top gcal-top--caution">' +
+        '<div class="gcal-top__head"><span class="gcal-top__title">🔴 조심 · 속도 늦추는 날 TOP ' + hl.caution.length + '</span>' +
+          '<span class="gcal-top__hint">큰 결정은 하루 미루기</span></div>' +
+        '<ol class="gcal-top__list">';
+      for(i = 0; i < hl.caution.length; i++) html += gcalHLItemHTML(hl.caution[i], "caution");
+      html += '</ol></div>';
+    }
+    return html;
+  }
+
+  function renderGcalHighlights(data){
+    if(!gcalHighlights) return;
+    var hl = null;
+    if(typeof window.SajuCalendarHighlights === "function"){
+      try{ hl = window.SajuCalendarHighlights(data.year, data.month); }catch(e){ hl = null; }
+    }
+    gcalState.hl = (hl && hl.hasBirth) ? hl : null;
+    if(hl && hl.hasBirth){
+      gcalHighlights.innerHTML = gcalSummaryHTML(hl);
+      if(gcalCardBar) gcalCardBar.hidden = false;
+      if(gcalCardMsg){ gcalCardMsg.hidden = true; gcalCardMsg.innerHTML = ""; }
+    }else{
+      var ym = data.year + "년 " + data.month + "월";
+      gcalHighlights.innerHTML = '<div class="gcal-noprof">' +
+        '<p class="gcal-noprof__t">☾ 생년월일을 넣으면 내 띠·사주로 <b>' + ym + ' 대길 3일·조심 2일</b>을 5초 만에 계산해 드려요</p>' +
+        '<p class="gcal-noprof__s">지금은 그날 일진의 천간·지지 결만으로 본 기본 달력이에요. 태어난 시각을 몰라도 괜찮아요.</p>' +
+        '<button type="button" class="btn btn-primary gcal-noprof__btn" id="gcalSummaryConnect">☾ 내 생년월일 넣기</button>' +
+      '</div>';
+      if(gcalCardBar) gcalCardBar.hidden = true;
+      if(gcalCardMsg){ gcalCardMsg.hidden = true; gcalCardMsg.innerHTML = ""; }
+    }
+    if(gcalJumpJan){
+      var on = (data.year === 2027 && data.month === 1);
+      gcalJumpJan.classList.toggle("is-on", on);
+      gcalJumpJan.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    var sc = el("gcalSummaryConnect");
+    if(sc) sc.addEventListener("click", gcalOpenProfileForm);
+  }
+
+  /* v77 — 카톡용 한 장 카드 (1080×1920 PNG, 크림·금빛·짙은 초록 톤). 실명 없이 생년·띠·사주 요약만. */
+  function gcalCanvasFont(weight, size, serif){
+    return weight + " " + size + "px " + (serif
+      ? '"Hahmlet","Noto Serif CJK KR","Noto Serif KR",Georgia,serif'
+      : '"Pretendard","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif');
+  }
+
+  function gcalRoundRect(g, x, y, w, h, r, fill, stroke, lw){
+    rrectPath(g, x, y, w, h, r);
+    if(fill){ g.fillStyle = fill; g.fill(); }
+    if(stroke){ g.strokeStyle = stroke; g.lineWidth = lw || 2; g.stroke(); }
+  }
+
+  function gcalFitText(g, text, x, y, maxW, weight, size, minSize, serif, align, color){
+    var s = String(text || "");
+    if(!s) return;
+    var fs = size;
+    g.font = gcalCanvasFont(weight, fs, serif);
+    while(fs > minSize && g.measureText(s).width > maxW){ fs -= 1; g.font = gcalCanvasFont(weight, fs, serif); }
+    if(g.measureText(s).width > maxW){
+      var cut = s;
+      while(cut.length > 1 && g.measureText(cut + "…").width > maxW) cut = cut.slice(0, -1);
+      s = cut + "…";
+    }
+    g.textAlign = align || "left";
+    g.fillStyle = color || "#2c2114";
+    g.fillText(s, x, y);
+  }
+
+  function gcalDrawHLCard(g, it, kind, x, y, w, h, C){
+    var good = kind === "good";
+    gcalRoundRect(g, x, y, w, h, 22, good ? "#FFFFFF" : "#FFFCFB", good ? C.greenLine : C.redLine, 2.5);
+    var dx = x + 26, dy = y + 20, dw = 164, dh = h - 40;
+    gcalRoundRect(g, dx, dy, dw, dh, 16, good ? C.greenSoft : C.redSoft, good ? C.greenLine : C.redLine, 2);
+    g.textAlign = "center";
+    g.fillStyle = good ? C.green : C.red; g.font = gcalCanvasFont(800, 56, false);
+    g.fillText(it.month + "/" + it.day, dx + dw / 2, dy + 68);
+    g.font = gcalCanvasFont(700, 28, false);
+    g.fillText("(" + (it.weekdayKo || "") + ")", dx + dw / 2, dy + 110);
+    var cx = dx + dw + 26, maxW = x + w - 26 - cx;
+    var label = "";
+    if(good){
+      if(it.rank && it.rank <= 2) label = "이달 " + it.rank + "위";
+      else label = (it.topicBadges || []).join(" · ") || "움직이기 좋은 날";
+    }else{
+      label = "조심 " + it.rank + "위";
+    }
+    g.font = gcalCanvasFont(800, 23, false);
+    var lw = Math.min(maxW * 0.66, g.measureText(label).width + 30);
+    gcalRoundRect(g, cx, y + 24, lw, 38, 19, good ? C.green : C.red, null, 0);
+    g.textAlign = "center"; g.fillStyle = "#fff"; g.font = gcalCanvasFont(800, 23, false);
+    g.fillText(label, cx + lw / 2, y + 52);
+    g.textAlign = "left"; g.fillStyle = C.gold; g.font = gcalCanvasFont(800, 30, false);
+    g.fillText(it.ganji + " · " + (it.score > 0 ? "+" : "") + it.score, cx + lw + 16, y + 53);
+    gcalFitText(g, (it.keyTags || []).join(" · "), cx, y + 94, maxW, 800, 30, 21, false, "left", C.ink);
+    var line1 = good ? ("추천 " + (it.good || []).slice(0, 2).join(" · ")) : ("피하기 " + (it.avoid || []).slice(0, 2).join(" · "));
+    gcalFitText(g, line1, cx, y + 128, maxW, 600, 24, 18, false, "left", good ? C.greenTxt : C.redTxt);
+    var line2 = good ? ((it.avoid || []).length ? "참고 " + it.avoid.slice(0, 2).join(" · ") : "") : (it.tip || "");
+    if(line2) gcalFitText(g, line2, cx, y + 155, maxW, 500, 21, 16, false, "left", C.ink2);
+  }
+
+  function makeGcalCardImage(hl, data, cb){
+    if(!hl || !hl.hasBirth || !hl.good || !hl.good.length || !hl.caution || !hl.caution.length){ cb("", "", null); return; }
+    var W = 1080, H = 1920;
+    var cvs = document.createElement("canvas");
+    cvs.width = W; cvs.height = H;
+    var g = null;
+    try{ g = cvs.getContext("2d"); }catch(e){ g = null; }
+    if(!g){ cb("", "", null); return; }
+    var C = {
+      bg1:"#FBF6EC", bg2:"#F6EEDC", ink:"#2C2114", ink2:"#6B5B45", ink3:"#8E7F69",
+      gold:"#A47B2B", gold2:"#C9A763", goldSoft:"#F3E7D2", card:"#FFFDF7",
+      green:"#2F6547", greenSoft:"#EAF3EC", greenLine:"#BFD3C2", greenTxt:"#2B6141",
+      red:"#98382C", redSoft:"#FBEAE6", redLine:"#E0BBB4", redTxt:"#8A3227"
+    };
+
+    var bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, C.bg1); bg.addColorStop(1, C.bg2);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = C.gold2; g.lineWidth = 4;
+    rrectPath(g, 26, 26, W - 52, H - 52, 36); g.stroke();
+    g.strokeStyle = "rgba(201,167,99,0.45)"; g.lineWidth = 2;
+    rrectPath(g, 42, 42, W - 84, H - 84, 28); g.stroke();
+
+    g.textBaseline = "alphabetic";
+    g.textAlign = "center";
+    gcalRoundRect(g, W / 2 - 110, 62, 220, 9, 4.5, C.gold, null, 0);
+    g.fillStyle = C.gold; g.font = gcalCanvasFont(700, 27, false);
+    g.fillText("마음을 읽는 사주타로 · 나만의 핵심 카드", W / 2, 128);
+    g.fillStyle = C.ink; g.font = gcalCanvasFont(800, 78, true);
+    g.fillText(data.year + "년 " + data.month + "월 사주 달력", W / 2, 226);
+    g.fillStyle = C.ink2; g.font = gcalCanvasFont(600, 29, false);
+    gcalFitText(g, hl.profileLine || "", W / 2, 278, 860, 600, 29, 21, false, "center", C.ink2);
+
+    /* 이달 한 줄 총평 */
+    var mbY = 306, mbH = 122;
+    gcalRoundRect(g, 78, mbY, 924, mbH, 24, C.goldSoft, C.gold2, 2.5);
+    g.textAlign = "center"; g.fillStyle = C.gold; g.font = gcalCanvasFont(800, 27, false);
+    g.fillText("이달 한 줄 총평 · " + (hl.monthLabel || ""), W / 2, mbY + 44);
+    gcalFitText(g, hl.monthLine || "", W / 2, mbY + 92, 824, 800, 34, 24, false, "center", C.ink);
+
+    /* 대길 TOP 3 */
+    var secH = 64;
+    var secY = 452;
+    gcalRoundRect(g, 78, secY, 924, secH, 18, C.green, null, 0);
+    g.textAlign = "left"; g.fillStyle = "#fff"; g.font = gcalCanvasFont(800, 33, false);
+    g.fillText("대길 · 움직이기 좋은 날 TOP " + hl.good.length, 106, secY + 44);
+    g.textAlign = "right"; g.fillStyle = "rgba(255,255,255,0.86)"; g.font = gcalCanvasFont(600, 22, false);
+    g.fillText("카톡에 저장해 두고 보세요", 976, secY + 42);
+    var cardX = 78, cardW = 924, cardH = 170, gap = 12;
+    var y0 = secY + secH + 16;
+    var i;
+    for(i = 0; i < hl.good.length && i < 3; i++){
+      gcalDrawHLCard(g, hl.good[i], "good", cardX, y0 + i * (cardH + gap), cardW, cardH, C);
+    }
+    var afterGood = y0 + Math.min(3, hl.good.length) * (cardH + gap) - gap;
+
+    /* 조심 TOP 2 */
+    var cSecY = afterGood + 26;
+    gcalRoundRect(g, 78, cSecY, 924, secH, 18, C.red, null, 0);
+    g.textAlign = "left"; g.fillStyle = "#fff"; g.font = gcalCanvasFont(800, 33, false);
+    g.fillText("조심 · 속도 늦추는 날 TOP " + hl.caution.length, 106, cSecY + 44);
+    g.textAlign = "right"; g.fillStyle = "rgba(255,255,255,0.86)"; g.font = gcalCanvasFont(600, 22, false);
+    g.fillText("큰 결정은 하루 미루기", 976, cSecY + 42);
+    var cy0 = cSecY + secH + 16;
+    for(i = 0; i < hl.caution.length && i < 2; i++){
+      gcalDrawHLCard(g, hl.caution[i], "caution", cardX, cy0 + i * (cardH + gap), cardW, cardH, C);
+    }
+    var afterCaution = cy0 + Math.min(2, hl.caution.length) * (cardH + gap) - gap;
+
+    /* 절기 · 행운 기운 */
+    var fbY = afterCaution + 22;
+    gcalRoundRect(g, 78, fbY, 924, 88, 20, C.card, C.gold2, 2);
+    g.textAlign = "center"; g.fillStyle = C.ink2; g.font = gcalCanvasFont(600, 25, false);
+    if(hl.termsLine) gcalFitText(g, hl.termsLine, W / 2, fbY + 36, 850, 600, 25, 20, false, "center", C.ink2);
+    if(hl.luckyLine) gcalFitText(g, hl.luckyLine, W / 2, fbY + 70, 850, 600, 25, 20, false, "center", C.ink2);
+
+    /* 하단 주소 · 참고 문구 */
+    g.textAlign = "center"; g.fillStyle = C.ink2; g.font = gcalCanvasFont(600, 29, false);
+    g.fillText("더 자세한 사주·타로 풀이는 언제든", W / 2, 1704);
+    g.fillStyle = C.gold; g.font = gcalCanvasFont(800, 42, false);
+    gcalFitText(g, "sadtreesaju.vercel.app · 마음을 읽는 사주타로", W / 2, 1768, 900, 800, 42, 30, false, "center", C.gold);
+    gcalFitText(g, "건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다", W / 2, 1822, 900, 500, 23, 18, false, "center", C.ink3);
+
+    var dataUrl = "";
+    try{ dataUrl = cvs.toDataURL("image/png"); }catch(err){ dataUrl = ""; }
+    var name = "saju-calendar-" + data.year + "-" + pad2(data.month) + ".png";
+    if(cvs.toBlob){
+      try{
+        cvs.toBlob(function(blob){
+          var url = dataUrl;
+          if(blob && window.URL && window.URL.createObjectURL){
+            try{ url = window.URL.createObjectURL(blob); }catch(e2){ url = dataUrl; }
+          }
+          cb(url, name, blob || null);
+        }, "image/png");
+        return;
+      }catch(e3){}
+    }
+    cb(dataUrl, name, null);
+  }
+
+  function gcalSaveCard(){
+    if(!gcalCardMsg) return;
+    var hl = gcalState.hl, data = gcalState.data;
+    if(!hl || !data){
+      gcalCardMsg.hidden = false;
+      gcalCardMsg.innerHTML = '<span class="am-warn">생년월일을 먼저 넣어 주시면 내 사주로 한 장 카드를 만들 수 있어요.</span>';
+      return;
+    }
+    gcalCardMsg.hidden = false;
+    gcalCardMsg.textContent = "카톡용 한 장 카드를 만들고 있어요…";
+    try{
+      makeGcalCardImage(hl, data, function(url, name, blob){
+        if(!url){
+          gcalCardMsg.innerHTML = '<span class="am-warn">지금 화면에서는 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.</span>';
+          return;
+        }
+        var file = null, shareable = false;
+        try{
+          if(blob){ file = new File([blob], name, { type:"image/png" }); shareable = !!(navigator.canShare && navigator.canShare({ files:[file] })); }
+        }catch(e){ shareable = false; }
+        var autoTried = false;
+        try{
+          var a = document.createElement("a");
+          a.href = url; a.download = name; a.rel = "noopener";
+          document.body.appendChild(a);
+          a.click();
+          autoTried = true;
+          window.setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} }, 0);
+        }catch(e){}
+        gcalCardMsg.innerHTML =
+          '<span>' + (autoTried ? '한 장 카드를 저장했어요. 저장이 안 되면 아래 버튼을 누르거나 그림을 길게 눌러 저장해 주세요.' : '한 장 카드를 만들었어요. 아래 버튼을 누르거나 그림을 길게 눌러 저장해 주세요.') + '</span>' +
+          '<div><a class="vmsg__link" href="' + url + '" download="' + name + '">📥 카톡용 한 장 카드 저장하기</a></div>' +
+          (shareable ? '<div><button type="button" class="vmsg__link" id="gcalShareBtn">📤 카톡·문자로 공유하기</button></div>' : '') +
+          '<img src="' + url + '" alt="' + data.year + '년 ' + data.month + '월 사주 달력 한 장 카드">';
+        if(shareable){
+          var sb = el("gcalShareBtn");
+          if(sb) sb.addEventListener("click", function(){
+            try{
+              navigator.share({ files:[file], title: data.year + "년 " + data.month + "월 사주 달력", text: "마음을 읽는 사주타로 · 내 사주로 본 " + data.year + "년 " + data.month + "월 대길·조심 날" }).catch(function(){});
+            }catch(e){}
+          });
+        }
+        try{ gcalCardMsg.scrollIntoView({ behavior:"smooth", block:"nearest" }); }catch(e){}
+      });
+    }catch(err){
+      gcalCardMsg.innerHTML = '<span class="am-warn">지금 화면에서는 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.</span>';
+    }
+  }
+
+  /* v77 — ?tab=calendar&ym=2027-01 같은 달력 바로가기 주소 */
+  function calendarOpenFromQuery(){
+    var sp = null;
+    try{ sp = new URLSearchParams(location.search || ""); }catch(e){ sp = null; }
+    if(!sp) return false;
+    var tab = (sp.get("tab") || sp.get("view") || "").toLowerCase();
+    var m = /^(\d{4})-(\d{1,2})$/.exec(sp.get("ym") || "");
+    if(m){
+      var y = parseInt(m[1], 10), mo = parseInt(m[2], 10);
+      if(y >= 2000 && y <= 2040 && mo >= 1 && mo <= 12){
+        gcalState.y = y; gcalState.m = mo; gcalState.sel = 0; gcalState.data = null; gcalState.key = ""; gcalState.hl = null;
+      }
+    }
+    return tab === "calendar";
   }
 
   function gcalDetailHTML(data, day){
@@ -10760,19 +11188,7 @@ TOPIC_DEEP.relation = {
           '<button type="button" class="gcal-personal__btn" id="gcalProfileBtn">☾ 내 사주 연결하기</button>';
       }
       var pb = el("gcalProfileBtn");
-      if(pb) pb.addEventListener("click", function(){
-        showView("read");
-        setSajuOpen(true);
-        window.setTimeout(function(){
-          if(connectCard){
-            try{
-              var y = connectCard.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
-              window.scrollTo({ top:y, behavior:"smooth" });
-            }catch(e){}
-          }
-          try{ selYear.focus(); }catch(e){}
-        }, 90);
-      });
+      if(pb) pb.addEventListener("click", gcalOpenProfileForm);
     }
 
     var t = gcalKstToday();
@@ -10796,17 +11212,26 @@ TOPIC_DEEP.relation = {
     }
     gcalGrid.innerHTML = html;
 
-    /* 기본 선택 — 이번 달이면 오늘, 아니면 첫 좋은 날(없으면 1일) */
+    /* 기본 선택 — 이번 달이면 오늘, 아니면(v77) 내 사주가 있으면 대길 1위 → 없으면 첫 좋은 날(없으면 1일) */
     if(!gcalState.sel){
       var pick = 0;
       if(data.year === t.y && data.month === t.m) pick = t.d;
       else{
-        for(i = 0; i < data.days.length; i++){ if(data.days[i].bucket === "good"){ pick = data.days[i].day; break; } }
+        if(data.hasBirth && typeof window.SajuCalendarHighlights === "function"){
+          try{
+            var hl0 = window.SajuCalendarHighlights(data.year, data.month);
+            if(hl0 && hl0.hasBirth && hl0.good && hl0.good.length) pick = hl0.good[0].day;
+          }catch(e){}
+        }
+        if(!pick){
+          for(i = 0; i < data.days.length; i++){ if(data.days[i].bucket === "good"){ pick = data.days[i].day; break; } }
+        }
       }
       if(!pick) pick = 1;
       gcalState.sel = pick;
     }
     gcalRenderSelection();
+    renderGcalHighlights(data);
   }
 
   function showView(v){
@@ -11994,6 +12419,29 @@ TOPIC_DEEP.relation = {
       var t = gcalKstToday();
       gcalSetMonth(t.y, t.m);
     });
+    /* v77 — 2027년 1월 바로 보기 · 요약 카드 날짜 누르면 그 날 상세로 · 한 장 카드 저장 */
+    if(gcalJumpJan) gcalJumpJan.addEventListener("click", function(){
+      gcalSetMonth(2027, 1);
+      try{
+        var top = gcalTitle || gcalGrid;
+        if(top) window.scrollTo({ top: top.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset(), behavior:"smooth" });
+      }catch(e){}
+    });
+    if(gcalHighlights) gcalHighlights.addEventListener("click", function(e){
+      var b = (e.target && e.target.closest) ? e.target.closest("[data-gcal-day]") : null;
+      if(!b) return;
+      var day = parseInt(b.getAttribute("data-gcal-day"), 10) || 0;
+      if(!day) return;
+      gcalState.sel = day;
+      gcalRenderSelection();
+      if(gcalDetail){
+        try{
+          var y = gcalDetail.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
+          window.scrollTo({ top:y, behavior:"smooth" });
+        }catch(e){}
+      }
+    });
+    if(gcalCardBtn) gcalCardBtn.addEventListener("click", gcalSaveCard);
     if(gcalGrid) gcalGrid.addEventListener("click", function(e){
       var btn = (e.target && e.target.closest) ? e.target.closest(".gcal-day") : null;
       if(!btn) return;
@@ -12037,6 +12485,8 @@ TOPIC_DEEP.relation = {
 
     refreshHistoryCount();
     showView("read");
+    /* v77 — ?tab=calendar&ym=2027-01 : 달력 탭을 곧바로 열고 그 달을 보여 준다. */
+    if(calendarOpenFromQuery()) showView("calendar");
     /* #2027·?ny=1로 들어왔으면 첫 화면을 깐 뒤 2027 신년운세 칸을 열어 준다. */
     nyOpenFromHash();
     /* v76 — ?mode=2027&caution=true : 2027 신년운세 칸을 바로 열고 조심할 달 카드로 이동 */
@@ -12077,7 +12527,7 @@ TOPIC_DEEP.relation = {
   import {
     computeSaju, analyzeChart, analyzeGunghap, analyzeDay, dayPillarOf, branchScoreAgainst,
     computeSewun, computeMonthly, computeAuspiciousDays, STEM_ELEMENT, BRANCH_ELEMENT, landingPillars,
-    elementPercentages,
+    elementPercentages, STEMS, ZODIAC, getSolarTerms,
   } from './manseryeok.js';
 
   const POS_KO = { year: '년', month: '월', day: '일', time: '시' };
@@ -12695,6 +13145,159 @@ TOPIC_DEEP.relation = {
         }
       }
       return { year, month, hasBirth: !!result, profileText: prof ? (prof.text || '') : '', days };
+    } catch (error) {
+      return null;
+    }
+  };
+
+  /* v77 — 달력 위 '대길 TOP 3 · 조심 TOP 2' 요약.
+     기존 만세력 엔진(analyzeDay·branchScoreAgainst·v75TopicScore·computeMonthly)을 그대로 써서
+     내 생년월일시 기준으로 계산한다. 하드코딩한 날짜 없음. */
+  const CAL_WEEK_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  const CAL_TOPIC_SHORT = { money: '재물', contract: '일·계약', family: '가족', health: '건강' };
+
+  /* 엔진 사유 문장을 카드에 짧은 꼬리표로 (예: '천을귀인(天乙貴人)이 드는 날' → '천을귀인') */
+  function calShortReason(text) {
+    let s = String(text || '').split(' — ')[0].trim();
+    s = s.replace(/\([^)]*\)/g, '');
+    s = s.replace(/이 드는 날|가 드는 날/g, '');
+    s = s.replace(/^(?:일지|월지|년지|시지)(?:·(?:일지|월지|년지|시지))*\s*\S+\s*와\s*/, '');
+    s = s.replace(/^일진\s*\S+의\s*/, '');
+    return s.trim();
+  }
+
+  function calHighlightOf(row, kind, extra) {
+    const tags = (row.reasons || []).map(calShortReason).filter(Boolean);
+    return Object.assign({
+      month: row.month, day: row.day, weekday: row.weekday, weekdayKo: CAL_WEEK_KO[row.weekday] || '',
+      ganji: row.ganji, ganjiKo: row.ganjiKo, score: row.score, grade: row.grade,
+      keyTags: kind === 'good' ? tags.slice(0, 3) : tags.slice(0, 2),
+      reasons: row.reasons || [], good: row.good || [], avoid: row.avoid || [],
+    }, extra || {});
+  }
+
+  window.SajuCalendarHighlights = function (year, month) {
+    try {
+      const prof = (typeof window.SajuProfileForCalendar === 'function') ? window.SajuProfileForCalendar() : null;
+      if (!prof) return { hasBirth: false, year, month };
+      const hour = (typeof prof.h === 'number' && prof.h >= 0) ? prof.h : null;
+      const result = computeSaju({
+        year: prof.y, month: prof.m, day: prof.d, hour, minute: 0,
+        calendar: 'solar', isLeapMonth: false,
+        jasiMode: prof.jasi === 'yaja' ? 'yaja' : 'josi',
+      });
+      const gender = prof.g === 'female' ? 'female' : 'male';
+      const analysis = analyzeChart(result, { gender, currentYear: new Date().getFullYear() });
+      const yong = (analysis.yongsin && analysis.yongsin.yongsin) || [];
+      const gisin = (analysis.yongsin && analysis.yongsin.gisin) || [];
+
+      const total = new Date(year, month, 0).getDate();
+      const rows = [];
+      for (let d = 1; d <= total; d += 1) {
+        const a = analyzeDay(result, year, month, d);
+        const wd = new Date(year, month - 1, d).getDay();
+        const dp = dayPillarOf(year, month, d);
+        const bs = branchScoreAgainst(result, dp.branch);
+        const base = {
+          fit: a.score, stemTenGod: a.stemTenGod, branchTenGod: a.branchTenGod,
+          stemEl: a.stemElement, branchEl: a.branchElement, rel: v75RelCounts(bs.notes || []),
+        };
+        const topics = {};
+        ['money', 'contract', 'health', 'family'].forEach((k) => { topics[k] = v75TopicScore(base, k, gisin).score; });
+        rows.push({
+          month, day: d, weekday: wd, ganji: a.ganji, ganjiKo: a.ganjiKo,
+          score: a.score, grade: a.grade,
+          reasons: a.reasons || [], good: a.good || [], avoid: a.avoid || [], topics,
+        });
+      }
+      const bestAct = (r) => Math.max(r.topics.money, r.topics.contract, r.topics.family);
+      const byTotal = rows.slice().sort((a, b) => (b.score - a.score) || (a.day - b.day));
+      const totalRank = {};
+      byTotal.forEach((r, i) => { totalRank[r.day] = i + 1; });
+      const topicRank = {};
+      ['money', 'contract', 'family', 'health'].forEach((k) => {
+        topicRank[k] = {};
+        rows.slice().sort((a, b) => (b.topics[k] - a.topics[k]) || (b.score - a.score) || (a.day - b.day))
+          .forEach((r, i) => { topicRank[k][r.day] = i + 1; });
+      });
+
+      /* 대길 — 총운 1·2위 + 나머지 중 '움직이기 좋은 분야'(재물·일·계약·가족)가 가장 강한 날 1일 */
+      const top2 = byTotal.slice(0, 2);
+      const rest = rows.filter((r) => top2.indexOf(r) < 0);
+      const goodPool = rest.filter((r) => r.score >= 1.4);
+      const actSorted = (goodPool.length ? goodPool : rest).slice().sort((a, b) =>
+        (bestAct(b) - bestAct(a)) || (b.score - a.score) || (a.day - b.day));
+      let third = actSorted[0] || null;
+      if (third && bestAct(third) <= 0) third = rest.slice().sort((a, b) => (b.score - a.score) || (a.day - b.day))[0] || null;
+      const goodRows = top2.concat(third ? [third] : []).filter(Boolean)
+        .sort((a, b) => (b.score - a.score) || (a.day - b.day));
+      const good = goodRows.map((r) => {
+        const badges = [];
+        ['money', 'contract', 'family'].forEach((k) => {
+          if (topicRank[k][r.day] <= 3) badges.push({ rank: topicRank[k][r.day], t: CAL_TOPIC_SHORT[k] + ' ' + topicRank[k][r.day] + '위' });
+        });
+        badges.sort((a, b) => a.rank - b.rank);
+        return calHighlightOf(r, 'good', {
+          rank: totalRank[r.day],
+          topicBadges: badges.slice(0, 2).map((x) => x.t),
+          topics: r.topics,
+        });
+      });
+
+      /* 조심 — 총운 점수가 가장 낮은 두 날 (가장 나쁜 날이 1위) */
+      const caution = byTotal.slice(-2).reverse().map((r, i) => {
+        const hs = r.topics.health;
+        let tip;
+        if (hs <= -4) tip = '건강·피로도 이달 최저권(' + hs + ') — 잠·혈압을 챙기고 무리한 일정은 피하세요';
+        else if (r.topics.money <= -3.5) tip = '지출·보증은 다음 날로 미루세요 — 지갑을 닫아 두는 편이 좋아요';
+        else if ((r.avoid || []).some((x) => x.indexOf('말다툼') >= 0)) tip = '말을 아끼고 서두른 서명은 피하세요 — 하루 미루면 풀려요';
+        else if ((r.avoid || []).some((x) => x.indexOf('잡생각') >= 0)) tip = '혼자 결론 내리지 말고 잠·휴식을 먼저 챙기세요';
+        else tip = '큰 결정은 하루 미루고, 가볍게 쉬어 가세요';
+        return calHighlightOf(r, 'caution', { rank: i + 1, tip, topics: r.topics });
+      });
+
+      /* 이달 한 줄 총평 — 절기월(computeMonthly) 등급으로 만든다. */
+      const months = computeMonthly(result, year);
+      const mrow = months.filter((m) => m.month === month)[0] || null;
+      let monthLabel = '', monthLine = '';
+      if (mrow) {
+        const from = mrow.period && mrow.period.from, to = mrow.period && mrow.period.to;
+        const span = (from && to) ? (' · ' + from.month + '/' + from.day + '~' + to.month + '/' + to.day) : '';
+        monthLabel = mrow.pillar.text + '월(' + mrow.grade + ')' + span;
+        if (mrow.grade === '주의') monthLine = '흔들림이 큰 달이에요. 큰 계약·지출은 미루고, 아래 날만 기억하세요!';
+        else if (mrow.grade === '상') monthLine = '기운이 실리는 달이에요. 아래 좋은 날에 크게 움직여 보세요!';
+        else monthLine = '무난하게 흐르는 달이에요. 아래 날을 중심으로 움직여 보세요!';
+      }
+
+      /* 절기 — 이 달에 드는 절(節) + 다음 절 */
+      let termsLine = '';
+      try {
+        const allTerms = getSolarTerms(year);
+        const inMonth = allTerms.filter((t) => t.kst && t.kst.year === year && t.kst.month === month);
+        let nextTerm = allTerms.filter((t) => t.kst && t.kst.year === year && t.kst.month > month)[0] || null;
+        if (!nextTerm) {
+          try { nextTerm = getSolarTerms(year + 1).filter((t) => t.kst && t.kst.month >= 1)[0] || null; } catch (e2) { nextTerm = null; }
+        }
+        const parts = inMonth.map((t) => t.name + ' ' + t.kst.month + '/' + t.kst.day);
+        if (nextTerm) parts.push('다음 ' + nextTerm.name + ' ' + nextTerm.kst.month + '/' + nextTerm.kst.day);
+        if (parts.length) termsLine = '절기 ' + parts.join(' · ');
+      } catch (e) { termsLine = ''; }
+
+      const dayStem = result.pillars.day.stem;
+      const zodiac = ZODIAC[result.pillars.year.branch] || '';
+      const ELEM_HANJA = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
+      const profileLine = prof.y + '년 ' + zodiac + '띠 · ' + result.pillars.year.text + ' · ' +
+        STEMS[dayStem] + (ELEM_HANJA[STEM_ELEMENT[dayStem]] || '') + ' ' + ((analysis.strength && analysis.strength.verdict) || '') +
+        (yong.length ? ' · 용신 ' + yong.join('·') : '');
+      const luckyColors = [];
+      yong.forEach((el) => { if (ELEM_COLOR[el] && luckyColors.indexOf(ELEM_COLOR[el]) < 0) luckyColors.push(ELEM_COLOR[el]); });
+      const luckyLine = yong.length ? ('행운 기운 ' + yong.join('·') + (luckyColors.length ? ' (' + luckyColors.join(', ') + ')' : '')) : '';
+
+      return {
+        hasBirth: true, year, month,
+        profileLine, monthLabel, monthLine, termsLine, luckyLine,
+        good, caution, yong, gisin,
+      };
     } catch (error) {
       return null;
     }

@@ -73,15 +73,15 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 ny_js = (ROOT / "newyear2027.js").read_text(encoding="utf-8")
 api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v76'", "const CACHE_NAME = 'saju-web-v76';" in sw, sw[:120])
-check("sw.js 예전 캐시 이름(saju-web-v75) 없음", "saju-web-v75" not in sw, "")
+check("sw.js CACHE_NAME = 'saju-web-v77'", "const CACHE_NAME = 'saju-web-v77';" in sw, sw[:120])
+check("sw.js 예전 캐시 이름(saju-web-v75) 없음", "saju-web-v76" not in sw, "")
 
 # index.html — 헤드/푸터/면책/배너/접근성
 check("index.html: viewport-fit=cover 유지 · apple-mobile-web-app-status-bar-style default 추가",
       'content="width=device-width, initial-scale=1, viewport-fit=cover"' in idx
       and '<meta name="apple-mobile-web-app-status-bar-style" content="default">' in idx, "")
-check("index.html 푸터에 v76 표기", re.search(r'site-foot.*?v76', idx) is not None, "")
-check("saju.html 푸터에 v76 표기", re.search(r'<footer class="footer">.*?v76', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v77 표기", re.search(r'site-foot.*?v77', idx) is not None, "")
+check("saju.html 푸터에 v77 표기", re.search(r'<footer class="footer">.*?v77', saju_html, re.S) is not None, "")
 check("index.html: 면책 한 줄(달력·2027 포함) 2곳 이상", idx.count(DISCLAIMER) >= 2, idx.count(DISCLAIMER))
 check("saju.html: 3개 면책 모두에 건강·재물 면책 한 줄", saju_html.count(DISCLAIMER) >= 3, saju_html.count(DISCLAIMER))
 check("index.html: 배너 연초 분기용 id(nyHomeHot·nyHomeSub)와 nySyncBannerWording",
