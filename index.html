@@ -2398,20 +2398,22 @@
   .g-askcard__hint .pen{font-size:9.5px;margin-right:2px;filter:saturate(.72)}
   .g-askcard__label{margin:7px 3px 0;font-size:10.5px;line-height:1.4;font-weight:500;letter-spacing:-.005em;color:#736856}
 
-  .g-ask{display:flex;align-items:center;gap:5px;height:40px;margin-top:6px;padding:3px 3px 3px 13px;border-radius:999px;
+  /* v79 — 대문 질문 칸: 물어보기 버튼 없이 카드 폭 전체를 쓰는 한 줄 입력칸 */
+  .g-ask{display:flex;align-items:center;gap:5px;height:40px;margin-top:6px;padding:3px 13px;border-radius:999px;
     border:1.5px solid #d7cbb3;background:linear-gradient(180deg,#fffefb 0%,#faf7f0 100%);
     box-shadow:inset 0 1px 2px rgba(120,106,82,.10);transition:border-color .16s ease,box-shadow .16s ease}
   .g-ask:focus-within{border-color:#a8926a;box-shadow:0 0 0 3px rgba(191,169,130,.26),inset 0 1px 2px rgba(120,106,82,.08)}
   .g-ask__input{flex:1 1 auto;min-width:0;height:100%;border:0;background:transparent;outline:none;padding:0;
     font:inherit;font-size:13px;font-weight:400;letter-spacing:-.02em;color:var(--g-ink)}
   .g-ask__input::placeholder{color:#756c5d;opacity:1}
-  .g-ask__btn{flex:0 0 auto;height:34px;padding:0 13px;border-radius:999px;border:0;cursor:pointer;
-    font:inherit;font-size:13px;line-height:1;font-weight:500;letter-spacing:-.01em;color:#3f372b;white-space:nowrap;
-    background:linear-gradient(180deg,#e4dbc8 0%,#d2c3a4 55%,#bfab88 100%);
-    box-shadow:0 2px 6px rgba(96,84,62,.24),inset 0 1px 0 rgba(255,255,255,.58);
-    transition:transform .12s ease,filter .16s ease;-webkit-tap-highlight-color:transparent}
-  .g-ask__btn:active{transform:translateY(1px);filter:brightness(.97)}
-  .g-ask__btn:focus-visible{outline:3px solid #3c362d;outline-offset:2px}
+  /* 엔터·주제 칩 뒤 “아래에서 풀이를 골라 주세요” — 그림 버튼 3개를 잠깐 금빛으로 두드린다 */
+  @keyframes gCardNudge{
+    0%,100%{box-shadow:var(--shadow)}
+    35%{box-shadow:0 0 0 3px rgba(191,169,130,.78),0 8px 20px rgba(150,112,42,.20)}
+  }
+  .g-cards.is-nudge .g-card{animation:gCardNudge 1.15s ease 1}
+  .g-cards.is-nudge .g-card:nth-child(2){animation-delay:.08s}
+  .g-cards.is-nudge .g-card:nth-child(3){animation-delay:.16s}
 
   .g-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
   .g-chips--more{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:6px}
@@ -2533,7 +2535,6 @@
     .g-askcard__label{font-size:11px;margin-top:9px}
     .g-ask{height:43px;margin-top:8px}
     .g-ask__input{font-size:13.5px}
-    .g-ask__btn{height:36px;font-size:13.5px}
     .g-chips{gap:7px 7px;margin-top:5px}
     .g-chip{height:37px;font-size:13px}
     .g-more-row{margin-top:7px}
@@ -2564,7 +2565,6 @@
     .g-card__go svg{width:14px;height:14px}
     .g-chip{font-size:12px}
     .g-ask__input{font-size:12.5px}
-    .g-ask__btn{padding:0 11px;font-size:12.5px}
     .g-ny__t{font-size:13.5px}
     .g-askcard__hint{font-size:10px}
     .g-askcard__sub{font-size:10.5px}
@@ -2580,9 +2580,8 @@
     .g-askcard__title{font-size:14.5px}
     .g-askcard__eyebrow{display:none}
     .g-askcard__label{font-size:10px;margin-top:5px}
-    .g-ask{height:38px;padding-left:11px;margin-top:5px}
+    .g-ask{height:38px;padding:3px 11px;margin-top:5px}
     .g-ask__input{font-size:12px}
-    .g-ask__btn{height:31px;padding:0 10px;font-size:12px}
     .g-chip{height:32px;font-size:11.5px}
     .g-chip em{font-size:10.5px}
     .g-more-btn{height:28px;font-size:11px}
@@ -2610,9 +2609,8 @@
     .g-askcard__sub{font-size:10.5px}
     .g-askcard__hint{font-size:10px}
     .g-askcard__label{margin-top:5px;font-size:10px}
-    .g-ask{height:36px;margin-top:5px;padding-left:11px}
+    .g-ask{height:36px;margin-top:5px;padding:3px 11px}
     .g-ask__input{font-size:11.5px}
-    .g-ask__btn{height:30px;padding:0 11px;font-size:12px}
     .g-chips{margin-top:3px;gap:5px}
     .g-chip{height:30px;font-size:11.5px}
     .g-chip em{font-size:10.5px}
@@ -2652,18 +2650,21 @@
   .inner-sub{margin:0 0 12px;font-size:13px;line-height:1.65;color:var(--ink-2)}
   .inner-panel{margin:0}
 
-  /* 축소 1줄 질문 바 (기존 .ask 카드를 슬림하게) */
-  .ask--slim{margin:0 0 10px;padding:11px 13px 11px}
+  /* 축소 1줄 질문 바 (기존 .ask 카드를 슬림하게) — v79: 예시 문구는 한 줄로, 긴 질문은 최대 3줄까지 자동 확장 */
+  .ask--slim{margin:0 0 10px;padding:11px 12px 12px}
   .qslim-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 6px}
   .qslim-title{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
   .qslim-note{font-size:11px;color:var(--ink-3);white-space:nowrap;letter-spacing:-.01em}
-  .ask--slim .q-ask-row{margin-top:0}
-  .ask--slim .q-hint{margin:5px 2px 0}
-  .ask--slim .ask-hint{margin:5px 2px 0;font-size:12px}
+  .ask--slim .q-ask-row{margin-top:0;gap:5px}
+  .ask--slim .q-input{padding:9px 10px;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+  .ask--slim .q-input::placeholder{font-size:clamp(11.5px,3.2vw,13px);letter-spacing:-.01em;opacity:.9}
+  .ask--slim .q-submit{padding:0 11px}
+  .ask--slim .q-hint{margin:8px 2px 0;line-height:1.45}
+  .ask--slim .ask-hint{margin:6px 2px 0;font-size:12px}
   @media (max-width:520px){
     .ask--slim .q-ask-row{flex-direction:row;align-items:center}
     .ask--slim .q-ask-row .q-input{flex:1 1 auto;width:auto}
-    .ask--slim .q-submit{align-self:center;padding:0 12px;min-height:40px}
+    .ask--slim .q-submit{align-self:center;min-height:40px}
   }
 
   /* 사주 보기 — 생년월일 입력(connect 카드) + 내 정통사주 버튼 + 세부 메뉴 */
@@ -2693,6 +2694,85 @@
   .all-guide__saju{margin:9px 0 0;font-size:12px;line-height:1.6;color:var(--ink-3)}
   .all-guide__go{display:flex;width:100%;margin-top:14px;min-height:50px;font-size:15.5px}
   .all-guide__saju-go{display:flex;width:100%;margin-top:8px;min-height:46px;font-size:14px;text-decoration:none;align-items:center;justify-content:center}
+
+  /* ===================================================================== */
+  /* v79 — 안쪽 고정 상단바(← 대문 · 사주|타로|종합 탭 · 질문 한 줄 자동확장)  */
+  /* ===================================================================== */
+  .inner-top{position:sticky;top:0;z-index:45;margin:0 -2px 10px;padding:6px 2px 8px;
+    background:var(--bg);border-bottom:1px solid var(--line)}
+  .inner-top__row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+  .inner-top .gate-back{min-height:36px;padding:6px 12px}
+  .itabs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+  .itab{appearance:none;font:inherit;font-size:13px;font-weight:800;letter-spacing:-.01em;color:var(--ink-2);
+    background:transparent;border:0;border-radius:999px;padding:0 15px;min-height:33px;cursor:pointer;line-height:1}
+  .itab.is-active{color:#fffaf0;background:linear-gradient(135deg,#3a2f4c 0%,#5a4630 100%);box-shadow:0 3px 8px rgba(35,27,49,.22)}
+  .itab:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+  .qbar{display:flex;gap:5px;align-items:center;min-width:0;padding:3px 4px 3px 10px;border:1px solid var(--gold-2);border-radius:16px;
+    background:var(--surface);box-shadow:var(--shadow);transition:box-shadow .16s ease}
+  .qbar:focus-within{box-shadow:0 0 0 3px rgba(191,169,130,.26),var(--shadow)}
+  .qbar .q-input{margin-top:0;flex:1 1 auto;width:auto;min-width:0;padding:8px 4px;border:0;background:transparent;border-radius:10px;min-height:40px}
+  .qbar .q-input:focus-visible{outline:none}
+  .qbar .q-input::placeholder{font-size:clamp(11.5px,3.2vw,13.5px);letter-spacing:-.01em;opacity:.9}
+  .qbar .q-submit{padding:0 13px;min-height:40px;border-radius:12px}
+  .inner-top .q-hint{margin:5px 4px 0;font-size:11px;line-height:1.45;color:var(--ink-3);letter-spacing:-.01em}
+  .inner-top .ask-hint{margin:5px 4px 0;font-size:12px}
+  .inner-title--slim{margin:0 0 8px;font-size:19px;line-height:1.3}
+  .saju-ask{margin:0 0 10px}
+  .saju-ask[hidden]{display:none}
+  .saju-ask .rstage{margin:0}
+  .saju-ask .tr-ai__body p{font-size:15.5px;line-height:1.98}
+  .saju-ask .rstage-lead{font-size:15.5px;line-height:1.9}
+  .saju-empty{margin:0 0 10px;padding:11px 13px;border:1px dashed var(--line-2);border-radius:12px;font-size:12.5px;line-height:1.6;color:var(--ink-3)}
+  .saju-reset{flex:0 0 auto;appearance:none;font:inherit;font-size:12px;font-weight:700;color:var(--ink-2);
+    background:var(--surface-2);border:1px solid var(--line-2);border-radius:999px;padding:0 11px;min-height:34px;cursor:pointer;line-height:1.2;white-space:nowrap}
+  .saju-reset:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+  #sajuPanel .connect__btn{display:none}
+  #sajuPanel #sajuClear{display:none}
+  #sajuPanel .connect__head{align-items:center;gap:8px}
+  #sajuPanel .connect__text{flex:1 1 auto;min-width:0}
+  #sajuPanel .connect__title{font-size:13.5px}
+  #sajuPanel .connect__sub{display:none}
+  #sajuPanel .connect__gender{display:none}
+  #sajuPanel .connect__ico{width:26px;height:26px;font-size:13px}
+  .saju-result{margin:10px 0 0}
+  .saju-result .saju-badge{padding:0}
+  .saju-result .saju-badge[hidden]{display:none}
+
+  /* 생년월일시 입력칸 — 아담하게 */
+  #sajuPanel .connect{padding:9px 11px 10px}
+  #sajuPanel .connect__body{padding-top:2px}
+  #sajuPanel .saju-note{margin:4px 0 0;font-size:10.5px;line-height:1.45}
+  .bform-row{display:flex;gap:5px;align-items:flex-end;margin-top:5px;min-width:0}
+  .bform-row .field{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .bform-row .field--cal{flex:0 0 24%}
+  .bform-row .field--hour{flex:1.5 1 0}
+  .bform-row .field--gender{flex:1 1 0}
+  #sajuPanel .field-label{margin-bottom:1px;font-size:10.5px;line-height:1.3;white-space:nowrap}
+  #sajuPanel .field-hint{display:none}
+  #sajuPanel .field-note{display:none}
+  #sajuPanel select,#sajuPanel .bform-row select{width:100%;height:36px;min-height:36px;padding:4px 22px 4px 8px;font-size:12.5px;border-radius:9px}
+  #sajuPanel .saju-actions{margin-top:7px}
+  #sajuPanel .saju-actions .btn{min-height:42px;font-size:14.5px;padding:7px 12px}
+  #sajuPanel .connect__head{gap:7px;margin:0}
+  #sajuPanel .connect.is-done{padding:9px 11px 10px}
+  #sajuPanel .connect.is-done .connect__btn{display:none}
+
+  /* 결과 화면 한 장 전용 — 본문 글씨를 한 단계 크게 */
+  #result.result--tab .tr-ai__body p{font-size:15.5px;line-height:1.98}
+  #result.result--tab .tr-ai__head{font-size:16px}
+  #result.result--tab .rstage-lead{font-size:16px;line-height:1.92}
+  #result.result--tab .dp{font-size:16px;line-height:1.92}
+  #result.result--tab .fstep p{font-size:15.5px;line-height:1.88}
+  #result.result--tab .sj-row{font-size:14.5px;line-height:1.82}
+  #result.result--tab .sj-rows{gap:12px}
+  #result.result--tab .fuse-row{font-size:15.5px;line-height:1.85}
+  /* 하단 — 다른 탭으로 옮겨 가는 안내 버튼 */
+  .tab-more{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
+  .tab-more__btn{flex:1 1 130px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;
+    padding:10px 12px;border-radius:12px;border:1px solid var(--gold-2);background:var(--surface);color:var(--ink);
+    font:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.01em;text-decoration:none;cursor:pointer}
+  .tab-more__btn--home{flex:1 1 100%;border-color:var(--line-2);color:var(--ink-2);background:var(--surface-2)}
+  .tab-more__btn:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -2761,10 +2841,9 @@
 
           <form class="g-ask" id="gateAskForm" role="search" autocomplete="off" aria-label="고민 한 줄 질문">
             <label class="sr" for="gateAskInput">궁금한 것</label>
-            <input class="g-ask__input" id="gateAskInput" name="q" type="text" maxlength="120" enterkeyhint="go"
+            <input class="g-ask__input" id="gateAskInput" name="q" type="text" maxlength="120" enterkeyhint="done"
                    placeholder="예: 지금 하는 일을 계속해도 될까요?"
                    aria-label="고민을 한 줄로 적어 주세요">
-            <button class="g-ask__btn" type="submit">물어보기</button>
           </form>
 
           <p class="g-askcard__label" id="gateTopicLabel">자주 찾는 고민 — 누르면 물음이 채워져요</p>
@@ -2795,7 +2874,7 @@
           </div>
         </section>
 
-        <nav class="g-cards" aria-label="무엇을 볼까요">
+        <nav class="g-cards" id="gateCards" aria-label="무엇을 볼까요">
           <a class="g-card g-card--saju" id="gateCardSaju" href="?tab=saju">
             <span class="g-card__ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -2880,48 +2959,42 @@
       </section>
 
 
-      <!-- v78 안쪽 머리: 대문으로 + 지금 보는 화면 이름 -->
-      <div class="inner-bar" id="innerBar" hidden>
-        <button type="button" class="gate-back" id="gateBackBtn">← 대문</button>
-        <p class="inner-bar__label" id="innerBarLabel">타로 보기</p>
+      <!-- v79 안쪽 머리(고정 sticky): ← 대문 · 사주|타로|종합 탭 · 질문 한 줄(직접 수정하면 지금 탭이 바로 다시 풀이) -->
+      <div class="inner-top" id="innerBar" hidden>
+        <div class="inner-top__row">
+          <button type="button" class="gate-back" id="gateBackBtn">← 대문</button>
+          <div class="itabs" role="group" aria-label="풀이 보기 선택">
+            <button type="button" class="itab" id="itabSaju" data-itab="saju">사주</button>
+            <button type="button" class="itab" id="itabTarot" data-itab="tarot">타로</button>
+            <button type="button" class="itab" id="itabAll" data-itab="all">종합</button>
+          </div>
+        </div>
+        <div class="qbar" id="askCard">
+          <label class="sr" for="qInput">궁금한 것</label>
+          <textarea id="qInput" class="q-input" rows="1" maxlength="120" enterkeyhint="send" placeholder="예: 지금 하는 일을 계속해도 될까요?"></textarea>
+          <button type="button" class="q-submit" id="qSubmit">질문하기</button>
+        </div>
+        <p class="q-hint" id="qHint">카드 뽑기를 눌러 주세요</p>
+        <p class="ask-hint" id="askHint" role="status" hidden></p>
       </div>
 
-      <!-- v78 대문에서 이어지는 축소 1줄 질문 바 (사주 보기·타로 보기·종합 공용) -->
-      <section class="ask ask--slim" id="askCard" aria-labelledby="askTitle">
-        <div class="qslim-head">
-          <h2 class="qslim-title" id="askTitle">💬 질문 한 줄</h2>
-          <span class="qslim-note">적어 두면 카드에 그대로 맞춰 풀어 드려요</span>
-        </div>
-        <label class="sr" for="qInput">궁금한 것</label>
-        <div class="q-ask-row">
-          <textarea id="qInput" class="q-input" rows="1" maxlength="120" enterkeyhint="send" placeholder="예: 지금 하는 일을 계속해도 될까요?"></textarea>
-          <button type="button" class="q-submit" id="qSubmit">물어보기</button>
-        </div>
-        <p class="q-hint" id="qHint">누가·무엇을·언제까지 적으면 콕 집어 답해요.</p>
-        <p class="ask-hint" id="askHint" role="status" hidden></p>
-      </section>
-
-      <!-- ① 사주 보기 — 생년월일시 입력/변경 + 내 정통사주 보기 + 세부 메뉴 (카드 뽑기 없음) -->
+      <!-- ① 사주 보기 — 위: 아담한 생년월일시 입력 폼 + ‘사주 보기’ / 아래: 요약 카드 + 질문에 대한 사주 풀이 -->
       <section class="inner-panel" id="sajuPanel" hidden>
-        <p class="inner-eyebrow">사주 보기</p>
-        <h2 class="inner-title">내 사주 보기</h2>
-        <p class="inner-sub">생년월일시를 넣거나 바꾸면 정통 사주 풀이와 2027 신년운세·달력에 그대로 반영돼요.</p>
       <section class="connect" id="connectCard">
         <div class="connect__head">
           <span class="connect__ico" aria-hidden="true">☾</span>
           <div class="connect__text" aria-live="polite">
-            <p class="connect__step">생년월일시 입력 · 변경</p>
-            <p class="connect__title" id="connectTitle">생년월일시로 사주와 타로 함께 풀어요</p>
+            <p class="connect__title" id="connectTitle">생년월일시로 사주를 봐요</p>
             <p class="connect__sub" id="connectSub">한 번만 넣어 두면 다음부터는 저절로 불러와 사주까지 겹쳐 읽어 드려요.</p>
           </div>
-          <button type="button" class="connect__btn" id="connectBtn" aria-expanded="false" aria-controls="sajuBody">☾ 연결하기</button>
+          <button type="button" class="saju-reset" id="sajuResetBtn">🔄 초기화</button>
+          <button type="button" class="connect__btn" id="connectBtn" aria-expanded="true" aria-controls="sajuBody" style="display:none">변경</button>
         </div>
         <p class="connect__gender" id="connectGenderNote" hidden>참고용 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</p>
-        <div class="connect__body" id="sajuBody" hidden>
-          <div class="saju-badge" id="sajuBadge" hidden></div>
-          <p class="saju-note" id="sajuCalNote">달력에 적힌 <strong>양력</strong> 생년월일을 골라 주세요. 음력이면 ‘달력’을 <strong>음력</strong>으로 바꾸시면 양력 날짜를 함께 계산해 드려요. 태어난 시각을 모르시면 ‘모름’ 그대로 두셔도 괜찮아요.</p>
-          <div class="cal-row">
-            <label class="field">
+        <div class="connect__body" id="sajuBody">
+          <p class="saju-note" id="sajuCalNote">양력 생년월일 · 음력이면 ‘달력’을 음력으로 · 시각 모르시면 ‘모름’ 그대로</p>
+          <div class="bform-row bform-row--date">
+            <label class="field field--cal">
               <span class="field-label">달력</span>
               <select id="selCalendar" aria-label="달력 종류">
                 <option value="solar" selected>양력</option>
@@ -2929,14 +3002,12 @@
               </select>
             </label>
             <label class="field" id="selLeapWrap" hidden>
-              <span class="field-label">음력 윤달</span>
+              <span class="field-label">윤달</span>
               <select id="selLeap" aria-label="음력 윤달">
                 <option value="">아니에요</option>
                 <option value="1">윤달이에요</option>
               </select>
             </label>
-          </div>
-          <div class="date-row">
             <label class="field">
               <span class="field-label">태어난 해</span>
               <select id="selYear" aria-label="태어난 해"></select>
@@ -2950,29 +3021,35 @@
               <select id="selDay" aria-label="태어난 날"></select>
             </label>
           </div>
-          <label class="field field-wide">
-            <span class="field-label">태어난 시각</span>
-            <select id="selHour" aria-label="태어난 시각"></select>
-          </label>
-          <label class="field field-wide">
-            <span class="field-label">성별 <span class="field-hint">(대운의 방향을 정할 때 써요)</span></span>
-            <select id="selGender" aria-label="성별">
-              <option value="">모름 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</option>
-              <option value="male">남성</option>
-              <option value="female">여성</option>
-            </select>
-            <span class="field-note">성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</span>
-          </label>
+          <div class="bform-row">
+            <label class="field field--hour">
+              <span class="field-label">태어난 시각</span>
+              <select id="selHour" aria-label="태어난 시각"></select>
+            </label>
+            <label class="field field--gender">
+              <span class="field-label">성별</span>
+              <select id="selGender" aria-label="성별">
+                <option value="">모름</option>
+                <option value="male">남성</option>
+                <option value="female">여성</option>
+              </select>
+              <span class="field-note">성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</span>
+            </label>
+          </div>
           <div class="saju-actions">
-            <button type="button" class="btn btn-saju" id="sajuSave">사주 저장하고 함께 보기</button>
+            <button type="button" class="btn btn-saju" id="sajuSave">사주 보기</button>
             <button type="button" class="link-clear" id="sajuClear" hidden>사주 지우기</button>
           </div>
-          <p class="saju-note saju-privacy" id="sajuPrivacyNote">생년월일시는 이 기기에만 저장되며, 풀이를 요청할 때 계산값이 AI 요청으로 전달됩니다.</p>
+          <p class="saju-note saju-privacy" id="sajuPrivacyNote">생년월일시는 이 기기에만 저장 · 풀이 때 계산값만 AI로 전달돼요.</p>
           <p class="saju-error" id="sajuError" hidden></p>
           <p class="saju-ok" id="sajuOk" role="status" hidden></p>
         </div>
       </section>
 
+        <div class="saju-result" id="sajuResult">
+          <div class="saju-badge" id="sajuBadge" hidden></div>
+          <div id="sajuAskZone" class="saju-ask" hidden aria-live="polite"></div>
+        </div>
         <a class="saju-go" id="sajuFullBtn" href="./saju"><span aria-hidden="true">📜</span> 내 정통사주 보기 <span class="arw" aria-hidden="true">→</span></a>
         <nav class="saju-menu" aria-label="사주 세부 메뉴">
           <a class="saju-menu__item" href="./?mode=2027"><i aria-hidden="true">🐑</i><span>2027 정미년 신년운세<small>좋은 달 · 조심할 달 한눈에</small></span></a>
@@ -2982,12 +3059,11 @@
         </nav>
       </section>
 
-      <!-- ② 타로 보기 — 유일한 78장 카드 뽑기 화면 (+ 대문에서 이어지는 축소 1줄 질문 바) -->
+      <!-- ② 타로 보기 — 유일한 78장 카드 뽑기 화면 (중복 고민 칩은 대문에만) -->
       <section class="inner-panel" id="tarotPanel">
-        <p class="inner-eyebrow">타로 보기</p>
-        <h2 class="inner-title">마음이 가는 카드 3장</h2>
-        <p class="ask-side-label ask-topics__label" id="topicMenuLabel">자주 찾는 고민 — 누르면 물음이 채워져요</p>
-        <div class="ask-topics ask-topics--main" role="group" aria-labelledby="topicMenuLabel">
+        <h2 class="inner-title inner-title--slim">마음이 가는 카드 3장</h2>
+        <p class="ask-side-label ask-topics__label" id="topicMenuLabel" hidden>자주 찾는 고민 — 누르면 물음이 채워져요</p>
+        <div class="ask-topics ask-topics--main" role="group" aria-labelledby="topicMenuLabel" hidden>
           <button type="button" class="topic-btn topic-card" data-topic="today" data-topic-label="오늘 운세" data-static="today" data-q="오늘 하루의 흐름과 조심할 점은 무엇일까요?">
             <span class="topic-card__ico" aria-hidden="true">📅</span>
             <span class="topic-card__txt"><span class="topic-card__t">오늘 운세</span><span class="topic-card__s">오늘 하루의 흐름</span></span>
@@ -3013,7 +3089,7 @@
             <span class="topic-card__txt"><span class="topic-card__t">가족·부부</span><span class="topic-card__s">가족 사이의 일</span></span>
           </button>
         </div>
-        <div class="ask-more-row">
+        <div class="ask-more-row" hidden>
           <button type="button" class="ask-more-btn" id="moreTopicsBtn" aria-expanded="false" aria-controls="moreTopics">
             <span class="ask-more-btn__t">다른 고민</span><span class="ask-more-btn__v" aria-hidden="true">▾</span>
           </button>
@@ -3047,7 +3123,7 @@
             <span class="topic-card__txt"><span class="topic-card__t">2인 궁합</span><span class="topic-card__s">두 사람의 결</span></span>
           </button>
         </div>
-        <div class="gh-inline" id="gunghapInline" aria-hidden="true">
+        <div class="gh-inline" id="gunghapInline" aria-hidden="true" hidden>
           <div class="gh-inline__inner">
             <div class="gh-inline__box">
               <p class="gh-inline__title">💕 2인 궁합 — 상대방 정보</p>
@@ -3296,7 +3372,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v78</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v79</span></p>
 </div>
 
 <script>
@@ -7272,6 +7348,11 @@ TOPIC_DEEP.relation = {
   var resultZone = el("resultZone");
   var innerBar = el("innerBar");
   var innerBarLabel = el("innerBarLabel");
+  var itabSaju = el("itabSaju");
+  var itabTarot = el("itabTarot");
+  var itabAll = el("itabAll");
+  var sajuAskZone = el("sajuAskZone");
+  var gateCards = el("gateCards");
   var gateBackBtn = el("gateBackBtn");
   var headerGateBtn = el("headerGateBtn");
   var gateAskForm = el("gateAskForm");
@@ -7299,6 +7380,7 @@ TOPIC_DEEP.relation = {
   var sajuBadge = el("sajuBadge");
   var sajuBody = el("sajuBody");
   var sajuSave = el("sajuSave");
+  var sajuResetBtn = el("sajuResetBtn");
   var sajuClear = el("sajuClear");
   var sajuError = el("sajuError");
   var sajuOk = el("sajuOk");
@@ -8292,8 +8374,8 @@ TOPIC_DEEP.relation = {
     if(selLeap && !lunar) selLeap.value = "";
     if(sajuCalNote){
       sajuCalNote.innerHTML = lunar
-        ? '달력에 적힌 <strong>음력</strong> 생년월일을 골라 주세요. 만세력으로 양력을 함께 계산해 드리고, 윤달이면 ‘음력 윤달’도 골라 주세요.'
-        : '달력에 적힌 <strong>양력</strong> 생년월일을 골라 주세요. 음력이면 ‘달력’을 <strong>음력</strong>으로 바꾸시면 양력 날짜를 함께 계산해 드려요. 태어난 시각을 모르시면 ‘모름’ 그대로 두셔도 괜찮아요.';
+        ? '음력 생년월일이면 ‘달력’을 음력으로 · 윤달이면 ‘음력 윤달’도 골라 주세요.'
+        : '양력 생년월일을 고르세요 · 시각 모르시면 ‘모름’ 그대로';
     }
     updateDays();
   }
@@ -8493,15 +8575,11 @@ TOPIC_DEEP.relation = {
   }
 
   function setSajuOpen(open){
+    /* v79 — 생년월일시 입력 폼은 아담하게 줄여 늘 위에 보인다(접지 않는다) */
     if(!sajuBody) return;
-    sajuBody.hidden = !open;
-    if(connectCard) connectCard.classList.toggle("is-open", !!open);
-    if(connectBtn) connectBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    if(connectBtn){
-      var saved = !!loadBirth();
-      if(saved) connectBtn.textContent = open ? "접기" : "변경";
-      else connectBtn.textContent = open ? "접기" : "☾ 연결하기";
-    }
+    sajuBody.hidden = false;
+    if(connectCard) connectCard.classList.add("is-open");
+    if(connectBtn) connectBtn.setAttribute("aria-expanded", "true");
   }
 
   /* 연결 카드의 버튼 — 닫혀 있으면 폼을 열어 그 자리로 데려가고, 열려 있으면 접는다. */
@@ -8546,7 +8624,7 @@ TOPIC_DEEP.relation = {
       if(connectBtn) connectBtn.textContent = open ? "접기" : "변경";
     }else{
       connectCard.classList.remove("is-done");
-      if(connectTitle) connectTitle.textContent = "생년월일시로 사주와 타로 함께 풀어요";
+      if(connectTitle) connectTitle.textContent = "생년월일시로 사주를 봐요";
       if(connectSub){ connectSub.hidden = false; connectSub.textContent = "한 번만 넣어 두면 다음부터는 저절로 불러와 사주까지 겹쳐 읽어 드려요."; }
       if(connectBtn) connectBtn.textContent = open ? "접기" : "☾ 연결하기";
     }
@@ -8636,22 +8714,34 @@ TOPIC_DEEP.relation = {
     gcalState.data = null; gcalState.key = "";
     try{ if(connectBtn) connectBtn.focus(); }catch(e){}
     var b = birthOf(p);
+    if(b && state.view === "saju"){
+      /* v79 — 저장하자마자 아래 요약 카드가 갱신되고, 질문이 있으면 그 질문의 사주 풀이를 바로 실행해 그 위로 올려 준다 */
+      try{ enterSajuView(true); }catch(e){}
+      window.setTimeout(function(){
+        var hasQ = !!((qInput && qInput.value) || "").trim();
+        var t = (hasQ && sajuAskZone && !sajuAskZone.hidden) ? sajuAskZone : (sajuBadge || sajuAskZone || el("sajuPanel"));
+        if(!t) return;
+        var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
+        try{ window.scrollTo({ top:y, behavior:"smooth" }); }catch(e){ window.scrollTo(0, y); }
+      }, 120);
+      return;
+    }
     if(b && state.lastReading && state.lastReading.items && state.lastReading.items.length){
-      /* v78 — 저장된 사주 + 이미 뽑아 둔 카드로 사주+타로 종합 해석을 바로 보여 준다 */
+      /* 저장된 사주 + 이미 뽑아 둔 카드로 사주+타로 종합 해석을 바로 보여 준다 */
       state.lastReading.birth = b;
       saveReading(state.lastReading);
       if(state.phase !== "done") state.phase = "done";
       goTab("all");
       renderResult(state.lastReading, { flipped:false });
       window.setTimeout(function(){
-        var t = result.querySelector(".rstage--saju");
+        var t = result.querySelector(".rstage--saju, .rstage--fuse");
         if(!t) return;
         var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
         try{ window.scrollTo({ top:y, behavior:"smooth" }); }catch(e){ window.scrollTo(0, y); }
       }, 350);
     }else if(state.view === "saju" && sajuOk){
       sajuOk.hidden = false;
-      sajuOk.textContent = "생년월일시를 저장했어요. 이제 타로 보기에서 카드를 뽑으면 종합 해석까지 함께 보여 드려요.";
+      sajuOk.textContent = "생년월일시를 저장했어요. 질문을 적으면 이 사주로 바로 답해 드려요.";
       window.setTimeout(function(){ sajuOk.hidden = true; }, 5000);
     }
   }
@@ -8668,14 +8758,34 @@ TOPIC_DEEP.relation = {
     if(selLeap) selLeap.value = "";
     if(selLeapWrap) selLeapWrap.hidden = true;
     updateDays();
+    selDay.value = "";
     selHour.value = "";
     if(selGender) selGender.value = "";
     renderSaju();
     setSajuOpen(true);
+    if(state.view === "saju"){ try{ enterSajuView(false); }catch(e){} }
     gcalState.data = null; gcalState.key = "";
     sajuOk.hidden = false;
-    sajuOk.textContent = "저장한 사주를 지웠어요. 지난 기록에 남은 풀이는 그대로 있어요.";
+    sajuOk.textContent = "입력한 생년월일시를 초기화했어요. 지난 기록에 남은 풀이는 그대로 있어요.";
     window.setTimeout(function(){ sajuOk.hidden = true; }, 4500);
+  }
+
+  /* v79 — 해·월·일·시각·성별을 고르면(버튼 없이) 300ms 뒤 자동 저장 + 아래 요약 카드·질문 사주 풀이 갱신 */
+  var birthAutoTimer = null;
+  function onBirthFieldChange(){
+    if(birthAutoTimer) window.clearTimeout(birthAutoTimer);
+    birthAutoTimer = window.setTimeout(function(){
+      birthAutoTimer = null;
+      var y = parseInt(selYear.value, 10), m = parseInt(selMonth.value, 10), d = parseInt(selDay.value, 10);
+      if(!y || !m || !d) return;
+      var cur = loadBirth();
+      var hb = selHour.value === "" ? -1 : parseInt(selHour.value, 10);
+      var h = hb < 0 ? -1 : hourValueOf(hb);
+      var lunar = selIsLunar(), leap = !!(lunar && selLeap && selLeap.value === "1");
+      var g = (selGender && (selGender.value === "male" || selGender.value === "female")) ? selGender.value : "";
+      if(cur && cur.y === y && cur.m === m && cur.d === d && cur.h === h && (cur.g || "") === g && ((cur.cal === "lunar") === lunar) && (!!cur.leap === leap)) return;
+      try{ onSajuSave(); }catch(e){}
+    }, 300);
   }
 
   /* ---------- 2인 궁합 — 첫 화면 안에서 펼쳐지는 상대방 입력칸 ---------- */
@@ -9248,24 +9358,26 @@ TOPIC_DEEP.relation = {
     return String((sec && sec.body) || "").replace(/\s+/g, "").length;
   }
 
-  function aiMissing(data){
+  function aiMissing(data, need){
+    var req = (need && need.length) ? need : AI_STAGES;
     var have = {}, list = (data && data.sections) || [], i;
     for(i = 0; i < list.length; i++){
       if(list[i] && list[i].key && aiBodyLen(list[i]) >= AI_MIN_BODY) have[list[i].key] = true;
     }
     var miss = [];
-    for(i = 0; i < AI_STAGES.length; i++){ if(!have[AI_STAGES[i]]) miss.push(AI_STAGES[i]); }
+    for(i = 0; i < req.length; i++){ if(!have[req[i]]) miss.push(req[i]); }
     return miss;
   }
 
-  function aiComplete(data){
-    return !!data && aiMissing(data).length === 0;
+  function aiComplete(data, need){
+    return !!data && aiMissing(data, need).length === 0;
   }
 
   /* 앞 시도에서 ①을, 다시 부른 답에서 ②③을 받았을 때 모두 살린다 — 단마다 더 긴 본문을 남긴다. */
-  function mergeAiData(a, b){
+  function mergeAiData(a, b, need){
     if(!a) return b;
     if(!b) return a;
+    var order = (need && need.length) ? need : AI_STAGES;
     var byKey = {}, i, sec, cur, out = { sections: [], headline: a.headline || b.headline || "" };
     var src = (a.sections || []).concat(b.sections || []);
     for(i = 0; i < src.length; i++){
@@ -9274,8 +9386,8 @@ TOPIC_DEEP.relation = {
       cur = byKey[sec.key];
       if(!cur || aiBodyLen(sec) > aiBodyLen(cur)) byKey[sec.key] = sec;
     }
-    for(i = 0; i < AI_STAGES.length; i++){
-      if(byKey[AI_STAGES[i]]) out.sections.push(byKey[AI_STAGES[i]]);
+    for(i = 0; i < order.length; i++){
+      if(byKey[order[i]]) out.sections.push(byKey[order[i]]);
     }
     out.source = b.source || a.source;
     if(a.quota || b.quota) out.quota = true;
@@ -9289,14 +9401,14 @@ TOPIC_DEEP.relation = {
     try{ return JSON.parse(window.localStorage.getItem(AI_STORE) || "{}") || {}; }catch(e){ return {}; }
   }
 
-  function aiStoreGet(key){
+  function aiStoreGet(key, need){
     if(!key) return null;
     var row = aiStoreRead()[key];
-    return (row && row.d && aiComplete(row.d)) ? row.d : null;
+    return (row && row.d && aiComplete(row.d, need)) ? row.d : null;
   }
 
-  function aiStorePut(key, data){
-    if(!key || !aiComplete(data)) return;
+  function aiStorePut(key, data, need){
+    if(!key || !aiComplete(data, need)) return;
     try{
       var all = aiStoreRead(), keys;
       all[key] = { t: Date.now(), d: data };
@@ -9325,12 +9437,13 @@ TOPIC_DEEP.relation = {
     if(n){ n.hidden = true; n.innerHTML = ""; n.classList.remove("is-quota"); }
   }
 
-  function showAiNote(scope, miss, data){
+  function showAiNote(scope, miss, data, needLen){
     var n = aiNoteEl(scope);
     if(!n) return;
     var quota = !!(data && data.quota), why, names = [], i;
+    var total = needLen || AI_STAGES.length;
     for(i = 0; i < (miss || []).length; i++) names.push(AI_STAGE_NAME[miss[i]] || miss[i]);
-    if(!miss || !miss.length || miss.length >= AI_STAGES.length){
+    if(!miss || !miss.length || miss.length >= total){
       why = quota
         ? "지금은 무료 AI 작성량이 다 차서 AI 풀이를 받지 못했어요. 조금 지나 다시 불러오시면 채워집니다."
         : "지금 AI가 잠시 붐비어 AI 풀이를 받지 못했어요. 받은 풀이는 위에 그대로 있으니 다시 불러와 보세요.";
@@ -9425,7 +9538,7 @@ TOPIC_DEEP.relation = {
     return s;
   }
 
-  var AI_WAIT_HTML = '<span class="tr-ai__spin" aria-hidden="true"></span><span class="tr-ai__wait">카드와 사주의 이야기를 함께 엮고 있어요...</span>';
+  var AI_WAIT_HTML = '<span class="tr-ai__spin" aria-hidden="true"></span><span class="tr-ai__wait">풀이를 쓰고 있어요...</span>';
 
   /* 받은 단만 그린다. pending(아직 오는 중인 단)은 스피너를 그대로 두고, 오지 않을 단만 접는다. */
   function fillAiBlocks(scope, data, pending){
@@ -9486,16 +9599,29 @@ TOPIC_DEEP.relation = {
     return new Promise(function(done){ window.setTimeout(done, ms); });
   }
 
+  /* v79 — 화면(탭)마다 한 단만, 한 장 전용으로 더 길고 자세하게 쓴다.
+     타로 보기=타로(mirror) · 사주 보기=사주(weather) · 사주+타로 종합=통합(step) · 그 밖(지난 기록 상세)=세 단 모두 */
+  function aiPlanForView(){
+    if(state.view === "all") return { stages: ["step"], split: [["step"]], deep: "all", noCards: false };
+    if(state.view === "saju") return { stages: ["weather"], split: [["weather"]], deep: "saju", noCards: true };
+    if(state.view === "tarot") return { stages: ["mirror"], split: [["mirror"]], deep: "tarot", noCards: false };
+    return { stages: AI_STAGES.slice(), split: AI_SPLIT, deep: "", noCards: false };
+  }
+  function aiPlanKey(plan){ return plan.stages.join("+") + (plan.deep ? "|" + plan.deep : ""); }
+  function aiCacheKeyFor(reading, plan){ return aiCacheKey(reading) + "|" + aiPlanKey(plan || aiPlanForView()); }
+
   async function requestTarotAI(reading, scope, opts){
     opts = opts || {};
-    if(!reading || !reading.items || !reading.items.length) return;
-    var cacheKey = aiCacheKey(reading);
+    var plan = opts.plan || aiPlanForView();
+    if(!reading) return;
+    if(!plan.noCards && (!reading.items || !reading.items.length)) return;
+    var cacheKey = aiCacheKeyFor(reading, plan);
     var run = ++aiSeq;
 
     /* 이미 받아 둔 같은 카드·같은 주제의 완전한 풀이가 있으면 부르지 않고 바로 채운다. */
     if(!opts.force){
-      var saved = aiStoreGet(cacheKey) || (cacheKey ? state.aiCache[cacheKey] : null);
-      if(saved && aiComplete(saved)){
+      var saved = aiStoreGet(cacheKey, plan.stages) || (cacheKey ? state.aiCache[cacheKey] : null);
+      if(saved && aiComplete(saved, plan.stages)){
         fillAiBlocks(scope, saved);
         clearAiNote(scope);
         return { ok: true, cached: true, missing: [] };
@@ -9509,12 +9635,12 @@ TOPIC_DEEP.relation = {
     await aiWait(AI_TAP_DELAY);
     if(run !== aiSeq) return;
 
-    /* 두 갈래를 동시에 부르고, 먼저 도착한 단부터 화면에 그린다. */
-    var pending = AI_STAGES.slice();        /* 아직 못 받은 단 — 채워지는 대로 지운다 */
+    /* 이 화면에 필요한 단만 부르고, 먼저 도착한 단부터 화면에 그린다. */
+    var pending = plan.stages.slice();        /* 아직 못 받은 단 — 채워지는 대로 지운다 */
     var merged = null, quota = false;
 
     function lacking(keys, data){
-      var miss = aiMissing(data || { sections: [] }), out = [], i;
+      var miss = aiMissing(data || { sections: [] }, plan.stages), out = [], i;
       for(i = 0; i < keys.length; i++){ if(miss.indexOf(keys[i]) !== -1) out.push(keys[i]); }
       return out;
     }
@@ -9522,11 +9648,14 @@ TOPIC_DEEP.relation = {
     async function runGroup(group){
       var payload = tarotAiPayload(reading);
       payload.stages = group;
+      if(plan.deep) payload.detail = plan.deep;
+      /* v79 — 사주 보기: 카드 없는 사주 전용 답(sajuask)으로 보낸다 */
+      if(plan.deep === "saju") payload.mode = "sajuask";
       var mine = null, attempt, got;
       for(attempt = 1; attempt <= 2; attempt++){
         got = await aiCallOnce(payload);
         if(run !== aiSeq) return;                     /* 그새 다른 주제로 넘어갔으면 이 응답은 버린다 */
-        mine = mergeAiData(mine, got);
+        mine = mergeAiData(mine, got, plan.stages);
         if(got && got.quota) quota = true;
         if(!lacking(group, mine).length) break;
         if(quota) break;                              /* 무료 작성량 한도 — 더 부르지 않는다 */
@@ -9536,7 +9665,7 @@ TOPIC_DEEP.relation = {
         }
       }
       if(run !== aiSeq || !mine) return;
-      merged = mergeAiData(merged, mine);
+      merged = mergeAiData(merged, mine, plan.stages);
       var rest = lacking(pending, merged), i;
       pending = rest;
       /* 아직 오는 중인 단은 스피너를 그대로 두고, 받은 단만 먼저 그린다. */
@@ -9544,26 +9673,26 @@ TOPIC_DEEP.relation = {
     }
 
     var jobs = [], g;
-    for(g = 0; g < AI_SPLIT.length; g++) jobs.push(runGroup(AI_SPLIT[g]));
+    for(g = 0; g < plan.split.length; g++) jobs.push(runGroup(plan.split[g]));
     await Promise.all(jobs);
     if(run !== aiSeq) return;
 
-    var missing = aiMissing(merged);
+    var missing = aiMissing(merged, plan.stages);
     var hasAny = !!(merged && merged.sections && merged.sections.length);
     if(!hasAny){
       /* 한 단도 못 받았을 때만 블록을 접고, 왜 비었는지와 다시 부를 버튼을 남긴다. */
       hideAiBlocks(scope);
-      showAiNote(scope, AI_STAGES, { quota: quota });
-      return { ok: false, missing: AI_STAGES.slice(), quota: quota, hasAny: false };
+      showAiNote(scope, plan.stages, { quota: quota }, plan.stages.length);
+      return { ok: false, missing: plan.stages.slice(), quota: quota, hasAny: false };
     }
     fillAiBlocks(scope, merged);
     /* 완전한 답만 보관한다 — 빠진 단이 있는 답을 저장해 두면 그 주제가 계속 비어 보인다. */
     if(!missing.length){
       state.aiCache[cacheKey] = merged;
-      aiStorePut(cacheKey, merged);
+      aiStorePut(cacheKey, merged, plan.stages);
       clearAiNote(scope);
     }else{
-      showAiNote(scope, missing, { quota: quota });
+      showAiNote(scope, missing, { quota: quota }, plan.stages.length);
     }
     return { ok: !missing.length, missing: missing, quota: quota, hasAny: true };
   }
@@ -9630,11 +9759,14 @@ TOPIC_DEEP.relation = {
     return COMBO_TIP.pahae;
   }
 
-  function sajuStageHTML(b, reading){
+  function sajuStageHTML(b, reading, opts){
+    opts = opts || {};
     var mode = modeOf(reading.mode), topic = staticTopicOf(reading);
-    var head = '<section class="rstage rstage--saju" id="taro-s2">' +
-      stageHead("②", "사주 풀이", "만세력으로 보는 " + mode.label, b ? "내 사주" : "생년월일 필요") +
-      '<p class="stage-bridge"><span class="stage-bridge__ico" aria-hidden="true">🌦️</span>방금 뽑으신 카드의 마음을, 오늘 내 사주에 부는 날씨와 겹쳐 보면 이런 결이 보여요.</p>';
+    var head = '<section class="rstage rstage--saju" id="' + (opts.solo ? "saju-s1" : "taro-s2") + '">' +
+      stageHead(opts.solo ? "✦" : "②", "사주 풀이", opts.solo ? "질문에 대한 사주 풀이" : ("만세력으로 보는 " + mode.label), b ? "내 사주" : "생년월일 필요") +
+      '<p class="stage-bridge"><span class="stage-bridge__ico" aria-hidden="true">🌦️</span>' +
+        (opts.solo ? "질문에 대한 답을 오늘 내 사주에 부는 날씨와 타고난 결에서 찾아봤어요."
+                   : "방금 뽑으신 카드의 마음을, 오늘 내 사주에 부는 날씨와 겹쳐 보면 이런 결이 보여요.") + '</p>';
     if(!b){
       return head +
         '<div class="saju-invite">' +
@@ -9673,6 +9805,7 @@ TOPIC_DEEP.relation = {
 
     return head +
       aiBlockHTML("weather") +
+      '<div class="tr-ai-note" data-ai-note hidden></div>' +
       '<p class="sj-pillars">' + b.ty + '년 · ' + b.tm + '월 · ' + b.td + '일' + (b.hasHour ? ' · ' + b.th + '시' : ' · 시각 모름') + '</p>' +
       '<div class="sj-basis">' +
         '<div class="sb-top">' + sealHTML(st.el, st.han) +
@@ -9960,6 +10093,16 @@ TOPIC_DEEP.relation = {
     catch(err){ target.scrollIntoView(); }
   });
 
+  /* v79 — 결과 아래, 다른 탭으로 옮겨 가는 안내 버튼 */
+  function tabMoreHTML(view){
+    var t = [];
+    if(view !== "saju") t.push('<button type="button" class="tab-more__btn" data-gotab="saju">사주만 보기</button>');
+    if(view !== "tarot") t.push('<button type="button" class="tab-more__btn" data-gotab="tarot">타로만 보기</button>');
+    if(view !== "all") t.push('<button type="button" class="tab-more__btn" data-gotab="all">사주+타로 종합 보기</button>');
+    t.push('<a class="tab-more__btn tab-more__btn--home" href="./" data-gotab="gate">← 대문으로</a>');
+    return '<nav class="tab-more" aria-label="다른 풀이 보기">' + t.join("") + '</nav>';
+  }
+
   function readingBodyHTML(reading, opts){
     opts = opts || {};
     /* 2027 정미년 신년운세는 첫 화면에서 만든 계산값(nyModel)을 그대로 쓴다. */
@@ -9970,10 +10113,26 @@ TOPIC_DEEP.relation = {
     opts.withEl = !!reading.birth;
     opts.optA = optLabel(reading, "A");
     opts.optB = optLabel(reading, "B");
+    /* v79 — 탭별 한 장 전용: "tarot"(타로 풀이만) · "all"(종합 풀이만) · "full"(지난 기록 상세, 세 단 모두) */
+    var tabView = opts.tab || "full";
     var html = readingHeadHTML(reading, mode, opts) +
       '<div class="result-sep" aria-hidden="true">✦</div>' +
-      verdictHTML(reading) +
-      '<p class="ai-howto"><b>✦ AI 풀이</b>라고 표시된 부분만 AI가 새로 쓴 글이에요. ①~③은 뽑은 카드와 사주 계산으로 바로 엮은 기본 풀이입니다.</p>';
+      verdictHTML(reading);
+    if(tabView === "tarot"){
+      html += '<p class="ai-howto"><b>✦ AI 풀이</b> — 뽑은 카드 세 장의 그림과 뜻을 AI가 새로 풀어 쓴 타로 풀이예요.</p>';
+      html += tarotStageHTML(reading, mode, opts);
+      html += tabMoreHTML("tarot");
+      html += closingHTML(reading);
+      return html;
+    }
+    if(tabView === "all"){
+      html += '<p class="ai-howto"><b>✦ AI 풀이</b> — 사주 계산값과 뽑은 카드 세 장을 함께 엮어 AI가 새로 쓴 종합 풀이예요.</p>';
+      html += fusionStageHTML(reading.birth || null, reading);
+      html += tabMoreHTML("all");
+      html += closingHTML(reading);
+      return html;
+    }
+    html += '<p class="ai-howto"><b>✦ AI 풀이</b>라고 표시된 부분만 AI가 새로 쓴 글이에요. ①~③은 뽑은 카드와 사주 계산으로 바로 엮은 기본 풀이입니다.</p>';
     html += resultTocHTML(reading);
     html += tarotStageHTML(reading, mode, opts);
     html += sajuStageHTML(reading.birth || null, reading);
@@ -10116,7 +10275,7 @@ TOPIC_DEEP.relation = {
     result.innerHTML = "";
     setResultChrome(false);
     spreadArea.hidden = true;
-    stage.hidden = false;
+    setStageVisible(true);
     stack.classList.add("is-shuffling");
     shuffleBtn.disabled = true;
     shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드를 펼치는 중…';
@@ -10129,6 +10288,18 @@ TOPIC_DEEP.relation = {
     }, 1150);
   }
 
+  /* v79 — 카드판이 열리면 기존 카드 덱(#stage·#stack)을 확실히 숨긴다.
+     모바일에서 셔플 애니메이션(합성 레이어)이 남아 덱 그림이 잔상처럼 보이던 문제까지 막는다. */
+  function setStageVisible(show){
+    if(!stage) return;
+    stage.hidden = !show;
+    try{ stage.style.display = show ? "" : "none"; }catch(e){}
+    if(stack){
+      try{ stack.style.display = show ? "" : "none"; }catch(e){}
+      if(!show) try{ stack.classList.remove("is-shuffling"); }catch(e){}
+    }
+  }
+
   function showSpread(){
     var deck = shuffle(CARDS.map(function(c){ return c.n; }));
     state.fanCards = [];
@@ -10136,17 +10307,18 @@ TOPIC_DEEP.relation = {
     for(i = 0; i < FAN_COUNT; i++) state.fanCards.push({ n: deck[i] });
     state.picked = [];
     state.phase = "spread";
-    stage.hidden = true;
+    setStageVisible(false);
     result.hidden = true;
     result.innerHTML = "";
     setResultChrome(false);
     spreadArea.hidden = false;
     buildFan();
     updateGuide();
-    /* v72 — ‘이 고민으로 보기’에서 바로 넘어온 손님이 12장 카드판을 한눈에 보도록 펼침 화면으로 스크롤한다. */
+    /* v72 — ‘이 고민으로 보기’에서 바로 넘어온 손님이 12장 카드판을 한눈에 보도록 펼침 화면으로 스크롤한다.
+       v79 — 고정 상단 바 높이만큼 비켜서 카드판 제목이 바 아래에 가리지 않게 한다. */
     window.setTimeout(function(){
       try{
-        var top = spreadArea.getBoundingClientRect().top + (window.pageYOffset || 0) - 12;
+        var top = spreadArea.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset(-4);
         window.scrollTo({ top: top, behavior: "smooth" });
       }catch(e){ try{ spreadArea.scrollIntoView(); }catch(e2){} }
     }, 60);
@@ -10229,6 +10401,8 @@ TOPIC_DEEP.relation = {
   function stickyTopOffset(extra){
     var nav = el("resultTopNav");
     var h = (nav && !nav.hidden) ? nav.getBoundingClientRect().height : 0;
+    /* v79 — 결과 탭에서는 고정 상단 바(‘← 대문·탭·질문’) 높이만큼 비켜 준다 */
+    if(h < 1 && innerBar && !innerBar.hidden) h = innerBar.getBoundingClientRect().height;
     return h + 10 + (extra || 0);
   }
 
@@ -10831,8 +11005,10 @@ TOPIC_DEEP.relation = {
 
   function renderResult(reading, opts){
     opts = opts || {};
+    if(!opts.tab) opts.tab = (state.view === "all") ? "all" : (state.view === "tarot" ? "tarot" : "full");
     state.lastReading = reading;
     state.renderedId = reading.id || "";
+    state.renderedView = opts.tab || "";
     resetFeedback();
     result.innerHTML = readingBodyHTML(reading, opts);
     result.hidden = false;
@@ -10926,7 +11102,7 @@ TOPIC_DEEP.relation = {
     result.hidden = true;
     result.innerHTML = "";
     setResultChrome(false);
-    stage.hidden = false;
+    setStageVisible(true);
     stack.classList.remove("is-shuffling");
     shuffleBtn.disabled = false;
     shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드 뽑기';
@@ -10938,8 +11114,9 @@ TOPIC_DEEP.relation = {
   function setResultChrome(show){
     if(!show) state.renderedId = "";
     var topNav = el("resultTopNav");
-    if(topNav) topNav.hidden = !show;
-    if(resultSwitch) resultSwitch.hidden = !show;
+    if(topNav) topNav.hidden = !show || state.view === "tarot" || state.view === "all";
+    /* v79 — 탭별 한 장 전용 결과에서는 중복 주제 칩 줄을 보이지 않는다 */
+    if(resultSwitch) resultSwitch.hidden = !show || state.view === "tarot" || state.view === "all";
     if(resultFeedback) resultFeedback.hidden = !show;
     if(!show) resetFeedback();
     var staticFoot = el("resultStaticFoot");
@@ -11009,7 +11186,7 @@ TOPIC_DEEP.relation = {
     result.innerHTML = "";
     setResultChrome(false);
     spreadArea.hidden = true;
-    stage.hidden = false;
+    setStageVisible(true);
     stack.classList.remove("is-shuffling");
     shuffleBtn.disabled = false;
     shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드 뽑기';
@@ -11027,7 +11204,8 @@ TOPIC_DEEP.relation = {
     }
 
     /* v78 — 종합 화면에서 돌아왔으면 ‘아직 뽑은 카드가 없어요’ 안내와 질문 바를 다시 보여 준다 */
-    if(state.view === "all"){ try{ showAllGuide(); }catch(e){} if(qInput) qInput.value = ""; var ab = el("askCard"); if(ab) ab.hidden = false; }
+    if(state.view === "all"){ try{ showAllGuide(); }catch(e){} if(qInput){ qInput.value = ""; try{ fitQInputHeight(); }catch(e){} } try{ savePendingQ(); }catch(e){} }
+    try{ syncQuestionBars(); }catch(e){}
     try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){ window.scrollTo(0, 0); }
   }
 
@@ -11040,7 +11218,8 @@ TOPIC_DEEP.relation = {
 
   /* 이 뽑기에서 이미 불러 둔 AI 풀이를 찾는 열쇠 — 카드·주제·물음·사주가 모두 같아야 같은 풀이. */
   function aiCacheKey(reading){
-    if(!reading || !reading.items || !reading.items.length) return "";
+    if(!reading) return "";
+    /* v79 — 사주 보기(카드 없음) 풀이도 질문·사주·주제까지 열쇠에 넣어 질문이 바뀌면 새로 부른다 */
     var parts = [], i, it;
     for(i = 0; i < reading.items.length; i++){
       it = reading.items[i];
@@ -11147,6 +11326,7 @@ TOPIC_DEEP.relation = {
     state.question = next.q;
     if(qInput) qInput.value = next.q;
     fitQInputHeight();
+    try{ savePendingQ(); }catch(e){}
     if(amuletMsg){ amuletMsg.hidden = true; amuletMsg.innerHTML = ""; }
     if(shareMsg) shareMsg.hidden = true;
     setGunghapOpen(false);
@@ -11824,19 +12004,122 @@ TOPIC_DEEP.relation = {
   }
 
   /* 주소를 바꾸며 화면 옮기기 — 대문(`/`) · 사주(`?tab=saju`) · 타로(`?tab=tarot`) · 종합(`?tab=all`) */
+  /* v79 — 질문 한 줄을 sessionStorage에도 담아 둔다(새로고침·탭 이동에도 질문이 그대로). */
+  var PENDING_Q_KEY = "saju_pending_q_v1";
+  function savePendingQ(){
+    try{
+      var q = qInput ? (qInput.value || "").replace(/\s+/g, " ").trim() : "";
+      if(!q){ sessionStorage.removeItem(PENDING_Q_KEY); return; }
+      sessionStorage.setItem(PENDING_Q_KEY, JSON.stringify({ q: q, topicKey: state.topicKey || "", topicLabel: state.topicLabel || "", topicStatic: state.topicStatic || "", topicQ: state.topicQ || "" }));
+    }catch(e){}
+  }
+  function restorePendingQ(){
+    if(!qInput || (qInput.value || "").trim()) return;
+    try{
+      var raw = sessionStorage.getItem(PENDING_Q_KEY);
+      if(!raw) return;
+      var o = JSON.parse(raw) || {};
+      var q = String(o.q || "").replace(/\s+/g, " ").trim();
+      if(!q) return;
+      qInput.value = q;
+      state.question = q;
+      state.topicKey = o.topicKey || "";
+      state.topicLabel = o.topicLabel || "";
+      state.topicStatic = o.topicStatic || "";
+      state.topicQ = o.topicQ || "";
+      try{ fitQInputHeight(); }catch(e){}
+      try{ syncChips(); }catch(e){}
+    }catch(e){}
+  }
+
   function goTab(v){
+    cancelQAuto();
     if(v === "gate"){
       try{ history.replaceState(null, "", location.pathname); }catch(e){}
+      /* v79 — 질문 한 줄의 지금 내용을 대문 칸에 그대로 옮겨 둔다. 생년월일 저장은 그대로(초기화는 🔄 버튼으로) */
+      if(gateAskInput && qInput) gateAskInput.value = (qInput.value || "").replace(/\s+/g, " ").trim();
     }else if(v === "saju" || v === "tarot" || v === "all"){
       try{ history.replaceState(null, "", "?tab=" + v); }catch(e){}
-      /* 대문에 적어 둔 질문은 안쪽 질문 바까지 그대로 이어 간다 */
-      if(gateAskInput && (gateAskInput.value || "").trim() && qInput && !(qInput.value || "").trim()){
-        qInput.value = gateAskInput.value.replace(/\s+/g, " ").trim();
-        state.question = qInput.value;
-        try{ fitQInputHeight(); }catch(e){}
-      }
+      /* v79 — 대문에서 들어올 때만 대문 질문을 안쪽 질문 한 줄로 이어 간다.
+         안쪽 탭끼리 옮길 때는 지금 질문 그대로 둔다. */
+      if(state.view === "gate") gateCarryQuestion();
+      else try{ savePendingQ(); }catch(e){}
     }
     showView(v);
+  }
+
+  /* ---------- v79 — 질문 한 줄을 바꾸면 지금 탭이 그 질문으로 바로 다시 풀이 ---------- */
+  var qAutoTimer = null, qComposing = false;
+  function cancelQAuto(){ if(qAutoTimer){ window.clearTimeout(qAutoTimer); qAutoTimer = null; } }
+
+  /* 사주 탭 — 질문에 대한 사주 풀이(사주만). 질문이 없으면 안내만 둔다. */
+  function sajuPseudoReading(){
+    var q = (qInput && qInput.value || "").replace(/\s+/g, " ").trim();
+    var prof = loadBirth(), b = prof ? birthOf(prof) : null;
+    var tk = state.topicKey || "";
+    var r = { id: "sajuask", ts: Date.now(), mode: "ask", items: [], q: q,
+      topic: tk ? (state.topicStatic || tk) : detectTopic(q) };
+    if(tk){ r.topicKey = tk; r.topicLabel = state.topicLabel || TOPIC_LABEL[tk] || ""; }
+    if(b) r.birth = b;
+    return { reading: r, birth: b };
+  }
+
+  function enterSajuView(force){
+    if(!sajuAskZone) return;
+    var q = (qInput && qInput.value || "").replace(/\s+/g, " ").trim();
+    var prof = loadBirth(), hasB = !!(prof && birthOf(prof));
+    if(!q){
+      sajuAskZone.hidden = true;
+      sajuAskZone.innerHTML = "";
+      return;
+    }
+    if(!hasB){
+      /* 생년월일 미입력 — 결과 영역은 비우고 입력 안내만 깔끔하게 */
+      sajuAskZone.innerHTML = '<p class="saju-empty">생년월일시를 넣고 <b>사주 보기</b>를 누르면, 이 질문에 사주로 콕 집어 답해 드려요.</p>';
+      sajuAskZone.hidden = false;
+      return;
+    }
+    var pr = sajuPseudoReading();
+    sajuAskZone.innerHTML = sajuStageHTML(pr.birth, pr.reading, { solo:true }) + tabMoreHTML("saju");
+    sajuAskZone.hidden = false;
+    try{ bindSajuInvites(sajuAskZone); }catch(e){}
+    if(pr.birth){
+      requestTarotAI(pr.reading, sajuAskZone, { force: !!force });
+    }
+  }
+
+  /* 같은 카드 그대로, 바뀐 질문으로 다시 풀이한다(타로·종합 탭 공통). */
+  function askSameCardsNewQuestion(q){
+    var base = state.lastReading;
+    if(!base || !base.items || !base.items.length) return false;
+    return switchTopic(state.topicKey || "", state.topicLabel || "", state.topicStatic || "", q, null);
+  }
+
+  function runForCurrentQuestion(bySubmit){
+    if(!qInput) return;
+    var q = (qInput.value || "").replace(/\s+/g, " ").trim();
+    if(state.view === "saju"){ try{ enterSajuView(!!bySubmit); }catch(e){} return; }
+    if(state.view === "tarot" || state.view === "all"){
+      var hasReading = !!(state.lastReading && state.lastReading.items && state.lastReading.items.length);
+      if(bySubmit && state.view === "tarot" && q){ submitQuestion(); return; }
+      if(!q){
+        if(bySubmit){ var h = el("askHint"); if(h){ h.hidden = false; h.classList.add("is-info"); h.textContent = "궁금한 것을 한 줄 먼저 적어 주세요. 주제는 고르지 않아도 됩니다."; } }
+        return;
+      }
+      if(hasReading){ askSameCardsNewQuestion(q); return; }
+      if(bySubmit && state.view === "all"){
+        var h2 = el("askHint");
+        if(h2){ h2.hidden = false; h2.classList.add("is-info"); h2.textContent = "아직 뽑은 카드가 없어요. 타로 탭에서 카드를 먼저 뽑아 주세요."; }
+      }
+      return;
+    }
+  }
+
+  function scheduleQAutoRun(){
+    cancelQAuto();
+    if(qComposing) return;
+    if(!INNER_VIEWS[state.view]) return;
+    qAutoTimer = window.setTimeout(function(){ qAutoTimer = null; runForCurrentQuestion(false); }, 850);
   }
 
   /* 사주+타로 종합 — 이미 뽑아 둔 카드가 있으면 바로 종합 해석, 없으면 타로 보기로 안내 */
@@ -11844,19 +12127,16 @@ TOPIC_DEEP.relation = {
     state.lastReading = reading;
     state.phase = "done";
     state.renderedId = reading.id || "";
+    state.renderedView = "all";
     resetFeedback();
-    result.innerHTML = readingBodyHTML(reading, { flipped: true });
+    result.innerHTML = readingBodyHTML(reading, { flipped: true, tab: "all" });
     result.hidden = false;
     setResultChrome(true);
     markSwitchChips(reading);
     bindSajuInvites(result);
-    try{
-      var key = aiCacheKey(reading);
-      var aiSaved = aiStoreGet(key) || (key ? state.aiCache[key] : null);
-      if(aiSaved && aiComplete(aiSaved)){ fillAiBlocks(result, aiSaved); clearAiNote(result); }
-      else clearAiNote(result);
-    }catch(e){}
+    clearAiNote(result);
     syncResultZone();
+    requestTarotAI(reading, result);
   }
 
   /* 종합 화면의 ‘아직 뽑은 카드가 없어요’ 안내 */
@@ -11870,6 +12150,17 @@ TOPIC_DEEP.relation = {
         : "아직 저장된 사주가 없어요. 사주 보기에서 생년월일시를 넣으면 더 깊게 풀어 드려요.";
     }
     syncResultZone();
+  }
+
+  /* v79 — 타로 탭으로 들어설 때 이미 뽑아 둔 카드가 있으면 타로 전용 레이아웃으로 다시 그린다 */
+  function enterTarotView(){
+    var reading = (state.lastReading && state.lastReading.items && state.lastReading.items.length) ? state.lastReading : null;
+    if(!reading) return;
+    if(state.phase === "shuffling" || state.phase === "revealing" || state.phase === "spread") return;
+    if(state.renderedId !== (reading.id || "") || state.renderedView !== "tarot" || result.hidden){
+      state.phase = "done";
+      renderResult(reading, { flipped:true, animate:false });
+    }
   }
 
   function enterAllView(){
@@ -11892,7 +12183,7 @@ TOPIC_DEEP.relation = {
         renderAllFromHistory(reading);
       }else{
         state.phase = "done";
-        if(state.renderedId !== (reading.id || "")){
+        if(state.renderedId !== (reading.id || "") || state.renderedView !== "all" || result.hidden){
           renderResult(reading, { flipped: true, animate: false });
         }
       }
@@ -11916,10 +12207,16 @@ TOPIC_DEEP.relation = {
     if(sajuPanel) sajuPanel.hidden = v !== "saju";
     if(tarotPanel) tarotPanel.hidden = v !== "tarot";
     if(allPanel) allPanel.hidden = v !== "all";
-    if(innerBar){
-      innerBar.hidden = !inInner;
-      if(innerBarLabel) innerBarLabel.textContent = v === "saju" ? "사주 보기" : (v === "all" ? "사주+타로 종합" : "타로 보기");
+    if(innerBar) innerBar.hidden = !inInner;
+    var itabs = [["saju", itabSaju], ["tarot", itabTarot], ["all", itabAll]], ii;
+    for(ii = 0; ii < itabs.length; ii++){
+      if(!itabs[ii][1]) continue;
+      var onT = (v === itabs[ii][0]);
+      itabs[ii][1].classList.toggle("is-active", onT);
+      itabs[ii][1].setAttribute("aria-pressed", onT ? "true" : "false");
     }
+    var qh = el("qHint");
+    if(qh) qh.hidden = (v !== "tarot");
     if(inInner){ try{ fitQInputHeight(); }catch(e){} }
     if(headerGateBtn) headerGateBtn.hidden = inInner;
     var tabs = document.querySelectorAll(".mtab[data-view], .hist-link[data-view]");
@@ -11937,14 +12234,12 @@ TOPIC_DEEP.relation = {
         else tabs[i].removeAttribute("aria-current");
       }
     }
+    /* v79 — 생년월일시 입력 폼이 늘 위에 있으므로 접기/펄치기 상태는 그대로 둔다 */
     if(v === "saju"){ try{ setSajuOpen(true); }catch(e){} }
+    if(result) result.classList.toggle("result--tab", v === "tarot" || v === "all");
+    if(v === "saju"){ try{ enterSajuView(false); }catch(e){} }
+    if(v === "tarot"){ try{ enterTarotView(); }catch(e){} }
     if(v === "all") enterAllView();
-    var askBox = el("askCard");
-    if(askBox){
-      /* 사주+타로 종합은 이미 뽑아 둔 카드로 결과를 바로 보여 줄 때 질문 바를 접는다 */
-      var showAsk = inInner && !(v === "all" && allGuide && allGuide.hidden);
-      askBox.hidden = !showAsk;
-    }
     syncResultZone();
     try{ window.scrollTo({ top:0 }); }catch(e){}
     if(v === "calendar") renderCalendar();
@@ -11960,9 +12255,9 @@ TOPIC_DEEP.relation = {
     var hash = String(location.hash || "").toLowerCase();
     if(calendarOpenFromQuery()){ showView("calendar"); return; }
     if(open2027OnLoad || hash === "#2027" || (sp && sp.get("ny") === "1")){ showView("calendar"); return; }
-    if(tab === "saju"){ showView("saju"); return; }
-    if(tab === "all"){ showView("all"); return; }
-    if(tab === "tarot"){ showView("tarot"); return; }
+    if(tab === "saju"){ try{ restorePendingQ(); }catch(e){} showView("saju"); return; }
+    if(tab === "all"){ try{ restorePendingQ(); }catch(e){} showView("all"); return; }
+    if(tab === "tarot"){ try{ restorePendingQ(); }catch(e){} showView("tarot"); return; }
     if(sp && (sp.get("preset") || sp.get("year"))){ showView("tarot"); return; }
     if(!String(location.search || "") && !hash){ showView("gate"); return; }
     showView("tarot");
@@ -12028,9 +12323,10 @@ TOPIC_DEEP.relation = {
     /* 그때 받아 두었던 AI 통합 풀이도 다시 보여 준다 — 기록을 열면 기본 풀이만 보이고
        AI 글이 사라지던 문제. */
     try{
-      var aiKey = aiCacheKey(r);
-      var aiSaved = aiStoreGet(aiKey) || (aiKey ? state.aiCache[aiKey] : null);
-      if(aiSaved && aiComplete(aiSaved)){
+      var detailPlan = { stages: AI_STAGES.slice(), deep: "" };
+      var aiKey = aiCacheKeyFor(r, detailPlan);
+      var aiSaved = aiStoreGet(aiKey, AI_STAGES) || (aiKey ? state.aiCache[aiKey] : null);
+      if(aiSaved && aiComplete(aiSaved, AI_STAGES)){
         fillAiBlocks(detailBody, aiSaved);
         clearAiNote(detailBody);
       }
@@ -12062,18 +12358,31 @@ TOPIC_DEEP.relation = {
     if(t) t.textContent = open ? "다른 고민 접기" : "다른 고민";
   }
 
-  /* 물어보기 입력칸 — 한 줄(약 44px)로 시작해, 글이 길어지면 최대 132px까지 저절로 늘어난다. */
-  function fitQInputHeight(){
+  /* 물어보기 입력칸 — v79: 한 줄(약 45px)로 시작해, 질문이 길어지면 2줄·3줄까지 저절로 늘어나고
+     3줄을 넘으면 칸 안에서 세로로 스크롤된다. toEnd를 주면 커서가 있는 끝까지 스크롤을 따라 내린다. */
+  function fitQInputHeight(toEnd){
     if(!qInput) return;
     try{
+      var cs = window.getComputedStyle(qInput);
+      var lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.55) || 24.8;
+      var pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      var bd = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+      var minH = Math.ceil(lh + pad + bd);
+      var maxH = Math.ceil(lh * 3 + pad + bd);
       qInput.style.height = "auto";
-      var h = Math.min(Math.max(qInput.scrollHeight + 2, 44), 132);
+      var need = (qInput.value || "") ? (qInput.scrollHeight + bd) : minH;
+      var h = Math.min(Math.max(need, minH), maxH);
       qInput.style.height = h + "px";
+      var over = need > maxH + 0.5;
+      qInput.style.overflowY = over ? "auto" : "hidden";
+      if(over && toEnd) qInput.scrollTop = qInput.scrollHeight;
+      else if(!over) qInput.scrollTop = 0;
     }catch(e){}
   }
 
   function onQInput(){
-    fitQInputHeight();
+    fitQInputHeight(true);
+    try{ savePendingQ(); }catch(e){}
     state.question = qInput.value || "";
     /* 고른 주제의 대표 질문을 그대로 두었거나 뒤에 덧붙였을 때만 주제를 유지한다. */
     if(state.topicKey){
@@ -12104,6 +12413,8 @@ TOPIC_DEEP.relation = {
     }
     var hint = el("askHint");
     if(hint && !hint.hidden) hint.hidden = true;
+    /* v79 — 질문을 고쳐 쓰면 멈춘 뒤에 지금 탭(사주·타로·종합)의 풀이를 새 질문으로 다시 시작한다 */
+    try{ scheduleQAutoRun(); }catch(e){}
   }
 
   /* 물음에 나온 낱말로 주제를 알아낸다 — 고른 주제가 없어도 그 결로 풀어 주기 위해서. */
@@ -12138,6 +12449,7 @@ TOPIC_DEEP.relation = {
      새 질문 모드로 되돌린다. v72 — 바로 결과로 넘어가지 않고 12장 카드판(phase="spread")에서
      멈춰 손님이 직접 3장을 고르게 한다(바로 뽑고 싶으면 ‘바로 자동 뽑기’ 보조 버튼). */
   function submitQuestion(){
+    try{ cancelQAuto(); }catch(e){}
     var hint = el("askHint");
     var q = ((qInput && qInput.value) || "").replace(/\s+/g, " ").trim();
     if(!q){
@@ -12163,6 +12475,7 @@ TOPIC_DEEP.relation = {
   /* 맨 위 ‘무엇이든 물어보기’ — 물음을 안고 카드판(12장)을 펼쳐, 손님이 직접 고른 3장으로 3단 결과를 보여 준다.
      v72 — 예전처럼 자동으로 세 장을 골라 결과로 건너뛰지 않고 phase="spread"에서 멈춘다. */
   function runAsk(forcedQ){
+    try{ cancelQAuto(); }catch(e){}
     var raw = (typeof forcedQ === "string") ? forcedQ : (qInput.value || "");
     var q = raw.replace(/\s+/g, " ").trim();
     var hint = el("askHint");
@@ -12192,7 +12505,7 @@ TOPIC_DEEP.relation = {
     result.innerHTML = "";
     setResultChrome(false);
     spreadArea.hidden = true;
-    stage.hidden = false;
+    setStageVisible(true);
     stack.classList.add("is-shuffling");
     stageHint.textContent = "물음에 카드 세 장을 맞추고 있어요. 잠시만 기다려 주세요.";
 
@@ -12921,7 +13234,7 @@ TOPIC_DEEP.relation = {
     result.hidden = true;
     result.innerHTML = "";
     setResultChrome(false);
-    stage.hidden = true;
+    setStageVisible(false);
     /* 이 칸은 이달의 길일 달력 탭 안에 있어 카드판(#viewRead)이 가려져 있다. 카드판을 그리기 전에 타로 탭으로 바로 옮긴다. */
     if(typeof showView === "function" && viewRead && viewRead.hidden) showView("read");
     showSpread();
@@ -12955,28 +13268,59 @@ TOPIC_DEEP.relation = {
     }
   }
 
-  /* 대문 질문 → 타로 보기로 이어 카드판을 펼친다 */
-  function gateProceed(qRaw){
-    var q = (qRaw || "").replace(/\s+/g, " ").trim();
+  /* v79 — 대문에는 ‘물어보기’ 버튼이 없다. 엔터를 눌러도 다른 화면으로 넘어가지 않고,
+     아래 세 풀이 버튼(사주 보기·타로 보기·사주+타로 종합)을 가볍게 가리킨다. */
+  var gateNudgeTimer = null;
+  function gateNudge(msg){
+    gateToast(msg || "아래에서 원하시는 풀이를 골라 주세요.");
+    if(!gateCards) return;
+    gateCards.classList.remove("is-nudge");
+    void gateCards.offsetWidth;
+    gateCards.classList.add("is-nudge");
+    if(gateNudgeTimer) window.clearTimeout(gateNudgeTimer);
+    gateNudgeTimer = window.setTimeout(function(){ gateCards.classList.remove("is-nudge"); }, 1500);
+  }
+
+  /* 질문 글에 딱 맞는 주제 칩이 있으면 그 주제로, 아니면 주제를 비운다. */
+  function gateApplyTopicFromText(q){
+    var chips = document.querySelectorAll(".g-chip[data-q]"), hit = null, i;
+    for(i = 0; i < chips.length; i++){ if(q && (chips[i].getAttribute("data-q") || "") === q){ hit = chips[i]; break; } }
+    if(hit) gateApplyTopic(hit, q);
+    else if(state.topicQ && q.indexOf(state.topicQ) !== 0) gateApplyTopic(null);
+    gateChipSetActive(hit);
+  }
+
+  function gateOnInput(){
+    if(!gateAskInput) return;
+    var q = (gateAskInput.value || "").replace(/\s+/g, " ").trim();
+    gateApplyTopicFromText(q);
+    state.question = q;
+  }
+
+  /* 대문 질문(직접 입력·주제 칩)을 안쪽 질문 한 줄로 그대로 잇는다. */
+  function gateCarryQuestion(){
+    if(!gateAskInput || !qInput) return;
+    var q = (gateAskInput.value || "").replace(/\s+/g, " ").trim();
     if(!q){
-      gateToast("궁금한 것을 한 줄 먼저 적어 주세요.");
-      try{ gateAskInput.focus(); }catch(e){}
+      if((qInput.value || "").trim() || state.question){
+        qInput.value = ""; state.question = "";
+        state.topicKey = ""; state.topicLabel = ""; state.topicStatic = ""; state.topicQ = "";
+        try{ fitQInputHeight(); }catch(e){}
+        try{ syncChips(); }catch(e){}
+      }
+      try{ savePendingQ(); }catch(e){}
       return;
     }
-    var chips = document.querySelectorAll(".g-chip[data-q]");
-    var hit = null, i;
-    for(i = 0; i < chips.length; i++){ if((chips[i].getAttribute("data-q") || "") === q){ hit = chips[i]; break; } }
-    gateApplyTopic(hit, q);
-    gateChipSetActive(hit);
-    if(qInput){ qInput.value = q; try{ fitQInputHeight(); }catch(e){} }
+    gateApplyTopicFromText(q);
+    qInput.value = q;
     state.question = q;
+    state.mode = "ask";
     state.partner = null;
     state.gunghap = false;
     state.ghAutoQ = false;
-    state.mode = "ask";
+    try{ fitQInputHeight(); }catch(e){}
     try{ syncChips(); }catch(e){}
-    goTab("tarot");
-    runAsk(q);
+    try{ savePendingQ(); }catch(e){}
   }
 
   function initGate(){
@@ -12989,8 +13333,14 @@ TOPIC_DEEP.relation = {
     if(gateBackBtn) gateBackBtn.addEventListener("click", function(){ goTab("gate"); });
     if(gateAskForm) gateAskForm.addEventListener("submit", function(e){
       e.preventDefault();
-      gateProceed(gateAskInput ? gateAskInput.value : "");
+      gateNudge();
     });
+    if(gateAskInput){
+      gateAskInput.addEventListener("input", gateOnInput);
+      gateAskInput.addEventListener("keydown", function(e){
+        if(e.key === "Enter" && !e.isComposing){ e.preventDefault(); gateNudge(); }
+      });
+    }
     var chips = document.querySelectorAll(".g-chip[data-q]");
     for(var i = 0; i < chips.length; i++){
       chips[i].addEventListener("click", function(){
@@ -12998,8 +13348,8 @@ TOPIC_DEEP.relation = {
         if(gateAskInput) gateAskInput.value = q;
         gateChipSetActive(this);
         gateApplyTopic(this, q);
-        gateToast("‘" + (this.getAttribute("data-topic-label") || "고민") + "’ 물음을 채웠어요. 물어보기를 눌러 주세요.");
-        try{ gateAskInput.focus(); }catch(e){}
+        state.question = q;
+        gateNudge("‘" + (this.getAttribute("data-topic-label") || "고민") + "’ 물음을 채웠어요. 아래에서 원하시는 풀이를 골라 주세요.");
       });
     }
     if(gateMoreBtn) gateMoreBtn.addEventListener("click", function(){
@@ -13122,14 +13472,17 @@ TOPIC_DEEP.relation = {
     var backBottom = el("resultBackBottom");
     if(backBottom) backBottom.addEventListener("click", backToStart);
 
-    if(qSubmit) qSubmit.addEventListener("click", submitQuestion);
+    if(qSubmit) qSubmit.addEventListener("click", function(){ runForCurrentQuestion(true); });
     if(qInput){
       qInput.addEventListener("input", onQInput);
-      /* 모바일 키보드의 ‘전송/완료’와 PC 엔터 모두 바로 물어보기로 이어진다. */
+      /* 한글 조합 중에는 자동 풀이를 멈추고, 조합이 끝나면 그때 다시 예약한다 */
+      qInput.addEventListener("compositionstart", function(){ qComposing = true; cancelQAuto(); });
+      qInput.addEventListener("compositionend", function(){ qComposing = false; scheduleQAutoRun(); });
+      /* 모바일 키보드의 ‘전송/완료’와 PC 엔터 → 지금 탭에서 바로 다시 풀이(Shift+엔터는 줄바꿈) */
       qInput.addEventListener("keydown", function(e){
         if(e.key === "Enter" && !e.shiftKey && !e.isComposing){
           e.preventDefault();
-          submitQuestion();
+          runForCurrentQuestion(true);
         }
       });
       var chips = document.querySelectorAll(".topic-btn[data-q]");
@@ -13175,18 +13528,38 @@ TOPIC_DEEP.relation = {
     fillSelects();
     renderSaju();
     renderPreviewLanding();
+    var itabBtns = [itabSaju, itabTarot, itabAll];
+    for(i = 0; i < itabBtns.length; i++){
+      if(!itabBtns[i]) continue;
+      itabBtns[i].addEventListener("click", function(){
+        var t = this.getAttribute("data-itab");
+        if(t && t !== state.view){ cancelQAuto(); goTab(t); }
+      });
+    }
+    /* v79 — 결과·사주 풀이 아래 ‘사주만 보기 / 타로만 보기 / 사주+타로 종합 보기 / ← 대문으로’ 버튼 */
+    document.addEventListener("click", function(e){
+      var b = (e.target && e.target.closest) ? e.target.closest("[data-gotab]") : null;
+      if(!b) return;
+      e.preventDefault();
+      var t = b.getAttribute("data-gotab");
+      if(t === "gate" || t === "saju" || t === "tarot" || t === "all"){ cancelQAuto(); goTab(t); }
+    });
     if(el("presetCta")) el("presetCta").addEventListener("click", presetStartDraw);
     if(el("presetSave")) el("presetSave").addEventListener("click", presetSaveBirth);
     if(el("presetReset")) el("presetReset").addEventListener("click", resetPreviewPreset);
     syncPartnerClearBtn();
     nySyncBannerWording();
     if(connectBtn) connectBtn.addEventListener("click", function(){ toggleSajuDrawer(); });
-    selYear.addEventListener("change", updateDays);
-    selMonth.addEventListener("change", updateDays);
-    if(selCalendar) selCalendar.addEventListener("change", syncCalendarUI);
-    if(selLeap) selLeap.addEventListener("change", updateDays);
+    selYear.addEventListener("change", function(){ updateDays(); onBirthFieldChange(); });
+    selMonth.addEventListener("change", function(){ updateDays(); onBirthFieldChange(); });
+    if(selDay) selDay.addEventListener("change", onBirthFieldChange);
+    if(selHour) selHour.addEventListener("change", onBirthFieldChange);
+    if(selGender) selGender.addEventListener("change", onBirthFieldChange);
+    if(selCalendar) selCalendar.addEventListener("change", function(){ syncCalendarUI(); onBirthFieldChange(); });
+    if(selLeap) selLeap.addEventListener("change", function(){ updateDays(); onBirthFieldChange(); });
     syncCalendarUI();
     sajuSave.addEventListener("click", onSajuSave);
+    if(sajuResetBtn) sajuResetBtn.addEventListener("click", onSajuClear);
     sajuClear.addEventListener("click", onSajuClear);
 
     if(choiceA) choiceA.addEventListener("input", function(){ state.optA = choiceA.value || ""; });
@@ -13353,6 +13726,13 @@ TOPIC_DEEP.relation = {
   const ELEM_COLOR = { 목: '푸른색·초록', 화: '붉은색·주황', 토: '노란색·갈색', 금: '흰색·은색', 수: '검정·짙은 남색' };
 
   /* 생년월일시 → 만세력 계산 결과와 분석값 */
+  /* v79 — 해 넘김: 12월에는 다음 해(2027 정미년)를, 1~11월에는 그 해를 본다 (app.js READING_YEAR 와 같은 규칙).
+     사주 요약의 ‘올해의 결(년(간지년))’이 2026년(丙午年)으로 굳어 보이던 문제 수정. */
+  function readingYearNow(){
+    var n = new Date();
+    return (n.getMonth() === 11) ? n.getFullYear() + 1 : n.getFullYear();
+  }
+
   function chartOf(birth) {
     const hour = (typeof birth.h === 'number' && birth.h >= 0) ? birth.h : null;
     const calendar = birth.cal === 'lunar' ? 'lunar' : 'solar';
@@ -13362,7 +13742,7 @@ TOPIC_DEEP.relation = {
       jasiMode: birth.jasi === 'yaja' ? 'yaja' : 'josi',
     });
     const gender = (birth.g === 'male' || birth.g === 'female') ? birth.g : null;
-    const analysis = analyzeChart(result, { gender: gender || 'male', currentYear: new Date().getFullYear() });
+    const analysis = analyzeChart(result, { gender: gender || 'male', currentYear: readingYearNow() });
     return { result, analysis, gender };
   }
 
@@ -14002,7 +14382,7 @@ TOPIC_DEEP.relation = {
         jasiMode: prof.jasi === 'yaja' ? 'yaja' : 'josi',
       });
       const gender = prof.g === 'female' ? 'female' : 'male';
-      const analysis = analyzeChart(result, { gender, currentYear: new Date().getFullYear() });
+      const analysis = analyzeChart(result, { gender, currentYear: readingYearNow() });
       const yong = (analysis.yongsin && analysis.yongsin.yongsin) || [];
       const gisin = (analysis.yongsin && analysis.yongsin.gisin) || [];
 

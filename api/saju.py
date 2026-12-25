@@ -2832,7 +2832,7 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
     head_row = ('{"headline":"' + headline_hint + '",\n') if "mirror" in wanted else ""
     json_tmpl = head_row + '"sections":[' + rows + "]}"
 
-    return f"""{intro_line}
+    prompt = f"""{intro_line}
 
 {volume_block}
 
@@ -2860,6 +2860,25 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
 body 대신 paras에 문단을 나누어 넣습니다. 각 단의 paras는 정확히 세 개이고, 문단 하나가 4문장 안팎(140~180자)입니다. 짧은 문단으로 채우지 말고, 단 전체가 띄어쓰기를 뺀 350~450자 내외가 되게 합니다.
 {json_tmpl}
 """
+    # v79 — 탭별 한 장 전용(타로만 / 사주만 / 종합만): 그 단 하나만, 더 길고 자세하게 쓴다.
+    deep = str(payload.get("detail") or "").strip().lower()
+    deep_spec = {
+        "tarot": ("타로 풀이", "600~750"),
+        "saju": ("사주 풀이", "550~700"),
+        "all": ("타로·사주 종합 풀이", "650~800"),
+    }
+    if deep in deep_spec and len(wanted) == 1:
+        _t, _len = deep_spec[deep]
+        prompt += (
+            f"\n\n[추가 지시 — {_t} 한 장 전용 · 더 자세히 (v79)]\n"
+            f"- 이 요청은 {_t} 단 하나만 따로 보여 주는 화면입니다. 위의 분량(350~450자, 문단 세 개)보다 이 지시가 우선합니다.\n"
+            f"- body는 띄어쓰기를 뺀 {_len}자, 문단 네 개(문단마다 3~4문장, 150~200자)로 씁니다. 짧게 끝내지 말고, 그 단이 보는 근거를 더 구체적으로 풀어 씁니다.\n"
+            "- para 네 개의 흐름: ① 첫 3줄 직답(방향 못 박기 + If-Then 조건선 + 이 단의 근거) ② 근거를 하나 더 깊이(계산값·현실 장면) ③ 시기·조건·주의점 ④ 오늘 할 행동 1개와 피할 행동 1개, 그리고 따뜻한 마무리.\n"
+            "- 새로운 사실·날짜·수치를 지어내지 말고, 위 자료에 있는 값만 더 자세히 씁니다. 같은 말을 되풀이하지 않습니다.\n"
+        )
+        if deep == "saju":
+            prompt += "- 이 화면은 타로 카드를 뽑지 않은 사주 전용 화면입니다. [뽑힌 카드]는 비어 있으니 카드 이야기는 한 마디도 하지 않습니다.\n"
+    return prompt
 
 
 # 마지막 Gemini 응답의 사용량·종료 이유 — 분량이 모자랄 때 원인을 보기 위한 진단값.
@@ -3785,6 +3804,7 @@ def generate(payload: dict) -> dict:
     is_gunghap = mode == "gunghap"
     is_today = mode == "today"
     is_tarot = mode == "tarot"
+    is_sajuask = mode == "sajuask"          # v79 — 사주 보기: 타로 카드 없이 사주만으로 물음에 답한다
     if not (gemini_keys() or os.environ.get("OPENAI_API_KEY")):
         return {"source": "none", "mode": mode, "sections": [], "months": []}
 
@@ -3792,7 +3812,13 @@ def generate(payload: dict) -> dict:
         prompt, system, keys = build_gunghap_prompt(payload), GUNGHAP_SYSTEM_PROMPT, GUNGHAP_SECTION_KEYS
     elif is_today:
         prompt, system, keys = build_today_prompt(payload), TODAY_SYSTEM_PROMPT, TODAY_SECTION_KEYS
-    elif is_tarot:
+    elif is_tarot or is_sajuask:
+        if is_sajuask:
+            payload = dict(payload)
+            payload["stages"] = ["weather"]     # 기존 타로 3단 중 사주만 보는 2단(weather) 프롬프트·정규화를 그대로 쓴다
+            payload["detail"] = "saju"
+            if not payload.get("modeLabel"):
+                payload["modeLabel"] = "사주 풀이"
         tarot_stages = _tarot_stages(payload)
         tarot_titles = _tarot_section_titles(payload)
         tarot_keys = [(k, tarot_titles.get(k, t)) for k, t in TAROT_SECTION_KEYS if k in tarot_stages]
@@ -3803,11 +3829,12 @@ def generate(payload: dict) -> dict:
     errors = []
     deadline = time.monotonic() + GENERATION_BUDGET
 
-    if is_tarot:
-        # 타로는 1회 호출 전용 경로 — 받은 단은 버리지 않고 그대로 화면에 넘긴다.
-        failed: dict = {"source": "error", "mode": "tarot", "sections": [], "months": []}
+    if is_tarot or is_sajuask:
+        # 타로(·사주 전용 답)는 1회 호출 전용 경로 — 받은 단은 버리지 않고 그대로 화면에 넘긴다.
+        failed: dict = {"source": "error", "mode": mode, "sections": [], "months": []}
         if gemini_keys():
             failed = generate_tarot(payload, system, deadline)
+            failed["mode"] = mode
             failed["keyCount"] = len(gemini_keys())
             if failed.get("sections"):
                 return failed
@@ -3820,7 +3847,7 @@ def generate(payload: dict) -> dict:
                 if sections:
                     have = {s.get("key") for s in sections}
                     return {
-                        "source": "openai", "model": model, "mode": "tarot",
+                        "source": "openai", "model": model, "mode": mode,
                         "sections": sections, "months": months,
                         "complete": all(k in have for k, _ in keys),
                         "missing": [k for k, _ in keys if k not in have],

@@ -496,7 +496,7 @@ def main():
         check_b("카드판 아래 「바로 자동 뽑기」 보조 버튼(작게)", layout["autoVisible"] and layout["autoText"] == "바로 자동 뽑기"
                 and layout["autoBelow"] and layout["autoSmall"],
                 f"visible={layout['autoVisible']} text={layout['autoText']} below={layout['autoBelow']} small={layout['autoSmall']}")
-        check_b("카드판 상단이 화면 안(펼침 화면으로 스크롤)", layout["cardTop"] >= 0 and layout["cardTop"] < 200, layout["cardTop"])
+        check_b("카드판 상단이 화면 안(펼침 화면으로 스크롤 · v79 고정 상단바 아래)", layout["cardTop"] >= 0 and layout["cardTop"] < 300, layout["cardTop"])
         shot(page, "v72_spread_12cards_390.png")
 
         # 2) 3장 직접 골라 결과까지
@@ -505,7 +505,7 @@ def main():
             page.wait_for_timeout(130)
         page.wait_for_selector("#result:not([hidden])", timeout=8000)
         page.wait_for_timeout(350)
-        page.wait_for_function("() => document.querySelectorAll('.tr-ai__body p').length >= 3", timeout=8000)
+        page.wait_for_function("() => document.querySelectorAll('#result .tr-ai__body p').length >= 1", timeout=8000)
         check_b("직접 고른 3장으로 결과가 나온다", q[:12] in page.locator("#result").inner_text()
                 and page.locator("#result .card").count() == 3, str(page.locator("#result .card").count()))
 
@@ -516,14 +516,14 @@ def main():
             const before = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
             return {
               v_s1: before(v, s1), s1_s2: before(s1, s2), s2_s3: before(s2, s3),
+              stages: [...r.querySelectorAll('.rstage')].map(x => x.id),
               toc: [...r.querySelectorAll('.rtoc__link')].map(a => a.textContent.trim()),
             };
         }""")
-        check_b("풀이 순서 유지: 한 줄 결론 → ① 타로 풀이 → ② 사주 풀이 → ③ 타로·사주 통합 풀이",
-                order["v_s1"] and order["s1_s2"] and order["s2_s3"], order)
-        check_b("목차 순서 ① 타로 풀이 · ② 사주 풀이 · ③ 타로·사주 통합 풀이",
-                len(order["toc"]) >= 3 and "① 타로 풀이" in order["toc"][0] and "② 사주 풀이" in order["toc"][1]
-                and "③ 타로·사주 통합 풀이" in order["toc"][2], order["toc"][:4])
+        # v79 — 타로 보기 결과는 타로 풀이(①)만 보여 준다(사주·통합은 종합 탭 · 세 단 전부는 지난 기록 상세에서).
+        check_b("풀이 순서 유지(v79): 한 줄 결론 → 타로 풀이 한 단만(②·③ 없음)",
+                order["v_s1"] and (not order["s1_s2"]) and (not order["s2_s3"]) and order["stages"] == ["taro-s1"], order)
+        check_b("v79 목차 없음(한 단 전용 결과)", len(order["toc"]) == 0, order["toc"])
 
         # 3) 피드백 버튼 — 도움이 됐어요 👍 / 내 상황에 맞춰 다시 보기(v72에서 문구 원복)
         page.locator("#resultFeedback").scroll_into_view_if_needed()

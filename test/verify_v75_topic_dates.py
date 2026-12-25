@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. sw.js CACHE_NAME = 'saju-web-v78' (v74 없음)
+  1. sw.js CACHE_NAME = 'saju-web-v79' (v74 없음)
   2. 정적 확인 — index.html · api/saju.py
      · 주제별 가중치(돈=재성, 계약=관성·인성, 건강=충·형·기신, 가족=합·식상·비겁) · 5일 일진 · 지난 날짜 제외
      · 2단 사주 풀이용 [고민 주제별 달·일진] · [v75 관점 연결 — 총운과 이 고민의 차이]
@@ -78,7 +78,7 @@ TOPIC_KEYS = ["money", "contract", "health", "family"]
 # 1. sw.js 캐시 버전
 # ---------------------------------------------------------------------------
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v78'", "const CACHE_NAME = 'saju-web-v78';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v79'", "const CACHE_NAME = 'saju-web-v79';" in sw, sw[:200])
 check("sw.js 예전 캐시 이름(saju-web-v74) 없음", "saju-web-v74" not in sw, "")
 
 # ---------------------------------------------------------------------------
@@ -697,6 +697,7 @@ def main():
         # ------------------------------------------------------------------
         print("  --- QA: ① 첫 화면 + 돈 질문 + 12장 직접 뽑기 ---")
         text_ok(page, "첫 화면")
+        document_topic_btns = lambda pg: pg.evaluate("() => document.querySelectorAll('#tarotPanel .topic-btn').length")
         first = page.evaluate("""() => {
           const cards = [...document.querySelectorAll('.topic-card')].filter(c => c.checkVisibility ? c.checkVisibility() : (c.offsetParent !== null));
           return {n: cards.length, labels: cards.map(c => (c.querySelector('.topic-card__t') || {}).textContent || ''),
@@ -704,9 +705,10 @@ def main():
                   placeholder: (document.getElementById('qInput') || {}).getAttribute('placeholder') || '',
                   ny: !!document.getElementById('gateNy')};
         }""")
-        check_b("QA[타로 보기]: 고민 카드 6개 · 질문칸 · '물어보기' 버튼 · 2027 배너(대문 gateNy)",
-                first["n"] == 6 and first["submit"].strip() == "물어보기" and first["ny"]
-                and "돈·재물" in first["labels"] and "건강" in first["labels"] and "가족·부부" in first["labels"],
+        # v79 — 타로 화면의 고민 칩은 숨기고(대문 질문 칩으로 이동), 질문 한 줄은 고정 상단바에 둔다. 버튼 이름도 ‘질문하기’.
+        check_b("QA[타로 보기]: v79 — 고민 칩 줄 숨김 · 질문칸 · '질문하기' 버튼 · 2027 배너(대문 gateNy)",
+                first["n"] == 0 and first["submit"].strip() == "질문하기" and first["ny"]
+                and document_topic_btns(page) >= 12,
                 first)
         shot(page, "v75_first_390.png")
 
@@ -728,7 +730,7 @@ def main():
             page.locator(f"#fan .fan-card[data-i='{i}']").click()
             page.wait_for_timeout(120)
         page.wait_for_selector("#result:not([hidden])", timeout=8000)
-        page.wait_for_function("() => document.querySelectorAll('.tr-ai__body p').length >= 3", timeout=8000)
+        page.wait_for_function("() => document.querySelectorAll('#result .tr-ai__body p').length >= 1", timeout=8000)
         page.wait_for_timeout(500)
         text_ok(page, "돈 결과")
         money_result = page.evaluate("""() => {
@@ -737,12 +739,13 @@ def main():
           const cv = (e) => !!(e && e.checkVisibility && e.checkVisibility());
           return {text: r.innerText, cards: r.querySelectorAll('.card').length,
                   fbGood: g ? g.textContent.trim() : '', fbVague: v ? v.textContent.trim() : '',
-                  bothVisible: cv(g) && cv(v), bridge: r.innerText.indexOf('이번 돈·재물 흐름만 보면 2월이 가장 맞습니다') >= 0};
+                  bothVisible: cv(g) && cv(v), tarotOnly: !!r.querySelector('#taro-s1') && !r.querySelector('#taro-s2') && !r.querySelector('#taro-s3'),
+                  aiP: r.querySelectorAll('.tr-ai__body p').length};
         }""")
-        check_b("QA[돈 결과]: 카드 3장 · 피드백 버튼 2개 보임 · AI 3단 본문 표시",
+        check_b("QA[돈 결과]: 카드 3장 · 피드백 버튼 2개 보임 · 타로 풀이 한 단(taro-s1) AI 본문 표시(v79)",
                 money_result["cards"] == 3 and money_result["bothVisible"]
                 and money_result["fbGood"] == "도움이 됐어요 👍" and money_result["fbVague"] == "내 상황에 맞춰 다시 보기"
-                and money_result["bridge"], {k: money_result[k] for k in ("cards", "fbGood", "fbVague", "bothVisible", "bridge")})
+                and money_result["tarotOnly"] and money_result["aiP"] >= 1, money_result)
         shot(page, "v75_result_money_390.png")
         call = LocalHandler.api_calls[-1]
         mm = call.get("monthly") or {}
@@ -767,15 +770,17 @@ def main():
 
         # 건강 질문 — 같은 화면에서 다른 주제로 실제로 다른 달·일진
         print("  --- QA: 건강 질문으로 주제별 차이 확인 ---")
-        page.locator("#resultBackTop").click()
-        page.wait_for_timeout(450)
+        page.locator("#gateBackBtn").click()
+        page.wait_for_timeout(300)
+        page.locator("#gateCardTarot").click()
+        page.wait_for_timeout(350)
         page.locator("#qInput").fill(QUESTIONS["health"])
         page.locator("#qSubmit").click()
         page.wait_for_selector("#fan .fan-card", timeout=8000)
         page.wait_for_timeout(400)
         page.locator("#autoDrawBtn").click()
         page.wait_for_selector("#result:not([hidden])", timeout=8000)
-        page.wait_for_function("() => document.querySelectorAll('.tr-ai__body p').length >= 3", timeout=8000)
+        page.wait_for_function("() => document.querySelectorAll('#result .tr-ai__body p').length >= 1", timeout=8000)
         page.wait_for_timeout(400)
         text_ok(page, "건강 결과")
         call_h = LocalHandler.api_calls[-1]
@@ -790,19 +795,21 @@ def main():
                 and [d["date"] for d in (hcur_t.get("days") or {}).get("caution", [])] == ["2026-12-24"],
                 (call_h.get("topicKey"), (mh.get("topic") or {}).get("key"), hnext_t.get("best"), hcur_t.get("days")))
         shot(page, "v75_result_health_390.png")
-        page.locator("#resultBackTop").click()
-        page.wait_for_timeout(450)
+        page.locator("#gateBackBtn").click()
+        page.wait_for_timeout(300)
+        page.locator("#gateCardTarot").click()
+        page.wait_for_timeout(350)
 
         # ② 오늘의 운세
         print("  --- QA: ② 오늘의 운세 ---")
-        page.locator('.topic-btn[data-topic="today"]').first.click()
+        page.locator('.topic-btn[data-topic="today"]').first.dispatch_event("click")
         page.wait_for_timeout(300)
         page.locator("#qSubmit").click()
         page.wait_for_selector("#fan .fan-card", timeout=8000)
         page.wait_for_timeout(400)
         page.locator("#autoDrawBtn").click()
         page.wait_for_selector("#result:not([hidden])", timeout=8000)
-        page.wait_for_function("() => document.querySelectorAll('.tr-ai__body p').length >= 3", timeout=8000)
+        page.wait_for_function("() => document.querySelectorAll('#result .tr-ai__body p').length >= 1", timeout=8000)
         page.wait_for_timeout(400)
         text_ok(page, "오늘의 운세 결과")
         call_t = LocalHandler.api_calls[-1]
@@ -813,8 +820,10 @@ def main():
                 and (mt.get("current") or {}).get("best") == [] and (mt.get("current") or {}).get("caution") == [],
                 (call_t.get("topicKey"), mt.get("topic"), (mt.get("current") or {}).get("months")))
         shot(page, "v75_result_today_390.png")
-        page.locator("#resultBackTop").click()
-        page.wait_for_timeout(450)
+        page.locator("#gateBackBtn").click()
+        page.wait_for_timeout(300)
+        page.locator("#gateCardTarot").click()
+        page.wait_for_timeout(350)
 
         # ③ 2027 신년운세 + 초대장 QR + 가족 조회 + 타로 심층
         print("  --- QA: ③ 2027 신년운세 + 초대장 QR + 가족 조회 ---")
@@ -885,7 +894,7 @@ def main():
         text_ok(page, "2027 신년운세 카드판")
         page.locator("#autoDrawBtn").click()
         page.wait_for_selector("#result:not([hidden])", timeout=8000)
-        page.wait_for_function("() => document.querySelectorAll('.tr-ai__body p').length >= 3", timeout=8000)
+        page.wait_for_function("() => document.querySelectorAll('#result .tr-ai__body p').length >= 1", timeout=8000)
         page.wait_for_timeout(400)
         text_ok(page, "2027 신년운세 결과")
         call_ny = LocalHandler.api_calls[-1]
@@ -895,11 +904,14 @@ def main():
                 and bool(call_ny.get("newyear")) and "topic" not in mny,
                 (call_ny.get("topicKey"), call_ny.get("readingYear"), bool(call_ny.get("newyear")), mny.get("topic")))
         shot(page, "v75_result_newyear_390.png")
-        page.locator("#resultBackTop").click()
-        page.wait_for_timeout(500)
+        page.locator("#gateBackBtn").click()
+        page.wait_for_timeout(300)
+        page.locator("#gateCardTarot").click()
+        page.wait_for_timeout(350)
 
-        # ④ 2인 궁합
+        # ④ 2인 궁합 — v79 에서는 타로 화면의 칩 줄·궁합 칸을 숨겨 두어(대문·사주 메뉴에서 진입) 펼쳐서 확인한다.
         print("  --- QA: ④ 2인 궁합 ---")
+        page.evaluate("() => { document.querySelectorAll('#tarotPanel .ask-more-row, #tarotPanel #gunghapInline').forEach(x => { x.hidden = false; }); }")
         page.locator("#ghToggleBtn").click()
         page.wait_for_timeout(400)
         page.locator("#ghName").fill("영희")
@@ -912,7 +924,7 @@ def main():
         page.wait_for_timeout(400)
         page.locator("#autoDrawBtn").click()
         page.wait_for_selector("#result:not([hidden])", timeout=8000)
-        page.wait_for_function("() => document.querySelectorAll('.tr-ai__body p').length >= 3", timeout=8000)
+        page.wait_for_function("() => document.querySelectorAll('#result .tr-ai__body p').length >= 1", timeout=8000)
         page.wait_for_timeout(400)
         text_ok(page, "2인 궁합 결과")
         call_g = LocalHandler.api_calls[-1]

@@ -73,15 +73,15 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 ny_js = (ROOT / "newyear2027.js").read_text(encoding="utf-8")
 api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v78'", "const CACHE_NAME = 'saju-web-v78';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v79'", "const CACHE_NAME = 'saju-web-v79';" in sw, sw[:120])
 check("sw.js 예전 캐시 이름(saju-web-v75) 없음", "saju-web-v76" not in sw, "")
 
 # index.html — 헤드/푸터/면책/배너/접근성
 check("index.html: viewport-fit=cover 유지 · apple-mobile-web-app-status-bar-style default 추가",
       'content="width=device-width, initial-scale=1, viewport-fit=cover"' in idx
       and '<meta name="apple-mobile-web-app-status-bar-style" content="default">' in idx, "")
-check("index.html 푸터에 v78 표기", re.search(r'site-foot.*?v78', idx) is not None, "")
-check("saju.html 푸터에 v78 표기", re.search(r'<footer class="footer">.*?v78', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v79 표기", re.search(r'site-foot.*?v79', idx) is not None, "")
+check("saju.html 푸터에 v79 표기", re.search(r'<footer class="footer">.*?v79', saju_html, re.S) is not None, "")
 check("index.html: 면책 한 줄(달력·2027 포함) 2곳 이상", idx.count(DISCLAIMER) >= 2, idx.count(DISCLAIMER))
 check("saju.html: 3개 면책 모두에 건강·재물 면책 한 줄", saju_html.count(DISCLAIMER) >= 3, saju_html.count(DISCLAIMER))
 check("index.html: v78 대문 2027 배너(gateNy) · 달력 탭 배너(nyBanner) 유지 · nySyncBannerWording 보존",
@@ -663,8 +663,8 @@ def main():
                 and d["cta"] == "✦ 1967년 기준으로 카드 3장 뽑기"
                 and d["reset"] == "다른 띠·연도로 보기 / 초기화"
                 and d["save"] == "이 생년월일로 내 사주 저장", d)
-        check_b("preset 랜딩: 폼은 접힌 요약 상태 · 연결 카드에 미리보기 표시",
-                d["bodyHidden"] is True and d["isDone"] and "미리보기" in d["title"]
+        check_b("preset 랜딩: 아담한 입력 폼은 늘 보임(v79) · 연결 카드에 미리보기 표시",
+                d["bodyHidden"] is False and d["isDone"] and "미리보기" in d["title"]
                 and "1967" in d["title"] and "丁未년" in d["badgeTxt"], d)
         check_b("preset 가드레일: 진입만으로 localStorage(tarot_birth_profile·saju_profile_v1) 미변경",
                 before_ls["t"] == seed_1988["tarot_birth_profile"]
@@ -679,7 +679,7 @@ def main():
         ncards = page.locator("#fan .fan-card").count()
         page.locator("#autoDrawBtn").click()
         page.wait_for_selector("#result:not([hidden])", timeout=8000)
-        page.wait_for_function("() => document.querySelectorAll('.tr-ai__body p').length >= 3", timeout=8000)
+        page.wait_for_function("() => document.querySelectorAll('#result .tr-ai__body p').length >= 1", timeout=8000)
         page.wait_for_timeout(450)
         after_draw = page.evaluate("""() => ({ t: localStorage.getItem('tarot_birth_profile'),
                                               s: localStorage.getItem('saju_profile_v1') })""")
@@ -816,6 +816,8 @@ def main():
         attach(page)
         page.goto(base + "/index.html?tab=tarot", wait_until="load")
         page.wait_for_timeout(600)
+        # v79 — 타로 화면의 중복 고민 칩·2인 궁합 칸은 숨겨 두었다(대문·사주 메뉴에서 진입). 저장 안내·지우기 동작은 그대로라 펼쳐서 확인한다.
+        page.evaluate("() => { document.querySelectorAll('#tarotPanel .ask-more-row, #tarotPanel #gunghapInline').forEach(x => { x.hidden = false; }); }")
         page.locator("#ghToggleBtn").click()
         page.wait_for_timeout(350)
         d = page.evaluate("""() => ({
