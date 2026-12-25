@@ -3425,7 +3425,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v81</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v82</span></p>
 </div>
 
 <script>
@@ -9929,13 +9929,15 @@ TOPIC_DEEP.relation = {
       aiBlockHTML("weather") +
       '<div class="tr-ai-note" data-ai-note hidden></div>' +
       '<p class="sj-pillars">' + b.ty + '년 · ' + b.tm + '월 · ' + b.td + '일' + (b.hasHour ? ' · ' + b.th + '시' : ' · 시각 모름') + '</p>' +
-      '<div class="sj-basis">' +
-        '<div class="sb-top">' + sealHTML(st.el, st.han) +
-          '<span class="sb-top-main"><span class="sb-label">나를 나타내는 중심 기운 · 일간</span>' +
-            '<span class="sb-stem">' + st.han + '(' + ELEM_PLAIN[st.el] + ') <small>· ' + st.img + '</small></span></span>' +
-        '</div>' +
-        graph +
-      '</div>' +
+      /* v82 — 사주 탭 단독 보기(opts.solo)에서는 바로 위 요약 카드와 똑같은 '일간 + 오행 막대' 박스를 숨긴다. 아래 상세 표는 그대로 둔다. */
+      (opts.solo ? '' :
+        '<div class="sj-basis">' +
+          '<div class="sb-top">' + sealHTML(st.el, st.han) +
+            '<span class="sb-top-main"><span class="sb-label">나를 나타내는 중심 기운 · 일간</span>' +
+              '<span class="sb-stem">' + st.han + '(' + ELEM_PLAIN[st.el] + ') <small>· ' + st.img + '</small></span></span>' +
+          '</div>' +
+          graph +
+        '</div>') +
       '<p class="rstage-lead">사주에서 나를 나타내는 중심 기운(일간)은 <b>' + st.han + '(' + ELEM_PLAIN[U] + ')</b>이에요. 오늘 <b>' + ij.gz + '</b>' + josaTail(ij.ko, "이", "가") +
         ' 그 자리에 들어와 <b>' + G.easy + '(' + G.name + ')</b>를 열고, 힘이 되는 <b>' + ysNameOf(b) + '</b> 기운' + josaTail(ysNameOf(b), "이", "가") + ' ' + (mode.key === "ask" ? "이 물음" : "'" + mode.label + "'") + '의 결을 가리켜요.</p>' +
       '<ul class="sj-rows">' +
@@ -9953,7 +9955,7 @@ TOPIC_DEEP.relation = {
         (b.yearGuide && b.yearGuide.text ? '<li class="sj-row"><span class="sj-k">올해의 결</span><span class="sj-t">' + esc(b.yearGuide.text) + '</span></li>' : '') +
         (hasCombos ? '<li class="sj-row"><span class="sj-k">주요 합·충</span><span class="sj-t">' + comboText + (comboTip ? '<span class="sj-tip">' + comboTip + '</span>' : '') + '</span></li>' : '') +
       '</ul>' +
-      '<p class="rstage-note">일간은 태어난 날의 하늘 기운(천간)으로, 내 마음과 성향의 바탕이에요. 십성은 오늘 하늘 기운이 그 일간과 어떤 사이로 만나는지를 이름 붙인 것이고, 오행 막대는 년·월·일' + (b.hasHour ? '·시' : '') + (b.hasHour ? ' 네 기둥' : ' 세 기둥') + '의 글자를 모두 센 값이고 비율은 합이 100%가 되게 맞췄어요.</p>' +
+      '<p class="rstage-note">일간은 태어난 날의 하늘 기운(천간)으로, 내 마음과 성향의 바탕이에요. 십성은 오늘 하늘 기운이 그 일간과 어떤 사이로 만나는지를 이름 붙인 것이' + (opts.solo ? '에요.' : '고, 오행 막대는 년·월·일' + (b.hasHour ? '·시' : '') + (b.hasHour ? ' 네 기둥' : ' 세 기둥') + '의 글자를 모두 센 값이고 비율은 합이 100%가 되게 맞췄어요.') + '</p>' +
     '</section>';
   }
 
@@ -12586,7 +12588,7 @@ TOPIC_DEEP.relation = {
     ["outing", /(나들이|여행|휴가|산행|드라이브|외출|캠핑|관광|당일치기)/],
     ["caution", /(조심|주의|위험|사고 날|사고 위험|실수|큰일)/],
     ["health", /(건강|아프|병원|치료|수면|불면|잠|피로|몸|통증|혈압|당뇨|운동|다이어트|검진|수술|회복|약)/],
-    ["money", /(돈|월급|수입|지출|수익|재물|재산|투자|주식|빚|카드값|용돈|판매|매출|장사|사업비|목돈|적금|연금|보험|세금)/],
+    ["money", /(돈|월급|수입|지출|수익|재물|재산|투자|주식|빚|카드값|용돈|판매|매출|장사|사업비|목돈|적금|연금|보험|세금|보너스|상여|저축|모을까|쓸까|아낄|지갑)/],
     ["job", /(일|직장|직업|일자리|전직|해고|권고사직|회사|사업|이직|진급|승진|면접|상사|동료|부하|거래처|부업|알바|커리어|퇴사|복직|취업|업무|프로젝트|공부|시험|논문|학업)/],
     ["person", /(그 사람|마음이 쓰이는|좋아하는 사람|연애|연인|애인|짝사랑|썸|고백|이별|재회|결혼)/],
     ["decision", /(결정|선택|어느 쪽|갈림길|고민|유학|두 길)/],
@@ -14110,7 +14112,7 @@ TOPIC_DEEP.relation = {
     family: 'family', relation: 'family', person: 'family', child: 'family',
   };
   const V75_TOPIC_WORDS = [
-    ['money', ['돈', '투자', '재물', '재산', '매매', '수입', '월급', '급여', '수금', '대출', '빚', '주식', '코인', '부동산', '매수', '매도', '적금', '예금', '연금', '장사', '수익', '지출', '목돈', '세금', '보험']],
+    ['money', ['돈', '투자', '재물', '재산', '매매', '수입', '월급', '급여', '수금', '대출', '빚', '주식', '코인', '부동산', '매수', '매도', '적금', '예금', '연금', '장사', '수익', '지출', '목돈', '세금', '보험', '보너스', '상여', '저축', '모을까', '쓸까', '아낄', '지갑']],
     ['contract', ['직장', '직업', '일자리', '전직', '해고', '권고사직', '계약', '문서', '이직', '시험', '승진', '서류', '면접', '취업', '전세', '월세', '보증금', '창업', '거래처', '사업', '회사', '관청', '자격증', '합격', '서명', '특약', '위약금', '등기', '이사']],
     ['health', ['건강', '병원', '컨디션', '수술', '휴식', '아프', '치료', '검진', '수면', '불면', '피로', '다이어트', '운동', '회복', '통증', '혈압', '당뇨', '몸이', '몸도', '지쳐', '지침', '번아웃']],
     ['family', ['가족', '연애', '부부', '자식', '인간관계', '사람', '아내', '남편', '배우자', '부모', '어머니', '아버지', '아들', '딸', '자녀', '손주', '친구', '동료', '상사', '이별', '결혼', '소개팅', '관계', '형제', '자매', '며느리', '사위', '친정', '시댁']],

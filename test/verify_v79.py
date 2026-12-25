@@ -47,10 +47,10 @@ style = (ROOT / "style.css").read_text(encoding="utf-8")
 bgm = (ROOT / "bgm.js").read_text(encoding="utf-8")
 api = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v81'", "const CACHE_NAME = 'saju-web-v81';" in sw, sw[:120])
-check("sw.js 예전 이름(saju-web-v78·v79·v80) 없음", "saju-web-v78" not in sw and "saju-web-v79" not in sw and "saju-web-v80" not in sw, "")
-check("index.html 푸터에 v81 표기", re.search(r"site-foot.*?v81", idx) is not None, "")
-check("saju.html 푸터에 v81 표기", re.search(r'<footer class="footer">.*?v81', saju_html, re.S) is not None, "")
+check("sw.js CACHE_NAME = 'saju-web-v82'", "const CACHE_NAME = 'saju-web-v82';" in sw, sw[:120])
+check("sw.js 예전 이름(saju-web-v78·v79·v80·v81) 없음", "saju-web-v78" not in sw and "saju-web-v79" not in sw and "saju-web-v80" not in sw and "saju-web-v81" not in sw, "")
+check("index.html 푸터에 v82 표기", re.search(r"site-foot.*?v82", idx) is not None, "")
+check("saju.html 푸터에 v82 표기", re.search(r'<footer class="footer">.*?v82', saju_html, re.S) is not None, "")
 
 # 대문 — 물어보기 버튼 삭제 · 입력칸 전체 폭 · 엔터 안내
 gate_s = idx.find('<section class="view" id="viewGate"')
