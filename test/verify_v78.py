@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. 정적 — sw.js CACHE_NAME = 'saju-web-v84' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
+  1. 정적 — sw.js CACHE_NAME = 'saju-web-v85' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
      vercel.json /tarot·/tarot.html → /?tab=tarot · saaskr 인증 메타 태그 유지 · 푸터 v78
      · 폰트(Gowun Dodum·Noto Sans KR 500) · 대문 v5 문구('타로와 사주를 함께 풀어 드려요.') ·
        자주 찾는 고민 3칩 + 다른 고민 8칩 + 2인 궁합 · 그림 버튼 3개(★ 인기) · 2027 배너 · 복채 1,000원
@@ -60,12 +60,12 @@ saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 bgm = (ROOT / "bgm.js").read_text(encoding="utf-8")
 vercel = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
 
-check("sw.js CACHE_NAME = 'saju-web-v84'", "const CACHE_NAME = 'saju-web-v84';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v85'", "const CACHE_NAME = 'saju-web-v85';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v77) 없음", "saju-web-v77" not in sw, "")
 check("sw.js 프리캐시: bg-v5-saju/tarot/all.webp + hero-card.jpg",
       all(x in sw for x in ["./img/bg-v5-saju.webp", "./img/bg-v5-tarot.webp", "./img/bg-v5-all.webp", "./img/hero-card.jpg"]), "")
-check("index.html 푸터에 v84 표기", re.search(r"site-foot.*?v84", idx) is not None, "")
-check("saju.html 푸터에 v84 표기", re.search(r'<footer class="footer">.*?v84', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v85 표기", re.search(r"site-foot.*?v85", idx) is not None, "")
+check("saju.html 푸터에 v85 표기", re.search(r'<footer class="footer">.*?v85', saju_html, re.S) is not None, "")
 
 # 배경 이미지 3장 — WebP, 80~150KB 수준
 for nm in ("saju", "tarot", "all"):
@@ -89,8 +89,8 @@ check("vercel.json: ?mode=gunghap|today|solo 리다이렉트 유지",
 check("vercel.json: cleanUrls 유지", vercel.get("cleanUrls") is True, "")
 
 # 폰트
-check("폰트: Gowun Dodum + Noto Sans KR 500 + Hahmlet 700/800 로드",
-      "family=Gowun+Dodum" in idx and "Noto+Sans+KR:wght@500" in idx and "Hahmlet:wght@400;500;600;700;800" in idx, "")
+check("폰트: Gowun Dodum + Noto Sans KR 500..800 + Hahmlet 400..800 로드(v85 가변 굵기 범위)",
+      "family=Gowun+Dodum" in idx and "Noto+Sans+KR:wght@500..800" in idx and "Hahmlet:wght@400..800" in idx, "")
 
 # 대문 v5 문구·구성
 for needle in [

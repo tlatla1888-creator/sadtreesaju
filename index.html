@@ -33,7 +33,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%232b2119'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%23e8c86a' font-family='serif'%3E%E5%9B%9B%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700;800&family=Gowun+Dodum&family=Noto+Sans+KR:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400..800&family=Gowun+Dodum&family=Noto+Sans+KR:wght@500..800&display=swap" rel="stylesheet">
 <style>
   *,*::before,*::after{box-sizing:border-box}
   /* 가로 넘침을 잘라 문서가 옆으로 밀려 내용이 잘리지 않게 한다(clip은 스크롤 상자를 만들지 않아 sticky를 해치지 않는다).
@@ -3440,7 +3440,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v84</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v85</span></p>
 </div>
 
 <script>
@@ -11057,6 +11057,55 @@ TOPIC_DEEP.relation = {
     return null;
   }
 
+  /* ---------- v85 — Canvas 글꼴 조각 미리 받기 (한글 음절 fallback 0) ----------
+     Google Fonts 한글 글꼴(Hahmlet · Noto Sans KR)은 100자 안팎의 unicode-range 조각(90~120개)으로 나뉘어 있고,
+     브라우저는 화면(DOM)에 실제로 글자로 나온 조각만 내려받는다. 그런데 Canvas fillText는 아직 받지 않은 조각을
+     기다리지 않고 글꼴 스택의 다음 글꼴(Georgia → serif 등)로 대신 그려서, 화면에 없던 음절(예: '들녘'의 녘)만
+     굵기와 모양이 달라 보였다. 카드에 그릴 글자를 전부 document.fonts.load(font, text)로 먼저 받고,
+     document.fonts.check로 조각이 다 왔는지 확인한 뒤 그린다. 확인 결과는 window.__v85FontAudit에 남긴다.
+     ('Pretendard'는 어디에서도 불러오지 않는 이름이라 기기 기본 sans로 대체되고 있었다 → 불러오는 Noto Sans KR로 통일) */
+  var CARD_FONT_SERIF = "\"Hahmlet\", Georgia, serif";
+  var CARD_FONT_SANS = "\"Noto Sans KR\", -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif";
+
+  function cardFontsThen(serifText, sansText, done){
+    var specs = [];
+    if(serifText) specs.push({ key: "Hahmlet", font: "800 40px \"Hahmlet\"", text: String(serifText) });
+    if(sansText) specs.push({ key: "Noto Sans KR", font: "700 24px \"Noto Sans KR\"", text: String(sansText) });
+    var audit = { supported: !!(document.fonts && document.fonts.load), done: false, ready: true, ms: 0, specs: [] };
+    var t0 = (window.performance && performance.now) ? performance.now() : 0;
+    function finish(){
+      if(audit.done) return;
+      audit.done = true;
+      if(t0) audit.ms = Math.round(performance.now() - t0);
+      for(var i = 0; i < specs.length; i++){
+        var s = specs[i], ok = false, miss = "";
+        try{ ok = document.fonts.check(s.font, s.text); }catch(e){ ok = false; }
+        if(!ok){
+          for(var k = 0; k < s.text.length; k++){
+            var ch = s.text.charAt(k);
+            if(ch === " ") continue;
+            try{ if(!document.fonts.check(s.font, ch) && miss.indexOf(ch) < 0) miss += ch; }catch(e2){}
+          }
+          audit.ready = false;
+        }
+        audit.specs.push({ key: s.key, font: s.font, chars: s.text.length, check: !!ok, missing: miss });
+      }
+      window.__v85FontAudit = audit;
+      try{ done(); }catch(e){}
+    }
+    if(!audit.supported || !specs.length){ finish(); return; }
+    var left = specs.length;
+    function one(){ left--; if(left <= 0) finish(); }
+    for(var j = 0; j < specs.length; j++){
+      (function(sp){
+        var p = null;
+        try{ p = document.fonts.load(sp.font, sp.text); }catch(e){ p = null; }
+        if(p && p.then) p.then(one, one); else one();
+      })(specs[j]);
+    }
+    window.setTimeout(finish, 4500);   /* 네트워크가 느려도 4.5초 뒤에는 그린다(그때는 audit.ready=false로 남는다) */
+  }
+
   /* ---------- v83 결과 이미지 (PNG) — 한지·오트밀 톤 카드 1장 ----------
      내 일주 별명 · 핵심 합충 라벨 · 한 줄 직언(크게) · 좋은 달/조심할 달 · 작은 주소.
      모든 블록은 글자 너비를 재서 위에서 차례로 쌓고, 넘치면 글씨를 줄이거나 카드 그림을 접는다(잘림 0). */
@@ -11119,11 +11168,11 @@ TOPIC_DEEP.relation = {
       g.textAlign = "center"; g.textBaseline = "alphabetic";
       var y = 118;
       g.fillStyle = GOLD;
-      g.font = "700 30px Hahmlet, Georgia, serif";
+      g.font = "700 30px " + CARD_FONT_SERIF;
       g.fillText("마음을 읽는 사주타로", W / 2, y);
       y += 26;
       g.fillStyle = "rgba(122,98,52,0.55)";
-      g.font = "600 14px Pretendard, sans-serif";
+      g.font = "600 14px " + CARD_FONT_SANS;
       g.fillText("S A J U  ·  T A R O T", W / 2, y);
       y += 20;
       goldRule(y);
@@ -11131,10 +11180,10 @@ TOPIC_DEEP.relation = {
 
       /* 날짜 · 주제 · 물음 */
       g.fillStyle = INK2;
-      g.font = "600 21px Pretendard, sans-serif";
+      g.font = "600 21px " + CARD_FONT_SANS;
       g.fillText(dateLine, W / 2, y);
       y += 18;
-      g.font = "700 21px Pretendard, sans-serif";
+      g.font = "700 21px " + CARD_FONT_SANS;
       var tw = g.measureText(topic).width, chipW = tw + 44, chipH = 40;
       rrectPath(g, W / 2 - chipW / 2, y, chipW, chipH, 20);
       g.fillStyle = "rgba(138,109,59,0.12)"; g.fill();
@@ -11144,7 +11193,7 @@ TOPIC_DEEP.relation = {
       y += chipH + 14;
       if(question){
         g.fillStyle = "#3a332a";
-        g.font = "600 27px Hahmlet, Georgia, serif";
+        g.font = "600 27px " + CARD_FONT_SERIF;
         var ql = wrapCanvasText(g, "“" + question + "”", 880);
         if(ql.length > 2){
           var rest = ql.slice(1).join(" "), cut = "", qi;
@@ -11162,17 +11211,22 @@ TOPIC_DEEP.relation = {
       if(iljuLabel){
         y += 20;
         g.fillStyle = "rgba(138,109,59,0.95)";
-        g.font = "700 17px Pretendard, sans-serif";
+        g.font = "700 17px " + CARD_FONT_SANS;
         g.fillText("내 일주", W / 2, y);
         y += 44;
         g.fillStyle = INK;
-        g.font = "800 40px Hahmlet, Georgia, serif";
+        g.font = "800 40px " + CARD_FONT_SERIF;
         var ll = wrapCanvasText(g, iljuLabel, 900);
         if(ll.length > 1) ll = [ll[0]];
         for(i = 0; i < ll.length; i++) g.fillText(ll[i], W / 2, y + i * 48);
+        /* v85 검증용 — 일주 별명 줄의 글자·기준선·가로 위치(글씨체 대조 크롭에 쓴다) */
+        try{
+          var _lw = g.measureText(ll[0]).width;
+          window.__v85ShareCard = { ilju: { text: ll[0], y: y, x: Math.round(W / 2 - _lw / 2), w: Math.round(_lw), font: "800 40px " + CARD_FONT_SERIF } };
+        }catch(e){}
         y += (ll.length - 1) * 48 + 10;
         if(combos.length){
-          g.font = "700 22px Pretendard, sans-serif";
+          g.font = "700 22px " + CARD_FONT_SANS;
           var cl = combos.join(" · ");
           var cw0 = g.measureText(cl).width + 46;
           if(cw0 > 900) cw0 = 900;
@@ -11201,7 +11255,7 @@ TOPIC_DEEP.relation = {
       y += 34;
       goldRule(y - 24);
       g.fillStyle = "rgba(138,109,59,0.95)";
-      g.font = "700 17px Pretendard, sans-serif";
+      g.font = "700 17px " + CARD_FONT_SANS;
       g.fillText("한 줄 직언", W / 2, y);
       y += 22;
       var fs = 54, maxW = 890, minFs = 26, maxLines = 4;
@@ -11209,11 +11263,11 @@ TOPIC_DEEP.relation = {
       var maxHeadH = Math.max(200, headLimitY - y);
       /* 공백을 뺀 글자가 55자를 넘으면 글씨를 한 단계 더 작게 시작해 3~4줄에 여유 있게 앉힌다 */
       if(conclusion.replace(/\s/g, "").length > 55) fs = 46;
-      g.font = "800 " + fs + "px Hahmlet, Georgia, serif";
+      g.font = "800 " + fs + "px " + CARD_FONT_SERIF;
       var lines = wrapCanvasWords(g, conclusion, maxW);
       while(fs > minFs && (lines.length > maxLines || lines.length * Math.round(fs * 1.36) > maxHeadH)){
         fs -= 2;
-        g.font = "800 " + fs + "px Hahmlet, Georgia, serif";
+        g.font = "800 " + fs + "px " + CARD_FONT_SERIF;
         lines = wrapCanvasWords(g, conclusion, maxW);
       }
       var lh = Math.round(fs * 1.36);
@@ -11250,7 +11304,7 @@ TOPIC_DEEP.relation = {
         g.fillStyle = "rgba(138,109,59,0.08)"; g.fill();
         g.strokeStyle = "rgba(138,109,59,0.38)"; g.lineWidth = 1.4; g.stroke();
         g.fillStyle = "rgba(138,109,59,0.95)";
-        g.font = "700 18px Pretendard, sans-serif";
+        g.font = "700 18px " + CARD_FONT_SANS;
         g.fillText(picks.year + "년 · 좋은 달 / 조심할 달", W / 2, y + 32);
         var rows = [
           { k: "좋은 달", v: picks.best.length ? picks.best.join(" · ") : "—", col: "#2f6b46", bg: "rgba(47,107,70,0.12)", bd: "rgba(47,107,70,0.5)" },
@@ -11259,7 +11313,7 @@ TOPIC_DEEP.relation = {
         for(var r = 0; r < rows.length; r++){
           var ry = y + 50 + r * 40;
           g.textAlign = "left";
-          g.font = "800 21px Pretendard, sans-serif";
+          g.font = "800 21px " + CARD_FONT_SANS;
           var kw = g.measureText(rows[r].k).width + 28;
           rrectPath(g, px + 26, ry, kw, 30, 15);
           g.fillStyle = rows[r].bg; g.fill();
@@ -11267,7 +11321,7 @@ TOPIC_DEEP.relation = {
           g.fillStyle = rows[r].col;
           g.fillText(rows[r].k, px + 40, ry + 23);
           g.fillStyle = INK;
-          g.font = "800 26px Hahmlet, Georgia, serif";
+          g.font = "800 26px " + CARD_FONT_SERIF;
           g.fillText(rows[r].v, px + 26 + kw + 18, ry + 24);
           g.textAlign = "center";
         }
@@ -11292,7 +11346,7 @@ TOPIC_DEEP.relation = {
           if(!drew){
             g.fillStyle = "rgba(138,109,59,0.12)"; g.fillRect(0, 0, cw, chh);
             g.fillStyle = "rgba(122,98,52,0.9)";
-            g.font = "700 40px Hahmlet, Georgia, serif";
+            g.font = "700 40px " + CARD_FONT_SERIF;
             g.textAlign = "center"; g.textBaseline = "middle";
             g.fillText(cd.c.numeral, cw / 2, chh / 2);
             g.textBaseline = "alphabetic";
@@ -11301,7 +11355,7 @@ TOPIC_DEEP.relation = {
           g.strokeStyle = "rgba(138,109,59,0.55)"; g.lineWidth = 2;
           g.strokeRect(cx - 1, y - 1, cw + 2, chh + 2);
           g.fillStyle = INK2;
-          g.font = "600 16px Pretendard, sans-serif";
+          g.font = "600 16px " + CARD_FONT_SANS;
           g.fillText(cd.c.ko + (cd.rev ? " ↺" : ""), cx + cw / 2, y + chh + 26);
         }
         y += chh + 44;
@@ -11313,7 +11367,7 @@ TOPIC_DEEP.relation = {
         rrectPath(g, W / 2 - 39, sealTop, 78, 78, 12);
         g.strokeStyle = "rgba(181,85,63,0.8)"; g.lineWidth = 2.5; g.stroke();
         g.fillStyle = "rgba(181,85,63,0.92)";
-        g.font = "700 40px Hahmlet, Georgia, serif";
+        g.font = "700 40px " + CARD_FONT_SERIF;
         g.textBaseline = "middle";
         g.fillText("늘", W / 2, sealTop + 41);
         g.textBaseline = "alphabetic";
@@ -11321,14 +11375,25 @@ TOPIC_DEEP.relation = {
 
       /* 맨 아래 작게 — 마음을 읽는 사주타로 · sadtreesaju.vercel.app */
       g.fillStyle = "rgba(138,109,59,0.9)";
-      g.font = "700 24px Pretendard, sans-serif";
+      g.font = "700 24px " + CARD_FONT_SANS;
       g.fillText("마음을 읽는 사주타로 · sadtreesaju.vercel.app", W / 2, footerY);
       g.fillStyle = "rgba(107,96,80,0.7)";
-      g.font = "500 15px Pretendard, sans-serif";
+      g.font = "500 15px " + CARD_FONT_SANS;
       g.fillText("결과는 참고용이에요 · 늘 슬픈 나무", W / 2, footerY + 28);
     }
 
-    var imgs = [], loaded = 0, drawn = false, finished = false;
+    /* v85 — 카드에 그릴 글자를 글꼴별로 모아 두고, 그리기 전에 글꼴 조각을 먼저 받는다(녘 같은 미로딩 음절 fallback 0) */
+    var serifText = ["마음을 읽는 사주타로", question ? ("“" + question + "”") : "", iljuLabel, conclusion, "늘"].join(" ");
+    if(picks) serifText += " " + picks.best.join(" ") + " " + picks.caution.join(" ") + " 월";
+    var sansText = ["S A J U  ·  T A R O T", dateLine, topic, "내 일주", combos.join(" · "), "한 줄 직언", "좋은 달", "조심할 달",
+                    "마음을 읽는 사주타로 · sadtreesaju.vercel.app", "결과는 참고용이에요 · 늘 슬픈 나무"].join(" ");
+    if(picks) sansText += " " + picks.year + "년 · 좋은 달 / 조심할 달";
+    for(i = 0; i < cards.length; i++){
+      sansText += " " + cards[i].c.ko + (cards[i].rev ? " ↺" : "");
+      serifText += " " + cards[i].c.numeral;
+    }
+
+    var imgs = [], loaded = 0, fontsReady = false, drawn = false, finished = false;
     function finish(){
       if(finished) return; finished = true;
       if(!drawn){ drawn = true; try{ draw(imgs); }catch(e){} }
@@ -11349,17 +11414,25 @@ TOPIC_DEEP.relation = {
       }
       cb(dataUrl, name);
     }
+    /* v85 — 그림과 글꼴 조각이 둘 다 오면(또는 5.2초가 지나면) 그린다 */
+    function tryFinish(){ if(finished || !fontsReady || loaded < cards.length) return; finish(); }
+    function forceFinish(){
+      if(finished) return;
+      if(!fontsReady && window.__v85FontAudit) window.__v85FontAudit.forced = true;
+      fontsReady = true; loaded = cards.length; tryFinish();
+    }
+    cardFontsThen(serifText, sansText, function(){ fontsReady = true; tryFinish(); });
     for(i = 0; i < cards.length; i++){
       (function(idx){
         var im = null;
         try{ im = new Image(); }catch(e){ im = null; }
-        if(!im){ loaded++; if(loaded >= cards.length) finish(); return; }
-        im.onload = function(){ imgs[idx] = im; loaded++; if(loaded >= cards.length) finish(); };
-        im.onerror = function(){ imgs[idx] = null; loaded++; if(loaded >= cards.length) finish(); };
-        try{ im.src = "cards/" + pad2(cards[idx].n) + ".jpg"; }catch(e){ loaded++; if(loaded >= cards.length) finish(); }
+        if(!im){ loaded++; tryFinish(); return; }
+        im.onload = function(){ imgs[idx] = im; loaded++; tryFinish(); };
+        im.onerror = function(){ imgs[idx] = null; loaded++; tryFinish(); };
+        try{ im.src = "cards/" + pad2(cards[idx].n) + ".jpg"; }catch(e){ loaded++; tryFinish(); }
       })(i);
     }
-    window.setTimeout(finish, 3500);
+    window.setTimeout(forceFinish, 5200);
   }
 
   function saveResultImage(reading, scope){
