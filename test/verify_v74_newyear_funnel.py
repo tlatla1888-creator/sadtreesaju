@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. sw.js CACHE_NAME = 'saju-web-v77' (v74 없음 · v74 기능은 이 테스트 전체에서 계속 검증)
+  1. sw.js CACHE_NAME = 'saju-web-v78' (v74 없음 · v74 기능은 이 테스트 전체에서 계속 검증)
   2. 정적 확인 — newyear2027.js · index.html · sw.js
      · 무료 전면: 2027 한 장 요약 성적표(키워드 + 재물·건강·가족·일(문서) 신호등 4칸)
        + 내 사주 × 2027 정미년(丁未) 궁합 한 줄 + 승부 걸 1달(최고 1개) · 몸 사릴 1달(최저 1개) · 피할 함정 1개
@@ -59,7 +59,7 @@ def check(name, ok, detail=""):
 # 1. sw.js 캐시 버전
 # ---------------------------------------------------------------------------
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v77'", "const CACHE_NAME = 'saju-web-v77';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v78'", "const CACHE_NAME = 'saju-web-v78';" in sw, sw[:200])
 check("sw.js 예전 캐시 이름(saju-web-v73·v74) 없음", "saju-web-v73" not in sw and "saju-web-v74" not in sw, "")
 
 # ---------------------------------------------------------------------------
@@ -257,9 +257,8 @@ def _run_ui(shots: str) -> None:
         def close_popups(pg):
             pass
 
-        page.goto(base + "/index.html", wait_until="load")
-        page.wait_for_timeout(400)
-        page.locator("#nyHomeBanner").click()
+        page.goto(base + "/index.html?mode=2027", wait_until="load")
+        page.wait_for_timeout(700)
         page.wait_for_selector("#nyInviteSave", timeout=8000)
         page.wait_for_timeout(300)
 
@@ -701,9 +700,8 @@ def _run_ui(shots: str) -> None:
 
         # --- 8) 390px 스크린샷 (무료 전면 + 초대장 저장 + 가족 바로 보기 + 절단선) ---
         if shots:
-            page.goto(base + "/index.html", wait_until="load")
-            page.wait_for_timeout(400)
-            page.locator("#nyHomeBanner").click()
+            page.goto(base + "/index.html?mode=2027", wait_until="load")
+            page.wait_for_timeout(700)
             page.wait_for_selector("#nyInviteSave", timeout=8000)
             page.wait_for_timeout(300)
             page.evaluate("window.scrollTo(0, 0)")

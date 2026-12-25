@@ -448,10 +448,10 @@ def main():
         page.on("console", lambda m: console_errors.append(m.text[:300]) if m.type == "error" else None)
         page.on("pageerror", lambda e: page_errors.append(str(e)[:300]))
 
-        page.goto(base + "/index.html", wait_until="load")
+        page.goto(base + "/index.html?tab=tarot", wait_until="load")
         page.wait_for_timeout(500)
 
-        # 1) '이 고민으로 보기' → 카드판(phase="spread")에서 멈춘다
+        # 1) 질문 제출 → 카드판(phase="spread")에서 멈춘다
         q = "전세 만기가 다가오는데 지금 옮기는 게 나을까요, 아니면 1년만 더 연장하는 게 나을까요?"
         page.locator("#qInput").fill(q)
         page.locator("#qSubmit").click()
@@ -618,8 +618,8 @@ def main():
 
         # 6-b) 2027 정미년 신년운세 → 「🔮 타로로 2027년 심층 풀이 보기」도 12장 카드판에서 멈춘다
         before_ny = len(LocalHandler.api_calls)
-        page.evaluate("window.scrollTo(0, 0)")
-        page.locator("#nyHomeBanner").click()
+        page.goto(base + "/index.html?mode=2027", wait_until="load")
+        page.wait_for_timeout(700)
         page.wait_for_selector("#nyDeep", timeout=8000)
         page.locator("#nyDeep").scroll_into_view_if_needed()
         page.locator("#nyDeep").click()

@@ -33,7 +33,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%232b2119'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%23e8c86a' font-family='serif'%3E%E5%9B%9B%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700;800&family=Gowun+Dodum&family=Noto+Sans+KR:wght@500&display=swap" rel="stylesheet">
 <style>
   *,*::before,*::after{box-sizing:border-box}
   /* 가로 넘침을 잘라 문서가 옆으로 밀려 내용이 잘리지 않게 한다(clip은 스크롤 상자를 만들지 않아 sticky를 해치지 않는다).
@@ -2312,6 +2312,387 @@
   .disclaimer-line{margin:10px 0 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);
     font-size:11px;line-height:1.65;color:var(--ink-3);word-break:keep-all}
   .site-ver{font-size:11px;opacity:.55}
+
+  /* ===================================================================== */
+  /* v78 대문 — 3카드 첫 화면 v5 (차분한 오트밀·한지 톤 · 고운돋움)              */
+  /* ===================================================================== */
+  body.is-gate{
+    padding:0;
+    color:#3c362d;
+    font-size:16px;line-height:1.5;letter-spacing:-.002em;
+    background:
+      radial-gradient(70% 30% at 88% -6%, rgba(228,220,203,.55) 0%, rgba(228,220,203,0) 62%),
+      radial-gradient(60% 26% at 6% 2%, rgba(221,214,201,.42) 0%, rgba(221,214,201,0) 64%),
+      linear-gradient(180deg,#f4f0e8 0%, #efeae0 52%, #eae4d8 100%);
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+  }
+  body.is-gate .app{max-width:none}
+  body.is-gate .masthead,
+  body.is-gate .site-foot{display:none}
+
+  .gate-screen{
+    position:relative;min-height:100dvh;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(8px + env(safe-area-inset-bottom,0px));
+    overflow:hidden;z-index:0;
+    --g-bg:#efeae0;--g-paper:#fdfcf9;--g-ink:#3c362d;--g-ink-navy:#3b4250;--g-ink-2:#665e51;--g-ink-3:#746b5c;
+    --g-gold:#8a7452;--g-gold-2:#c9b998;--g-sand:#bfa982;--g-sand-soft:#ece5d7;--g-taupe:#5e503f;--g-stone:#6c7880;
+    --g-line:rgba(196,182,158,.55);
+    --g-soft:"Gowun Dodum","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  .gate-screen::before{content:"";position:absolute;right:-90px;top:-130px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(228,218,198,.36) 0%,rgba(228,218,198,0) 68%);pointer-events:none;z-index:-1}
+  .gate-screen::after{content:"";position:absolute;left:-110px;bottom:-140px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(214,206,192,.26) 0%,rgba(214,206,192,0) 70%);pointer-events:none;z-index:-1}
+
+  .g-masthead{position:relative;text-align:center;flex:0 0 auto}
+  .g-eyebrow{margin:0;font-size:10px;line-height:1.2;letter-spacing:.34em;color:#786b53;font-weight:700}
+  .g-h1{font-family:"Hahmlet",Georgia,"Noto Serif CJK KR",serif;font-size:27px;line-height:1.2;font-weight:700;
+    margin:2px 0 0;letter-spacing:.03em;color:var(--g-ink)}
+  .g-util{display:flex;justify-content:flex-end;align-items:center;min-height:19px;margin:0}
+  .g-hist{appearance:none;font:inherit;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:11.5px;font-weight:700;letter-spacing:-.005em;color:var(--g-ink-3);background:none;border:0;border-radius:999px;
+    padding:2px 6px;cursor:pointer;line-height:1.35;-webkit-tap-highlight-color:transparent}
+  .g-hist .count{font-weight:700;color:#8a7452}
+  .g-hist .count:empty{display:none}
+  .g-hist:hover{color:var(--g-ink)}
+  .g-hist:focus-visible{outline:2.5px solid var(--g-gold);outline-offset:1px}
+
+  .g-hero{position:relative;overflow:hidden;flex:0 0 auto;
+    display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;align-items:center;
+    height:68px;padding:4px 10px 4px 8px;border-radius:16px;border:1px solid rgba(203,189,165,.75);
+    background:
+      radial-gradient(circle 1.3px at 90% 20%, rgba(243,236,222,.55) 99%, rgba(243,236,222,0) 100%),
+      radial-gradient(circle 1px at 82% 68%, rgba(243,236,222,.40) 99%, rgba(243,236,222,0) 100%),
+      radial-gradient(circle 1px at 70% 30%, rgba(243,236,222,.28) 99%, rgba(243,236,222,0) 100%),
+      linear-gradient(104deg,#565251 0%,#615852 28%,#6d635c 52%,#786d63 76%,#85796c 100%);
+    color:#f5f0e7;
+    box-shadow:0 3px 8px rgba(72,64,54,.16),0 10px 18px -10px rgba(72,64,54,.32),inset 0 1px 0 rgba(255,255,255,.12)}
+  .g-hero::before{content:"";position:absolute;inset:-45% -10% auto auto;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(238,228,210,.16) 0%,rgba(238,228,210,0) 68%);pointer-events:none}
+  .g-hero__art{position:relative;z-index:1}
+  .g-hero__art img{display:block;width:100%;height:auto;border-radius:5px;border:1px solid rgba(233,224,208,.78);
+    box-shadow:0 4px 10px rgba(38,34,30,.32);transform:rotate(-3deg);filter:saturate(.66) contrast(.96) brightness(1.02)}
+  .g-hero__body{position:relative;z-index:1;min-width:0}
+  .g-hero__promise{margin:0;font-family:"Hahmlet",Georgia,"Noto Serif CJK KR",serif;
+    font-size:14.5px;font-weight:700;line-height:1.28;letter-spacing:-.01em;color:#f7f3ea;white-space:nowrap}
+  .g-hero__promise em{font-style:normal;color:#e5d7b8}
+  .g-hero__sample{margin:1px 0 0;font-size:11.5px;line-height:1.32;font-weight:600;letter-spacing:-.015em;color:#ece4d6;white-space:nowrap}
+  .g-hero__badges{display:flex;gap:4px;margin:3px 0 0;padding:0;list-style:none}
+  .g-hero__badges li{padding:0 6px;border-radius:999px;font-size:9.5px;font-weight:700;line-height:1.5;
+    color:#f6f0e5;border:1px solid rgba(235,226,210,.38);background:rgba(255,255,255,.08);white-space:nowrap}
+
+  .g-askcard{position:relative;flex:0 0 auto;padding:9px 10px 10px;border-radius:20px;
+    border:1.5px solid rgba(206,192,166,.88);background:linear-gradient(180deg,#fcfaf5 0%,#f6f2ea 100%);
+    font-family:var(--g-soft);
+    box-shadow:0 2px 4px rgba(110,98,78,.07),0 12px 22px -12px rgba(110,98,78,.24),inset 0 1px 0 #fff}
+  .g-askcard__head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 3px 0}
+  /* 최성민 님 최종 수정 — 제목만 조금 더 또렷하게(Noto Sans KR 500 · #2f2922) */
+  .g-askcard__title{margin:0;font-family:"Noto Sans KR",var(--g-soft);font-size:16.5px;line-height:1.25;font-weight:500;
+    letter-spacing:.005em;color:#2f2922}
+  .g-askcard__title .spark{font-size:13px;margin-right:3px;vertical-align:-1px;filter:saturate(.6)}
+  .g-askcard__eyebrow{margin:0;font-size:10px;line-height:1.3;font-weight:500;letter-spacing:.07em;color:#7b6d54;white-space:nowrap}
+  .g-askcard__sub{margin:2px 3px 0;font-size:11px;line-height:1.35;font-weight:400;letter-spacing:-.012em;color:#645c50}
+  .g-askcard__hint{margin:0 3px;font-size:10.5px;line-height:1.35;font-weight:400;letter-spacing:-.01em;color:#71685a;white-space:nowrap}
+  .g-askcard__hint .pen{font-size:9.5px;margin-right:2px;filter:saturate(.72)}
+  .g-askcard__label{margin:7px 3px 0;font-size:10.5px;line-height:1.4;font-weight:500;letter-spacing:-.005em;color:#736856}
+
+  .g-ask{display:flex;align-items:center;gap:5px;height:40px;margin-top:6px;padding:3px 3px 3px 13px;border-radius:999px;
+    border:1.5px solid #d7cbb3;background:linear-gradient(180deg,#fffefb 0%,#faf7f0 100%);
+    box-shadow:inset 0 1px 2px rgba(120,106,82,.10);transition:border-color .16s ease,box-shadow .16s ease}
+  .g-ask:focus-within{border-color:#a8926a;box-shadow:0 0 0 3px rgba(191,169,130,.26),inset 0 1px 2px rgba(120,106,82,.08)}
+  .g-ask__input{flex:1 1 auto;min-width:0;height:100%;border:0;background:transparent;outline:none;padding:0;
+    font:inherit;font-size:13px;font-weight:400;letter-spacing:-.02em;color:var(--g-ink)}
+  .g-ask__input::placeholder{color:#756c5d;opacity:1}
+  .g-ask__btn{flex:0 0 auto;height:34px;padding:0 13px;border-radius:999px;border:0;cursor:pointer;
+    font:inherit;font-size:13px;line-height:1;font-weight:500;letter-spacing:-.01em;color:#3f372b;white-space:nowrap;
+    background:linear-gradient(180deg,#e4dbc8 0%,#d2c3a4 55%,#bfab88 100%);
+    box-shadow:0 2px 6px rgba(96,84,62,.24),inset 0 1px 0 rgba(255,255,255,.58);
+    transition:transform .12s ease,filter .16s ease;-webkit-tap-highlight-color:transparent}
+  .g-ask__btn:active{transform:translateY(1px);filter:brightness(.97)}
+  .g-ask__btn:focus-visible{outline:3px solid #3c362d;outline-offset:2px}
+
+  .g-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+  .g-chips--more{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:6px}
+  .g-chip{appearance:none;display:flex;align-items:center;justify-content:center;gap:3px;height:34px;padding:0 3px;border-radius:999px;
+    border:1.2px solid rgba(201,187,161,.80);background:linear-gradient(180deg,#fbf9f4 0%,#f3eee4 100%);
+    color:#453d31;font:inherit;font-size:12.5px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;line-height:1;
+    box-shadow:0 1px 2px rgba(110,98,78,.08),inset 0 1px 0 #fff;
+    transition:transform .12s ease,background .16s ease,border-color .16s ease;-webkit-tap-highlight-color:transparent}
+  .g-chip em{font-style:normal;font-size:11.5px;line-height:1;filter:saturate(.72)}
+  .g-chip:active{transform:translateY(1px);background:#ece5d7;border-color:#c9b998}
+  .g-chip:focus-visible{outline:2.5px solid var(--g-gold);outline-offset:1px}
+  .g-chip.is-on{border-color:#a8926a;background:#ece5d7;box-shadow:inset 0 0 0 1px #c9b998}
+  .g-more[hidden]{display:none !important}
+
+  .g-more-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
+  .g-more-btn{appearance:none;display:flex;align-items:center;justify-content:center;gap:3px;height:30px;padding:0 6px;border-radius:999px;
+    border:1.2px solid rgba(198,185,160,.65);background:rgba(251,248,242,.65);color:#665e51;font:inherit;font-size:12px;font-weight:400;
+    letter-spacing:-.015em;white-space:nowrap;cursor:pointer;line-height:1;transition:transform .12s ease,background .16s ease;
+    -webkit-tap-highlight-color:transparent}
+  .g-more-btn .v{font-size:10px;line-height:1;color:#7b6848;margin-left:1px}
+  .g-more-btn:active{transform:translateY(1px);background:#ece5d7}
+  .g-more-btn:focus-visible{outline:2.5px solid var(--g-gold);outline-offset:1px}
+
+  .g-cards{position:relative;flex:0 0 auto;display:flex;flex-direction:column;gap:7px;padding:0}
+  .g-card{position:relative;flex:0 0 auto;height:70px;display:flex;align-items:center;gap:8px;padding:5px 7px 5px 9px;
+    border-radius:18px;text-decoration:none;color:var(--g-ink);border:1.5px solid rgba(196,182,158,.62);
+    transition:transform .14s ease,box-shadow .2s ease,filter .2s ease;-webkit-tap-highlight-color:transparent}
+  .g-card:active{transform:translateY(2px) scale(.995);filter:brightness(.985)}
+  .g-card:focus-visible{outline:3px solid #3c362d;outline-offset:3px}
+  .g-card--saju{
+    background:
+      linear-gradient(90deg, rgba(251,248,242,.96) 0%, rgba(248,244,236,.90) 28%, rgba(245,240,230,.55) 48%, rgba(243,237,226,.12) 64%, rgba(243,237,226,0) 78%),
+      linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 72%, rgba(150,132,104,.08) 100%),
+      url("img/bg-v5-saju.webp") center / cover no-repeat,
+      linear-gradient(128deg,#f4eee2 0%,#efe5d4 36%,#e9dfcc 68%,#eee7d9 100%);
+    border-color:rgba(196,178,148,.62);
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.72),inset 0 -2px 0 rgba(150,132,104,.10),0 3px 8px rgba(110,96,74,.10),0 10px 18px -10px rgba(110,96,74,.26)}
+  .g-card--tarot{
+    background:
+      linear-gradient(90deg, rgba(248,248,244,.96) 0%, rgba(244,245,242,.90) 28%, rgba(240,242,240,.55) 48%, rgba(238,240,239,.12) 64%, rgba(238,240,239,0) 78%),
+      linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 72%, rgba(100,114,122,.08) 100%),
+      url("img/bg-v5-tarot.webp") center / cover no-repeat,
+      linear-gradient(130deg,#eff1ef 0%,#e4e9e9 38%,#dde4e5 68%,#e9e9e4 100%);
+    border-color:rgba(170,184,188,.62);
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.72),inset 0 -2px 0 rgba(96,110,118,.10),0 3px 8px rgba(88,100,106,.10),0 10px 18px -10px rgba(88,100,106,.24)}
+  .g-card--all{
+    background:
+      linear-gradient(90deg, rgba(251,249,243,.96) 0%, rgba(248,245,239,.90) 28%, rgba(245,242,234,.55) 48%, rgba(244,240,232,.12) 64%, rgba(244,240,232,0) 78%),
+      linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 72%, rgba(140,128,108,.08) 100%),
+      url("img/bg-v5-all.webp") 0% 38% / 106% auto no-repeat,
+      linear-gradient(128deg,#f3eee3 0%,#ede7dc 40%,#e7e4dd 70%,#e4e4e0 100%);
+    border-color:rgba(190,174,146,.74);
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.76),inset 0 -2px 0 rgba(150,132,104,.10),0 0 0 3px rgba(214,201,175,.20),0 3px 8px rgba(110,98,78,.11),0 10px 18px -10px rgba(110,98,78,.26)}
+  .g-card__ico{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative}
+  .g-card__ico svg{display:block;width:21px;height:21px}
+  .g-card--saju .g-card__ico{color:#7a6444;background:radial-gradient(circle at 32% 26%, #fbf8f2 0%, #ebe1ce 56%, #d2c2a4 100%);
+    border:1.5px solid rgba(252,250,245,.95);box-shadow:0 3px 8px rgba(110,94,68,.20),inset 0 1.5px 0 rgba(255,255,255,.85)}
+  .g-card--tarot .g-card__ico{color:#4a5866;background:radial-gradient(circle at 32% 26%, #fbfcfc 0%, #e2e8e9 54%, #c3ced1 100%);
+    border:1.5px solid rgba(255,255,255,.95);box-shadow:0 3px 8px rgba(84,98,108,.20),inset 0 1.5px 0 rgba(255,255,255,.85)}
+  .g-card--all .g-card__ico{color:#6b5a40;background:radial-gradient(circle at 32% 26%, #fbf9f3 0%, #eae2d2 52%, #d3c6ab 100%);
+    border:1.5px solid rgba(255,253,248,.95);box-shadow:0 3px 8px rgba(110,94,68,.20),inset 0 1.5px 0 rgba(255,255,255,.85)}
+  .g-card__txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .g-card__t{font-family:"Hahmlet",Georgia,"Noto Serif CJK KR",serif;font-size:20.5px;line-height:1.2;font-weight:800;letter-spacing:.005em;color:var(--g-ink);white-space:nowrap}
+  .g-card__d{font-size:11.5px;line-height:1.36;font-weight:600;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 0 3px rgba(250,247,240,.85)}
+  .g-card--saju .g-card__d{color:#5d5445}
+  .g-card--tarot .g-card__t{color:var(--g-ink-navy)}
+  .g-card--tarot .g-card__d{color:#4c565f}
+  .g-card--all .g-card__d{color:#5d5445}
+  .g-card--all .g-card__t{color:#3c362d}
+  .g-card__badge{position:absolute;top:5px;right:8px;display:inline-flex;align-items:center;gap:2px;padding:1px 7px 1px 6px;border-radius:999px;
+    font-size:9.5px;line-height:1.45;font-weight:800;letter-spacing:.02em;color:#463c2c;white-space:nowrap;
+    background:linear-gradient(180deg,#ebe2ce 0%,#d8c9aa 55%,#c2b08d 100%);box-shadow:0 2px 5px rgba(96,84,62,.22),inset 0 1px 0 rgba(255,255,255,.6)}
+  .g-card__badge .star{font-size:9px;line-height:1}
+  .g-card__go{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .g-card__go svg{display:block;width:15px;height:15px}
+  .g-card--saju .g-card__go{color:#4c4030;background:radial-gradient(circle at 32% 26%, #eee5d3 0%, #d4c4a5 62%, #b9a480 100%);
+    box-shadow:0 3px 7px rgba(110,94,68,.22),inset 0 1.5px 0 rgba(255,255,255,.7)}
+  .g-card--tarot .g-card__go{color:#3a4650;background:radial-gradient(circle at 32% 26%, #ebeff0 0%, #cdd7da 60%, #b2c0c5 100%);
+    box-shadow:0 3px 7px rgba(84,98,108,.20),inset 0 1.5px 0 rgba(255,255,255,.7)}
+  .g-card--all .g-card__go{color:#4a4030;background:radial-gradient(circle at 32% 26%, #f0e8d8 0%, #d7c8ac 58%, #bca886 100%);
+    box-shadow:0 3px 7px rgba(110,98,78,.22),inset 0 1.5px 0 rgba(255,255,255,.72)}
+
+  .g-ny{position:relative;overflow:hidden;flex:0 0 auto;display:flex;align-items:center;gap:7px;height:42px;padding:0 7px 0 11px;border-radius:15px;
+    text-decoration:none;color:#443b2e;border:1.5px solid #c9b896;background:linear-gradient(115deg,#f4efe3 0%,#eae1ce 52%,#e0d4bc 100%);
+    box-shadow:0 5px 12px rgba(100,88,66,.14),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .14s ease,box-shadow .2s ease}
+  .g-ny:active{transform:translateY(1px)}
+  .g-ny:focus-visible{outline:3px solid #3c362d;outline-offset:2px}
+  .g-ny__emoji{flex:0 0 auto;font-size:15px;line-height:1;filter:saturate(.6)}
+  .g-ny__t{flex:1 1 auto;min-width:0;font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .g-ny__t b{font-weight:800;color:#6f5c3f}
+  .g-ny__arrow{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:#5e503f;color:#ece4d3;box-shadow:0 3px 7px rgba(85,72,52,.24)}
+  .g-ny__arrow svg{display:block;width:14px;height:14px}
+
+  .g-foot{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+  .g-foot__note{margin:0;font-size:12.5px;line-height:1.32;color:var(--g-ink-2);letter-spacing:.005em}
+  .g-donate{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;padding:0 15px;border-radius:999px;
+    border:1.5px solid var(--g-gold-2);background:rgba(201,185,152,.16);color:#6b5a40;font-size:12.5px;font-weight:800;letter-spacing:-.005em;text-decoration:none}
+  .g-donate:focus-visible{outline:3px solid #3c362d;outline-offset:2px}
+  .g-donate .ico{font-size:12.5px;line-height:1;filter:saturate(.42)}
+
+  .g-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);
+    max-width:340px;width:calc(100% - 40px);padding:11px 14px;border-radius:13px;text-align:center;
+    background:#3f382f;color:#f3eee4;font-family:"Gowun Dodum","Noto Sans KR",sans-serif;font-size:13px;line-height:1.5;font-weight:500;
+    box-shadow:0 14px 30px rgba(46,38,26,.26);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:70}
+  .g-toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-height:800px){
+    .g-h1{font-size:28px}
+    .g-hero{height:74px;grid-template-columns:42px minmax(0,1fr);gap:9px;padding:4px 11px 4px 9px}
+    .g-hero__promise{font-size:15.5px}
+    .g-hero__sample{font-size:12px}
+    .g-hero__badges li{font-size:10px}
+    .g-askcard{padding:11px 11px 12px}
+    .g-askcard__title{font-size:17.5px}
+    .g-askcard__eyebrow{font-size:10.5px}
+    .g-askcard__sub{font-size:11.5px}
+    .g-askcard__hint{font-size:11px}
+    .g-askcard__label{font-size:11px;margin-top:9px}
+    .g-ask{height:43px;margin-top:8px}
+    .g-ask__input{font-size:13.5px}
+    .g-ask__btn{height:36px;font-size:13.5px}
+    .g-chips{gap:7px 7px;margin-top:5px}
+    .g-chip{height:37px;font-size:13px}
+    .g-more-row{margin-top:7px}
+    .g-more-btn{height:32px;font-size:12.5px}
+    .g-cards{gap:10px}
+    .g-card{height:74px}
+    .g-card__t{font-size:21.5px}
+    .g-card__d{font-size:12px}
+    .g-card__ico{width:42px;height:42px}
+    .g-card__ico svg{width:22px;height:22px}
+    .g-card__go{width:31px;height:31px}
+    .g-ny{height:44px}
+    .g-ny__t{font-size:14.5px}
+    .g-foot__note{font-size:13px}
+    .g-donate{height:34px;font-size:13px}
+  }
+  @media (max-width:389px){
+    .gate-screen{padding-left:12px;padding-right:12px}
+    .g-hero{grid-template-columns:36px minmax(0,1fr);gap:7px}
+    .g-hero__promise{font-size:14px}
+    .g-hero__sample{font-size:11px}
+    .g-card{gap:7px;padding-left:8px;padding-right:6px}
+    .g-card__ico{width:38px;height:38px}
+    .g-card__ico svg{width:20px;height:20px}
+    .g-card__t{font-size:19.5px}
+    .g-card__d{font-size:11px}
+    .g-card__go{width:28px;height:28px}
+    .g-card__go svg{width:14px;height:14px}
+    .g-chip{font-size:12px}
+    .g-ask__input{font-size:12.5px}
+    .g-ask__btn{padding:0 11px;font-size:12.5px}
+    .g-ny__t{font-size:13.5px}
+    .g-askcard__hint{font-size:10px}
+    .g-askcard__sub{font-size:10.5px}
+  }
+  @media (max-width:359px){
+    .gate-screen{padding-left:10px;padding-right:10px}
+    .g-h1{font-size:25px}
+    .g-hero{grid-template-columns:34px minmax(0,1fr);gap:6px;height:64px;padding:3px 8px 3px 7px}
+    .g-hero__promise{font-size:13px}
+    .g-hero__sample{font-size:10px}
+    .g-hero__badges li{padding:0 5px;font-size:9px}
+    .g-askcard{padding:8px 8px 9px}
+    .g-askcard__title{font-size:14.5px}
+    .g-askcard__eyebrow{display:none}
+    .g-askcard__label{font-size:10px;margin-top:5px}
+    .g-ask{height:38px;padding-left:11px;margin-top:5px}
+    .g-ask__input{font-size:12px}
+    .g-ask__btn{height:31px;padding:0 10px;font-size:12px}
+    .g-chip{height:32px;font-size:11.5px}
+    .g-chip em{font-size:10.5px}
+    .g-more-btn{height:28px;font-size:11px}
+    .g-card{height:64px;padding-left:7px;padding-right:5px;gap:6px}
+    .g-card__ico{width:36px;height:36px}
+    .g-card__ico svg{width:19px;height:19px}
+    .g-card__t{font-size:18.5px}
+    .g-card__d{font-size:10.5px}
+    .g-card__go{width:26px;height:26px}
+    .g-card__go svg{width:13px;height:13px}
+    .g-card__badge{top:4px;right:6px;font-size:9px;padding:0 6px}
+    .g-ny{height:40px}
+    .g-ny__t{font-size:12.5px}
+    .g-donate{height:30px;font-size:12px}
+  }
+  @media (max-height:700px){
+    .gate-screen{padding-top:calc(7px + env(safe-area-inset-top,0px));padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+    .g-h1{font-size:24px}
+    .g-hero{height:60px;grid-template-columns:32px minmax(0,1fr)}
+    .g-hero__promise{font-size:13px}
+    .g-hero__sample{font-size:10px}
+    .g-hero__badges li{font-size:9px}
+    .g-askcard{padding:7px 9px 8px}
+    .g-askcard__title{font-size:15px}
+    .g-askcard__sub{font-size:10.5px}
+    .g-askcard__hint{font-size:10px}
+    .g-askcard__label{margin-top:5px;font-size:10px}
+    .g-ask{height:36px;margin-top:5px;padding-left:11px}
+    .g-ask__input{font-size:11.5px}
+    .g-ask__btn{height:30px;padding:0 11px;font-size:12px}
+    .g-chips{margin-top:3px;gap:5px}
+    .g-chip{height:30px;font-size:11.5px}
+    .g-chip em{font-size:10.5px}
+    .g-more-row{margin-top:4px}
+    .g-more-btn{height:27px;font-size:11.5px}
+    .g-cards{gap:6px}
+    .g-card{height:60px;padding-top:4px;padding-bottom:4px}
+    .g-card__ico{width:34px;height:34px}
+    .g-card__ico svg{width:18px;height:18px}
+    .g-card__t{font-size:18px}
+    .g-card__d{font-size:10.5px}
+    .g-card__go{width:26px;height:26px}
+    .g-card__go svg{width:13px;height:13px}
+    .g-ny{height:38px}
+    .g-ny__t{font-size:13px}
+    .g-foot{gap:4px}
+    .g-foot__note{font-size:11.5px}
+    .g-donate{height:29px;font-size:12px}
+  }
+  @media (min-width:520px){
+    body.is-gate{padding:24px 0 40px}
+    .gate-screen{width:390px;min-height:740px;margin:0 auto;border-radius:38px;border:1px solid rgba(196,182,158,.5);
+      box-shadow:0 30px 70px rgba(96,86,64,.20),0 2px 0 rgba(255,255,255,.5) inset}
+  }
+
+  /* ===================================================================== */
+  /* v78 안쪽 화면 — 사주 보기 · 타로 보기 · 사주+타로 종합                     */
+  /* ===================================================================== */
+  .inner-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px}
+  .gate-back{appearance:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink-2);background:var(--surface);
+    border:1px solid var(--line-2);border-radius:999px;padding:7px 13px;min-height:38px;cursor:pointer;line-height:1.2}
+  .gate-back:hover{color:var(--ink)}
+  .gate-back:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+  .inner-bar__label{margin:0;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--gold)}
+  .inner-eyebrow{margin:0;font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--gold)}
+  .inner-title{margin:3px 0 4px;font-family:"Hahmlet",Georgia,serif;font-size:23px;line-height:1.3;font-weight:600;letter-spacing:.01em}
+  .inner-sub{margin:0 0 12px;font-size:13px;line-height:1.65;color:var(--ink-2)}
+  .inner-panel{margin:0}
+
+  /* 축소 1줄 질문 바 (기존 .ask 카드를 슬림하게) */
+  .ask--slim{margin:0 0 10px;padding:11px 13px 11px}
+  .qslim-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 6px}
+  .qslim-title{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+  .qslim-note{font-size:11px;color:var(--ink-3);white-space:nowrap;letter-spacing:-.01em}
+  .ask--slim .q-ask-row{margin-top:0}
+  .ask--slim .q-hint{margin:5px 2px 0}
+  .ask--slim .ask-hint{margin:5px 2px 0;font-size:12px}
+  @media (max-width:520px){
+    .ask--slim .q-ask-row{flex-direction:row;align-items:center}
+    .ask--slim .q-ask-row .q-input{flex:1 1 auto;width:auto}
+    .ask--slim .q-submit{align-self:center;padding:0 12px;min-height:40px}
+  }
+
+  /* 사주 보기 — 생년월일 입력(connect 카드) + 내 정통사주 버튼 + 세부 메뉴 */
+  #sajuPanel .connect{margin:0 0 10px}
+  .saju-go{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:52px;margin:10px 0 0;
+    padding:11px 14px;border-radius:14px;text-decoration:none;font-family:inherit;font-size:16px;font-weight:800;letter-spacing:-.01em;
+    color:#fffaf0;background:linear-gradient(135deg,#3a2f4c 0%,#5a4630 100%);border:1px solid rgba(150,112,42,.55);
+    box-shadow:0 8px 20px rgba(35,27,49,.22),inset 0 1px 0 rgba(255,255,255,.16)}
+  .saju-go:active{transform:translateY(1px)}
+  .saju-go:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
+  .saju-go .arw{font-size:15px}
+  .saju-menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .saju-menu__item{display:flex;align-items:center;gap:9px;min-height:58px;padding:9px 11px;border-radius:14px;
+    border:1px solid var(--line-2);background:var(--surface);color:var(--ink);text-decoration:none;
+    box-shadow:var(--shadow);transition:transform .14s ease,border-color .16s ease;-webkit-tap-highlight-color:transparent}
+  .saju-menu__item:active{transform:translateY(1px)}
+  .saju-menu__item i{flex:0 0 auto;font-style:normal;font-size:19px;line-height:1}
+  .saju-menu__item span{min-width:0;display:flex;flex-direction:column;gap:1px;font-size:13.5px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+  .saju-menu__item small{font-size:10.5px;font-weight:500;color:var(--ink-3);letter-spacing:-.01em;line-height:1.35}
+
+  /* 사주+타로 종합 — 안내 카드 */
+  .all-guide{margin-top:2px;padding:20px 16px 18px;border-radius:18px;border:1px solid var(--gold-2);
+    background:linear-gradient(168deg,var(--surface) 0%,var(--surface) 45%,var(--gold-soft) 100%);box-shadow:var(--shadow);text-align:center}
+  .all-guide__ico{margin:0;font-size:34px;line-height:1}
+  .all-guide__t{margin:8px 0 0;font-family:"Hahmlet",Georgia,serif;font-size:18.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+  .all-guide__s{margin:7px 0 0;font-size:13px;line-height:1.65;color:var(--ink-2)}
+  .all-guide__saju{margin:9px 0 0;font-size:12px;line-height:1.6;color:var(--ink-3)}
+  .all-guide__go{display:flex;width:100%;margin-top:14px;min-height:50px;font-size:15.5px}
+  .all-guide__saju-go{display:flex;width:100%;margin-top:8px;min-height:46px;font-size:14px;text-decoration:none;align-items:center;justify-content:center}
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -2326,7 +2707,7 @@
     <p class="eyebrow">늘 슬픈 나무 · 사주타로</p>
     <h1>마음을 읽는 사주타로</h1>
     <nav class="mtabs" aria-label="화면 선택">
-      <button type="button" class="mtab is-active" data-view="read" aria-current="page">
+      <button type="button" class="mtab is-active" data-view="tarot" aria-current="page">
         <span class="mtab__i" aria-hidden="true">🔮</span><span class="mtab__t">오늘 사주·타로</span>
       </button>
       <button type="button" class="mtab" data-view="calendar">
@@ -2337,12 +2718,154 @@
       </a>
     </nav>
     <div class="masthead__util">
-      <div class="bgm-slot" data-bgm-slot></div>
+      <button type="button" class="hist-link" id="headerGateBtn">🏠 대문</button>
       <button type="button" class="hist-link" data-view="history">🕘 지난 기록 <span class="count" id="historyCount"></span></button>
     </div>
   </header>
 
   <main>
+    <!-- v78 대문 — 3카드 첫 화면 v5 (쿼리 없는 `/` 에서만 보인다) -->
+    <section class="view" id="viewGate" hidden>
+      <div class="gate-screen" role="main" aria-label="마음을 읽는 사주타로 — 첫 화면">
+
+        <header class="g-masthead">
+          <p class="g-eyebrow">늘 슬픈 나무 · 사주타로</p>
+          <h1 class="g-h1">마음을 읽는 사주타로</h1>
+          <div class="g-util">
+            <button type="button" class="g-hist" id="gateHistBtn">🕘 지난 기록 <span class="count" id="gateHistoryCount"></span></button>
+          </div>
+        </header>
+
+        <section class="g-hero" aria-label="마음을 읽는 사주타로 소개">
+          <div class="g-hero__art" aria-hidden="true">
+            <img src="img/hero-card.jpg" alt="" width="38" height="54" decoding="async">
+          </div>
+          <div class="g-hero__body">
+            <p class="g-hero__promise">광고·가입 없이 <em>10초</em> 사주·타로</p>
+            <p class="g-hero__sample">오늘의 기운, 차분하게 읽고 움직이는 날</p>
+            <ul class="g-hero__badges">
+              <li>광고 없음</li>
+              <li>가입 없음</li>
+              <li>무료</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="g-askcard" aria-labelledby="gateAskTitle">
+          <div class="g-askcard__head">
+            <h2 class="g-askcard__title" id="gateAskTitle"><span class="spark" aria-hidden="true">💬</span>무엇이든 물어보기</h2>
+            <p class="g-askcard__eyebrow">1단계 · 물어보기</p>
+          </div>
+          <p class="g-askcard__sub">고민을 적거나 주제를 누르면 타로와 사주를 함께 풀어 드려요.</p>
+          <p class="g-askcard__hint"><span class="pen" aria-hidden="true">✏️</span>누가·무엇을·언제까지 적으면 콕 집어 답해요.</p>
+
+          <form class="g-ask" id="gateAskForm" role="search" autocomplete="off" aria-label="고민 한 줄 질문">
+            <label class="sr" for="gateAskInput">궁금한 것</label>
+            <input class="g-ask__input" id="gateAskInput" name="q" type="text" maxlength="120" enterkeyhint="go"
+                   placeholder="예: 지금 하는 일을 계속해도 될까요?"
+                   aria-label="고민을 한 줄로 적어 주세요">
+            <button class="g-ask__btn" type="submit">물어보기</button>
+          </form>
+
+          <p class="g-askcard__label" id="gateTopicLabel">자주 찾는 고민 — 누르면 물음이 채워져요</p>
+          <div class="g-chips" role="group" aria-labelledby="gateTopicLabel">
+            <button class="g-chip" type="button" data-gate-topic="today" data-topic-label="오늘 운세" data-static="today" data-q="오늘 하루의 흐름과 조심할 점은 무엇일까요?"><em aria-hidden="true">📅</em>오늘 운세</button>
+            <button class="g-chip" type="button" data-gate-topic="money" data-topic-label="돈·재물" data-static="money" data-q="요즘 돈과 재물의 흐름이 궁금해요. 들어오는 돈과 나가는 돈이 어떨까요?"><em aria-hidden="true">💰</em>돈·재물</button>
+            <button class="g-chip" type="button" data-gate-topic="decision" data-topic-label="결정·선택" data-static="today" data-q="요즘 결정해야 할 일이 있어요. 어느 쪽으로 가야 할까요?"><em aria-hidden="true">🧭</em>결정·선택</button>
+          </div>
+          <div class="g-more" id="gateMore" hidden>
+            <div class="g-chips g-chips--more" role="group" aria-label="다른 고민 더보기">
+              <button class="g-chip" type="button" data-gate-topic="health" data-topic-label="건강" data-static="health" data-q="요즘 건강과 컨디션이 걱정이에요. 어디를 조심하면 좋을까요?"><em aria-hidden="true">🌿</em>건강</button>
+              <button class="g-chip" type="button" data-gate-topic="person" data-topic-label="인연·사람" data-static="relation" data-q="마음이 쓰이는 사람이 있어요. 그 사람과의 일이 어떻게 풀릴까요?"><em aria-hidden="true">💞</em>인연·사람</button>
+              <button class="g-chip" type="button" data-gate-topic="family" data-topic-label="가족·부부" data-static="relation" data-q="부부나 가족 사이 일이 마음에 걸려요. 어떻게 풀어 가면 좋을까요?"><em aria-hidden="true">🏠</em>가족·부부</button>
+              <button class="g-chip" type="button" data-gate-topic="job" data-topic-label="일·사업" data-static="job" data-q="지금 하는 일을 계속해도 될까요? 이직이나 사업도 생각하고 있어요."><em aria-hidden="true">💼</em>일·사업</button>
+              <button class="g-chip" type="button" data-gate-topic="child" data-topic-label="자녀·손주" data-static="relation" data-q="자녀나 손주 일이 걱정이에요. 어떻게 도와주면 좋을까요?"><em aria-hidden="true">🧒</em>자녀·손주</button>
+              <button class="g-chip" type="button" data-gate-topic="contract" data-topic-label="계약·이사" data-static="job" data-q="계약이나 문서, 이사 같은 일을 앞두고 있어요. 조심할 점이 있을까요?"><em aria-hidden="true">📝</em>계약·이사</button>
+              <button class="g-chip" type="button" data-gate-topic="caution" data-topic-label="조심할 점" data-static="today" data-q="오늘 하루 특별히 조심해야 할 점이 궁금해요."><em aria-hidden="true">⚠️</em>조심할 점</button>
+              <button class="g-chip" type="button" data-gate-topic="outing" data-topic-label="나들이·여행" data-static="rest" data-q="가까운 곳으로 나들이나 여행을 다녀와도 좋을까요?"><em aria-hidden="true">🚗</em>나들이·여행</button>
+            </div>
+          </div>
+          <div class="g-more-row">
+            <button class="g-more-btn" type="button" id="gateMoreBtn" aria-expanded="false" aria-controls="gateMore">
+              <span>다른 고민</span><span class="v" aria-hidden="true">▾</span>
+            </button>
+            <button class="g-more-btn" type="button" id="gateGhBtn">
+              <span><span aria-hidden="true">💕</span> 2인 궁합</span><span class="v" aria-hidden="true">▾</span>
+            </button>
+          </div>
+        </section>
+
+        <nav class="g-cards" aria-label="무엇을 볼까요">
+          <a class="g-card g-card--saju" id="gateCardSaju" href="?tab=saju">
+            <span class="g-card__ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8.6"/>
+                <path d="M15.6 8.4l-2.2 5L8.4 15.6l2.2-5z" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <span class="g-card__txt">
+              <span class="g-card__t">사주 보기</span>
+              <span class="g-card__d">타고난 성향과 운의 흐름</span>
+            </span>
+            <span class="g-card__go" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12.4 6l6 6-6 6"/></svg>
+            </span>
+          </a>
+
+          <a class="g-card g-card--tarot" id="gateCardTarot" href="?tab=tarot">
+            <span class="g-card__ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4.4" y="6.4" width="8.4" height="13" rx="1.7" transform="rotate(-10 8.6 12.9)"/>
+                <rect x="11.4" y="4.6" width="8.4" height="13" rx="1.7" transform="rotate(10 15.6 11.1)"/>
+                <path d="M15.6 8.6l.95 1.95 1.95.95-1.95.95-.95 1.95-.95-1.95-1.95-.95 1.95-.95z" fill="currentColor" stroke="none" transform="rotate(10 15.6 11.1)"/>
+              </svg>
+            </span>
+            <span class="g-card__txt">
+              <span class="g-card__t">타로 보기</span>
+              <span class="g-card__d">바로 카드 뽑기로 답 찾기</span>
+            </span>
+            <span class="g-card__go" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12.4 6l6 6-6 6"/></svg>
+            </span>
+          </a>
+
+          <a class="g-card g-card--all" id="gateCardAll" href="?tab=all">
+            <span class="g-card__badge"><span class="star" aria-hidden="true">★</span> 인기</span>
+            <span class="g-card__ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9.1" cy="12" r="6.1"/>
+                <circle cx="14.9" cy="12" r="6.1"/>
+              </svg>
+            </span>
+            <span class="g-card__txt">
+              <span class="g-card__t">사주+타로 종합</span>
+              <span class="g-card__d">사주와 카드로 함께 심층 해석</span>
+            </span>
+            <span class="g-card__go" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12.4 6l6 6-6 6"/></svg>
+            </span>
+          </a>
+        </nav>
+
+        <a class="g-ny" id="gateNy" href="?mode=2027">
+          <span class="g-ny__emoji" aria-hidden="true">🐑</span>
+          <span class="g-ny__t"><b>2027 정미년 신년운세</b> · 1월 달력</span>
+          <span class="g-ny__arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12.4 6l6 6-6 6"/></svg>
+          </span>
+        </a>
+
+        <footer class="g-foot">
+          <p class="g-foot__note">결과는 참고용이에요</p>
+          <a class="g-donate" href="https://litt.ly/sadtree/sale/DwG7WiV" target="_blank" rel="noopener noreferrer">
+            <span class="ico" aria-hidden="true">💛</span> 복채 1,000원 놓기
+          </a>
+        </footer>
+
+      </div>
+      <div class="g-toast" id="gateToast" role="status" aria-live="polite"></div>
+    </section>
+
     <section class="view" id="viewRead">
       <section class="preset-landing" id="presetLanding" hidden aria-live="polite">
         <p class="preset-badge" id="presetBadge">1967년 양띠 · 2027 정미년 미리보기</p>
@@ -2356,52 +2879,113 @@
         <p class="preset-note" id="presetNote">미리보기예요. ‘이 생년월일로 내 사주 저장’을 누르기 전에는 이 기기의 기존 생년월일시를 바꾸지 않아요.</p>
       </section>
 
-      <section class="showcase" aria-label="마음을 읽는 사주타로 소개">
-        <div class="showcase__art" aria-hidden="true">
-          <img src="cards/03.jpg" alt="" width="120" height="180" decoding="async">
+
+      <!-- v78 안쪽 머리: 대문으로 + 지금 보는 화면 이름 -->
+      <div class="inner-bar" id="innerBar" hidden>
+        <button type="button" class="gate-back" id="gateBackBtn">← 대문</button>
+        <p class="inner-bar__label" id="innerBarLabel">타로 보기</p>
+      </div>
+
+      <!-- v78 대문에서 이어지는 축소 1줄 질문 바 (사주 보기·타로 보기·종합 공용) -->
+      <section class="ask ask--slim" id="askCard" aria-labelledby="askTitle">
+        <div class="qslim-head">
+          <h2 class="qslim-title" id="askTitle">💬 질문 한 줄</h2>
+          <span class="qslim-note">적어 두면 카드에 그대로 맞춰 풀어 드려요</span>
         </div>
-        <div class="showcase__body">
-          <p class="showcase__promise">광고·가입 없이 <em>10초</em> <span class="showcase__nowrap">사주·타로</span></p>
-          <p class="showcase__sample"><span class="showcase__sample-k">오늘의 기운</span><span class="showcase__sample-v">차분하게 흐름을 읽고 움직이는 날</span></p>
-          <ul class="showcase__badges">
-            <li>광고 없음</li>
-            <li>가입 없음</li>
-            <li>무료</li>
-          </ul>
+        <label class="sr" for="qInput">궁금한 것</label>
+        <div class="q-ask-row">
+          <textarea id="qInput" class="q-input" rows="1" maxlength="120" enterkeyhint="send" placeholder="예: 지금 하는 일을 계속해도 될까요?"></textarea>
+          <button type="button" class="q-submit" id="qSubmit">물어보기</button>
+        </div>
+        <p class="q-hint" id="qHint">누가·무엇을·언제까지 적으면 콕 집어 답해요.</p>
+        <p class="ask-hint" id="askHint" role="status" hidden></p>
+      </section>
+
+      <!-- ① 사주 보기 — 생년월일시 입력/변경 + 내 정통사주 보기 + 세부 메뉴 (카드 뽑기 없음) -->
+      <section class="inner-panel" id="sajuPanel" hidden>
+        <p class="inner-eyebrow">사주 보기</p>
+        <h2 class="inner-title">내 사주 보기</h2>
+        <p class="inner-sub">생년월일시를 넣거나 바꾸면 정통 사주 풀이와 2027 신년운세·달력에 그대로 반영돼요.</p>
+      <section class="connect" id="connectCard">
+        <div class="connect__head">
+          <span class="connect__ico" aria-hidden="true">☾</span>
+          <div class="connect__text" aria-live="polite">
+            <p class="connect__step">생년월일시 입력 · 변경</p>
+            <p class="connect__title" id="connectTitle">생년월일시로 사주와 타로 함께 풀어요</p>
+            <p class="connect__sub" id="connectSub">한 번만 넣어 두면 다음부터는 저절로 불러와 사주까지 겹쳐 읽어 드려요.</p>
+          </div>
+          <button type="button" class="connect__btn" id="connectBtn" aria-expanded="false" aria-controls="sajuBody">☾ 연결하기</button>
+        </div>
+        <p class="connect__gender" id="connectGenderNote" hidden>참고용 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</p>
+        <div class="connect__body" id="sajuBody" hidden>
+          <div class="saju-badge" id="sajuBadge" hidden></div>
+          <p class="saju-note" id="sajuCalNote">달력에 적힌 <strong>양력</strong> 생년월일을 골라 주세요. 음력이면 ‘달력’을 <strong>음력</strong>으로 바꾸시면 양력 날짜를 함께 계산해 드려요. 태어난 시각을 모르시면 ‘모름’ 그대로 두셔도 괜찮아요.</p>
+          <div class="cal-row">
+            <label class="field">
+              <span class="field-label">달력</span>
+              <select id="selCalendar" aria-label="달력 종류">
+                <option value="solar" selected>양력</option>
+                <option value="lunar">음력</option>
+              </select>
+            </label>
+            <label class="field" id="selLeapWrap" hidden>
+              <span class="field-label">음력 윤달</span>
+              <select id="selLeap" aria-label="음력 윤달">
+                <option value="">아니에요</option>
+                <option value="1">윤달이에요</option>
+              </select>
+            </label>
+          </div>
+          <div class="date-row">
+            <label class="field">
+              <span class="field-label">태어난 해</span>
+              <select id="selYear" aria-label="태어난 해"></select>
+            </label>
+            <label class="field">
+              <span class="field-label">월</span>
+              <select id="selMonth" aria-label="태어난 달"></select>
+            </label>
+            <label class="field">
+              <span class="field-label">일</span>
+              <select id="selDay" aria-label="태어난 날"></select>
+            </label>
+          </div>
+          <label class="field field-wide">
+            <span class="field-label">태어난 시각</span>
+            <select id="selHour" aria-label="태어난 시각"></select>
+          </label>
+          <label class="field field-wide">
+            <span class="field-label">성별 <span class="field-hint">(대운의 방향을 정할 때 써요)</span></span>
+            <select id="selGender" aria-label="성별">
+              <option value="">모름 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</option>
+              <option value="male">남성</option>
+              <option value="female">여성</option>
+            </select>
+            <span class="field-note">성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</span>
+          </label>
+          <div class="saju-actions">
+            <button type="button" class="btn btn-saju" id="sajuSave">사주 저장하고 함께 보기</button>
+            <button type="button" class="link-clear" id="sajuClear" hidden>사주 지우기</button>
+          </div>
+          <p class="saju-note saju-privacy" id="sajuPrivacyNote">생년월일시는 이 기기에만 저장되며, 풀이를 요청할 때 계산값이 AI 요청으로 전달됩니다.</p>
+          <p class="saju-error" id="sajuError" hidden></p>
+          <p class="saju-ok" id="sajuOk" role="status" hidden></p>
         </div>
       </section>
 
-      <button type="button" class="ny-home" id="nyHomeBanner" aria-controls="nyPanel">
-        <span class="ny-home__body">
-          <span class="ny-home__eyebrow">
-            <span class="ny-home__badge ny-home__badge--free">무료</span>
-            <span class="ny-home__badge ny-home__badge--hot" id="nyHomeHot">연말 인기</span>
-            <span class="ny-home__year">2027 양의 해</span>
-          </span>
-          <span class="ny-home__title">🐑 2027 정미년 신년운세 보기</span>
-          <span class="ny-home__sub" id="nyHomeSub">내 사주로 보는 내년 총운·좋은 달·길일 한눈에</span>
-        </span>
-        <span class="ny-home__arrow" aria-hidden="true">→</span>
-      </button>
+        <a class="saju-go" id="sajuFullBtn" href="./saju"><span aria-hidden="true">📜</span> 내 정통사주 보기 <span class="arw" aria-hidden="true">→</span></a>
+        <nav class="saju-menu" aria-label="사주 세부 메뉴">
+          <a class="saju-menu__item" href="./?mode=2027"><i aria-hidden="true">🐑</i><span>2027 정미년 신년운세<small>좋은 달 · 조심할 달 한눈에</small></span></a>
+          <a class="saju-menu__item" href="./?tab=calendar&amp;ym=2027-01"><i aria-hidden="true">📅</i><span>2027년 1월 달력<small>대길 TOP 3 · 조심 TOP 2</small></span></a>
+          <a class="saju-menu__item" href="./saju?mode=gunghap"><i aria-hidden="true">💕</i><span>2인 궁합<small>상대방 정보로 두 사람의 결</small></span></a>
+          <a class="saju-menu__item" href="./saju?mode=today"><i aria-hidden="true">☀️</i><span>오늘의 운세<small>오늘 하루 흐름과 방위·색</small></span></a>
+        </nav>
+      </section>
 
-      <section class="ask" id="askCard" aria-labelledby="askTitle">
-        <p class="ask-eyebrow">1단계 · 물어보기</p>
-        <h2 class="ask-title" id="askTitle">💬 무엇이든 물어보기</h2>
-        <p class="ask-sub">고민을 적거나 주제를 누르면 카드와 사주를 함께 풀어 드려요.</p>
-        <label class="sr" for="qInput">궁금한 것</label>
-        <div class="q-ask-row">
-          <textarea id="qInput" class="q-input" rows="1" maxlength="120" enterkeyhint="send"
-            placeholder="예: 지금 하는 일을 계속해도 될까요?"></textarea>
-          <button type="button" class="q-submit" id="qSubmit">이 고민으로 보기</button>
-        </div>
-        <p class="q-hint" id="qHint">누가·무엇을·언제까지 적으면 콕 집어 답해요.</p>
-        <div class="q-tail-chips" id="qTailChips" role="group" aria-label="질문 뒤에 붙여 보기">
-          <button type="button" class="q-tail-chip" data-tail="해도 될까요?" data-empty="지금 하는 일을 계속해도 될까요?">해도 될까요?</button>
-          <button type="button" class="q-tail-chip" data-tail="언제 움직일까요?" data-empty="언제 움직이는 게 좋을까요?">언제 움직일까요?</button>
-          <button type="button" class="q-tail-chip" data-tail="먼저 연락할까요?" data-empty="제가 먼저 연락할까요?">먼저 연락할까요?</button>
-          <button type="button" class="q-tail-chip" data-tail="거절할까요?" data-empty="이 제안을 거절할까요?">거절할까요?</button>
-        </div>
-        <p class="ask-hint" id="askHint" role="status" hidden></p>
+      <!-- ② 타로 보기 — 유일한 78장 카드 뽑기 화면 (+ 대문에서 이어지는 축소 1줄 질문 바) -->
+      <section class="inner-panel" id="tarotPanel">
+        <p class="inner-eyebrow">타로 보기</p>
+        <h2 class="inner-title">마음이 가는 카드 3장</h2>
         <p class="ask-side-label ask-topics__label" id="topicMenuLabel">자주 찾는 고민 — 누르면 물음이 채워져요</p>
         <div class="ask-topics ask-topics--main" role="group" aria-labelledby="topicMenuLabel">
           <button type="button" class="topic-btn topic-card" data-topic="today" data-topic-label="오늘 운세" data-static="today" data-q="오늘 하루의 흐름과 조심할 점은 무엇일까요?">
@@ -2504,77 +3088,8 @@
             </div>
           </div>
         </div>
-      </section>
-
-      <section class="connect" id="connectCard">
-        <div class="connect__head">
-          <span class="connect__ico" aria-hidden="true">☾</span>
-          <div class="connect__text" aria-live="polite">
-            <p class="connect__step">2단계 · 내 사주 연결 (선택)</p>
-            <p class="connect__title" id="connectTitle">생년월일시로 사주와 타로 함께 풀어요</p>
-            <p class="connect__sub" id="connectSub">한 번만 넣어 두면 다음부터는 저절로 불러와 사주까지 겹쳐 읽어 드려요.</p>
-          </div>
-          <button type="button" class="connect__btn" id="connectBtn" aria-expanded="false" aria-controls="sajuBody">☾ 연결하기</button>
-        </div>
-        <p class="connect__gender" id="connectGenderNote" hidden>참고용 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</p>
-        <div class="connect__body" id="sajuBody" hidden>
-          <div class="saju-badge" id="sajuBadge" hidden></div>
-          <p class="saju-note" id="sajuCalNote">달력에 적힌 <strong>양력</strong> 생년월일을 골라 주세요. 음력이면 ‘달력’을 <strong>음력</strong>으로 바꾸시면 양력 날짜를 함께 계산해 드려요. 태어난 시각을 모르시면 ‘모름’ 그대로 두셔도 괜찮아요.</p>
-          <div class="cal-row">
-            <label class="field">
-              <span class="field-label">달력</span>
-              <select id="selCalendar" aria-label="달력 종류">
-                <option value="solar" selected>양력</option>
-                <option value="lunar">음력</option>
-              </select>
-            </label>
-            <label class="field" id="selLeapWrap" hidden>
-              <span class="field-label">음력 윤달</span>
-              <select id="selLeap" aria-label="음력 윤달">
-                <option value="">아니에요</option>
-                <option value="1">윤달이에요</option>
-              </select>
-            </label>
-          </div>
-          <div class="date-row">
-            <label class="field">
-              <span class="field-label">태어난 해</span>
-              <select id="selYear" aria-label="태어난 해"></select>
-            </label>
-            <label class="field">
-              <span class="field-label">월</span>
-              <select id="selMonth" aria-label="태어난 달"></select>
-            </label>
-            <label class="field">
-              <span class="field-label">일</span>
-              <select id="selDay" aria-label="태어난 날"></select>
-            </label>
-          </div>
-          <label class="field field-wide">
-            <span class="field-label">태어난 시각</span>
-            <select id="selHour" aria-label="태어난 시각"></select>
-          </label>
-          <label class="field field-wide">
-            <span class="field-label">성별 <span class="field-hint">(대운의 방향을 정할 때 써요)</span></span>
-            <select id="selGender" aria-label="성별">
-              <option value="">모름 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</option>
-              <option value="male">남성</option>
-              <option value="female">여성</option>
-            </select>
-            <span class="field-note">성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</span>
-          </label>
-          <div class="saju-actions">
-            <button type="button" class="btn btn-saju" id="sajuSave">사주 저장하고 함께 보기</button>
-            <button type="button" class="link-clear" id="sajuClear" hidden>사주 지우기</button>
-          </div>
-          <p class="saju-note saju-privacy" id="sajuPrivacyNote">생년월일시는 이 기기에만 저장되며, 풀이를 요청할 때 계산값이 AI 요청으로 전달됩니다.</p>
-          <p class="saju-error" id="sajuError" hidden></p>
-          <p class="saju-ok" id="sajuOk" role="status" hidden></p>
-        </div>
-      </section>
-
       <div class="stage" id="stage">
-        <p class="step-head"><span class="step-no">3</span><span class="step-name">카드 뽑기</span></p>
+        <p class="step-head"><span class="step-no">1</span><span class="step-name">카드 뽑기</span></p>
         <div class="stack" id="stack" aria-hidden="true">
           <div class="stack-card"><img src="cards/back.jpg" alt=""></div>
           <div class="stack-card"><img src="cards/back.jpg" alt=""></div>
@@ -2594,6 +3109,24 @@
         </div>
       </div>
 
+      </section>
+
+      <!-- ③ 사주+타로 종합 — 카드 뽑기 없음. 이미 뽑았으면 바로 종합 해석, 안 뽑았으면 타로 보기로 안내 -->
+      <section class="inner-panel" id="allPanel" hidden>
+        <p class="inner-eyebrow">사주+타로 종합</p>
+        <h2 class="inner-title">사주와 카드로 함께 읽기</h2>
+        <div class="all-guide" id="allGuide">
+          <p class="all-guide__ico" aria-hidden="true">🔮</p>
+          <p class="all-guide__t">아직 뽑은 타로 카드가 없어요</p>
+          <p class="all-guide__s">타로 보기에서 마음이 가는 카드 3장을 뽑으면, 저장된 사주와 함께 종합 해석을 바로 보여 드려요.</p>
+          <p class="all-guide__saju" id="allSajuState"></p>
+          <button type="button" class="btn btn-primary all-guide__go" id="allGoTarot">타로 보기에서 카드 뽑기 →</button>
+          <button type="button" class="btn btn-ghost all-guide__saju-go" id="allGoSaju">사주 보기 · 생년월일 넣기</button>
+        </div>
+      </section>
+
+      <!-- 결과 — 타로 보기와 사주+타로 종합에서 함께 쓴다 -->
+      <div id="resultZone">
       <div class="result-topnav" id="resultTopNav" hidden>
         <button type="button" class="btn result-back" id="resultBackTop">
           <span class="arw" aria-hidden="true">←</span> 다른 질문·메뉴로 돌아가기
@@ -2638,6 +3171,8 @@
         <p class="back-note">첫 화면의 12가지 주제에서 다른 물음을 고르거나 새 카드를 뽑을 수 있어요. 저장해 둔 생년월일시는 그대로 남습니다.</p>
         <a class="prompt-link" id="staticPromptLink" href="./saju">내 사주 풀이 더 자세히 보기 →</a>
         <div class="amulet-msg" id="amuletMsg" hidden></div>
+      </div>
+
       </div>
 
       <a class="kakao-banner" href="http://pf.kakao.com/_xaUxdxmX/chat" target="_blank" rel="noopener noreferrer">
@@ -2761,7 +3296,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v77</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v78</span></p>
 </div>
 
 <script>
@@ -6695,7 +7230,7 @@ TOPIC_DEEP.relation = {
     health:"몸과 마음에서는 세 번째 카드가 가리키는 쉼표를 먼저 챙기면 나머지가 따라옵니다."
   };
 
-  var state = { mode:"today", phase:"idle", fanCards:[], fanEls:[], picked:[], view:"read", lastReading:null, question:"", optA:"", optB:"",
+  var state = { mode:"today", phase:"idle", fanCards:[], fanEls:[], picked:[], view:"gate", renderedId:"", lastReading:null, question:"", optA:"", optB:"",
                 /* 실생활 주제 버튼으로 고른 주제 — API(topicKey·topicLabel)와 정적 문장(topicStatic)에 함께 쓴다. */
                 topicKey:"", topicLabel:"", topicStatic:"", topicQ:"",
                 /* 2인 궁합 칸을 눌러 상대방 입력칸을 펼쳐 둔 상태인지, 그때 잠시 바꿔 둔 질문 */
@@ -6729,6 +7264,32 @@ TOPIC_DEEP.relation = {
   var viewHistory = el("viewHistory");
   var viewDetail = el("viewDetail");
   var viewCalendar = el("viewCalendar");
+  /* v78 — 3카드 대문 · 안쪽(사주 보기 / 타로 보기 / 사주+타로 종합) */
+  var viewGate = el("viewGate");
+  var sajuPanel = el("sajuPanel");
+  var tarotPanel = el("tarotPanel");
+  var allPanel = el("allPanel");
+  var resultZone = el("resultZone");
+  var innerBar = el("innerBar");
+  var innerBarLabel = el("innerBarLabel");
+  var gateBackBtn = el("gateBackBtn");
+  var headerGateBtn = el("headerGateBtn");
+  var gateAskForm = el("gateAskForm");
+  var gateAskInput = el("gateAskInput");
+  var gateMore = el("gateMore");
+  var gateMoreBtn = el("gateMoreBtn");
+  var gateGhBtn = el("gateGhBtn");
+  var gateHistBtn = el("gateHistBtn");
+  var gateHistoryCount = el("gateHistoryCount");
+  var gateCardSaju = el("gateCardSaju");
+  var gateCardTarot = el("gateCardTarot");
+  var gateCardAll = el("gateCardAll");
+  var gateNy = el("gateNy");
+  var gateToastEl = el("gateToast");
+  var allGuide = el("allGuide");
+  var allSajuState = el("allSajuState");
+  var allGoTarot = el("allGoTarot");
+  var allGoSaju = el("allGoSaju");
   var histList = el("histList");
   var clearBtn = el("clearBtn");
   var clearConfirm = el("clearConfirm");
@@ -7885,6 +8446,8 @@ TOPIC_DEEP.relation = {
       try{ syncChips(); }catch(e){}
     }
     renderSaju();
+    /* v78 — 생년월일 입력칸은 사주 보기 안에 있다 */
+    if(state.view !== "saju") goTab("saju");
     setSajuOpen(true);
     gcalState.data = null; gcalState.key = "";
   }
@@ -8073,16 +8636,23 @@ TOPIC_DEEP.relation = {
     gcalState.data = null; gcalState.key = "";
     try{ if(connectBtn) connectBtn.focus(); }catch(e){}
     var b = birthOf(p);
-    if(b && state.lastReading && state.phase === "done" && !result.hidden){
+    if(b && state.lastReading && state.lastReading.items && state.lastReading.items.length){
+      /* v78 — 저장된 사주 + 이미 뽑아 둔 카드로 사주+타로 종합 해석을 바로 보여 준다 */
       state.lastReading.birth = b;
       saveReading(state.lastReading);
-      renderResult(state.lastReading, { flipped:true });
+      if(state.phase !== "done") state.phase = "done";
+      goTab("all");
+      renderResult(state.lastReading, { flipped:false });
       window.setTimeout(function(){
         var t = result.querySelector(".rstage--saju");
         if(!t) return;
         var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
         try{ window.scrollTo({ top:y, behavior:"smooth" }); }catch(e){ window.scrollTo(0, y); }
       }, 350);
+    }else if(state.view === "saju" && sajuOk){
+      sajuOk.hidden = false;
+      sajuOk.textContent = "생년월일시를 저장했어요. 이제 타로 보기에서 카드를 뽑으면 종합 해석까지 함께 보여 드려요.";
+      window.setTimeout(function(){ sajuOk.hidden = true; }, 5000);
     }
   }
 
@@ -10262,6 +10832,7 @@ TOPIC_DEEP.relation = {
   function renderResult(reading, opts){
     opts = opts || {};
     state.lastReading = reading;
+    state.renderedId = reading.id || "";
     resetFeedback();
     result.innerHTML = readingBodyHTML(reading, opts);
     result.hidden = false;
@@ -10282,6 +10853,7 @@ TOPIC_DEEP.relation = {
     if(againEl) againEl.textContent = reading.q ? "↻ 같은 물음으로 다시 뽑기" : "↻ 카드 다시 뽑기";
     bindSajuInvites(result);
     if(opts.animate) revealCards();
+    syncResultZone();
     /* 정적 3단 풀이를 먼저 보여 주고, AI 답이 오면 그 위에 덧붙인다. */
     requestTarotAI(reading, result);
   }
@@ -10292,6 +10864,8 @@ TOPIC_DEEP.relation = {
     var i;
     for(i = 0; i < btns.length; i++){
       btns[i].addEventListener("click", function(){
+        /* v78 — 생년월일 입력은 사주 보기 안에 있다 */
+        if(state.view !== "saju") goTab("saju");
         setSajuOpen(true);
         var target = connectCard || sajuBody;
         if(!target) return;
@@ -10362,6 +10936,7 @@ TOPIC_DEEP.relation = {
 
   /* 결과 화면에만 붙는 것들(위 돌아가기 줄 · 아래 버튼 줄)을 함께 보이거나 숨긴다. */
   function setResultChrome(show){
+    if(!show) state.renderedId = "";
     var topNav = el("resultTopNav");
     if(topNav) topNav.hidden = !show;
     if(resultSwitch) resultSwitch.hidden = !show;
@@ -10385,6 +10960,7 @@ TOPIC_DEEP.relation = {
       if(amuletMsg){ amuletMsg.hidden = true; amuletMsg.innerHTML = ""; }
       if(shareMsg) shareMsg.hidden = true;
     }
+    syncResultZone();
   }
 
   /* 결과 화면에서 첫 화면(12칸 주제 메뉴)으로 돌아간다.
@@ -10393,6 +10969,7 @@ TOPIC_DEEP.relation = {
   function backToStart(){
     aiSeq++;                              /* 아직 오는 중인 AI 응답은 버린다 */
     abortAi();
+    state.renderedId = "";
     state.phase = "idle";
     state.aiCache = {};
     state.lastReading = null;
@@ -10449,6 +11026,8 @@ TOPIC_DEEP.relation = {
       }, 6000);
     }
 
+    /* v78 — 종합 화면에서 돌아왔으면 ‘아직 뽑은 카드가 없어요’ 안내와 질문 바를 다시 보여 준다 */
+    if(state.view === "all"){ try{ showAllGuide(); }catch(e){} if(qInput) qInput.value = ""; var ab = el("askCard"); if(ab) ab.hidden = false; }
     try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){ window.scrollTo(0, 0); }
   }
 
@@ -10773,7 +11352,7 @@ TOPIC_DEEP.relation = {
 
   /* v77 — 내 생년월일 입력칸으로 데려간다(개인 달력·요약 카드 안내 버튼 공용). */
   function gcalOpenProfileForm(){
-    showView("read");
+    goTab("saju");
     setSajuOpen(true);
     window.setTimeout(function(){
       if(connectCard){
@@ -11234,17 +11813,120 @@ TOPIC_DEEP.relation = {
     renderGcalHighlights(data);
   }
 
+  /* v78 — 안쪽(사주 보기·타로 보기·종합)과 결과 영역 보이기 */
+  var INNER_VIEWS = { saju:1, tarot:1, all:1 };
+
+  function syncResultZone(){
+    if(!resultZone) return;
+    var v = state.view;
+    var allow = (v === "tarot" || v === "all");
+    resultZone.hidden = !(allow && result && !result.hidden);
+  }
+
+  /* 주소를 바꾸며 화면 옮기기 — 대문(`/`) · 사주(`?tab=saju`) · 타로(`?tab=tarot`) · 종합(`?tab=all`) */
+  function goTab(v){
+    if(v === "gate"){
+      try{ history.replaceState(null, "", location.pathname); }catch(e){}
+    }else if(v === "saju" || v === "tarot" || v === "all"){
+      try{ history.replaceState(null, "", "?tab=" + v); }catch(e){}
+      /* 대문에 적어 둔 질문은 안쪽 질문 바까지 그대로 이어 간다 */
+      if(gateAskInput && (gateAskInput.value || "").trim() && qInput && !(qInput.value || "").trim()){
+        qInput.value = gateAskInput.value.replace(/\s+/g, " ").trim();
+        state.question = qInput.value;
+        try{ fitQInputHeight(); }catch(e){}
+      }
+    }
+    showView(v);
+  }
+
+  /* 사주+타로 종합 — 이미 뽑아 둔 카드가 있으면 바로 종합 해석, 없으면 타로 보기로 안내 */
+  function renderAllFromHistory(reading){
+    state.lastReading = reading;
+    state.phase = "done";
+    state.renderedId = reading.id || "";
+    resetFeedback();
+    result.innerHTML = readingBodyHTML(reading, { flipped: true });
+    result.hidden = false;
+    setResultChrome(true);
+    markSwitchChips(reading);
+    bindSajuInvites(result);
+    try{
+      var key = aiCacheKey(reading);
+      var aiSaved = aiStoreGet(key) || (key ? state.aiCache[key] : null);
+      if(aiSaved && aiComplete(aiSaved)){ fillAiBlocks(result, aiSaved); clearAiNote(result); }
+      else clearAiNote(result);
+    }catch(e){}
+    syncResultZone();
+  }
+
+  /* 종합 화면의 ‘아직 뽑은 카드가 없어요’ 안내 */
+  function showAllGuide(){
+    if(!allGuide) return;
+    allGuide.hidden = false;
+    if(allSajuState){
+      var p = loadBirth();
+      allSajuState.textContent = p
+        ? ("저장된 사주 · " + birthDatesText(p) + " — 이 사주와 뽑은 카드를 함께 엮어 드려요.")
+        : "아직 저장된 사주가 없어요. 사주 보기에서 생년월일시를 넣으면 더 깊게 풀어 드려요.";
+    }
+    syncResultZone();
+  }
+
+  function enterAllView(){
+    var reading = (state.lastReading && state.lastReading.items && state.lastReading.items.length) ? state.lastReading : null;
+    var fromHistory = false;
+    if(!reading){
+      var list = loadReadings();
+      if(list && list.length){ reading = list[0]; fromHistory = true; }
+    }
+    if(allGuide) allGuide.hidden = !!reading;
+    if(reading){
+      if(!reading.birth){
+        try{
+          var pb = loadBirth();
+          var bb = pb ? birthOf(pb) : null;
+          if(bb){ reading.birth = bb; saveReading(reading); }
+        }catch(e){}
+      }
+      if(fromHistory){
+        renderAllFromHistory(reading);
+      }else{
+        state.phase = "done";
+        if(state.renderedId !== (reading.id || "")){
+          renderResult(reading, { flipped: true, animate: false });
+        }
+      }
+      syncResultZone();
+      return;
+    }
+    showAllGuide();
+  }
+
   function showView(v){
+    if(v === "read" || !v) v = "tarot";
     state.view = v;
-    viewRead.hidden = v !== "read";
+    var isGate = (v === "gate");
+    var inInner = !!INNER_VIEWS[v];
+    if(viewGate) viewGate.hidden = !isGate;
+    viewRead.hidden = !inInner;
     if(viewCalendar) viewCalendar.hidden = v !== "calendar";
     viewHistory.hidden = v !== "history";
     viewDetail.hidden = v !== "detail";
+    document.body.classList.toggle("is-gate", isGate);
+    if(sajuPanel) sajuPanel.hidden = v !== "saju";
+    if(tarotPanel) tarotPanel.hidden = v !== "tarot";
+    if(allPanel) allPanel.hidden = v !== "all";
+    if(innerBar){
+      innerBar.hidden = !inInner;
+      if(innerBarLabel) innerBarLabel.textContent = v === "saju" ? "사주 보기" : (v === "all" ? "사주+타로 종합" : "타로 보기");
+    }
+    if(inInner){ try{ fitQInputHeight(); }catch(e){} }
+    if(headerGateBtn) headerGateBtn.hidden = inInner;
     var tabs = document.querySelectorAll(".mtab[data-view], .hist-link[data-view]");
     var i, tv, on;
     for(i = 0; i < tabs.length; i++){
       tv = tabs[i].getAttribute("data-view");
-      if(tv === "read") on = (v === "read" || v === "history" || v === "detail");
+      if(tv === "tarot") on = (inInner || v === "history" || v === "detail");
       else on = (v === tv);
       tabs[i].classList.toggle("is-active", !!on);
       if(tabs[i].classList.contains("mtab")){
@@ -11255,14 +11937,41 @@ TOPIC_DEEP.relation = {
         else tabs[i].removeAttribute("aria-current");
       }
     }
+    if(v === "saju"){ try{ setSajuOpen(true); }catch(e){} }
+    if(v === "all") enterAllView();
+    var askBox = el("askCard");
+    if(askBox){
+      /* 사주+타로 종합은 이미 뽑아 둔 카드로 결과를 바로 보여 줄 때 질문 바를 접는다 */
+      var showAsk = inInner && !(v === "all" && allGuide && allGuide.hidden);
+      askBox.hidden = !showAsk;
+    }
+    syncResultZone();
     try{ window.scrollTo({ top:0 }); }catch(e){}
     if(v === "calendar") renderCalendar();
     if(v === "history") renderHistory();
   }
 
+  /* v78 — 첫 주소에 따라 화면 결정: 쿼리·해시 없는 `/` 만 3카드 대문.
+     tab/view=calendar · preset/year · mode=2027 · #2027 · ny=1 등 기존 딥링크는 예전 화면 그대로. */
+  function routeOnLoad(){
+    var sp = null;
+    try{ sp = new URLSearchParams(location.search || ""); }catch(e){ sp = null; }
+    var tab = sp ? (sp.get("tab") || sp.get("view") || "").toLowerCase() : "";
+    var hash = String(location.hash || "").toLowerCase();
+    if(calendarOpenFromQuery()){ showView("calendar"); return; }
+    if(open2027OnLoad || hash === "#2027" || (sp && sp.get("ny") === "1")){ showView("calendar"); return; }
+    if(tab === "saju"){ showView("saju"); return; }
+    if(tab === "all"){ showView("all"); return; }
+    if(tab === "tarot"){ showView("tarot"); return; }
+    if(sp && (sp.get("preset") || sp.get("year"))){ showView("tarot"); return; }
+    if(!String(location.search || "") && !hash){ showView("gate"); return; }
+    showView("tarot");
+  }
+
   function refreshHistoryCount(){
     var n = loadReadings().length;
     historyCount.textContent = n ? String(n) : "";
+    if(gateHistoryCount) gateHistoryCount.textContent = n ? String(n) : "";
   }
 
   function renderHistory(){
@@ -11278,7 +11987,7 @@ TOPIC_DEEP.relation = {
         '<button type="button" class="btn btn-ghost" id="goRead">카드 뽑으러 가기</button>' +
         '</div>';
       var g = el("goRead");
-      if(g) g.addEventListener("click", function(){ showView("read"); });
+      if(g) g.addEventListener("click", function(){ goTab("tarot"); });
       return;
     }
     clearBtn.hidden = false;
@@ -11464,6 +12173,8 @@ TOPIC_DEEP.relation = {
     }
     if(state.phase === "shuffling" || state.phase === "revealing") return;
     if(!prepareGunghap()) return;
+    /* v78 — 카드 뽑기는 타로 보기에서만. 사주 보기·종합에서 물었으면 타로 보기로 옮겨 뽑는다. */
+    if(state.view !== "tarot"){ goTab("tarot"); }
 
     state.question = q;
     state.mode = "ask";
@@ -12216,6 +12927,108 @@ TOPIC_DEEP.relation = {
     showSpread();
   }
 
+  /* ---------- v78 대문(3카드 첫 화면) 동작 ---------- */
+
+  var gateToastTimer = null;
+  function gateToast(msg){
+    if(!gateToastEl) return;
+    gateToastEl.textContent = msg;
+    gateToastEl.classList.add("is-on");
+    if(gateToastTimer) window.clearTimeout(gateToastTimer);
+    gateToastTimer = window.setTimeout(function(){ gateToastEl.classList.remove("is-on"); }, 2800);
+  }
+
+  function gateChipSetActive(btn){
+    var chips = document.querySelectorAll(".g-chip");
+    var i;
+    for(i = 0; i < chips.length; i++) chips[i].classList.toggle("is-on", chips[i] === btn);
+  }
+
+  function gateApplyTopic(btn, q){
+    if(btn){
+      state.topicKey = btn.getAttribute("data-gate-topic") || "";
+      state.topicLabel = btn.getAttribute("data-topic-label") || "";
+      state.topicStatic = btn.getAttribute("data-static") || "";
+      state.topicQ = q || btn.getAttribute("data-q") || "";
+    }else{
+      state.topicKey = ""; state.topicLabel = ""; state.topicStatic = ""; state.topicQ = "";
+    }
+  }
+
+  /* 대문 질문 → 타로 보기로 이어 카드판을 펼친다 */
+  function gateProceed(qRaw){
+    var q = (qRaw || "").replace(/\s+/g, " ").trim();
+    if(!q){
+      gateToast("궁금한 것을 한 줄 먼저 적어 주세요.");
+      try{ gateAskInput.focus(); }catch(e){}
+      return;
+    }
+    var chips = document.querySelectorAll(".g-chip[data-q]");
+    var hit = null, i;
+    for(i = 0; i < chips.length; i++){ if((chips[i].getAttribute("data-q") || "") === q){ hit = chips[i]; break; } }
+    gateApplyTopic(hit, q);
+    gateChipSetActive(hit);
+    if(qInput){ qInput.value = q; try{ fitQInputHeight(); }catch(e){} }
+    state.question = q;
+    state.partner = null;
+    state.gunghap = false;
+    state.ghAutoQ = false;
+    state.mode = "ask";
+    try{ syncChips(); }catch(e){}
+    goTab("tarot");
+    runAsk(q);
+  }
+
+  function initGate(){
+    if(!viewGate) return;
+    if(gateCardSaju) gateCardSaju.addEventListener("click", function(e){ e.preventDefault(); goTab("saju"); });
+    if(gateCardTarot) gateCardTarot.addEventListener("click", function(e){ e.preventDefault(); goTab("tarot"); });
+    if(gateCardAll) gateCardAll.addEventListener("click", function(e){ e.preventDefault(); goTab("all"); });
+    if(gateHistBtn) gateHistBtn.addEventListener("click", function(){ showView("history"); });
+    if(headerGateBtn) headerGateBtn.addEventListener("click", function(){ goTab("gate"); });
+    if(gateBackBtn) gateBackBtn.addEventListener("click", function(){ goTab("gate"); });
+    if(gateAskForm) gateAskForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      gateProceed(gateAskInput ? gateAskInput.value : "");
+    });
+    var chips = document.querySelectorAll(".g-chip[data-q]");
+    for(var i = 0; i < chips.length; i++){
+      chips[i].addEventListener("click", function(){
+        var q = this.getAttribute("data-q") || "";
+        if(gateAskInput) gateAskInput.value = q;
+        gateChipSetActive(this);
+        gateApplyTopic(this, q);
+        gateToast("‘" + (this.getAttribute("data-topic-label") || "고민") + "’ 물음을 채웠어요. 물어보기를 눌러 주세요.");
+        try{ gateAskInput.focus(); }catch(e){}
+      });
+    }
+    if(gateMoreBtn) gateMoreBtn.addEventListener("click", function(){
+      if(!gateMore) return;
+      var open = !!gateMore.hidden;
+      gateMore.hidden = !open;
+      gateMoreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      var t = gateMoreBtn.querySelector("span");
+      if(t) t.textContent = open ? "다른 고민 접기" : "다른 고민";
+    });
+    if(gateGhBtn) gateGhBtn.addEventListener("click", function(){ location.href = "./saju?mode=gunghap"; });
+    if(gateNy) gateNy.addEventListener("click", function(e){
+      e.preventDefault();
+      setNyOpen(true);
+      showView("calendar");
+      try{ history.replaceState(null, "", "?mode=2027"); }catch(e2){}
+      window.setTimeout(function(){
+        try{
+          var t = nyPanel || nyBanner;
+          if(!t) return;
+          var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
+          window.scrollTo({ top:y, behavior:"smooth" });
+        }catch(e3){}
+      }, 80);
+    });
+    if(allGoTarot) allGoTarot.addEventListener("click", function(){ goTab("tarot"); });
+    if(allGoSaju) allGoSaju.addEventListener("click", function(){ goTab("saju"); setSajuOpen(true); });
+  }
+
   /* ---------- init ---------- */
 
   function init(){
@@ -12390,7 +13203,9 @@ TOPIC_DEEP.relation = {
     var tabs = document.querySelectorAll(".mtab[data-view], .hist-link[data-view]");
     for(i = 0; i < tabs.length; i++){
       tabs[i].addEventListener("click", function(){
-        showView(this.getAttribute("data-view"));
+        var dv = this.getAttribute("data-view");
+        if(dv === "tarot") goTab("tarot");
+        else showView(dv);
       });
     }
 
@@ -12484,9 +13299,9 @@ TOPIC_DEEP.relation = {
     });
 
     refreshHistoryCount();
-    showView("read");
-    /* v77 — ?tab=calendar&ym=2027-01 : 달력 탭을 곧바로 열고 그 달을 보여 준다. */
-    if(calendarOpenFromQuery()) showView("calendar");
+    /* v78 — 쿼리·해시 없는 `/` 는 3카드 대문, 나머지 주소는 지금까지처럼 해당 화면으로 */
+    initGate();
+    routeOnLoad();
     /* #2027·?ny=1로 들어왔으면 첫 화면을 깐 뒤 2027 신년운세 칸을 열어 준다. */
     nyOpenFromHash();
     /* v76 — ?mode=2027&caution=true : 2027 신년운세 칸을 바로 열고 조심할 달 카드로 이동 */

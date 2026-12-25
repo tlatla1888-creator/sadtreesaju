@@ -4,7 +4,7 @@
  * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 같은 주소의 캐시 → 첫 화면 순서로 준다.
  */
 
-const CACHE_NAME = 'saju-web-v77';
+const CACHE_NAME = 'saju-web-v78';
 
 const PRECACHE_URLS = [
   './',
@@ -22,6 +22,10 @@ const PRECACHE_URLS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './cards/back.jpg',
+  './img/bg-v5-saju.webp',
+  './img/bg-v5-tarot.webp',
+  './img/bg-v5-all.webp',
+  './img/hero-card.jpg',
 ];
 
 self.addEventListener('install', (event) => {

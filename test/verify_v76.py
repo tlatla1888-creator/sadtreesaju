@@ -73,21 +73,19 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 ny_js = (ROOT / "newyear2027.js").read_text(encoding="utf-8")
 api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v77'", "const CACHE_NAME = 'saju-web-v77';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v78'", "const CACHE_NAME = 'saju-web-v78';" in sw, sw[:120])
 check("sw.js 예전 캐시 이름(saju-web-v75) 없음", "saju-web-v76" not in sw, "")
 
 # index.html — 헤드/푸터/면책/배너/접근성
 check("index.html: viewport-fit=cover 유지 · apple-mobile-web-app-status-bar-style default 추가",
       'content="width=device-width, initial-scale=1, viewport-fit=cover"' in idx
       and '<meta name="apple-mobile-web-app-status-bar-style" content="default">' in idx, "")
-check("index.html 푸터에 v77 표기", re.search(r'site-foot.*?v77', idx) is not None, "")
-check("saju.html 푸터에 v77 표기", re.search(r'<footer class="footer">.*?v77', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v78 표기", re.search(r'site-foot.*?v78', idx) is not None, "")
+check("saju.html 푸터에 v78 표기", re.search(r'<footer class="footer">.*?v78', saju_html, re.S) is not None, "")
 check("index.html: 면책 한 줄(달력·2027 포함) 2곳 이상", idx.count(DISCLAIMER) >= 2, idx.count(DISCLAIMER))
 check("saju.html: 3개 면책 모두에 건강·재물 면책 한 줄", saju_html.count(DISCLAIMER) >= 3, saju_html.count(DISCLAIMER))
-check("index.html: 배너 연초 분기용 id(nyHomeHot·nyHomeSub)와 nySyncBannerWording",
-      'id="nyHomeHot"' in idx and 'id="nyHomeSub"' in idx and "function nySyncBannerWording" in idx, "")
-check("index.html: 배너 2개(탭별) 유지(nyHomeBanner · nyBanner)",
-      idx.count('id="nyHomeBanner"') == 1 and idx.count('id="nyBanner"') == 1, "")
+check("index.html: v78 대문 2027 배너(gateNy) · 달력 탭 배너(nyBanner) 유지 · nySyncBannerWording 보존",
+      idx.count('id="gateNy"') == 1 and idx.count('id="nyBanner"') == 1 and "function nySyncBannerWording" in idx, "")
 check("index.html: 신년운세 2027 칸에 절기 안내·성별 참고용·저장 안내 요소",
       'id="nyGenderNote"' in idx and 'id="nyPrivacyNote"' in idx and "NY_TERM_NOTE" in ny_js, "")
 
@@ -613,17 +611,23 @@ def main():
             page.goto(base + "/index.html", wait_until="load")
             page.wait_for_timeout(650)
             d = page.evaluate("""() => ({
-              hot: (document.getElementById('nyHomeHot') || {}).textContent || '',
-              sub: (document.getElementById('nyHomeSub') || {}).textContent || '',
-              foot: (document.querySelector('.foot-note') || {}).innerText || '',
-              connectGender: (document.getElementById('connectGenderNote') || {}).hidden,
+              nyTxt: (document.getElementById('gateNy') || {}).innerText || '',
+              gateFoot: (document.querySelector('#viewGate .g-foot__note') || {}).textContent || '',
+              gateHidden: document.getElementById('viewGate').hidden,
+              cards: document.querySelectorAll('#viewGate .g-card').length,
             })""")
-            check_b(f"배너({hot}): 연말 인기/올해 인기 · 내년 총운/올해 총운 분기",
-                    d["hot"] == hot and sub_word in d["sub"]
-                    and "총운·좋은 달·길일" in d["sub"], d)
-            check_b("첫 화면 타로 면책 + 건강·재물 면책 한 줄 보임", DISCLAIMER in d["foot"], d["foot"])
+            check_b("v78 대문: 2027 신년운세·1월 달력 배너 · 그림 버튼 3개 · 참고용 안내",
+                    d["gateHidden"] is False and "2027 정미년 신년운세" in d["nyTxt"] and "1월 달력" in d["nyTxt"]
+                    and d["cards"] == 3 and "결과는 참고용이에요" in d["gateFoot"], d)
+            page.goto(base + "/index.html?tab=saju", wait_until="load")
+            page.wait_for_timeout(650)
+            d = page.evaluate("""() => ({
+              connectGender: (document.getElementById('connectGenderNote') || {}).hidden,
+              foot: (document.querySelector('.foot-note') || {}).innerText || '',
+            })""")
+            check_b("안쪽(사주 보기) 타로 면책 + 건강·재물 면책 한 줄 보임", DISCLAIMER in d["foot"], d["foot"])
             if hot == "올해 인기":
-                check_b("첫 화면 2027-01-01: 성별 남성 저장값은 참고용 줄 숨김", d["connectGender"] is True, d)
+                check_b("2027-01-01 사주 보기: 성별 남성 저장값은 참고용 줄 숨김", d["connectGender"] is True, d)
             ctx.close()
 
         # ------------------------------------------------------------------
@@ -810,7 +814,7 @@ def main():
         ctx = make_context(browser, 390, 844, DEC20_0900, seed_partner_idx)
         page = ctx.new_page()
         attach(page)
-        page.goto(base + "/index.html", wait_until="load")
+        page.goto(base + "/index.html?tab=tarot", wait_until="load")
         page.wait_for_timeout(600)
         page.locator("#ghToggleBtn").click()
         page.wait_for_timeout(350)
@@ -920,15 +924,15 @@ def main():
         ctx = make_context(browser, 390, 844, DEC20_0900, seed_unknown)
         page = ctx.new_page()
         attach(page)
-        page.goto(base + "/index.html", wait_until="load")
+        page.goto(base + "/index.html?tab=saju", wait_until="load")
         page.wait_for_timeout(700)
         d = page.evaluate("""() => ({
           connectHidden: document.getElementById('connectGenderNote').hidden,
           connectNote: document.getElementById('connectGenderNote').textContent,
         })""")
-        check_b("첫 화면(성별 모름): '참고용 — …' 한 줄 보임",
+        check_b("사주 보기(성별 모름): '참고용 — …' 한 줄 보임",
                 d["connectHidden"] is False and "참고용 — " in d["connectNote"] and GENDER_NOTE in d["connectNote"], d)
-        page.locator("#nyHomeBanner").click()
+        page.goto(base + "/index.html?mode=2027", wait_until="load")
         page.wait_for_timeout(800)
         d = page.evaluate("""() => ({
           nyHidden: document.getElementById('nyGenderNote').hidden,

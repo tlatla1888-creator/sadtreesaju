@@ -64,7 +64,7 @@ check("피드백 블록 안에 새 버튼 두 개", "도움이 됐어요 👍" i
 check("피드백 블록 안에 새 입력 안내", "상황을 한 줄 더 알려 주시면 그에 맞춰 다시 풀이해 드려요" in fb_block, fb_block[:200])
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v77'", "const CACHE_NAME = 'saju-web-v77';" in sw, sw.splitlines()[:10])
+check("sw.js CACHE_NAME = 'saju-web-v78'", "const CACHE_NAME = 'saju-web-v78';" in sw, sw.splitlines()[:10])
 check("sw.js에 옛 CACHE_NAME(saju-web-v71) 없음", "saju-web-v71" not in sw, "")
 
 # ---------------------------------------------------------------------------
