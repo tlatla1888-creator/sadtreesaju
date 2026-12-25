@@ -3440,7 +3440,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v83</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v84</span></p>
 </div>
 
 <script>
@@ -9672,20 +9672,112 @@ TOPIC_DEEP.relation = {
     return '<span class="tr-ai__spin" aria-hidden="true"></span><span class="tr-ai__wait">' + esc(text || "풀이를 쓰고 있어요...") + '</span>';
   }
 
+  /* v84 — 한 줄 결론(한 줄 직언)이 58자를 넘으면 문장/구절 경계에서 55자 안팎으로 깔끔하게 다듬는다.
+     문장 중간 잘림·'…' 말뜨임 없음 · 58자 이하면 그대로. (서버 _v84_compact_verdict 와 같은 규칙) */
+  var V84_VERDICT_TARGET = 55, V84_VERDICT_MAX = 58;
+  var V84_CONNECTIVES = ["하지만","그렇지만","그러나","그래서","그런데","때문에","기보다","보다는",
+    "하면서","하며","하고","하여","해서","하니","이고","이며","이지만","라서","니까","는데","한데",
+    "면서","되어","되고","해도","어도","아도","라도","어서","아서","여서","지만","건만","도록","위해",
+    "통해","하면","되면","보면"];
+  var V84_LEAD_ADVERBS = {"요즘":1,"지금":1,"당장":1,"올해":1,"내년":1,"이번":1,"특히":1,"다만":1,"그래서":1,"하지만":1,"실제로":1,"사실":1,"역시":1,"아마":1,"분명":1};
+  var V84_PARTICLES = {"을":1,"를":1,"이":1,"가":1,"은":1,"는":1,"에":1,"에서":1,"의":1,"과":1,"와":1,"로":1,"으로":1,"도":1,"만":1,"부터":1,"까지":1,"보다":1,"처럼":1,"에게":1,"한테":1,"께":1,"이나":1,"나":1};
+  function v84SentenceFinal(s){
+    return /[.!?…]["'”’」』)）]?\s*$/.test(String(s || "").trim());
+  }
+  function v84DropDupParens(s){
+    return String(s || "").replace(/[（(]([^()（）]{1,60})[)）]/g, function(whole, inner, off, str){
+      var t = String(inner || "").trim();
+      if(t.length < 6 || v84SentenceFinal(t)) return whole;
+      var outside = str.slice(0, off) + " " + str.slice(off + whole.length);
+      var toks = t.split(/[·\s,\/]+/).filter(function(x){ return x.trim(); }), i;
+      if(toks.length < 2) return whole;
+      for(i = 0; i < toks.length; i++){
+        var tk = toks[i].trim(), core = tk.replace(/%$/, "");
+        if(outside.indexOf(tk) === -1 && (!core || outside.indexOf(core) === -1)) return whole;
+      }
+      return "";
+    }).replace(/\s{2,}/g, " ").replace(/\s+([,.，])/g, "$1").trim();
+  }
+  function v84Boundaries(s){
+    var cuts = {}, i, j, m, re = /[,，]\s*/g, arr = [], k, n;
+    while((m = re.exec(s))){ if(m.index > 0 && m.index < s.length - 1) cuts[m.index + m[0].length] = 1; }
+    for(i = 0; i < V84_CONNECTIVES.length; i++){
+      var c = V84_CONNECTIVES[i], p = 0;
+      while((p = s.indexOf(c, p)) !== -1){
+        j = p + c.length;
+        if(p > 0 && s.charAt(p - 1) !== " " && j < s.length && s.charAt(j) === " ") cuts[j + 1] = 1;
+        p = p + 1;
+      }
+    }
+    for(k in cuts){ if(cuts.hasOwnProperty(k)){ n = Number(k); if(n > 0 && n < s.length) arr.push(n); } }
+    arr.sort(function(a, b){ return a - b; });
+    return arr;
+  }
+  function v84ShaveLead(s){
+    var out = String(s || "").trim(), parts, cand;
+    if(out.length <= V84_VERDICT_TARGET) return out;
+    parts = out.split(" ");
+    if(parts.length > 1 && V84_LEAD_ADVERBS[parts[0]]){
+      cand = parts.slice(1).join(" ").trim();
+      if(cand.length >= 20) return cand;
+    }
+    return out;
+  }
+  function compactVerdictLine(text){
+    var t = String(text || "").replace(/\s+/g, " ").trim(), ev = "", base, m, sm, base2, bases, bi, b, cuts, cands, tail, best, i, toks;
+    if(!t) return "";
+    if(t.length <= V84_VERDICT_MAX) return t;
+    m = t.match(/^(.+?[.!?…])\s*([（(][^()（）]{1,60}[)）])\s*$/);
+    if(m){ base = m[1].trim(); ev = m[2].trim(); }
+    else { base = t; sm = t.match(/^(.+?[.!?…])(?:\s+|$)/); if(sm) base = sm[1].trim(); }
+    function fit(cand){
+      cand = cand.replace(/^[\s,·]+|[\s,·]+$/g, "");
+      if(ev && v84SentenceFinal(cand) && cand.length + 1 + ev.length <= V84_VERDICT_MAX) return cand + " " + ev;
+      return cand;
+    }
+    base2 = v84DropDupParens(base);
+    if(base2 !== base && base2.length <= V84_VERDICT_MAX) return fit(base2);
+    bases = [base2, base];
+    for(bi = 0; bi < bases.length; bi++){
+      b = bases[bi]; cuts = v84Boundaries(b); cands = [];
+      for(i = 0; i < cuts.length; i++){
+        tail = b.slice(cuts[i]).trim();
+        if(tail && v84SentenceFinal(tail) && tail.length <= V84_VERDICT_MAX) cands.push(tail);
+      }
+      if(cands.length){
+        best = cands[0];
+        for(i = 1; i < cands.length; i++) if(cands[i].length > best.length) best = cands[i];
+        return v84ShaveLead(fit(best));
+      }
+    }
+    toks = base2.split(" ");
+    for(i = 1; i < toks.length; i++){
+      if(V84_PARTICLES[toks[i]]) continue;
+      tail = toks.slice(i).join(" ").trim();
+      if(tail.length >= 12 && tail.length <= V84_VERDICT_MAX && v84SentenceFinal(tail)) return v84ShaveLead(fit(tail));
+    }
+    for(i = 1; i < toks.length; i++){
+      tail = toks.slice(i).join(" ").trim();
+      if(tail && tail.length <= V84_VERDICT_MAX) return v84ShaveLead(tail);
+    }
+    return base.slice(0, V84_VERDICT_MAX).replace(/\s+\S*$/, "") || base.slice(0, V84_VERDICT_MAX);
+  }
+
   /* v81/v83 — AI 본문의 첫 문장(맨 위 한 줄 결론과 같은 문장)을 꺼낸다.
-     v81은 '▸ 한 줄 판정' 칸 첫 줄, v83은 ▸ 없이 첫 문단 첫 문장이 한 줄 직언이다. */
+     v81은 '▸ 한 줄 판정' 칸 첫 줄, v83은 ▸ 없이 첫 문단 첫 문장이 한 줄 직언이다.
+     v84 — 꺼낸 문장이 58자를 넘으면 compactVerdictLine으로 55자 안팎의 완결된 문장으로 다듬는다. */
   function aiVerdictLine(body){
     var lines = String(body || "").split(/\n+/), i, s, grab = false;
     for(i = 0; i < lines.length; i++){
       s = lines[i].replace(/^\s+|\s+$/g, "");
       if(!grab){
         var m = s.match(/^▸\s*한\s*줄\s*판정\s*[:：—–\-]?\s*(.*)$/);
-        if(m){ grab = true; if(m[1] && m[1].replace(/\s+/g, "")) return m[1].replace(/\s+/g, " ").trim(); }
+        if(m){ grab = true; if(m[1] && m[1].replace(/\s+/g, "")) return compactVerdictLine(m[1].replace(/\s+/g, " ").trim()); }
         continue;
       }
       if(!s) continue;
       if(s.charAt(0) === "▸") break;
-      return s.replace(/\s+/g, " ").trim();
+      return compactVerdictLine(s.replace(/\s+/g, " ").trim());
     }
     /* v83 — ▸ 소제목이 없으면(v83 본문: '한눈에 보기' 포함) 첫 문단의 첫 문장이 한 줄 직언이다(뒤에 붙은 괄호 근거는 함께). */
     if(!isV83Body(body)) return "";
@@ -9695,14 +9787,14 @@ TOPIC_DEEP.relation = {
       if(s.replace(/[*#`_~\s]/g, "").replace(/[:：]$/, "") === "한눈에보기") break;
       var first = s.replace(/\s+/g, " ");
       var sm = first.match(/^(.+?[.!?…])(?:\s+|$)/);
-      if(!sm) return first.slice(0, 140);
+      if(!sm) return compactVerdictLine(first.slice(0, 300));
       var head = sm[1];
       var rest = first.slice(sm[0].length).replace(/^\s+/, "");
       if(rest.charAt(0) === "(" || rest.charAt(0) === "（"){
         var pm = rest.match(/^[（(][^)）]{1,60}[)）]/);
         if(pm) head += " " + pm[0];
       }
-      return head.trim().slice(0, 140);
+      return compactVerdictLine(head.trim().slice(0, 300));
     }
     return "";
   }
@@ -9750,11 +9842,12 @@ TOPIC_DEEP.relation = {
     var waiting = pending || [];
     list = (data && data.sections) || [];
     for(i = 0; i < list.length; i++){ byKey[list[i].key] = list[i]; }
-    /* v81/v83 — 맨 위 '한 줄 결론'은 AI가 쓴 첫 문장을 그대로 쓴다.
-       v81은 '▸ 한 줄 판정' 칸 첫 줄, v83 본문(한눈에 보기 포함)은 첫 문단 첫 문장이 한 줄 직언이다(종합 → 타로 → 사주 순, 없으면 headline). */
-    var hv = (byKey.step ? aiVerdictLine(byKey.step.body) : "") || (byKey.mirror ? aiVerdictLine(byKey.mirror.body) : "")
+    /* v81/v83/v84 — 맨 위 '한 줄 결론'은 AI가 쓴 첫 문장을 그대로 쓰되, 58자를 넘으면 55자 안팎의 간결한 한 줄 직언으로 다듬는다.
+       서버가 내려준 verdict(간결 한 줄 직언)가 있으면 그것을 먼저, 없으면 v81 '▸ 한 줄 판정' · v83 첫 문단 첫 문장(종합 → 타로 → 사주 순, 없으면 headline). */
+    var hv = (data && data.verdict ? compactVerdictLine(data.verdict) : "")
+      || (byKey.step ? aiVerdictLine(byKey.step.body) : "") || (byKey.mirror ? aiVerdictLine(byKey.mirror.body) : "")
       || (byKey.weather ? aiVerdictLine(byKey.weather.body) : "") || ((data && data.headline) || "");
-    if(hv) fillVerdictHeadline(scope, hv);
+    if(hv) fillVerdictHeadline(scope, compactVerdictLine(hv));
     if(data && scope && scope.classList) scope.classList.remove("is-fresh-pending");
     for(i = 0; i < boxes.length; i++){
       box = boxes[i];
@@ -10331,7 +10424,8 @@ TOPIC_DEEP.relation = {
     var head = fixAiTypos(tidyDupWords(String(text || "").replace(/\s+/g, " ").trim()));
     head = head.replace(/^▸\s*한\s*줄\s*판정\s*[:：—–\-]?\s*/, "").trim();
     if(head.length < 6) return;
-    if(head.length > 140) head = head.slice(0, 138).replace(/\s+\S*$/, "") + "…";
+    /* v84 — 140자에서 중간 잘림하던 것을 없애고, 58자를 넘으면 완결된 꼬리 문장으로 다듬는다(말뜀임 없음). */
+    head = compactVerdictLine(head);
     line.textContent = head;
     line.classList.add("is-ai");
     var from = root.querySelector("[data-verdict-from]");
@@ -10882,6 +10976,36 @@ TOPIC_DEEP.relation = {
     return lines;
   }
 
+  /* v84 — 공유 카드 한 줄 직언용 어절 단위 줄바꿈: 낱말을 중간에서 자르지 않는다.
+     한 낱말이 줄 폭보다 통째로 길 때만 그 낱말만 글자 단위로 접는다. */
+  function wrapCanvasWords(g, text, maxW){
+    var s = String(text || "").replace(/\s+/g, " ").trim();
+    var out = [], cur = "", i, k, w, test, line, c, ch, words;
+    if(!s) return out;
+    words = s.split(" ");
+    for(i = 0; i < words.length; i++){
+      w = words[i];
+      if(!cur){ cur = w; continue; }
+      test = cur + " " + w;
+      if(g.measureText(test).width <= maxW){ cur = test; continue; }
+      out.push(cur);
+      cur = w;
+    }
+    if(cur) out.push(cur);
+    var res = [];
+    for(i = 0; i < out.length; i++){
+      line = out[i];
+      if(g.measureText(line).width <= maxW){ res.push(line); continue; }
+      c = "";
+      for(k = 0; k < line.length; k++){
+        ch = line.charAt(k);
+        if(c && g.measureText(c + ch).width > maxW){ res.push(c); c = ch; }
+        else c += ch;
+      }
+      if(c) res.push(c);
+    }
+    return res;
+  }
   function rrectPath(g, x, y, w, h, r){
     g.beginPath();
     g.moveTo(x + r, y);
@@ -10961,6 +11085,8 @@ TOPIC_DEEP.relation = {
       if(le) conclusion = le.textContent.replace(/\s+/g, " ").trim();
     }
     if(!conclusion) conclusion = verdictStaticLine(reading);
+    /* v84 — 공유 카드 한 줄 직언은 항상 55자 안팎의 완결된 문장으로(중간 잘림·말뜀임 없음). */
+    conclusion = compactVerdictLine(conclusion);
 
     /* v83 — 내 일주 별명 · 핵심 합충 라벨 */
     var b = reading.birth || null;
@@ -11071,42 +11197,49 @@ TOPIC_DEEP.relation = {
       var useCards = roomForHead >= 220;
       if(!useCards) cardsH = 0;
 
-      /* 한 줄 직언 */
+      /* 한 줄 직언 — v84 어절 단위 줄바꿈 · 자동 글씨 축소 · 절대 중간 낱말 잘림/말뜀임 없음 */
       y += 34;
       goldRule(y - 24);
       g.fillStyle = "rgba(138,109,59,0.95)";
       g.font = "700 17px Pretendard, sans-serif";
       g.fillText("한 줄 직언", W / 2, y);
       y += 22;
-      var fs = 56, maxW = 890, maxHeadH = Math.max(200, footerY - 26 - monthH - (monthH ? 22 : 0) - cardsH - (cardsH ? 22 : 0) - y);
+      var fs = 54, maxW = 890, minFs = 26, maxLines = 4;
+      var headLimitY = footerY - 26 - monthH - (monthH ? 22 : 0) - cardsH - (cardsH ? 22 : 0);
+      var maxHeadH = Math.max(200, headLimitY - y);
+      /* 공백을 뺀 글자가 55자를 넘으면 글씨를 한 단계 더 작게 시작해 3~4줄에 여유 있게 앉힌다 */
+      if(conclusion.replace(/\s/g, "").length > 55) fs = 46;
       g.font = "800 " + fs + "px Hahmlet, Georgia, serif";
-      var lines = wrapCanvasText(g, conclusion, maxW);
-      while(fs > 30 && (lines.length * Math.round(fs * 1.36) > maxHeadH || lines.length > 6)){
+      var lines = wrapCanvasWords(g, conclusion, maxW);
+      while(fs > minFs && (lines.length > maxLines || lines.length * Math.round(fs * 1.36) > maxHeadH)){
         fs -= 2;
         g.font = "800 " + fs + "px Hahmlet, Georgia, serif";
-        lines = wrapCanvasText(g, conclusion, maxW);
+        lines = wrapCanvasWords(g, conclusion, maxW);
       }
       var lh = Math.round(fs * 1.36);
-      var maxLines = Math.max(1, Math.floor(maxHeadH / lh));
-      if(lines.length > maxLines){
-        lines = lines.slice(0, maxLines);
-        lines[maxLines - 1] = lines[maxLines - 1].slice(0, Math.max(1, lines[maxLines - 1].length - 1)) + "…";
-      }
-      /* 마지막 줄에 한두 글자만 외톨이로 남지 않게 윗줄에서 조금 넘긴다 */
+      /* 마지막 줄에 한 어절만 외톨이로 남지 않게 윗줄의 마지막 낱말을 넘긴다(낱말을 자르지 않는다) */
       if(lines.length >= 2){
         var guard = 0;
-        while(guard++ < 8 && lines[lines.length - 1].replace(/\s/g, "").length < 8){
-          var pi = lines.length - 2, pv = lines[pi], lv = lines[lines.length - 1];
-          if(!pv || pv.length < 6) break;
-          var mv = pv.slice(pv.length - 1), pv2 = pv.slice(0, pv.length - 1).replace(/\s+$/, "");
-          if(!mv || mv === " "){ lines[pi] = pv2; continue; }
-          var lv2 = (mv + (lv.charAt(0) === " " ? "" : " ") + lv).replace(/\s+/g, " ").trim();
+        while(guard++ < 4 && lines[lines.length - 1].replace(/\s/g, "").length < 8){
+          var pi = lines.length - 2, pws = lines[pi].split(" "), lv = lines[lines.length - 1];
+          if(pws.length < 2) break;
+          var mv = pws[pws.length - 1], pv2 = pws.slice(0, -1).join(" ");
+          var lv2 = (mv + " " + lv).replace(/\s+/g, " ").trim();
           if(g.measureText(lv2).width > maxW) break;
           lines[pi] = pv2; lines[lines.length - 1] = lv2;
         }
       }
       g.fillStyle = "#211c17";
       for(i = 0; i < lines.length; i++) g.fillText(lines[i], W / 2, y + 34 + i * lh);
+      /* v84 검증용 배치 기록 — 잘림 0(모든 줄 그대로 그림) · 어절 단위 줄바꿈 · 글씨 크기 */
+      var _widest = 0;
+      for(i = 0; i < lines.length; i++){ var _w = g.measureText(lines[i]).width; if(_w > _widest) _widest = _w; }
+      window.__v84ShareCard = {
+        text: conclusion, textLen: conclusion.length, fs: fs, lh: lh, lines: lines.slice(),
+        lineCount: lines.length, maxLines: maxLines, maxW: maxW, widest: Math.round(_widest),
+        headTop: y + 34 - fs, headBottom: y + 34 + (lines.length - 1) * lh + Math.round(fs * 0.28),
+        headLimitY: headLimitY, maxHeadH: maxHeadH, cut: false, ellipsis: lines.join(" ").indexOf("…") !== -1 && conclusion.indexOf("…") === -1
+      };
       y += 34 + (lines.length - 1) * lh;
 
       /* 좋은 달 / 조심할 달 */
