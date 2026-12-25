@@ -300,13 +300,13 @@ function render(ctx) {
     const legend = dist.list.map((item) => `
       <li class="elgraph__item"${item.count === 0 ? ' data-zero="1"' : ''}>
         <span class="eg-name"><i class="elgraph__dot fill--${item.element}" aria-hidden="true"></i>${item.element}</span>
-        <span class="eg-val">${item.count}개 · ${item.percent}%</span>
+        <span class="eg-val"><b class="eg-count">${item.count}개</b><small> · ${item.percent}%</small></span>
       </li>`).join('');
     const hiddenText = [...dist.hiddenList].sort((a, b) => b.count - a.count)
       .map((i) => `${i.element} ${i.count}`).join(' · ');
     graphEl.innerHTML = `<div class="elgraph__bar" role="img" aria-label="오행 비율 — ${dist.list.map((i) => `${i.element} ${i.count}개 ${i.percent}%`).join(', ')}">${segs}</div>
       <ul class="elgraph__legend">${legend}</ul>
-      <p class="elgraph__note">막대는 천간 4·지지 4, 여덟 글자를 센 비율이에요(합 100%). 지장간(지지 속에 숨은 천간)까지 펴면 ${hiddenText} 순으로 많아요.</p>`;
+      <p class="elgraph__note">개수가 기준이에요. 비율(%)은 천간 4·지지 4, 여덟 글자 수를 100에 맞춘 반올림 값이라 개수가 같은 기운도 1%씩 다르게 보일 수 있어요. 지장간(지지 속에 숨은 천간)까지 펴면 ${hiddenText} 순으로 많아요.</p>`;
   }
   const elementsEl = $('elements');
   elementsEl.innerHTML = '';
@@ -316,7 +316,7 @@ function render(ctx) {
     row.innerHTML = `
       <span class="el-row__name el--${el}">${el}<em>(${ELEMENT_PROFILES[el].name.slice(2, 3)})</em></span>
       <span class="el-row__bar"><span class="el-row__fill fill--${el}" style="width:${pct}%"></span></span>
-      <span class="el-row__count">${elCount}개 · ${pct}%</span>`;
+      <span class="el-row__count"><b>${elCount}개</b> · ${pct}%</span>`;
     elementsEl.appendChild(row);
   });
   $('elements-summary').textContent = describeElements(counts);

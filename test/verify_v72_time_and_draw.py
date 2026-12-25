@@ -294,10 +294,10 @@ check("TAROT_SYSTEM_PROMPT: 재방문 안내 규칙 — 라벨 없이 자연어 
       and "앞에 딱딱한 라벨 없이 '2027년 ○월 ○일부터, ~ 조건이 맞을 때 다시 생각해 보세요.'처럼 씁니다" in api.TAROT_SYSTEM_PROMPT, "")
 check("TAROT_SYSTEM_PROMPT: 피드백 버튼 이름 '내 상황에 맞춰 다시 보기' 유지 (20번 규칙)",
       "20. 사용자가 '내 상황에 맞춰 다시 보기' 피드백 뒤" in api.TAROT_SYSTEM_PROMPT, "")
-check("build_tarot_prompt: 통합 풀이 재방문 안내 — '○월 ○일부터, ① ~ ② ~ 조건이 맞을 때 다시 생각해 보세요'",
-      "○월 ○일부터, ① ~ ② ~ 조건이 맞을 때 다시 생각해 보세요" in p_tarot, "")
-check("build_tarot_prompt: 통합 풀이 재방문 날짜·조건·행동 안내 유지",
-      "그 전에는 다시 보지 않아도 돼요" in p_tarot and "이번 주에 확인해 둘 것 1가지" in p_tarot, "")
+check("build_tarot_prompt: v83 — 보험성 재방문 문장('다시 생각해 보세요') 금지 지시 + 한 줄 직언으로 끝냄",
+      "보험 문장은 첫 문장과 본문 어디에도 쓰지 않습니다" in p_tarot and "한눈에 보기" in p_tarot, "")
+check("build_tarot_prompt: v83 — 통합 풀이 시기·확인 사항은 '한눈에 보기' 세 줄(시기·피할 것·잡을 것)로 유지",
+      "시기 · ..." in p_tarot and "피할 것 · ..." in p_tarot and "잡을 것 · ..." in p_tarot, "")
 check("build_prompt: companion 재방문 안내 — '2027년 ○월 ○일부터, ○○ 조건일 때 다시 생각해 보세요.'",
       "2027년 ○월 ○일부터, ○○ 조건일 때 다시 생각해 보세요." in p_saju
       and "딱딱한 라벨 없이" in p_saju, "")

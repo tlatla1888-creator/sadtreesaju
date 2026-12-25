@@ -667,6 +667,12 @@ summary:focus-visible {
   white-space: nowrap;
 }
 
+.elgraph__item .eg-val .eg-count {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
 .elgraph__note {
   margin: 0.5rem 0 0;
   font-size: 0.76rem;

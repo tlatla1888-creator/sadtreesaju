@@ -49,10 +49,10 @@ sw = (ROOT / "sw.js").read_text(encoding="utf-8")
 saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v82) ---")
-check("sw.js CACHE_NAME = 'saju-web-v82'", "const CACHE_NAME = 'saju-web-v82';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v83'", "const CACHE_NAME = 'saju-web-v83';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v81) 없음", "saju-web-v81" not in sw, "")
-check("index.html 푸터에 v82 표기", re.search(r"site-foot.*?v82", idx) is not None, "")
-check("saju.html 푸터에 v82 표기", re.search(r'<footer class="footer">.*?v82', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v83 표기", re.search(r"site-foot.*?v83", idx) is not None, "")
+check("saju.html 푸터에 v83 표기", re.search(r'<footer class="footer">.*?v83', saju_html, re.S) is not None, "")
 
 print("--- A. api/saju.py (v82 질문 직결·만능 복붙 금지) ---")
 os.environ.pop("GEMINI_API_KEY", None)
@@ -105,8 +105,8 @@ for q, tk, kind in QS:
     check(f"질문 '{q}' → 질문 유형 {kind}", api._v82_question_kind(q, tk) == kind, api._v82_question_kind(q, tk))
     check(f"'{q}' 프롬프트: 질문 집중 블록 + 질문 원문 + 금지 목록",
           "[v82 질문 집중 — 이 질문에만 100% 답한다]" in pr and f'"{q}"' in pr and all(b in pr for b in BANNED), "")
-    check(f"'{q}' 프롬프트: v82 시스템 원칙 + _v81_ask_block 머리말",
-          "v82 질문 직결 원칙" in pr and "[v82 질문 직결 — 이 다섯 칸 지시보다 먼저 지킵니다]" in pr, "")
+    check(f"'{q}' 프롬프트: v82 시스템 원칙 + v83 직언 서사 머리말",
+          "v82 질문 직결 원칙" in pr and "[v83 직언 서사 — 이 지시가 위의 ▸ 다섯 칸 안내보다 먼저입니다]" in pr, "")
 check("질문 없으면 v82 질문 집중 블록 없음", "[v82 질문 집중 — 이 질문에만" not in api.build_tarot_prompt(
     {**p_saju, "question": "", "topicKey": "job"}, ["weather"]), "")
 check("V82_FOCUS_JOB/PERSON/MONEY 상수 정의",
@@ -118,10 +118,11 @@ check("돈 질문 '쓸까·모을까' 프롬프트에 양쪽 선택지 비교 �
 check("서버 V75_TOPIC_WORDS money에 보너스·모을까·쓸까 추가",
       '"보너스"' in api_src and '"모을까"' in api_src and '"쓸까"' in api_src
       and '"저축"' in api_src, "")
-# 다섯 칸·분량 지시가 v82 블록과 부딪히지 않음
+# v83 — 다섯 칸(▸) 대신 이야기체 + '한눈에 보기' · 질문 직결 지시가 그와 부딪히지 않음
 pr_all = api.build_tarot_prompt(p_all, ["step"])
-check("v82 이후에도 다섯 칸 소제목 유지 · 옛 350~450자 문단 지시 없음",
-      all(h in pr_all for h in ["▸ 한 줄 판정", "▸ 겉과 속 (가려운 곳 콕)", "▸ 시기 · 절대 피할 함정", "▸ 딱 1가지 행동 & 따뜻한 한마디"])
+check("v82 이후 v83 서사 형식(한눈에 보기) 유지 · 옛 ▸ 다섯 칸 소제목 · 350~450자 문단 지시 없음",
+      all(h in pr_all for h in ["한눈에 보기", "시기 · ...", "피할 것 · ...", "잡을 것 · ..."])
+      and all(x not in pr_all for x in ["▸ 한 줄 판정", "▸ 겉과 속 (가려운 곳 콕)", "▸ 시기 · 절대 피할 함정", "▸ 딱 1가지 행동 & 따뜻한 한마디"])
       and "350~450자 내외입니다" not in pr_all, "")
 
 print("--- B. index.html (사주 탭 중복 박스 제거 · 돈 주제어) ---")

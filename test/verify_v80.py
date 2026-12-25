@@ -48,10 +48,10 @@ sw = (ROOT / "sw.js").read_text(encoding="utf-8")
 idx = (ROOT / "index.html").read_text(encoding="utf-8")
 saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v82'", "const CACHE_NAME = 'saju-web-v82';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v83'", "const CACHE_NAME = 'saju-web-v83';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v79·v80·v81) 없음", "saju-web-v79" not in sw and "saju-web-v80" not in sw and "saju-web-v81" not in sw, "")
-check("index.html 푸터에 v82 표기", re.search(r"site-foot.*?v82", idx) is not None, "")
-check("saju.html 푸터에 v82 표기", re.search(r'<footer class="footer">.*?v82', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v83 표기", re.search(r"site-foot.*?v83", idx) is not None, "")
+check("saju.html 푸터에 v83 표기", re.search(r'<footer class="footer">.*?v83', saju_html, re.S) is not None, "")
 
 # 1) FOUC — 첫 페인트 상태
 check("기본 hidden: viewGate · viewRead · tarotPanel · resultZone",

@@ -47,10 +47,10 @@ sw = (ROOT / "sw.js").read_text(encoding="utf-8")
 saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v81) ---")
-check("sw.js CACHE_NAME = 'saju-web-v82'", "const CACHE_NAME = 'saju-web-v82';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v83'", "const CACHE_NAME = 'saju-web-v83';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v79·v80·v81) 없음", "saju-web-v79" not in sw and "saju-web-v80" not in sw and "saju-web-v81" not in sw, "")
-check("index.html 푸터에 v82 표기", re.search(r"site-foot.*?v82", idx) is not None, "")
-check("saju.html 푸터에 v82 표기", re.search(r'<footer class="footer">.*?v82', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v83 표기", re.search(r"site-foot.*?v83", idx) is not None, "")
+check("saju.html 푸터에 v83 표기", re.search(r'<footer class="footer">.*?v83', saju_html, re.S) is not None, "")
 
 print("--- A. api/saju.py (v81 프롬프트·검증) ---")
 check("V81_STYLE_SYSTEM 정의 + TAROT_SYSTEM_PROMPT 35번으로 추가",
@@ -86,13 +86,15 @@ p_tarot = json.loads((FIX / "v81_s1_tarot_payload.json").read_text(encoding="utf
 pr_all = api.build_tarot_prompt(p_all, ["step"])
 pr_saju = api.build_tarot_prompt(p_saju, ["weather"])
 pr_tarot = api.build_tarot_prompt(p_tarot, ["mirror"])
-H = ["▸ 한 줄 판정", "▸ 겉과 속 (가려운 곳 콕)", "▸ 시기 · 절대 피할 함정", "▸ 딱 1가지 행동 & 따뜻한 한마디"]
-check("종합(step) 프롬프트: 다섯 칸(▸ 근거 (사주 명식 · 타로 카드))",
-      all(h in pr_all for h in H) and "▸ 근거 (사주 명식 · 타로 카드)" in pr_all)
-check("사주(weather) 프롬프트: ▸ 근거 (사주 명식) · 카드 이야기 금지 유지",
-      all(h in pr_saju for h in H) and "▸ 근거 (사주 명식)" in pr_saju and "카드 이야기는 한 마디도 하지 않습니다" in pr_saju)
-check("타로(mirror) 프롬프트: ▸ 근거 (타로 카드) · 사주 언급 금지 유지",
-      all(h in pr_tarot for h in H) and "▸ 근거 (타로 카드)" in pr_tarot and "사주·오행·일간" in pr_tarot)
+H = ["한눈에 보기", "시기 · ...", "피할 것 · ...", "잡을 것 · ..."]
+V81_OLD_HEADINGS = ["▸ 한 줄 판정", "▸ 겉과 속 (가려운 곳 콕)", "▸ 시기 · 절대 피할 함정", "▸ 딱 1가지 행동 & 따뜻한 한마디"]
+# v83 — 다섯 칸 소제목을 페지하고 이야기체 + '한눈에 보기' 로 바뀌었지만, 단 경계·금지 원칙은 그대로다.
+check("종합(step) 프롬프트: v83 이야기체 + 한눈에 보기 (▸ 다섯 칸 소제목 폐지)",
+      all(h in pr_all for h in H) and "v83 직언 서사" in pr_all and all(x not in pr_all for x in V81_OLD_HEADINGS))
+check("사주(weather) 프롬프트: 사주 단 경계 · 카드 이야기 금지 유지 (v83)",
+      "카드 이야기는 한 마디도 하지 않습니다" in pr_saju and "v83 직언 서사" in pr_saju and all(h in pr_saju for h in H))
+check("타로(mirror) 프롬프트: 타로 단 경계 · 사주 언급 금지 유지 (v83)",
+      "사주·오행·일간" in pr_tarot and "v83 직언 서사" in pr_tarot and all(h in pr_tarot for h in H))
 check("옛 '350~450자' 문단 지시가 v81 프롬프트에 남지 않음",
       "350~450자 내외입니다" not in pr_all and "350~450자 내외입니다" not in pr_saju)
 check("좋은 달 두 곳·조심할 달 두 곳 모두 + 시작일 '부터' + 오늘 날짜 규칙",
@@ -148,7 +150,7 @@ print("--- B. index.html (한 줄 결론 동기화·즉시 비움·배지) ---")
 check("한 줄 결론 로딩 문구 상수",
       'var VERDICT_LOADING_TEXT = "풀이 판정을 불러오는 중이에요…";' in idx
       and 'var FRESH_QUESTION_TEXT = "새 질문으로 짚어 보는 중이에요…";' in idx)
-vh = idx[idx.find("function verdictHTML(reading){"):idx.find("/* AI 답의 headline이 오면")]
+vh = idx[idx.find("function verdictHTML(reading"):idx.find("/* AI 답의 headline이 오면")]
 check("verdictHTML: 신년운세 외에는 고정 템플릿 대신 로딩 문구",
       "var line = (reading && reading.newyear) ? verdictStaticLine(reading) : VERDICT_LOADING_TEXT;" in vh
       and "verdictStaticLine(reading);" not in vh.split("\n")[3])
