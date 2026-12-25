@@ -435,6 +435,218 @@ V70_TONE_PRIORITY = (
     "다정한 권유형 문구 때문에 결론이나 방향 판정을 다시 완곡하게 흐리지 말고, '지금은 지출을 미루는 쪽이 유리해요'·'~쪽이 유리해요'·'~는 피하세요'처럼 판단은 분명하게 못 박습니다. "
     "다만 '무조건 ~하세요'·'~하지 마세요' 같은 공격적인 명령조와 겁주는 말은 피합니다."
 )
+# ---------------------------------------------------------------------------
+# v81 — 풀이 품질 개편: 점술가처럼 딱 잘라 판정 + 판정마다 짧은 괄호 근거 + 따뜻한 도움과 위로
+#   다섯 칸 소제목(▸)으로 2~3초에 결론을 잡고, 근거·시기·행동·위로까지 한눈에 본다.
+#   정확도 가드레일(v70~v72: 없는 값 지어내기 금지, 의료·법률·투자 단정 금지 등)은 그대로 최우선이다.
+# ---------------------------------------------------------------------------
+V81_STYLE_SYSTEM = (
+    "v81 풀이 품질 원칙(최우선 — 판정은 딱 잘라, 근거는 괄호로, 끝은 따뜻하게): "
+    "① 점술가의 직언 — 30년 경력 선생님이 마주 앉아 보듯 '~쪽이에요'·'~은 아니에요'·'~를 피하세요'·'~가 때예요'처럼 방향을 첫 문장에서 딱 잘라 말합니다. "
+    "'~할 수 있습니다'·'~할 수도 있어요'·'~인 것 같아요'·'아마'·'어쩌면'·'~일지도 몰라요'·'잘 살펴보시면 좋을 것 같아요'·'~해 보시면 좋겠어요'·'무난할 거예요'·'~하는 편이 좋아 보여요' 같은 둥실둥실한 표현은 한 번도 쓰지 않습니다. "
+    "② 판정마다 짧은 괄호 근거 — 판정 문장 바로 뒤에 '(일간 辛·신약 30%·용신 金)'이나 '(소드 왕 역방향)'처럼 짧은 괄호 근거를 붙입니다. 괄호 안에는 주어진 계산값의 실제 글자·수치나 뽑힌 카드 이름·정/역방향만 씁니다. "
+    "괄호 근거 안에서만은 위 4번의 일상어 바꾸기 규칙을 적용하지 않고 계산값 글자(일간·오행·신강·용신·합충·일진 등)와 카드 이름·정/역방향을 그대로 씁니다. 본문 문장은 계속 쉬운 일상어로 씁니다. "
+    "③ 정확도 최우선 — 이 원칙은 정확도를 낮추라는 뜻이 아닙니다. 주어진 계산값·카드 밖의 날짜·방위·글자·수치·합충을 지어내지 않고, 의료·법률·투자·계약을 단정하지 않으며, 위의 v70~v72 가드레일을 한 글자도 약화하지 않습니다. "
+    "④ 따뜻한 도움과 위로 — 차갑게 내치거나 겁주지 않습니다. 판정은 단호하되, 읽고 나면 마음이 놓이고 오늘 무엇을 해야 할지 또렷해지는 따뜻한 한마디로 맺습니다. 상투적인 '마음을 편히 가지세요' 대신 이 카드·이 사주에 붙은 구체적인 격려로 맺습니다. "
+    "⑤ 위 14번의 문단·분량 규칙보다 아래 v81 다섯 칸 지시가 우선합니다(금지·정확도·책임선 규칙은 그대로). "
+    "⑥ 날짜 부르는 법 — '오늘'은 위 [오늘]에 적힌 날짜 하나뿐입니다. 이번 주 일진 블록에 있는 앞날 날짜를 '오늘 ○월 ○일'이라고 부르지 말고 '○월 ○일(요일)'처럼 날짜만 씁니다."
+)
+
+V81_H1 = "▸ 한 줄 판정"
+V81_H2 = "▸ 겉과 속 (가려운 곳 콕)"
+V81_H3_TAROT = "▸ 근거 (타로 카드)"
+V81_H3_SAJU = "▸ 근거 (사주 명식)"
+V81_H3_BOTH = "▸ 근거 (사주 명식 · 타로 카드)"
+V81_H4 = "▸ 시기 · 절대 피할 함정"
+V81_H5 = "▸ 딱 1가지 행동 & 따뜻한 한마디"
+V81_HEADINGS = {
+    "mirror": (V81_H1, V81_H2, V81_H3_TAROT, V81_H4, V81_H5),
+    "weather": (V81_H1, V81_H2, V81_H3_SAJU, V81_H4, V81_H5),
+    "step": (V81_H1, V81_H2, V81_H3_BOTH, V81_H4, V81_H5),
+}
+# v81 — 탭별 한 장 전용(더 자세히) 글자 수 (띄어쓰기 제외)
+V81_DEEP_LEN = {"tarot": "620~780", "saju": "600~760", "all": "680~850"}
+V81_DEEP_STAGE = {"tarot": "mirror", "saju": "weather", "all": "step"}
+V81_BASE_LEN = "400~520"
+_V81_VERDICT_HEAD_RE = re.compile(
+    r"^(한\s*줄\s*판정|겉과\s*속(?:\s*\([^)]*\))?|근거(?:\s*\([^)]*\))?|시기\s*[·・]\s*절대\s*피할\s*함정|딱\s*1가지\s*행동(?:\s*&\s*따뜻한\s*한마디)?)\s*[—–\-:：]?\s*(.*)$"
+)
+
+
+def _v81_split_sections(body: str) -> dict:
+    """v81 — '▸ 소제목' 줄로 다섯 칸을 나눠 {공백을 뺀 소제목: 내용}으로 돌려준다."""
+    out: dict = {}
+    cur = None
+    buf: list = []
+    for raw in str(body or "").splitlines():
+        line = raw.strip()
+        if line.startswith("▸"):
+            if cur is not None:
+                out[cur] = "\n".join(buf).strip()
+            head = line[1:].strip()
+            m = _V81_VERDICT_HEAD_RE.match(head)
+            if m:
+                cur = re.sub(r"\s+", "", m.group(1))
+                rest = (m.group(2) or "").strip()
+                buf = [rest] if rest else []
+            else:
+                cur = re.sub(r"\s+", "", head)
+                buf = []
+        elif cur is not None:
+            buf.append(raw)
+    if cur is not None:
+        out[cur] = "\n".join(buf).strip()
+    return out
+
+
+def _v81_verdict_from_body(body: str) -> str:
+    """v81 — 본문 '▸ 한 줄 판정' 칸의 첫 문장을 꺼낸다(화면 맨 위 '한 줄 결론'과 같은 문장)."""
+    secs = _v81_split_sections(body)
+    text = secs.get("한줄판정") or ""
+    for ln in text.splitlines():
+        s = ln.strip()
+        if s:
+            return s
+    return ""
+
+
+def _v81_heading_count(body: str) -> int:
+    """v81 — 본문에 다섯 칸 소제목이 몇 개나 들어갔는지(진단용)."""
+    secs = _v81_split_sections(body)
+    return sum(1 for k in secs if k in ("한줄판정", "겉과속(가려운곳콕)", "겉과속", "시기·절대피할함정", "딱1가지행동&따뜻한한마디") or k.startswith("근거") or k.startswith("겉과속"))
+
+
+def _plain_words_keep_evidence(text: str) -> str:
+    """v81 — 괄호 안의 짧은 근거(실제 계산값·카드 이름·방향)는 일상어 치환에서 보호한다."""
+    t = str(text or "")
+    if not t:
+        return t
+    holds: list = []
+
+    def _hold(m):
+        holds.append(m.group(0))
+        return f"\x00{len(holds) - 1}\x00"
+
+    masked = re.sub(r"\([^()\n]{1,60}\)|（[^（）\n]{1,60}）", _hold, t)
+    out = _plain_words(masked)
+    for i, h in enumerate(holds):
+        out = out.replace(f"\x00{i}\x00", h)
+    return out
+
+
+def _v81_ask_block(wanted: list, deep: str) -> str:
+    """v81 — 타로(mirror)·사주(weather)·통합(step) 단의 다섯 칸 풀이 지시."""
+    blocks = []
+    if "mirror" in wanted:
+        blocks.append(
+            "1) mirror — 타로 풀이. 뽑힌 카드 세 장만으로 지금 상황·마음·심리·상대 흐름을 읽어, 아래 다섯 칸을 소제목 그대로 씁니다.\n"
+            "- 이 단은 타로만 봅니다. 카드의 정·역방향과 그림 장면으로만 말하고, 사주·오행·일간·용신·기신·합충·대운·세운·월운·일진·간지·십성·신강약은 어떤 형태로도 언급하지 않습니다. [내 사주]·[오늘]·[월운]은 2단·3단이 쓰는 자료이므로 여기서는 인용하지 않으며, [월운]의 특정 달(예: 2월·8월)을 시기로 끌어오지 않습니다. 시기는 카드가 가리키는 때('이번 주 안에' 등)만 말합니다.\n"
+            "- 다섯 칸은 빈 줄로 나누고, 각 칸은 아래 소제목 줄 그대로 시작합니다(소제목 글자·순서를 바꾸지 않습니다).\n"
+            f"{V81_H1}\n"
+            "질문에 대한 결론을 첫 문장에서 딱 잘라 말하고(예: '지금은 옮기기보다 자리를 다지는 쪽이에요.'), 바로 뒤에 짧은 괄호 근거(카드 이름·정/역방향)를 붙입니다. 이어서 '다만 ~이면 그때 움직이세요.' 조건 한 줄을 덧붙여 두 문장으로 끝냅니다. '~할 수 있습니다'·'~인 것 같아요'·'잘 살펴보시면 좋을 것 같아요' 같은 흐린 표현은 쓰지 않습니다. 첫 문장은 질문을 되짚는 도입부 없이 바로 판정으로 시작합니다.\n"
+            f"{V81_H2}\n"
+            "현실 장면 2~3줄 — 겉으로 드러난 모습과 속마음(또는 상대의 겉과 속)의 간극을 카드 그림의 인물·몸짓·소품을 짚어 콕 집습니다. '가려운 곳'을 긁어 주는 구체적인 문장으로 씁니다.\n"
+            f"{V81_H3_TAROT}\n"
+            "세 장을 1장=진짜 원인 / 2장=놓치는 함정 / 3장=이번 주 할 일 1가지로 번역하고(첫 카드를 '진짜 원인'으로 번역합니다), 카드 이름·정/역방향·그림 장면을 그대로 밝혀 왜 그런 판정인지 명쾌하게 풉니다. 역방향은 나쁜 뜻이 아니라 잠시 멈추라는 신호로 다정하게 풀어 줍니다.\n"
+            f"{V81_H4}\n"
+            "지금 발목 잡는 습관 1개(지금 판단을 막는 걸림돌)와 절대 하지 말아야 할 함정 1개를 딱 잘라 짚고(괄호 근거: 그 카드 이름·방향), '이번 주 안에'처럼 손에 잡히는 때를 함께 말합니다.\n"
+            f"{V81_H5}\n"
+            "오늘~이번 주 안에 바로 할 행동 딱 1가지(서류·숫자·전화·문자·일정, 그대로 건넬 말은 큰따옴표 한 문장)만 적고, 읽고 나면 마음이 놓이는 따뜻한 위로 1~2줄로 맺습니다."
+        )
+    if "weather" in wanted:
+        blocks.append(
+            "2) weather — 사주 풀이. 사주 원국·월운·일진 계산값만으로 타고난 기질과 좋은 달·조심할 달을 봐서, 아래 다섯 칸을 소제목 그대로 씁니다.\n"
+            "- 이 단은 사주만 봅니다. [내 사주]·[오늘]·[월운] 계산값으로만 말하고, 타로 카드 이름·정/역방향·그림 상징·카드 뜻은 어떤 형태로도 언급하지 않습니다. [뽑힌 카드]는 1단·3단이 쓰는 자료이므로 여기서는 인용하지 않습니다.\n"
+            "- 다섯 칸은 빈 줄로 나누고, 각 칸은 아래 소제목 줄 그대로 시작합니다(소제목 글자·순서를 바꾸지 않습니다).\n"
+            f"{V81_H1}\n"
+            "질문에 대한 결론을 첫 문장에서 딱 잘라 말하고, 바로 뒤에 짧은 괄호 근거(일간·신강약·용신·오늘 일진·합충의 실제 글자)를 붙입니다. 이어서 '다만 ~ 조건이면 그때 다시 보세요.' 조건 한 줄로 두 문장을 끝냅니다. '~할 수 있습니다'·'~인 것 같아요' 같은 흐린 표현은 쓰지 않습니다. 첫 문장은 질문을 되짚는 도입부 없이 바로 판정으로 시작합니다.\n"
+            f"{V81_H2}\n"
+            "현실 장면 2~3줄 — 겉으로 드러난 모습과 속에 깔린 기질·실제 형편(일·돈·관계)의 간극을 사주 구조로 짚어 콕 집습니다.\n"
+            f"{V81_H3_SAJU}\n"
+            "사주 여덟 글자·일간·오행 분포(수치)·신강·신약·용신/기신·합충·지금 대운의 실제 글자와 수치를 그대로 밝혀 왜 그 판정인지 명쾌하게 풉니다.\n"
+            f"{V81_H4}\n"
+            "시기를 콕 집습니다 — [월운]에 적힌 좋은 달 두 곳과 조심할 달 두 곳(유리한 달·조심할 날짜)을 하나도 빠뜨리지 않고 모두 적습니다(달·기간 날짜·등급까지 그대로 인용, 질문 주제 기준 블록이 있으면 그 달로 쓰고 분야명을 붙입니다). 이어서 절대 피할 함정 1개를 딱 잘라 짚습니다(괄호 근거). [월운]에 없는 달·날짜를 지어내지 않고, 이번 주 일진의 앞날 날짜를 '오늘'이라고 부르지 않습니다.\n"
+            f"{V81_H5}\n"
+            "오늘 안에 바로 할 행동 딱 1가지만 구체적으로 적고(숫자·서류·전화·문자·일정), 읽고 나면 마음이 놓이는 따뜻한 위로 1~2줄로 맺습니다."
+        )
+    if "step" in wanted:
+        blocks.append(
+            "3) step — 타로·사주 통합 풀이. 1단(타로: 지금 흐름)과 2단(사주: 기질·시기)을 엮은 최종 결론으로, 아래 다섯 칸을 소제목 그대로 씁니다.\n"
+            "- 다섯 칸은 빈 줄로 나누고, 각 칸은 아래 소제목 줄 그대로 시작합니다(소제목 글자·순서를 바꾸지 않습니다).\n"
+            f"{V81_H1}\n"
+            "'그래서 할지/말지, 언제 움직일지'를 첫 문장에서 딱 잘라 말하고(예: '지금은 옮기지 말고 자리를 다지는 쪽이에요.'), 바로 뒤에 짧은 괄호 근거(타로 근거 1줄 + 사주 근거 1줄 — 카드 이름·정/역방향 + 사주 계산값 1개)를 붙입니다. 이어서 '다만 ~ 조건이면 그때 다시 보세요.' 조건 한 줄로 두 문장을 끝냅니다. '~할 수 있습니다'·'~인 것 같아요' 같은 흐린 표현은 쓰지 않습니다. 첫 문장은 질문을 되짚는 도입부 없이 바로 판정으로 시작합니다.\n"
+            f"{V81_H2}\n"
+            "현실 장면 2~3줄 — 겉으로 드러난 모습과 속마음(또는 상대의 겉과 속)의 간극을 카드와 사주가 함께 가리키는 지점으로 콕 집습니다.\n"
+            f"{V81_H3_BOTH}\n"
+            "뽑힌 카드 세 장을 하나도 빠뜨리지 않고 모두 — 이름·정/역방향으로 — 밝히고(그림 장면 한 가지), 사주 계산값(일간·오행 분포·신강약·용신·기신·합충·대운·오늘 일진)을 실제 글자·수치로 밝혀 왜 그 판정인지 명쾌하게 풉니다.\n"
+            f"{V81_H4}\n"
+            "교차 검증 — 카드가 가리키는 방향과 사주 계산값([오늘]·[월운])이 서로 받쳐 주면 '지금이 승부처'라고 확정하고, 서로 엇갈리면 억지로 봉합하지 말고 왜 엇갈리는지(예: 카드는 움직이라는 기운인데 사주 오늘 일진은 흔들리는 날)를 한 문단으로 솔직하게 설명한 뒤 지금 해야 할 작은 행동으로 낮춰 줍니다. 이어서 [월운]의 좋은 달 두 곳·조심할 달 두 곳을 하나도 빠뜨리지 않고 모두 달·기간 날짜·등급까지 그대로 인용하고(분야명 붙임), 피할 행동 1개(절대 피할 함정)를 딱 잘라 짚습니다(괄호 근거). [월운]에 없는 달·날짜를 지어내지 않고, 이번 주 일진의 앞날 날짜를 '오늘'이라고 부르지 않습니다.\n"
+            f"{V81_H5}\n"
+            "오늘 할 행동 1개(오늘 바로 할 행동 딱 1가지 — 그대로 건넬 말 한 문장은 큰따옴표)를 적고, 읽고 나면 마음이 놓이는 따뜻한 위로 1~2줄로 맺습니다. 다시 볼 날짜·조건은 '○월 ○일부터, ① ~ ② ~ 조건이 맞을 때 다시 생각해 보세요. 그 전에는 다시 보지 않아도 돼요.'처럼 딱딱한 라벨 없이 [월운]의 날짜로 마무리 문장 안에 자연스럽게 넣고, 이번 주에 확인해 둘 것 1가지도 함께 적습니다. ▸ 한 줄 판정이 '먼저 나서지 말고 기다리세요' 쪽이면 행동에도 안부 문자·문자·전화를 먼저 보내는 것을 넣지 않습니다 — 기다리며 내 쪽에서 할 수 있는 일(일정 정리·서류 확인 등)로 적습니다."
+        )
+    return "\n\n".join(blocks)
+
+
+def _v81_length_note(wanted: list, deep: str) -> str:
+    """v81 — 이번 요청의 단별 목표 글자 수(띄어쓰기 제외)."""
+    bits = []
+    for s in wanted:
+        if len(wanted) == 1 and deep in V81_DEEP_LEN and V81_DEEP_STAGE.get(deep) == s:
+            bits.append(f"{s} {V81_DEEP_LEN[deep]}자")
+        else:
+            bits.append(f"{s} {V81_BASE_LEN}자")
+    return ", ".join(bits)
+
+
+def _v81_deep_block(deep: str, wanted: list) -> str:
+    """v81 — 탭별 한 장 전용(타로만/사주만/종합만)일 때 더 자세히 쓰는 추가 지시."""
+    if len(wanted) != 1 or deep not in V81_DEEP_LEN:
+        return ""
+    _t, _len = {"tarot": ("타로 풀이", V81_DEEP_LEN["tarot"]),
+                 "saju": ("사주 풀이", V81_DEEP_LEN["saju"]),
+                 "all": ("타로·사주 종합 풀이", V81_DEEP_LEN["all"])}[deep]
+    out = (
+        f"\n\n[추가 지시 — {_t} 한 장 전용 · v81 다섯 칸을 더 자세히]\n"
+        f"- 이 요청은 {_t} 단 하나만 따로 보여 주는 화면입니다. 위의 분량(400~520자)보다 이 지시가 우선합니다.\n"
+        f"- body는 띄어쓰기를 뺀 {_len}자, 다섯 칸(▸) 모두를 씁니다. 각 칸은 2~4문장으로 알차게 쓰고, 다섯 칸을 비운 채 끝내지 않습니다.\n"
+        "- '▸ 한 줄 판정'은 가장 또렷하고 짧게(두 문장 이내) 씁니다. 이 첫 문장이 화면 맨 위 '한 줄 결론'에 그대로 올라갑니다.\n"
+        "- 새 사실·날짜·수치를 지어내지 말고, 위 자료에 있는 값만 더 자세히 씁니다. 같은 말을 되풀이하지 않습니다.\n"
+    )
+    if deep == "saju":
+        out += "- 이 화면은 타로 카드를 뽑지 않은 사주 전용 화면입니다. [뽑힌 카드]는 비어 있으니 카드 이야기는 한 마디도 하지 않습니다.\n"
+    return out
+
+
+def _v81_volume_block(wanted: list, deep: str) -> str:
+    return (
+        "[가장 중요한 분량 — v81 다섯 칸]\n"
+        f"- 이번에 쓰는 단({', '.join(wanted)})의 body는 띄어쓰기를 뺀 글자 수로 {_v81_length_note(wanted, deep)} 내외입니다.\n"
+        "- 다섯 칸 소제목(▸)을 글자 그대로 쓰고, 칸과 칸 사이는 빈 줄로 띄웁니다. 다섯 칸을 다 채우지 못하거나 분량에 못 미친 답은 보내지 말고, 그 자리에서 근거와 장면을 더해 다시 씁니다.\n"
+        "- 위 주제 지침·공통 규칙에 '세 문단'·'350~450자' 같은 옛 문단 표현이 있어도, 이번 답은 v81 다섯 칸 구조와 분량이 우선합니다."
+    )
+
+
+def _v81_final_block(wanted: list) -> str:
+    _grow = {
+        "mirror": "모자란 body는 카드 그림의 장면과 카드 뜻을 더해 그 자리에서 다시 늘립니다.",
+        "weather": "모자란 body는 계산값 근거와 생활 장면을 더해 그 자리에서 다시 늘립니다.",
+        "step": "모자란 body는 카드 그림의 장면과 계산값 근거를 더해 그 자리에서 다시 늘립니다.",
+    }
+    return (
+        "[마지막 확인 — v81]\n"
+        f"sections에는 이번에 요청한 단({', '.join(wanted)})만 넣습니다. 다른 단은 넣지 않습니다.\n"
+        "각 body는 '▸ 한 줄 판정'으로 시작해 다섯 칸(▸ 한 줄 판정 / ▸ 겉과 속 (가려운 곳 콕) / ▸ 근거 (...) / ▸ 시기 · 절대 피할 함정 / ▸ 딱 1가지 행동 & 따뜻한 한마디)을 순서대로 모두 넣습니다.\n"
+        "'▸ 한 줄 판정' 칸의 첫 문장이 화면 맨 위 '한 줄 결론'에 그대로 올라갑니다 — 가장 또렷하고 짧게 씁니다.\n"
+        "괄호 근거에는 주어진 계산값의 실제 글자·수치와 카드 이름·정/역방향만 씁니다. 없는 값은 지어내지 않습니다.\n"
+        "- '오늘'은 [오늘]에 적힌 날짜 하나뿐입니다. 이번 주 일진의 앞날 날짜를 '오늘 ○월 ○일'이라고 부르지 않았는지.\n"
+        "- [월운] 기간의 시작일을 '이후'로 쓰지 않고 '○월 ○일부터'로 썼는지.\n"
+        "- ▸ 시기 · 절대 피할 함정 칸에 [월운]의 좋은 달 두 곳과 조심할 달 두 곳을 모두 적었는지(하나라도 빠지면 다시 씁니다).\n"
+        "- '마음을 편히 가지세요'·'신중히 보세요'·'하루 두고 보세요'·'기운이 좋아요/나빠요' 같은 금지어를 쓰지 않았는지.\n"
+        "- ▸ 한 줄 판정의 방향과 ▸ 딱 1가지 행동이 모순되지 않았는지 — '먼저 다가가지 말라'고 했으면 안부 문자도 먼저 보내지 않고, 판정과 같은 방향의 작은 실천 하나만 적습니다.\n"
+        "- ▸ 근거 (...) 칸에 카드 세 장을 모두 이름·정/역방향으로 짚었는지, 사주 계산값은 실제 글자·수치로 밝혔는지.\n"
+        "- " + " ".join(_grow[s] for s in wanted if s in _grow)
+    )
+
 
 SYSTEM_PROMPT = (
     "당신은 30년 넘게 사람을 봐 온 한국 사주명리 상담가입니다. 지금부터 한 분의 사주를 마주 앉아 풀어 드립니다. "
@@ -1002,7 +1214,7 @@ V75_TOPIC_ALIASES = {
 }
 V75_TOPIC_WORDS = (
     ("money", ("돈", "투자", "재물", "재산", "매매", "수입", "월급", "급여", "수금", "대출", "빚", "주식", "코인", "부동산", "매수", "매도", "적금", "예금", "연금", "장사", "수익", "지출", "목돈", "세금", "보험")),
-    ("contract", ("직장", "계약", "문서", "이직", "시험", "승진", "서류", "면접", "취업", "전세", "월세", "보증금", "창업", "거래처", "사업", "회사", "관청", "자격증", "합격", "서명", "특약", "위약금", "등기", "이사")),
+    ("contract", ("직장", "직업", "일자리", "전직", "해고", "권고사직", "계약", "문서", "이직", "시험", "승진", "서류", "면접", "취업", "전세", "월세", "보증금", "창업", "거래처", "사업", "회사", "관청", "자격증", "합격", "서명", "특약", "위약금", "등기", "이사")),
     ("health", ("건강", "병원", "컨디션", "수술", "휴식", "아프", "치료", "검진", "수면", "불면", "피로", "다이어트", "운동", "회복", "통증", "혈압", "당뇨", "몸이", "몸도", "지쳐", "지침", "번아웃")),
     ("family", ("가족", "연애", "부부", "자식", "인간관계", "사람", "아내", "남편", "배우자", "부모", "어머니", "아버지", "아들", "딸", "자녀", "손주", "친구", "동료", "상사", "이별", "결혼", "소개팅", "관계", "형제", "자매", "며느리", "사위", "친정", "시댁")),
 )
@@ -2023,7 +2235,8 @@ TAROT_SYSTEM_PROMPT = (
     "31. " + V70_TONE_PRIORITY + "\n"
     "32. " + V71_REASON_STYLE + "\n"
     "33. " + V71_GANZHI_GUARD + "\n"
-    "34. " + V72_TENSE_SYSTEM
+    "34. " + V72_TENSE_SYSTEM + "\n"
+    "35. " + V81_STYLE_SYSTEM
 )
 
 
@@ -2463,16 +2676,19 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
     partner = payload.get("partner") or None
     ny_raw = payload.get("newyear") or {}
     is_newyear = (topic_key == "newyear") or bool(ny_raw)
+    # v81 — 일반 질문(타로·사주·종합)은 다섯 칸 풀이로 쓴다. 신년운세·2인 궁합·질문 없는 '오늘의 흐름'은 기존 유지.
+    v81_on = (not is_newyear) and (not partner) and (topic_key != "today")
+    v81_drop_today = False
     # v71 — 이번에 받을 단과 서버 고정 제목(3단 역할 분리: 타로 풀이 / 사주 풀이 / 타로·사주 통합 풀이).
     wanted = [s for s in _TAROT_STAGES if stages is None or s in stages] or list(_TAROT_STAGES)
     sec_titles = NEWYEAR_SECTION_TITLES if is_newyear else dict(TAROT_SECTION_KEYS)
     # v71 — '오늘의 운세'는 단마다 보는 근거가 다르다(1단 카드만 / 2단 [오늘] 계산값만 / 3단 둘을 엮음).
-    if topic_key == "today" and not partner:
+    if topic_key == "today" and not partner and not v81_drop_today:
         today_guides = {"mirror": TOPIC_GUIDE_TODAY_MIRROR, "weather": TOPIC_GUIDE["today"], "step": TOPIC_GUIDE_TODAY_STEP}
         topic_guide = " ".join(today_guides[s] for s in wanted)
     topic_guide_block = (
         f"- 이번 물음의 주제 지침: {TOPIC_GUIDE_COMMON} {topic_guide}"
-        if topic_guide and not partner else ""
+        if topic_guide and not partner and not v81_drop_today else ""
     )
     saju = payload.get("saju") or {}
     birth = payload.get("birth") or {}
@@ -2572,7 +2788,7 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
         "이유의 근거도 그 단이 보는 것에서만 가져옵니다 — 1단은 카드 이름·방향·그림 장면, 2단은 사주 계산값의 실제 글자·수치, 3단은 둘 다.",
         "- 방위·날짜·수치·등급은 위 [오늘]·[월운]·[내 사주]에 적힌 값만 인용하고, 없는 값을 지어내지 않습니다.",
     ]
-    if topic_key == "today":
+    if topic_key == "today" and not v81_drop_today:
         # v71 — 오늘의 운세: 이번에 요청한 단만의 규칙을 붙인다(다른 단의 근거가 섞이지 않게).
         for _s in wanted:
             v70_rules.append(V71_TODAY_RULE[_s])
@@ -2769,6 +2985,9 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
 '마음이 편안해질 거예요'처럼 누구에게나 하는 말 대신, 이 카드와 이 사주에서 나온 장면을 씁니다.
 문단은 네 문장 안팎마다 빈 줄로 끊어 폰 화면에서 읽기 편하게 합니다.
 문단은 세 개로 나누어 각 문단이 네 문장 안팎이 되게 하고, 단 전체가 350~450자 내외가 되게 합니다. 먼저 분량을 맞추고, 그다음 문단을 나눕니다."""
+    deep = str(payload.get("detail") or "").strip().lower()
+    if v81_on:
+        ask_block = _v81_ask_block(wanted, deep)
     newyear_block = _newyear_block(ny_raw) if is_newyear else ""
     today_or_year_block = newyear_block or today_block
     if is_newyear:
@@ -2788,8 +3007,11 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
     else:
         grow_text = "카드 그림의 장면과 계산값 근거를"
     if split:
-        block_parts = _ask_block_parts(ask_block)
-        ask_block = "\n".join(block_parts[s] for s in wanted if s in block_parts) + "\n" + _split_rules(wanted, sec_titles)
+        if v81_on:
+            ask_block = _v81_ask_block(wanted, deep)
+        else:
+            block_parts = _ask_block_parts(ask_block)
+            ask_block = "\n".join(block_parts[s] for s in wanted if s in block_parts) + "\n" + _split_rules(wanted, sec_titles)
         intro_line = (
             "아래는 사용자가 방금 뽑은 타로 카드, 물음(또는 주제), 그리고 만세력으로 계산한 사주입니다. "
             f"이번에는 그중 {', '.join(wanted)} 단만 씁니다. 계산을 다시 하지 말고 주어진 값만 인용하십시오."
@@ -2824,11 +3046,22 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
             "분량을 넘겨 길게 쓰지 말고, 세 문단 안에 읽는 분이 마주 앉아 이야기를 충분히 들었다고 느낄 만큼 장면과 근거를 알차게 담습니다."
         )
 
-    rows = ",\n".join(
-        '{{"key":"{k}","title":"{t}","paras":["첫째 문단","둘째 문단","셋째 문단"]}}'.format(
-            k=k, t=sec_titles[k])
-        for k in wanted
-    )
+    if v81_on:
+        volume_block = _v81_volume_block(wanted, deep)
+        final_block = _v81_final_block(wanted)
+    if v81_on:
+        # v81 — 다섯 칸 소제목을 그대로 paras 다섯 개로 받는다(서버가 빈 줄로 이어 body로 만들고, '▸ 한 줄 판정'을 맨 위 한 줄 결론에 올린다).
+        rows = ",\n".join(
+            '{{"key":"{k}","title":"{t}","paras":["▸ 한 줄 판정 ...","▸ 겉과 속 (가려운 곳 콕) ...","▸ 근거 (...) ...","▸ 시기 · 절대 피할 함정 ...","▸ 딱 1가지 행동 & 따뜻한 한마디 ..."]}}'.format(
+                k=k, t=sec_titles[k])
+            for k in wanted
+        )
+    else:
+        rows = ",\n".join(
+            '{{"key":"{k}","title":"{t}","paras":["첫째 문단","둘째 문단","셋째 문단"]}}'.format(
+                k=k, t=sec_titles[k])
+            for k in wanted
+        )
     head_row = ('{"headline":"' + headline_hint + '",\n') if "mirror" in wanted else ""
     json_tmpl = head_row + '"sections":[' + rows + "]}"
 
@@ -2860,14 +3093,20 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
 body 대신 paras에 문단을 나누어 넣습니다. 각 단의 paras는 정확히 세 개이고, 문단 하나가 4문장 안팎(140~180자)입니다. 짧은 문단으로 채우지 말고, 단 전체가 띄어쓰기를 뺀 350~450자 내외가 되게 합니다.
 {json_tmpl}
 """
+    if v81_on:
+        # v81 — JSON paras 안내를 다섯 칸에 맞게 바꾼다(문단 세 개·350~450자 지시가 다섯 칸과 부딪히지 않게).
+        prompt = prompt.replace(
+            "body 대신 paras에 문단을 나누어 넣습니다. 각 단의 paras는 정확히 세 개이고, 문단 하나가 4문장 안팎(140~180자)입니다. 짧은 문단으로 채우지 말고, 단 전체가 띄어쓰기를 뺀 350~450자 내외가 되게 합니다.",
+            "body 대신 paras에 다섯 칸을 나누어 넣습니다. 각 단의 paras는 정확히 다섯 개이고, paras[0]은 '▸ 한 줄 판정' 소제목 줄로 시작하고 paras[4]는 '▸ 딱 1가지 행동 & 따뜻한 한마디' 소제목 줄로 시작합니다. 각 paras는 1~4문장이며, 단 전체가 위에서 정한 글자 수 내외가 되게 합니다.",
+        )
+        prompt += _v81_deep_block(deep, wanted)
     # v79 — 탭별 한 장 전용(타로만 / 사주만 / 종합만): 그 단 하나만, 더 길고 자세하게 쓴다.
-    deep = str(payload.get("detail") or "").strip().lower()
     deep_spec = {
         "tarot": ("타로 풀이", "600~750"),
         "saju": ("사주 풀이", "550~700"),
         "all": ("타로·사주 종합 풀이", "650~800"),
     }
-    if deep in deep_spec and len(wanted) == 1:
+    if deep in deep_spec and len(wanted) == 1 and not v81_on:
         _t, _len = deep_spec[deep]
         prompt += (
             f"\n\n[추가 지시 — {_t} 한 장 전용 · 더 자세히 (v79)]\n"
@@ -3671,6 +3910,21 @@ def build_expand_prompt(prompt: str, sections: list[dict], short_keys: list[str]
         f'[{s.get("key")} 초안 — {_body_len(s)}자]\n{s.get("body") or ""}'
         for s in sections if s.get("key") in short_keys
     ) or "(아직 받지 못한 단)"
+    if "▸ 한 줄 판정" in prompt:
+        # v81 — 다섯 칸 구조를 그대로 지키며 분량만 채우게 한다.
+        return prompt + f"""
+
+[다시 쓰기 — 분량 보정 (v81)]
+위 지침대로 쓴 초안인데 {', '.join(short_keys)} 단이 빠졌거나 너무 짧습니다. v81 다섯 칸 소제목(▸ 한 줄 판정 / ▸ 겉과 속 (가려운 곳 콕) / ▸ 근거 (...) / ▸ 시기 · 절대 피할 함정 / ▸ 딱 1가지 행동 & 따뜻한 한마디)을 글자 그대로 지켜 다시 씁니다.
+- 위 [가장 중요한 분량]과 [추가 지시]에서 정한 글자 수만큼 채웁니다(한 장 전용이면 그 분량, 아니면 400~520자).
+- 초안의 좋은 장면과 괄호 근거는 그대로 살리고, 모자란 body는 카드 그림의 장면과 카드 뜻을 더해(1단)·계산값 근거와 생활 장면을 더해(2단)·카드 그림의 장면과 계산값 근거를 더해(3단) 늘립니다.
+- 괄호 안에는 주어진 계산값의 실제 글자·수치와 카드 이름·정/역방향만 씁니다. 없는 값은 지어내지 않습니다.
+- '~할 수 있습니다'·'~인 것 같아요' 같은 흐린 표현과 '~습니다' 합니다체를 쓰지 않고, 해요체로 딱 잘라 씁니다.
+- 출력은 처음과 같은 JSON 하나만, sections에는 {', '.join(short_keys)} 단만 넣고 paras는 다섯 개로 씁니다.
+
+지금까지 쓴 초안:
+{draft}
+"""
     return prompt + f"""
 
 [다시 쓰기 — 분량 보정]
@@ -3761,7 +4015,15 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
                 state["headline"] = head
         for raw in secs:
             sec = dict(raw)
-            sec["body"] = _plain_words(sec.get("body") or "")
+            _body = sec.get("body") or ""
+            if "▸" in _body:
+                # v81 — 괄호 안 근거(계산값 글자·카드 이름·방향)는 일상어 치환에서 보호한다.
+                sec["body"] = _plain_words_keep_evidence(_body)
+                _v = _v81_verdict_from_body(sec["body"])
+                if _v:
+                    state.setdefault("verdicts", {})[sec["key"]] = _v
+            else:
+                sec["body"] = _plain_words(_body)
             if not sec["body"]:
                 continue
             before = got.get(sec["key"])
@@ -3777,13 +4039,18 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
 
     sections = [got[s] for s in stages if s in got]
     missing = [s for s in stages if s not in got or _body_len(got[s]) < min_chars]
+    # v81 — 화면 맨 위 '한 줄 결론'은 AI가 쓴 '▸ 한 줄 판정' 첫 문장을 그대로 쓴다(모순 0).
+    _verdicts = state.get("verdicts") or {}
+    _vhead = _verdicts.get("step") or _verdicts.get("mirror") or _verdicts.get("weather") or ""
+    if _vhead:
+        state["headline"] = _strip_awkward_period(_fix_typos(_clean_text(_vhead)))
     out = {
         "source": "gemini" if sections else "error",
         "model": state["model"] or GEMINI_MODEL,
         "mode": "tarot",
         "sections": sections,
         "months": [],
-        "headline": state["headline"][:80],
+        "headline": state["headline"][:140],
         "lengths": {s.get("key"): _body_len(s) for s in sections},
         "singleCall": len(stages) == len(TAROT_SECTION_KEYS),
         "stages": stages,

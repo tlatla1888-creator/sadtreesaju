@@ -1237,6 +1237,13 @@
   }
   .tr-ai__body p{margin:0 0 10px;font-size:14px;line-height:1.92;color:var(--ink);letter-spacing:-.003em}
   .tr-ai__body p:last-child{margin-bottom:0}
+  .tr-ai__body p.tr-ai__h{margin:14px 0 4px;font-size:14.5px;font-weight:800;line-height:1.6;color:var(--ink);letter-spacing:-.01em}
+  .tr-ai__body p.tr-ai__h:first-child{margin-top:0}
+  /* v81 — 질문·생년월일·카드가 바뀌는 즉시 이전 풀이·이전 한 줄 결론을 숨기고 로딩만 남긴다 */
+  .is-fresh-pending .rstage > *:not(.tr-ai):not(.tr-ai-note){display:none !important}
+  .is-fresh-pending .rtoc,.is-fresh-pending .ai-howto,.is-fresh-pending .result-sep,
+  .is-fresh-pending .tab-more,.is-fresh-pending .result-closing,.is-fresh-pending .result-head{display:none !important}
+  .is-fresh-pending .tr-ai{display:block}
   .tr-ai.is-loading .tr-ai__body{
     display:flex;align-items:center;gap:9px;
     font-size:13px;line-height:1.7;color:var(--ink-3);
@@ -2760,6 +2767,7 @@
   /* 결과 화면 한 장 전용 — 본문 글씨를 한 단계 크게 */
   #result.result--tab .tr-ai__body p{font-size:15.5px;line-height:1.98}
   #result.result--tab .tr-ai__head{font-size:16px}
+  #result.result--tab .tr-ai__body p.tr-ai__h{font-size:16px}
   #result.result--tab .rstage-lead{font-size:16px;line-height:1.92}
   #result.result--tab .dp{font-size:16px;line-height:1.92}
   #result.result--tab .fstep p{font-size:15.5px;line-height:1.88}
@@ -8819,6 +8827,11 @@ TOPIC_DEEP.relation = {
   var birthAutoTimer = null;
   function onBirthFieldChange(){
     if(birthAutoTimer) window.clearTimeout(birthAutoTimer);
+    try{
+      if(state.view === "saju" && sajuAskZone && qInput && qInput.value.trim()){
+        markFreshPending(sajuAskZone, "새 생년월일로 짚어 보는 중이에요…");
+      }
+    }catch(e){}
     birthAutoTimer = window.setTimeout(function(){
       birthAutoTimer = null;
       var y = parseInt(selYear.value, 10), m = parseInt(selMonth.value, 10), d = parseInt(selDay.value, 10);
@@ -9304,7 +9317,9 @@ TOPIC_DEEP.relation = {
     var parts = String(text || "").split(/\n+/), out = "", i, s;
     for(i = 0; i < parts.length; i++){
       s = parts[i].replace(/\s+$/, "").replace(/^\s+/, "");
-      if(s) out += '<p>' + esc(s) + '</p>';
+      if(!s) continue;
+      /* v81 — '▸ 한 줄 판정' 같은 다섯 칸 소제목 줄은 소제목 모양으로 그린다 */
+      out += (s.charAt(0) === "▸" ? '<p class="tr-ai__h">' : '<p>') + esc(s) + '</p>';
     }
     return out;
   }
@@ -9510,14 +9525,14 @@ TOPIC_DEEP.relation = {
       '<button type="button" class="tr-ai-note__btn" data-ai-retry="1">다시 불러오기</button>';
   }
 
-  function showAiLoading(scope){
+  function showAiLoading(scope, text){
     var boxes = aiBoxes(scope), i, body;
     for(i = 0; i < boxes.length; i++){
       body = boxes[i].querySelector("[data-ai-body]");
       boxes[i].hidden = false;
       boxes[i].classList.add("is-loading");
       boxes[i].classList.remove("is-error");
-      if(body) body.innerHTML = AI_WAIT_HTML;
+      if(body) body.innerHTML = text ? aiWaitHTML(text) : AI_WAIT_HTML;
     }
   }
 
@@ -9585,13 +9600,71 @@ TOPIC_DEEP.relation = {
 
   var AI_WAIT_HTML = '<span class="tr-ai__spin" aria-hidden="true"></span><span class="tr-ai__wait">풀이를 쓰고 있어요...</span>';
 
+  function aiWaitHTML(text){
+    return '<span class="tr-ai__spin" aria-hidden="true"></span><span class="tr-ai__wait">' + esc(text || "풀이를 쓰고 있어요...") + '</span>';
+  }
+
+  /* v81 — AI 본문의 '▸ 한 줄 판정' 칸 첫 문장을 꺼낸다(맨 위 한 줄 결론과 같은 문장). */
+  function aiVerdictLine(body){
+    var lines = String(body || "").split(/\n+/), i, s, grab = false;
+    for(i = 0; i < lines.length; i++){
+      s = lines[i].replace(/^\s+|\s+$/g, "");
+      if(!grab){
+        var m = s.match(/^▸\s*한\s*줄\s*판정\s*[:：—–\-]?\s*(.*)$/);
+        if(m){ grab = true; if(m[1] && m[1].replace(/\s+/g, "")) return m[1].replace(/\s+/g, " ").trim(); }
+        continue;
+      }
+      if(!s) continue;
+      if(s.charAt(0) === "▸") break;
+      return s.replace(/\s+/g, " ").trim();
+    }
+    return "";
+  }
+
+  /* v81 — 새 AI 호출 시작 시 이전 AI 본문과 이전 한 줄 결론을 즉시 비운다. */
+  function beginAiRefresh(scope, text){
+    var root = scope || result;
+    var boxes = aiBoxes(root), i, body;
+    for(i = 0; i < boxes.length; i++){
+      body = boxes[i].querySelector("[data-ai-body]");
+      if(body) body.innerHTML = "";
+      boxes[i].hidden = true;
+      boxes[i].classList.remove("is-loading");
+    }
+    var line = root.querySelector ? root.querySelector("[data-verdict-line]") : null;
+    if(line){ line.textContent = text || VERDICT_LOADING_TEXT; line.classList.remove("is-ai"); }
+    var from = root.querySelector ? root.querySelector("[data-verdict-from]") : null;
+    if(from) from.hidden = true;
+    var card = root.querySelector ? root.querySelector(".verdict") : null;
+    if(card) card.classList.remove("is-ai");
+  }
+
+  /* v81 — 질문·생년월일이 바뀌는 즉시 이전 정적·AI 풀이와 한 줄 결론을 숨기고 로딩만 보여 준다. */
+  function markFreshPending(scope, text){
+    var root = scope || result; if(!root) return;
+    root.classList.add("is-fresh-pending");
+    beginAiRefresh(root, text);
+    var boxes = aiBoxes(root), i, body;
+    for(i = 0; i < boxes.length; i++){
+      body = boxes[i].querySelector("[data-ai-body]");
+      boxes[i].hidden = false;
+      boxes[i].classList.add("is-loading");
+      if(body) body.innerHTML = aiWaitHTML(text);
+    }
+    clearAiNote(root);
+  }
+
   /* 받은 단만 그린다. pending(아직 오는 중인 단)은 스피너를 그대로 두고, 오지 않을 단만 접는다. */
   function fillAiBlocks(scope, data, pending){
     var boxes = aiBoxes(scope), i, box, body, k, sec, byKey = {}, list, html;
     var waiting = pending || [];
     list = (data && data.sections) || [];
     for(i = 0; i < list.length; i++){ byKey[list[i].key] = list[i]; }
-    if(data && data.headline) fillVerdictHeadline(scope, data.headline);
+    /* v81 — 맨 위 '한 줄 결론'은 AI가 쓴 '▸ 한 줄 판정' 첫 문장을 그대로 쓴다(종합 → 타로 → 사주 순, 없으면 headline). */
+    var hv = (byKey.step ? aiVerdictLine(byKey.step.body) : "") || (byKey.mirror ? aiVerdictLine(byKey.mirror.body) : "")
+      || (byKey.weather ? aiVerdictLine(byKey.weather.body) : "") || ((data && data.headline) || "");
+    if(hv) fillVerdictHeadline(scope, hv);
+    if(data && scope && scope.classList) scope.classList.remove("is-fresh-pending");
     for(i = 0; i < boxes.length; i++){
       box = boxes[i];
       k = box.getAttribute("data-ai");
@@ -9673,7 +9746,9 @@ TOPIC_DEEP.relation = {
       }
     }
 
-    showAiLoading(scope);
+    /* v81 — 새 AI 호출 시작: 이전 AI 본문·한 줄 결론을 즉시 비우고 깔끔한 로딩만 보여 준다. */
+    beginAiRefresh(scope, opts.freshText || VERDICT_LOADING_TEXT);
+    showAiLoading(scope, opts.freshText || "");
     clearAiNote(scope);
 
     /* 주제를 연달아 누르면 마지막 것만 부른다 — 늦게 온 답이 덮지도 않고, 호출 수도 아낀다. */
@@ -9748,8 +9823,10 @@ TOPIC_DEEP.relation = {
     var headSub = reading.partner
       ? "2인 궁합 · 카드 세 장이 비추는 두 사람"
       : (mode.label + " · " + mode.line);
+    /* v81 — 탭 한 장 전용(타로만 보기)이면 옛 3단 번호 ① 대신 단일 아이콘 ✦ */
+    var tarotNo = (opts && opts.tab === "tarot") ? "✦" : "①";
     var html = '<section class="rstage rstage--tarot" id="taro-s1">' +
-      stageHead("①", headTitle, headSub, "카드 " + reading.items.length + "장") +
+      stageHead(tarotNo, headTitle, headSub, "카드 " + reading.items.length + "장") +
       revNoteHTML(reading) +
       aiBlockHTML("mirror") +
       '<div class="tr-ai-note" data-ai-note hidden></div>' +
@@ -9880,10 +9957,12 @@ TOPIC_DEEP.relation = {
     '</section>';
   }
 
-  function fusionStageHTML(b, reading){
+  function fusionStageHTML(b, reading, opts){
     var mode = modeOf(reading.mode), topic = staticTopicOf(reading);
+    /* v81 — 종합 한 장 전용(종합 탭)이면 옛 3단 번호 ③ 대신 단일 아이콘 ✦ */
+    var fuseNo = (opts && opts.tab === "all") ? "✦" : "③";
     var head = '<section class="rstage rstage--fuse" id="taro-s3">' +
-      stageHead("③", "타로·사주 통합 풀이", mode.label + ' — 지금 어떻게 판단하고 움직일까', "결론") +
+      stageHead(fuseNo, "타로·사주 통합 풀이", mode.label + ' — 지금 어떻게 판단하고 움직일까', "결론") +
       '<p class="stage-bridge stage-bridge--fuse"><span class="stage-bridge__ico" aria-hidden="true">🤝</span>지금 내 손에 들린 선택지(타로)와 오늘의 배경(사주)을 나란히 놓고 보면 이렇게 이어집니다.</p>';
     var tClose = fitCardCount((TOPIC_SAJU.TAROT_CLOSE[topic] || {})[toneOfReading(reading)] || "", (reading.items || []).length);
     if(!b){
@@ -10090,8 +10169,13 @@ TOPIC_DEEP.relation = {
     return keys;
   }
 
+  var VERDICT_LOADING_TEXT = "풀이 판정을 불러오는 중이에요…";
+  var FRESH_QUESTION_TEXT = "새 질문으로 짚어 보는 중이에요…";
+
   function verdictHTML(reading){
-    var line = verdictStaticLine(reading);
+    /* v81 — 고정 템플릿 한 줄 대신 AI의 '▸ 한 줄 판정'이 도착하면 그 문장으로 바꾼다.
+       도착 전에는 중립 로딩 문구만 둔다(템플릿 판정과 AI 판정이 어긋나는 모순을 없앤다). */
+    var line = (reading && reading.newyear) ? verdictStaticLine(reading) : VERDICT_LOADING_TEXT;
     var keys = verdictKeys(reading), i, kh = "";
     for(i = 0; i < keys.length; i++) kh += '<li class="verdict__key' + (keys[i].cls ? " " + keys[i].cls : "") + '">' + esc(keys[i].t) + '</li>';
     return '<section class="verdict" id="verdictCard" aria-label="한 줄 결론">' +
@@ -10113,13 +10197,16 @@ TOPIC_DEEP.relation = {
     var line = root.querySelector ? root.querySelector("[data-verdict-line]") : null;
     if(!line) return;
     var head = fixAiTypos(tidyDupWords(String(text || "").replace(/\s+/g, " ").trim()));
+    head = head.replace(/^▸\s*한\s*줄\s*판정\s*[:：—–\-]?\s*/, "").trim();
     if(head.length < 6) return;
+    if(head.length > 140) head = head.slice(0, 138).replace(/\s+\S*$/, "") + "…";
     line.textContent = head;
     line.classList.add("is-ai");
     var from = root.querySelector("[data-verdict-from]");
     if(from) from.hidden = false;
     var card = line.closest ? line.closest(".verdict") : null;
     if(card) card.classList.add("is-ai");
+    if(root.classList) root.classList.remove("is-fresh-pending");
   }
 
   /* 지난 기록처럼 같은 화면에 결과가 둘 이상 그려져도
@@ -10172,7 +10259,7 @@ TOPIC_DEEP.relation = {
     }
     if(tabView === "all"){
       html += '<p class="ai-howto"><b>✦ AI 풀이</b> — 사주 계산값과 뽑은 카드 세 장을 함께 엮어 AI가 새로 쓴 종합 풀이예요.</p>';
-      html += fusionStageHTML(reading.birth || null, reading);
+      html += fusionStageHTML(reading.birth || null, reading, opts);
       html += tabMoreHTML("all");
       html += closingHTML(reading);
       return html;
@@ -10181,7 +10268,7 @@ TOPIC_DEEP.relation = {
     html += resultTocHTML(reading);
     html += tarotStageHTML(reading, mode, opts);
     html += sajuStageHTML(reading.birth || null, reading);
-    html += fusionStageHTML(reading.birth || null, reading);
+    html += fusionStageHTML(reading.birth || null, reading, opts);
     html += letterHTML(reading);
     html += closingHTML(reading);
     return html;
@@ -11064,6 +11151,7 @@ TOPIC_DEEP.relation = {
     resetFeedback();
     result.innerHTML = readingBodyHTML(reading, opts);
     result.hidden = false;
+    result.classList.remove("is-fresh-pending");
     setResultChrome(true);
     /* 같은 카드로 주제만 바꿔 다시 풀었을 때, 무엇이 바뀌었는지 한 줄로 알린다. */
     if(opts.switchLabel){
@@ -12134,6 +12222,7 @@ TOPIC_DEEP.relation = {
     var pr = sajuPseudoReading();
     sajuAskZone.innerHTML = sajuStageHTML(pr.birth, pr.reading, { solo:true }) + tabMoreHTML("saju");
     sajuAskZone.hidden = false;
+    sajuAskZone.classList.remove("is-fresh-pending");
     try{ bindSajuInvites(sajuAskZone); }catch(e){}
     if(pr.birth){
       requestTarotAI(pr.reading, sajuAskZone, { force: !!force });
@@ -12167,10 +12256,25 @@ TOPIC_DEEP.relation = {
     }
   }
 
+  function freshScopeForView(){
+    if(state.view === "saju") return sajuAskZone;
+    if(state.view === "tarot" || state.view === "all") return result;
+    return null;
+  }
+  function markFreshPendingForQuestion(){
+    var q = ((qInput && qInput.value) || "").replace(/\s+/g, " ").trim();
+    if(!q || !INNER_VIEWS[state.view]) return;
+    var scope = freshScopeForView();
+    if(!scope) return;
+    if(state.view !== "saju" && !(state.lastReading && state.lastReading.items && state.lastReading.items.length)) return;
+    markFreshPending(scope, FRESH_QUESTION_TEXT);
+  }
   function scheduleQAutoRun(){
     cancelQAuto();
     if(qComposing) return;
     if(!INNER_VIEWS[state.view]) return;
+    /* v81 — 질문을 고쳐 쓰는 즉시 이전 한 줄 결론·이전 풀이를 숨기고 '새 질문으로 짚어 보는 중'만 남긴다. */
+    try{ markFreshPendingForQuestion(); }catch(e){}
     qAutoTimer = window.setTimeout(function(){ qAutoTimer = null; runForCurrentQuestion(false); }, 850);
   }
 
@@ -12183,6 +12287,7 @@ TOPIC_DEEP.relation = {
     resetFeedback();
     result.innerHTML = readingBodyHTML(reading, { flipped: true, tab: "all" });
     result.hidden = false;
+    result.classList.remove("is-fresh-pending");
     setResultChrome(true);
     markSwitchChips(reading);
     bindSajuInvites(result);
@@ -12482,7 +12587,7 @@ TOPIC_DEEP.relation = {
     ["caution", /(조심|주의|위험|사고 날|사고 위험|실수|큰일)/],
     ["health", /(건강|아프|병원|치료|수면|불면|잠|피로|몸|통증|혈압|당뇨|운동|다이어트|검진|수술|회복|약)/],
     ["money", /(돈|월급|수입|지출|수익|재물|재산|투자|주식|빚|카드값|용돈|판매|매출|장사|사업비|목돈|적금|연금|보험|세금)/],
-    ["job", /(일|직장|회사|사업|이직|진급|승진|면접|상사|동료|부하|거래처|부업|알바|커리어|퇴사|복직|취업|업무|프로젝트|공부|시험|논문|학업)/],
+    ["job", /(일|직장|직업|일자리|전직|해고|권고사직|회사|사업|이직|진급|승진|면접|상사|동료|부하|거래처|부업|알바|커리어|퇴사|복직|취업|업무|프로젝트|공부|시험|논문|학업)/],
     ["person", /(그 사람|마음이 쓰이는|좋아하는 사람|연애|연인|애인|짝사랑|썸|고백|이별|재회|결혼)/],
     ["decision", /(결정|선택|어느 쪽|갈림길|고민|유학|두 길)/],
     ["relation", /(친구|상대|관계|만남|동창|이웃|모임|동료|사람)/],
@@ -14006,7 +14111,7 @@ TOPIC_DEEP.relation = {
   };
   const V75_TOPIC_WORDS = [
     ['money', ['돈', '투자', '재물', '재산', '매매', '수입', '월급', '급여', '수금', '대출', '빚', '주식', '코인', '부동산', '매수', '매도', '적금', '예금', '연금', '장사', '수익', '지출', '목돈', '세금', '보험']],
-    ['contract', ['직장', '계약', '문서', '이직', '시험', '승진', '서류', '면접', '취업', '전세', '월세', '보증금', '창업', '거래처', '사업', '회사', '관청', '자격증', '합격', '서명', '특약', '위약금', '등기', '이사']],
+    ['contract', ['직장', '직업', '일자리', '전직', '해고', '권고사직', '계약', '문서', '이직', '시험', '승진', '서류', '면접', '취업', '전세', '월세', '보증금', '창업', '거래처', '사업', '회사', '관청', '자격증', '합격', '서명', '특약', '위약금', '등기', '이사']],
     ['health', ['건강', '병원', '컨디션', '수술', '휴식', '아프', '치료', '검진', '수면', '불면', '피로', '다이어트', '운동', '회복', '통증', '혈압', '당뇨', '몸이', '몸도', '지쳐', '지침', '번아웃']],
     ['family', ['가족', '연애', '부부', '자식', '인간관계', '사람', '아내', '남편', '배우자', '부모', '어머니', '아버지', '아들', '딸', '자녀', '손주', '친구', '동료', '상사', '이별', '결혼', '소개팅', '관계', '형제', '자매', '며느리', '사위', '친정', '시댁']],
   ];

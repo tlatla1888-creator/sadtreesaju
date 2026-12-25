@@ -1,0 +1,745 @@
+{
+ "mode": "sajuask",
+ "question": "직업을 바꾸고 싶어요",
+ "topic": "job",
+ "topicKey": "job",
+ "topicLabel": "일·사업·이직",
+ "modeLabel": "물음",
+ "readingYear": 2026,
+ "cards": [],
+ "birth": {
+  "solar": {
+   "year": 1967,
+   "month": 3,
+   "day": 8
+  },
+  "lunar": {
+   "year": 1967,
+   "month": 1,
+   "day": 28,
+   "isLeapMonth": false
+  },
+  "hour": 11,
+  "hasTime": true
+ },
+ "saju": {
+  "pillarsText": "년 丁未 / 월 癸卯 / 일 辛未 / 시 甲午",
+  "pillars": [
+   {
+    "position": "year",
+    "text": "丁未",
+    "stemElement": "화",
+    "branchElement": "토",
+    "stemTenGod": "편관",
+    "branchTenGod": "편인"
+   },
+   {
+    "position": "month",
+    "text": "癸卯",
+    "stemElement": "수",
+    "branchElement": "목",
+    "stemTenGod": "식신",
+    "branchTenGod": "편재"
+   },
+   {
+    "position": "day",
+    "text": "辛未",
+    "stemElement": "금",
+    "branchElement": "토",
+    "stemTenGod": "비견",
+    "branchTenGod": "편인"
+   },
+   {
+    "position": "time",
+    "text": "甲午",
+    "stemElement": "목",
+    "branchElement": "화",
+    "stemTenGod": "정재",
+    "branchTenGod": "편관"
+   }
+  ],
+  "elements": {
+   "목": 2,
+   "화": 2,
+   "토": 2,
+   "금": 1,
+   "수": 1
+  },
+  "elementsPct": {
+   "목": 25,
+   "화": 25,
+   "토": 25,
+   "금": 13,
+   "수": 12
+  },
+  "dayMaster": "辛",
+  "dayMasterElement": "금",
+  "tenGodCounts": {
+   "비겁": 1,
+   "식상": 1,
+   "재성": 2,
+   "관성": 2,
+   "인성": 2
+  },
+  "strength": {
+   "verdict": "신약",
+   "supportPct": 30,
+   "season": "봄",
+   "monthElement": "목",
+   "monthBranch": 3,
+   "factors": {
+    "deukryeong": {
+     "score": 25,
+     "label": "실령"
+    },
+    "deukji": {
+     "score": 52,
+     "label": "득지"
+    },
+    "deukse": {
+     "score": 19,
+     "label": "실세"
+    }
+   },
+   "summary": "실령(25)·득지(52)·실세(19) → 신약 30%"
+  },
+  "yongsin": {
+   "yongsin": [
+    "금",
+    "토"
+   ],
+   "gisin": [
+    "화",
+    "목"
+   ],
+   "huisin": [],
+   "note": "몸이 약한 사주라 나를 도와주는 기운(인성·비겁)이 약이 되고, 나를 누르거나 빼앗아 가는 기운(관성·재성)이 부담이 됩니다.",
+   "why": "묘월 봄생으로 고르게 온화한 사주예요. 기운이 약한 편이라 나를 받쳐 주는 금(정리·결단) 기운이 힘이 돼요. 봄기운이 한창 부푸는 달(묘월)에 태어난 사주예요. 금기운으로 넘치는 가지를 쳐 주고 불기운으로 따뜻함을 보태면 균형이 잡혀요.",
+   "priority": "eokbu",
+   "eokbu": {
+    "yongsin": [
+     "토",
+     "금"
+    ],
+    "gisin": [
+     "화",
+     "목"
+    ],
+    "note": "몸이 약한 사주라 나를 도와주는 기운(인성·비겁)이 약이 되고, 나를 누르거나 빼앗아 가는 기운(관성·재성)이 부담이 됩니다.",
+    "verdict": "신약",
+    "factors": {
+     "deukryeong": {
+      "score": 25,
+      "label": "실령"
+     },
+     "deukji": {
+      "score": 52,
+      "label": "득지"
+     },
+     "deukse": {
+      "score": 19,
+      "label": "실세"
+     }
+    }
+   },
+   "johu": {
+    "monthBranch": 3,
+    "monthBranchKo": "묘",
+    "monthElement": "목",
+    "season": "봄",
+    "climate": "온화",
+    "primary": "금",
+    "secondary": "화",
+    "text": "봄기운이 한창 부푸는 달(묘월)에 태어난 사주예요. 금기운으로 넘치는 가지를 쳐 주고 불기운으로 따뜻함을 보태면 균형이 잡혀요."
+   },
+   "yearGuide": {
+    "year": 2027,
+    "ganji": "丁未",
+    "stemElement": "화",
+    "branchElement": "토",
+    "tone": "mixed",
+    "text": "2027년(丁未년)은 힘이 되는 토 기운과 조심할 화 기운이 함께 들어와요. 좋은 기회는 잡되 무리한 확장은 피하세요."
+   }
+  },
+  "combinations": {
+   "summary": [
+    {
+     "type": "육합",
+     "text": "午未 육합",
+     "where": "년지·일지·시지",
+     "element": "",
+     "tone": "plus"
+    },
+    {
+     "type": "천간충",
+     "text": "丁癸 충",
+     "where": "년간·월간",
+     "element": "",
+     "tone": "minus"
+    },
+    {
+     "type": "반합",
+     "text": "未卯 반합(목)",
+     "where": "년지·월지",
+     "element": "목",
+     "tone": "plus"
+    },
+    {
+     "type": "파",
+     "text": "卯午 파",
+     "where": "월지·시지",
+     "element": "",
+     "tone": "minus"
+    }
+   ],
+   "samhap": [],
+   "banghap": [],
+   "stemHaps": [],
+   "yukhap": [
+    {
+     "text": "午未 육합",
+     "where": "년지·시지"
+    },
+    {
+     "text": "午未 육합",
+     "where": "일지·시지"
+    }
+   ],
+   "chung": []
+  },
+  "agePhases": [
+   {
+    "key": "year",
+    "name": "뿌리",
+    "period": "초년",
+    "ages": "대략 1~15세",
+    "scope": "조상과 가문, 어린 시절의 환경",
+    "pillarText": "丁未",
+    "stemTenGod": "편관",
+    "branchTenGod": "편인",
+    "group": "인성",
+    "plain": "윗대의 돌봄과 배움을 넉넉히 받고 자란 어린 시절",
+    "empty": false
+   },
+   {
+    "key": "month",
+    "name": "줄기",
+    "period": "청년",
+    "ages": "대략 16~32세",
+    "scope": "부모와 형제, 사회로 나가 일을 배우는 때",
+    "pillarText": "癸卯",
+    "stemTenGod": "식신",
+    "branchTenGod": "편재",
+    "group": "재성",
+    "plain": "일과 돈이 일찍 붙어 성실함으로 인정받은 청년기",
+    "empty": false
+   },
+   {
+    "key": "day",
+    "name": "꽃",
+    "period": "중년",
+    "ages": "대략 33~48세",
+    "scope": "나 자신과 배우자, 한창 피어나는 때",
+    "pillarText": "辛未",
+    "stemTenGod": "비견",
+    "branchTenGod": "편인",
+    "group": "인성",
+    "plain": "배움과 돌봄이 삶의 중심이 되는 중년",
+    "empty": false
+   },
+   {
+    "key": "time",
+    "name": "열매",
+    "period": "말년",
+    "ages": "대략 49세 이후",
+    "scope": "자녀와 손주, 노후에 맺는 결실",
+    "pillarText": "甲午",
+    "stemTenGod": "정재",
+    "branchTenGod": "편관",
+    "group": "관성",
+    "plain": "자녀의 자리와 책임이 또렷해지는 말년",
+    "empty": false
+   }
+  ],
+  "jobType": {
+   "patterns": [
+    {
+     "key": "job",
+     "name": "직장형",
+     "share": 41
+    },
+    {
+     "key": "business",
+     "name": "사업형",
+     "share": 32
+    },
+    {
+     "key": "expert",
+     "name": "전문가형",
+     "share": 27
+    }
+   ],
+   "primary": {
+    "name": "직장형",
+    "share": 41,
+    "summary": "역할과 자리가 또렷한 조직 안에서 힘을 내는 그릇",
+    "jobs": "회사원·공무원·공공기관·영업관리·총무·인사·감독직",
+    "reasons": [
+     "관성 2개 — 맡은 자리와 규칙을 지키는 기운이 두텁습니다",
+     "인성 2개 — 배우고 익혀 신뢰를 쌓는 힘이 뒤를 받칩니다",
+     "기운이 여린 편이라 혼자 판을 벌이기보다 틀이 잡힌 곳에서 실력을 내는 쪽이 편합니다"
+    ],
+    "watch": "내 일이 아닌데도 맡아 버리는 습관이 책임의 무게를 키웁니다. 맡을 일과 맡지 않을 일을 처음에 나누어 두시면 좋아요."
+   },
+   "secondary": {
+    "name": "사업형",
+    "share": 32
+   },
+   "mixed": false
+  },
+  "seasonState": {
+   "monthBranchChar": "卯",
+   "monthBranchKo": "묘",
+   "seasonName": "봄",
+   "seasonElement": "목",
+   "items": [
+    {
+     "element": "목",
+     "state": "왕",
+     "plain": "힘이 가장 넘치는 때",
+     "count": 2
+    },
+    {
+     "element": "화",
+     "state": "상",
+     "plain": "도움을 받아 오르는 때",
+     "count": 2
+    },
+    {
+     "element": "토",
+     "state": "사",
+     "plain": "기운이 가장 약한 때",
+     "count": 2
+    },
+    {
+     "element": "금",
+     "state": "수",
+     "plain": "갇혀 힘을 못 쓰는 때",
+     "count": 1
+    },
+    {
+     "element": "수",
+     "state": "휴",
+     "plain": "일을 마치고 쉬어 가는 때",
+     "count": 1
+    }
+   ]
+  },
+  "familyPalaces": [
+   {
+    "key": "year",
+    "name": "집안 자리",
+    "char": "未",
+    "ko": "미",
+    "animal": "양",
+    "tenGod": "편인",
+    "group": "인성",
+    "plain": "윗대의 돌봄과 배움이 두터웠던 자리 — 배움에 대한 그리움이 남아 있습니다",
+    "empty": false
+   },
+   {
+    "key": "month",
+    "name": "부모 자리",
+    "char": "卯",
+    "ko": "묘",
+    "animal": "토끼",
+    "tenGod": "편재",
+    "group": "재성",
+    "plain": "부모가 생활과 돈을 단단히 챙긴 자리 — 살림 감각을 물려받았습니다",
+    "empty": false
+   },
+   {
+    "key": "day",
+    "name": "배우자 자리",
+    "char": "未",
+    "ko": "미",
+    "animal": "양",
+    "tenGod": "편인",
+    "group": "인성",
+    "plain": "배우자가 감싸 주고 챙겨 주는 자리 — 기대는 만큼 베풀어야 균형이 맞습니다",
+    "empty": false
+   },
+   {
+    "key": "time",
+    "name": "자녀 자리",
+    "char": "午",
+    "ko": "오",
+    "animal": "말",
+    "tenGod": "편관",
+    "group": "관성",
+    "plain": "자녀가 일찍 자리를 잡고 책임을 지는 자리 — 기대가 큰 만큼 말을 부드럽게 하세요",
+    "empty": false
+   }
+  ],
+  "daewun": {
+   "current": {
+    "pillar": "丁酉",
+    "ages": "만 51~60세",
+    "years": "2018~2027",
+    "gods": "편관·비견"
+   }
+  }
+ },
+ "today": {
+  "dateText": "2026년 12월 25일",
+  "weekday": "금",
+  "ganji": "癸酉",
+  "ganjiKo": "계유",
+  "stemChar": "癸",
+  "branchChar": "酉",
+  "stemElement": "수",
+  "branchElement": "금",
+  "animal": "닭",
+  "stemTenGod": "식신",
+  "branchTenGod": "비견",
+  "grade": "평범",
+  "score": -0.2,
+  "level": "평범한 날",
+  "good": [
+   "식사 대접·새로운 시도"
+  ],
+  "avoid": [
+   "큰 계약·먼 길 운전·이사"
+  ],
+  "lucky": {
+   "color": "흰색·은색, 노란색·갈색",
+   "direction": "서쪽, 집 안·중앙"
+  },
+  "reasons": [
+   "월지 卯와 酉卯 충 — 흔들리는 날이라 큰 결정과 먼 길은 미루는 편이 좋습니다",
+   "일진 癸酉의 식신 — 먹이고 베풀며 편안해지는 자리"
+  ],
+  "palaces": [
+   {
+    "target": "월지",
+    "type": "충",
+    "text": "월지 卯와 酉卯 충"
+   }
+  ]
+ },
+ "monthly": {
+  "current": {
+   "year": 2026,
+   "ganzhi": "丙午",
+   "grade": "중",
+   "best": [],
+   "caution": [],
+   "months": [
+    {
+     "month": 12,
+     "pillar": "庚子",
+     "grade": "주의",
+     "fitLabel": "조심하세요",
+     "period": "2026.12.7~2027.1.4",
+     "periodText": "12월 7일~1월 4일"
+    }
+   ],
+   "topic": {
+    "key": "contract",
+    "label": "일·계약·문서",
+    "focus": "관성·인성(정관·편관·정인·편인)에 무게",
+    "field": "일·계약",
+    "fieldPhrase": "일·계약 면에서는",
+    "best": [],
+    "caution": [],
+    "thisMonth": {
+     "month": 12,
+     "pillar": "庚子",
+     "fitLabel": "살짝 조심",
+     "topicFit": -1.9,
+     "why": "뚜렷한 가감 없음"
+    },
+    "days": {
+     "from": "2026-12-25",
+     "to": "2026-12-29",
+     "best": [
+      {
+       "date": "2026-12-26",
+       "dateText": "12월 26일",
+       "weekday": "토",
+       "ganji": "甲戌",
+       "ganjiKo": "갑술",
+       "stemTenGod": "정재",
+       "branchTenGod": "정인",
+       "grade": "평범",
+       "level": "평범한 날",
+       "fit": -0.7,
+       "topicScore": 1.7,
+       "why": "인성 1글자, 합 2곳"
+      },
+      {
+       "date": "2026-12-27",
+       "dateText": "12월 27일",
+       "weekday": "일",
+       "ganji": "乙亥",
+       "ganjiKo": "을해",
+       "stemTenGod": "편재",
+       "branchTenGod": "상관",
+       "grade": "조금 좋음",
+       "level": "무난히 좋은 날",
+       "fit": 2.9,
+       "topicScore": 2,
+       "why": "상관 1글자(관계 충돌 주의), 합 2곳"
+      }
+     ],
+     "caution": [
+      {
+       "date": "2026-12-29",
+       "dateText": "12월 29일",
+       "weekday": "화",
+       "ganji": "丁丑",
+       "ganjiKo": "정축",
+       "stemTenGod": "편관",
+       "branchTenGod": "편인",
+       "grade": "조심",
+       "level": "조심할 날",
+       "fit": -5.7,
+       "topicScore": -0.7,
+       "why": "관성 1글자, 인성 1글자"
+      }
+     ]
+    }
+   }
+  },
+  "next": {
+   "year": 2027,
+   "ganzhi": "丁未",
+   "grade": "중",
+   "best": [
+    {
+     "month": 8,
+     "pillar": "戊申",
+     "fitLabel": "아주 좋아요",
+     "grade": "중",
+     "period": "2027.8.8~2027.9.7",
+     "periodText": "8월 8일~9월 7일",
+     "relations": []
+    },
+    {
+     "month": 11,
+     "pillar": "辛亥",
+     "fitLabel": "아주 좋아요",
+     "grade": "상",
+     "period": "2027.11.8~2027.12.6",
+     "periodText": "11월 8일~12월 6일",
+     "relations": [
+      "일지·년지 未와 亥未 반합(목)",
+      "월지 卯와 亥卯 반합(목)"
+     ]
+    }
+   ],
+   "caution": [
+    {
+     "month": 1,
+     "pillar": "辛丑",
+     "fitLabel": "조심하세요",
+     "grade": "주의",
+     "period": "2027.1.5~2027.2.3",
+     "periodText": "1월 5일~2월 3일",
+     "relations": [
+      "일지·년지 未와 丑未 충·형",
+      "시지 午와 丑午 해"
+     ]
+    },
+    {
+     "month": 12,
+     "pillar": "壬子",
+     "fitLabel": "조심하세요",
+     "grade": "주의",
+     "period": "2027.12.7~2028.1.5",
+     "periodText": "12월 7일~1월 5일",
+     "relations": [
+      "일지·년지 未와 子未 해",
+      "월지 卯와 子卯 형",
+      "시지 午와 子午 충"
+     ]
+    }
+   ],
+   "months": [
+    {
+     "month": 1,
+     "pillar": "辛丑",
+     "grade": "주의",
+     "fitLabel": "조심하세요",
+     "period": "2027.1.5~2027.2.3",
+     "periodText": "1월 5일~2월 3일"
+    },
+    {
+     "month": 2,
+     "pillar": "壬寅",
+     "grade": "중",
+     "fitLabel": "살짝 조심",
+     "period": "2027.2.4~2027.3.5",
+     "periodText": "2월 4일~3월 5일"
+    },
+    {
+     "month": 3,
+     "pillar": "癸卯",
+     "grade": "상",
+     "fitLabel": "좋아요",
+     "period": "2027.3.6~2027.4.4",
+     "periodText": "3월 6일~4월 4일"
+    },
+    {
+     "month": 4,
+     "pillar": "甲辰",
+     "grade": "중",
+     "fitLabel": "무난해요",
+     "period": "2027.4.5~2027.5.5",
+     "periodText": "4월 5일~5월 5일"
+    },
+    {
+     "month": 5,
+     "pillar": "乙巳",
+     "grade": "중",
+     "fitLabel": "무난해요",
+     "period": "2027.5.6~2027.6.5",
+     "periodText": "5월 6일~6월 5일"
+    },
+    {
+     "month": 6,
+     "pillar": "丙午",
+     "grade": "상",
+     "fitLabel": "무난해요",
+     "period": "2027.6.6~2027.7.6",
+     "periodText": "6월 6일~7월 6일"
+    },
+    {
+     "month": 7,
+     "pillar": "丁未",
+     "grade": "중",
+     "fitLabel": "무난해요",
+     "period": "2027.7.7~2027.8.7",
+     "periodText": "7월 7일~8월 7일"
+    },
+    {
+     "month": 8,
+     "pillar": "戊申",
+     "grade": "중",
+     "fitLabel": "아주 좋아요",
+     "period": "2027.8.8~2027.9.7",
+     "periodText": "8월 8일~9월 7일"
+    },
+    {
+     "month": 9,
+     "pillar": "己酉",
+     "grade": "중",
+     "fitLabel": "무난해요",
+     "period": "2027.9.8~2027.10.7",
+     "periodText": "9월 8일~10월 7일"
+    },
+    {
+     "month": 10,
+     "pillar": "庚戌",
+     "grade": "주의",
+     "fitLabel": "살짝 조심",
+     "period": "2027.10.8~2027.11.7",
+     "periodText": "10월 8일~11월 7일"
+    },
+    {
+     "month": 11,
+     "pillar": "辛亥",
+     "grade": "상",
+     "fitLabel": "아주 좋아요",
+     "period": "2027.11.8~2027.12.6",
+     "periodText": "11월 8일~12월 6일"
+    },
+    {
+     "month": 12,
+     "pillar": "壬子",
+     "grade": "주의",
+     "fitLabel": "조심하세요",
+     "period": "2027.12.7~2028.1.5",
+     "periodText": "12월 7일~1월 5일"
+    }
+   ],
+   "topic": {
+    "key": "contract",
+    "label": "일·계약·문서",
+    "focus": "관성·인성(정관·편관·정인·편인)에 무게",
+    "field": "일·계약",
+    "fieldPhrase": "일·계약 면에서는",
+    "best": [
+     {
+      "month": 7,
+      "pillar": "丁未",
+      "fitLabel": "아주 좋아요",
+      "grade": "중",
+      "period": "2027.7.7~2027.8.7",
+      "periodText": "7월 7일~8월 7일",
+      "relations": [
+       "월지 卯와 未卯 반합(목)",
+       "시지 午와 未午 육합"
+      ],
+      "topicFit": 4.1,
+      "why": "관성 1글자, 인성 1글자, 합 2곳"
+     },
+     {
+      "month": 8,
+      "pillar": "戊申",
+      "fitLabel": "아주 좋아요",
+      "grade": "중",
+      "period": "2027.8.8~2027.9.7",
+      "periodText": "8월 8일~9월 7일",
+      "relations": [],
+      "topicFit": 3.6,
+      "why": "인성 1글자"
+     }
+    ],
+    "caution": [
+     {
+      "month": 2,
+      "pillar": "壬寅",
+      "fitLabel": "살짝 조심",
+      "grade": "중",
+      "period": "2027.2.4~2027.3.5",
+      "periodText": "2월 4일~3월 5일",
+      "relations": [
+       "시지 午와 寅午 반합(화)"
+      ],
+      "topicFit": -1.2,
+      "why": "상관 1글자(관계 충돌 주의), 합 1곳"
+     },
+     {
+      "month": 12,
+      "pillar": "壬子",
+      "fitLabel": "조심하세요",
+      "grade": "주의",
+      "period": "2027.12.7~2028.1.5",
+      "periodText": "12월 7일~1월 5일",
+      "relations": [
+       "일지·년지 未와 子未 해",
+       "월지 卯와 子卯 형",
+       "시지 午와 子午 충"
+      ],
+      "topicFit": -3,
+      "why": "상관 1글자(관계 충돌 주의)"
+     }
+    ],
+    "thisMonth": null,
+    "days": null
+   }
+  },
+  "topic": {
+   "key": "contract",
+   "label": "일·계약·문서",
+   "focus": "관성·인성(정관·편관·정인·편인)에 무게",
+   "field": "일·계약",
+   "fieldPhrase": "일·계약 면에서는"
+  }
+ },
+ "stages": [
+  "weather"
+ ],
+ "detail": "saju"
+}
