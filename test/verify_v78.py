@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. 정적 — sw.js CACHE_NAME = 'saju-web-v79' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
+  1. 정적 — sw.js CACHE_NAME = 'saju-web-v80' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
      vercel.json /tarot·/tarot.html → /?tab=tarot · saaskr 인증 메타 태그 유지 · 푸터 v78
      · 폰트(Gowun Dodum·Noto Sans KR 500) · 대문 v5 문구('타로와 사주를 함께 풀어 드려요.') ·
        자주 찾는 고민 3칩 + 다른 고민 8칩 + 2인 궁합 · 그림 버튼 3개(★ 인기) · 2027 배너 · 복채 1,000원
@@ -60,12 +60,12 @@ saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 bgm = (ROOT / "bgm.js").read_text(encoding="utf-8")
 vercel = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
 
-check("sw.js CACHE_NAME = 'saju-web-v79'", "const CACHE_NAME = 'saju-web-v79';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v80'", "const CACHE_NAME = 'saju-web-v80';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v77) 없음", "saju-web-v77" not in sw, "")
 check("sw.js 프리캐시: bg-v5-saju/tarot/all.webp + hero-card.jpg",
       all(x in sw for x in ["./img/bg-v5-saju.webp", "./img/bg-v5-tarot.webp", "./img/bg-v5-all.webp", "./img/hero-card.jpg"]), "")
-check("index.html 푸터에 v79 표기", re.search(r"site-foot.*?v79", idx) is not None, "")
-check("saju.html 푸터에 v79 표기", re.search(r'<footer class="footer">.*?v79', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v80 표기", re.search(r"site-foot.*?v80", idx) is not None, "")
+check("saju.html 푸터에 v80 표기", re.search(r'<footer class="footer">.*?v80', saju_html, re.S) is not None, "")
 
 # 배경 이미지 3장 — WebP, 80~150KB 수준
 for nm in ("saju", "tarot", "all"):
@@ -112,9 +112,9 @@ for needle in [
 check("대문 문구 수정: '카드와 사주를 함께' 없음(타로와 사주로 교체)",
       "고민을 적거나 주제를 누르면 카드와 사주를 함께 풀어 드려요." not in idx, "")
 check("대문: 점선 예시 칩(qTailChips)·저장된 내 정보 바 없음",
-      'id="qTailChips"' not in idx and 'id="connectCard"' not in idx[idx.find('<section class="view" id="viewGate"'):idx.find('<section class="view" id="viewRead">')], "")
+      'id="qTailChips"' not in idx and 'id="connectCard"' not in idx[idx.find('<section class="view" id="viewGate"'):idx.find('<section class="view" id="viewRead"')], "")
 gate_start = idx.find('<section class="view" id="viewGate"')
-gate_end = idx.find('<section class="view" id="viewRead">', gate_start)
+gate_end = idx.find('<section class="view" id="viewRead"', gate_start)
 gate_html = idx[gate_start:gate_end]
 check("대문 안에 생년월일 입력(connectCard·selYear)·카드 뽑기(stage·shuffleBtn)·음악 버튼 없음",
       "connectCard" not in gate_html and 'id="shuffleBtn"' not in gate_html and 'data-bgm-slot' not in gate_html and 'id="bgm-btn"' not in gate_html, "")
@@ -155,11 +155,11 @@ for needle in [
 
 check("타로 보기 안에 카드 뽑기(shuffleBtn·fan) — 저장소 전체 shuffleBtn 1개(타로 보기 유일)",
       idx.count('id="shuffleBtn"') == 1 and idx.count('id="fan"') == 1, (idx.count('id="shuffleBtn"'), idx.count('id="fan"')))
-t0 = idx.find('<section class="inner-panel" id="tarotPanel">')
+t0 = idx.find('<section class="inner-panel" id="tarotPanel"')
 t1 = idx.find('<section class="inner-panel" id="allPanel"', t0)
 check("타로 패널 안에 stage·spreadArea·shuffleBtn 포함", all(x in idx[t0:t1] for x in ['id="stage"', 'id="spreadArea"', 'id="shuffleBtn"', 'id="fan"']), "")
 a0 = idx.find('<section class="inner-panel" id="allPanel"')
-a1 = idx.find('<div id="resultZone">', a0)
+a1 = idx.find('<div id="resultZone"', a0)
 all_html = idx[a0:a1]
 check("사주+타로 종합 패널: 카드 뽑기 없음 · 타로 보기로 안내 버튼(allGoTarot) · 사주 보기 버튼(allGoSaju)",
       'id="shuffleBtn"' not in all_html and 'id="stage"' not in all_html and 'id="allGoTarot"' in all_html and 'id="allGoSaju"' in all_html
@@ -168,7 +168,7 @@ s0 = idx.find('<section class="inner-panel" id="sajuPanel"')
 s1 = idx.find('<section class="inner-panel" id="tarotPanel"', s0)
 saju_html_block = idx[s0:s1]
 check("사주 보기 패널: 생년월일 입력(connectCard·selYear) + 내 정통사주 보기 + 4개 진입 메뉴 · 카드 뽑기 없음",
-      all(x in saju_html_block for x in ['id="connectCard"', 'id="selYear"', 'id="sajuSave"', 'id="sajuFullBtn"', "./?mode=2027",
+      all(x in saju_html_block for x in ['id="connectCard"', 'id="selYear"', 'id="sajuFullBtn"', "./?mode=2027",
                                          "./?tab=calendar&amp;ym=2027-01", "./saju?mode=gunghap", "./saju?mode=today"])
       and 'id="shuffleBtn"' not in saju_html_block, "")
 check("계산 로직 무변경: manseryeok.js·newyear2027.js·contents.js·api/saju.py 는 index.html 밖",

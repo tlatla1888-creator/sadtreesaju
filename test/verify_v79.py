@@ -47,14 +47,14 @@ style = (ROOT / "style.css").read_text(encoding="utf-8")
 bgm = (ROOT / "bgm.js").read_text(encoding="utf-8")
 api = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v79'", "const CACHE_NAME = 'saju-web-v79';" in sw, sw[:120])
-check("sw.js 예전 이름(saju-web-v78) 없음", "saju-web-v78" not in sw, "")
-check("index.html 푸터에 v79 표기", re.search(r"site-foot.*?v79", idx) is not None, "")
-check("saju.html 푸터에 v79 표기", re.search(r'<footer class="footer">.*?v79', saju_html, re.S) is not None, "")
+check("sw.js CACHE_NAME = 'saju-web-v80'", "const CACHE_NAME = 'saju-web-v80';" in sw, sw[:120])
+check("sw.js 예전 이름(saju-web-v78·v79) 없음", "saju-web-v78" not in sw and "saju-web-v79" not in sw, "")
+check("index.html 푸터에 v80 표기", re.search(r"site-foot.*?v80", idx) is not None, "")
+check("saju.html 푸터에 v80 표기", re.search(r'<footer class="footer">.*?v80', saju_html, re.S) is not None, "")
 
 # 대문 — 물어보기 버튼 삭제 · 입력칸 전체 폭 · 엔터 안내
 gate_s = idx.find('<section class="view" id="viewGate"')
-gate_e = idx.find('<section class="view" id="viewRead">', gate_s)
+gate_e = idx.find('<section class="view" id="viewRead" hidden>', gate_s)
 gate_html = idx[gate_s:gate_e]
 check("대문 질문 칸에 물어보기 버튼 없음(g-ask__btn 없음)", 'g-ask__btn' not in idx and "<button" not in gate_html[gate_html.find('id="gateAskForm"'):gate_html.find("</form>", gate_html.find('id="gateAskForm"'))], "")
 check("대문 질문 칸 placeholder 유지", 'placeholder="예: 지금 하는 일을 계속해도 될까요?"' in gate_html, "")
@@ -94,7 +94,7 @@ sp_s = idx.find('<section class="inner-panel" id="sajuPanel"')
 sp_e = idx.find('<!-- ② 타로 보기', sp_s)
 sp_html = idx[sp_s:sp_e]
 check("사주 보기: 🔄 초기화 버튼 (상단 폼)", 'id="sajuResetBtn"' in sp_html and "🔄 초기화" in sp_html, "")
-check("사주 보기: 버튼 문구 간결 ‘사주 보기’ (긴 ‘사주 저장하고 함께 보기’ 제거)", 'id="sajuSave">사주 보기<' in sp_html and "사주 저장하고 함께 보기" not in idx, "")
+check("사주 보기: v80 — ‘사주 보기’ 버튼(#sajuSave) 삭제(자동 갱신과 중복) · 긴 ‘사주 저장하고 함께 보기’ 없음", 'id="sajuSave"' not in sp_html and "사주 저장하고 함께 보기" not in idx, "")
 check("사주 보기: 위 = 생년월일시 폼, 아래 = 요약 카드 + 사주 풀이",
       sp_html.find('id="connectCard"') < sp_html.find('id="sajuResult"') < sp_html.find('id="sajuFullBtn"'), "")
 check("사주 보기: #sajuBadge 가 폼(sajuBody) 밖 결과 영역에 있음",

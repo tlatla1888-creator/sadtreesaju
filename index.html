@@ -2773,13 +2773,59 @@
     font:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.01em;text-decoration:none;cursor:pointer}
   .tab-more__btn--home{flex:1 1 100%;border-color:var(--line-2);color:var(--ink-2);background:var(--surface-2)}
   .tab-more__btn:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+
+  /* ===================================================================== */
+  /* v80 — 첫 페인트부터 주소에 맞는 화면만(초기 진입 깜빡임 0ms)              */
+  /*   <head> 동기 스크립트가 html[data-init-view] 를 먼저 박아 두고,           */
+  /*   showView() 가 화면을 다 맞춘 뒤 그 속성을 지우면 기존 hidden 토글로 돌아간다. */
+  /* ===================================================================== */
+  html[data-init-view] #viewGate,
+  html[data-init-view] #viewRead,
+  html[data-init-view] #viewCalendar,
+  html[data-init-view] #innerBar{display:none !important}
+  html[data-init-view="gate"] #viewGate{display:block !important}
+  html[data-init-view="calendar"] #viewCalendar{display:block !important}
+  html[data-init-view="saju"] #viewRead,
+  html[data-init-view="tarot"] #viewRead,
+  html[data-init-view="all"] #viewRead{display:block !important}
+  html[data-init-view="saju"] #innerBar,
+  html[data-init-view="tarot"] #innerBar,
+  html[data-init-view="all"] #innerBar{display:block !important}
+  html[data-init-view="saju"] #sajuPanel{display:block !important}
+  html[data-init-view="tarot"] #tarotPanel{display:block !important}
+  html[data-init-view="all"] #allPanel{display:block !important}
 </style>
+<script>
+  /* v80 — 첫 페인트(FOUC 0ms): 본문을 그리기 전에 주소를 읽어 data-init-view 를 박아 둔다.
+     app 모듈의 routeOnLoad() 와 같은 규칙이며, showView() 가 화면을 다 맞춘 뒤 이 속성을 지운다. */
+  (function(){
+    try{
+      var q = location.search || "", h = String(location.hash || "").toLowerCase();
+      var sp = null; try{ sp = new URLSearchParams(q); }catch(e){ sp = null; }
+      var tab = sp ? (sp.get("tab") || sp.get("view") || "").toLowerCase() : "";
+      var mode = sp ? (sp.get("mode") || "").toLowerCase() : "";
+      var v;
+      if(tab === "calendar" || mode === "2027" || h === "#2027" || (sp && sp.get("ny") === "1")) v = "calendar";
+      else if(tab === "saju") v = "saju";
+      else if(tab === "all") v = "all";
+      else if(tab === "tarot") v = "tarot";
+      else if(sp && (sp.get("preset") || sp.get("year"))) v = "tarot";
+      else if(!q && !h) v = "gate";
+      else v = "tarot";
+      document.documentElement.setAttribute("data-init-view", v);
+    }catch(e){}
+  })();
+</script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
+<script>
+  /* v80 — 대문(`/`) 첫 페인트: 모듈이 돌기 전에 body.is-gate 를 먼저 붙여 대문 배경·머리 숨김을 바로 맞춘다. */
+  if(document.documentElement.getAttribute("data-init-view") === "gate") document.body.className += " is-gate";
+</script>
 
 <div class="app">
 
@@ -2945,7 +2991,7 @@
       <div class="g-toast" id="gateToast" role="status" aria-live="polite"></div>
     </section>
 
-    <section class="view" id="viewRead">
+    <section class="view" id="viewRead" hidden>
       <section class="preset-landing" id="presetLanding" hidden aria-live="polite">
         <p class="preset-badge" id="presetBadge">1967년 양띠 · 2027 정미년 미리보기</p>
         <h2 class="preset-head" id="presetHead">1967년 양띠, 2027 정미년 조심할 달부터 바로 확인하세요</h2>
@@ -3036,8 +3082,7 @@
               <span class="field-note">성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</span>
             </label>
           </div>
-          <div class="saju-actions">
-            <button type="button" class="btn btn-saju" id="sajuSave">사주 보기</button>
+          <div class="saju-actions" hidden>
             <button type="button" class="link-clear" id="sajuClear" hidden>사주 지우기</button>
           </div>
           <p class="saju-note saju-privacy" id="sajuPrivacyNote">생년월일시는 이 기기에만 저장 · 풀이 때 계산값만 AI로 전달돼요.</p>
@@ -3060,7 +3105,7 @@
       </section>
 
       <!-- ② 타로 보기 — 유일한 78장 카드 뽑기 화면 (중복 고민 칩은 대문에만) -->
-      <section class="inner-panel" id="tarotPanel">
+      <section class="inner-panel" id="tarotPanel" hidden>
         <h2 class="inner-title inner-title--slim">마음이 가는 카드 3장</h2>
         <p class="ask-side-label ask-topics__label" id="topicMenuLabel" hidden>자주 찾는 고민 — 누르면 물음이 채워져요</p>
         <div class="ask-topics ask-topics--main" role="group" aria-labelledby="topicMenuLabel" hidden>
@@ -3202,7 +3247,7 @@
       </section>
 
       <!-- 결과 — 타로 보기와 사주+타로 종합에서 함께 쓴다 -->
-      <div id="resultZone">
+      <div id="resultZone" hidden>
       <div class="result-topnav" id="resultTopNav" hidden>
         <button type="button" class="btn result-back" id="resultBackTop">
           <span class="arw" aria-hidden="true">←</span> 다른 질문·메뉴로 돌아가기
@@ -3372,7 +3417,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v79</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v80</span></p>
 </div>
 
 <script>
@@ -7379,7 +7424,7 @@ TOPIC_DEEP.relation = {
   /* 2단계 사주 연결은 connectCard 안에서 열리므로 서랍 머리 버튼은 두지 않는다. */
   var sajuBadge = el("sajuBadge");
   var sajuBody = el("sajuBody");
-  var sajuSave = el("sajuSave");
+  var sajuSave = el("sajuSave");   /* v80 — ‘사주 보기’ 버튼 삭제(300ms 자동 갱신과 중복) → 늘 null, null-safe 로만 다룬다 */
   var sajuResetBtn = el("sajuResetBtn");
   var sajuClear = el("sajuClear");
   var sajuError = el("sajuError");
@@ -10392,8 +10437,15 @@ TOPIC_DEEP.relation = {
      위 ‘돌아가기’ 줄이 화면에 붙어 있으므로, 그 줄이 가리지 않게 줄의 자리로 맞춘다. */
   function scrollToResult(){
     var nav = el("resultTopNav");
-    var anchor = (nav && !nav.hidden) ? nav : result;
-    var top = anchor.getBoundingClientRect().top + (window.pageYOffset || 0);
+    if(nav && !nav.hidden){
+      var navTop = nav.getBoundingClientRect().top + (window.pageYOffset || 0);
+      try{ window.scrollTo({ top: navTop, behavior:"smooth" }); }catch(e){ window.scrollTo(0, navTop); }
+      return;
+    }
+    /* v80 — 탭별 결과(tarot·all)는 고정 상단바(.inner-top)가 맨 위를 덮으므로,
+       결과 맨 위가 바·바로 아래(바 높이 + 10px)에 오도록 비켜서 스크롤한다 — ‘한 줄 결론’ 겹침 0. */
+    var top = result.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
+    if(!(top > 0)) top = 0;
     try{ window.scrollTo({ top: top, behavior:"smooth" }); }catch(e){ window.scrollTo(0, top); }
   }
 
@@ -12244,6 +12296,8 @@ TOPIC_DEEP.relation = {
     try{ window.scrollTo({ top:0 }); }catch(e){}
     if(v === "calendar") renderCalendar();
     if(v === "history") renderHistory();
+    /* v80 — 첫 페인트용 data-init-view 는 화면을 다 맞춘 뒤 지운다(이후는 기존 hidden 토글이 그대로 맡는다) */
+    try{ document.documentElement.removeAttribute("data-init-view"); }catch(e){}
   }
 
   /* v78 — 첫 주소에 따라 화면 결정: 쿼리·해시 없는 `/` 만 3카드 대문.
@@ -13558,7 +13612,7 @@ TOPIC_DEEP.relation = {
     if(selCalendar) selCalendar.addEventListener("change", function(){ syncCalendarUI(); onBirthFieldChange(); });
     if(selLeap) selLeap.addEventListener("change", function(){ updateDays(); onBirthFieldChange(); });
     syncCalendarUI();
-    sajuSave.addEventListener("click", onSajuSave);
+    if(sajuSave) sajuSave.addEventListener("click", onSajuSave);
     if(sajuResetBtn) sajuResetBtn.addEventListener("click", onSajuClear);
     sajuClear.addEventListener("click", onSajuClear);
 
