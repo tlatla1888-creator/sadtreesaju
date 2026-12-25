@@ -110,7 +110,7 @@ check("aiCacheKey: 카드 없어도 질문·사주로 열쇠 구성", 'if(!readi
 check("결과 분리: readingBodyHTML tab 옵션 (tarot/all/full)", "var tabView = opts.tab || \"full\";" in idx and 'if(tabView === "tarot"){' in idx and 'if(tabView === "all"){' in idx, "")
 check("결과 분리: 타로 보기는 tarotStageHTML만 · 종합은 fusionStageHTML만",
       re.search(r'if\(tabView === "tarot"\)\{[^}]*tarotStageHTML\(reading, mode, opts\);\s*html \+= tabMoreHTML\("tarot"\);', idx, re.S) is not None
-      and re.search(r'if\(tabView === "all"\)\{[^}]*fusionStageHTML\(reading\.birth \|\| null, reading\);\s*html \+= tabMoreHTML\("all"\);', idx, re.S) is not None, "")
+      and re.search(r'if\(tabView === "all"\)\{[^}]*fusionStageHTML\(reading\.birth \|\| null, reading(?:, opts)?\);\s*html \+= tabMoreHTML\("all"\);', idx, re.S) is not None, "")
 check("결과 분리: 하단 다른 탭 버튼 tabMoreHTML (사주만/타로만/종합/← 대문으로)", "function tabMoreHTML(view)" in idx and "사주만 보기" in idx and "타로만 보기" in idx and "사주+타로 종합 보기" in idx and 'data-gotab="gate"' in idx, "")
 check("결과 분리: 결과 탭 글씨 한 단계 크게(.result--tab)", "#result.result--tab .tr-ai__body p{font-size:15.5px" in idx and 'result.classList.toggle("result--tab"' in idx, "")
 check("결과 화면 탭 전환 시 다시 그리기(renderedView · enterTarotView)", "state.renderedView" in idx and "function enterTarotView()" in idx, "")
