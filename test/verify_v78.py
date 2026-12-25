@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. 정적 — sw.js CACHE_NAME = 'saju-web-v78' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
+  1. 정적 — sw.js CACHE_NAME = 'saju-web-v79' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
      vercel.json /tarot·/tarot.html → /?tab=tarot · saaskr 인증 메타 태그 유지 · 푸터 v78
      · 폰트(Gowun Dodum·Noto Sans KR 500) · 대문 v5 문구('타로와 사주를 함께 풀어 드려요.') ·
        자주 찾는 고민 3칩 + 다른 고민 8칩 + 2인 궁합 · 그림 버튼 3개(★ 인기) · 2027 배너 · 복채 1,000원
@@ -60,12 +60,12 @@ saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 bgm = (ROOT / "bgm.js").read_text(encoding="utf-8")
 vercel = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
 
-check("sw.js CACHE_NAME = 'saju-web-v78'", "const CACHE_NAME = 'saju-web-v78';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v79'", "const CACHE_NAME = 'saju-web-v79';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v77) 없음", "saju-web-v77" not in sw, "")
 check("sw.js 프리캐시: bg-v5-saju/tarot/all.webp + hero-card.jpg",
       all(x in sw for x in ["./img/bg-v5-saju.webp", "./img/bg-v5-tarot.webp", "./img/bg-v5-all.webp", "./img/hero-card.jpg"]), "")
-check("index.html 푸터에 v78 표기", re.search(r"site-foot.*?v78", idx) is not None, "")
-check("saju.html 푸터에 v78 표기", re.search(r'<footer class="footer">.*?v78', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v79 표기", re.search(r"site-foot.*?v79", idx) is not None, "")
+check("saju.html 푸터에 v79 표기", re.search(r'<footer class="footer">.*?v79', saju_html, re.S) is not None, "")
 
 # 배경 이미지 3장 — WebP, 80~150KB 수준
 for nm in ("saju", "tarot", "all"):
@@ -137,8 +137,8 @@ check("음악 버튼 없음: index.html 에 bgm-slot 없음", 'data-bgm-slot' no
 check("saju.html 에도 bgm-slot 없음", 'data-bgm-slot' not in saju_html, "")
 check("bgm.js: 버튼을 만들지 않음(buildButton/bgm-btn 생성 없음)",
       "buildButton" not in bgm and "className = 'bgm-btn'" not in bgm and "bgm-btn" not in bgm, "")
-check("bgm.js: 아주 낮은 볼륨(0.08~0.12) · 페이드인 · 첫 터치 대기 · 조용히 예외 처리",
-      re.search(r"TARGET_VOLUME\s*=\s*0\.(1\b|1[0-2]\b|0[89]\b)", bgm) is not None
+check("bgm.js: 아주 낮은 볼륨(0.055~0.065) · 페이드인(3.2초) · 첫 터치 대기 · 탭 이탈 정지 · 조용히 예외 처리",
+      re.search(r"TARGET_VOLUME\s*=\s*0\.0(5[5-9]|6[0-5]?)\b", bgm) is not None and "visibilitychange" in bgm and "pagehide" in bgm
       and "fadeIn" in bgm and "pointerdown" in bgm and "touchstart" in bgm and "catch" in bgm
       and "console." not in bgm, "")
 check("bgm.js 는 index.html·saju.html 에서 모두 불림", '<script src="bgm.js" defer></script>' in idx and '<script src="bgm.js" defer></script>' in saju_html, "")
@@ -148,7 +148,7 @@ for needle in [
     'id="sajuPanel"', 'id="tarotPanel"', 'id="allPanel"', 'id="resultZone"',
     'id="sajuFullBtn" href="./saju"', "내 정통사주 보기",
     'href="./?mode=2027"', 'href="./?tab=calendar&amp;ym=2027-01"', 'href="./saju?mode=gunghap"', 'href="./saju?mode=today"',
-    "function showView(v)", "function routeOnLoad()", "function goTab(v)", "function enterAllView()", "function initGate()", "function gateProceed(",
+    "function showView(v)", "function routeOnLoad()", "function goTab(v)", "function enterAllView()", "function initGate()", "function gateNudge(", "function gateCarryQuestion(",
     "function syncResultZone()",
 ]:
     check(f"안쪽 동선: 「{needle[:44]}」 있음", needle in idx, "")
@@ -387,7 +387,7 @@ def main():
         page.locator("#gateCardSaju").click()
         page.wait_for_timeout(450)
         sv = page.evaluate("""() => ({
-          path: location.search, label: document.getElementById('innerBarLabel').textContent,
+          path: location.search, label: document.querySelector('.itab.is-active').textContent.trim(),
           yearVisible: document.getElementById('selYear').offsetParent !== null,
           yearVal: document.getElementById('selYear').value,
           goHref: document.getElementById('sajuFullBtn').getAttribute('href'),
@@ -397,7 +397,7 @@ def main():
           ask: document.getElementById('qInput').offsetParent !== null,
         })""")
         check_b("사주 보기: 생년월일시 입력칸(저장값 1967) + '내 정통사주 보기'(./saju) + 2027 신년운세·1월 달력·2인 궁합·오늘의 운세 · 카드 뽑기 없음",
-                sv["path"] == "?tab=saju" and sv["label"] == "사주 보기" and sv["yearVisible"] and sv["yearVal"] == "1967"
+                sv["path"] == "?tab=saju" and sv["label"] == "사주" and sv["yearVisible"] and sv["yearVal"] == "1967"
                 and sv["goHref"] == "./saju" and "내 정통사주 보기" in sv["goText"]
                 and sv["menu"] == ["./?mode=2027", "./?tab=calendar&ym=2027-01", "./saju?mode=gunghap", "./saju?mode=today"]
                 and sv["shuffle"] is False, sv)
@@ -409,14 +409,14 @@ def main():
         page.locator("#gateCardTarot").click()
         page.wait_for_timeout(450)
         tv = page.evaluate("""() => ({
-          path: location.search, label: document.getElementById('innerBarLabel').textContent,
+          path: location.search, label: document.querySelector('.itab.is-active').textContent.trim(),
           q: document.getElementById('qInput').offsetParent !== null,
           shuffle: document.getElementById('shuffleBtn').offsetParent !== null,
           stage: document.getElementById('stage').offsetParent !== null,
           topics: document.querySelectorAll('#tarotPanel .topic-btn').length,
         })""")
         check_b("타로 보기: 축소 1줄 질문 바 + 카드 뽑기(유일) · 12개 주제 칩",
-                tv["path"] == "?tab=tarot" and tv["label"] == "타로 보기" and tv["q"] and tv["shuffle"] and tv["stage"] and tv["topics"] >= 12, tv)
+                tv["path"] == "?tab=tarot" and tv["label"] == "타로" and tv["q"] and tv["shuffle"] and tv["stage"] and tv["topics"] >= 12, tv)
 
         # 종합 (뽑기 전) — 카드 뽑기 없음 + 타로 보기로 안내
         page.locator("#gateBackBtn").click()
@@ -424,7 +424,7 @@ def main():
         page.locator("#gateCardAll").click()
         page.wait_for_timeout(450)
         av = page.evaluate("""() => ({
-          path: location.search, label: document.getElementById('innerBarLabel').textContent,
+          path: location.search, label: document.querySelector('.itab.is-active').textContent.trim(),
           guide: document.getElementById('allGuide').offsetParent !== null,
           guideText: document.getElementById('allGuide').innerText.replace(/\\s+/g, ' '),
           shuffle: document.getElementById('shuffleBtn').offsetParent !== null,
@@ -433,7 +433,7 @@ def main():
           askHidden: document.getElementById('askCard').hidden,
         })""")
         check_b("사주+타로 종합(뽑기 전): 카드 뽑기 없음 · '타로 보기에서 카드 뽑기' 안내 · 결과 없음 · 질문 바로 보임",
-                av["path"] == "?tab=all" and av["label"] == "사주+타로 종합" and av["guide"] and "아직 뽑은 타로 카드가 없어요" in av["guideText"]
+                av["path"] == "?tab=all" and av["label"] == "종합" and av["guide"] and "아직 뽑은 타로 카드가 없어요" in av["guideText"]
                 and "타로 보기에서 카드 뽑기" in av["guideText"] and av["shuffle"] is False and av["resultHidden"] is True
                 and av["zoneHidden"] is True and av["askHidden"] is False, av)
         shot(page, "v78_all_guide_390x844.png", full=True)
@@ -451,18 +451,20 @@ def main():
         page.wait_for_timeout(200)
         filled = page.evaluate("() => document.getElementById('gateAskInput').value")
         check_b("대문 '돈·재물' 칩 → 질문 칸에 물음이 채워짐", "돈과 재물의 흐름" in filled, filled[:40])
-        page.locator("#gateAskForm .g-ask__btn").click()
+        page.locator("#gateCardTarot").click()
+        page.wait_for_timeout(400)
+        page.locator("#shuffleBtn").click()
         page.wait_for_selector("#fan .fan-card", timeout=8000)
         page.wait_for_timeout(400)
         spread = page.evaluate("""() => ({
-          path: location.search, label: document.getElementById('innerBarLabel').textContent,
+          path: location.search, label: document.querySelector('.itab.is-active').textContent.trim(),
           q: document.getElementById('qInput').value, fan: document.querySelectorAll('#fan .fan-card').length,
           spreadVisible: document.getElementById('spreadArea').offsetParent !== null,
           resultHidden: document.getElementById('result').hidden,
           chipOn: !!document.querySelector('#tarotPanel .topic-btn.is-on'),
         })""")
         check_b("대문 질문 → 타로 보기로 이어 12장 카드판(축소 질문 바에 질문 유지 · 주제 칩 선택 표시)",
-                spread["path"] == "?tab=tarot" and spread["label"] == "타로 보기" and "돈과 재물의 흐름" in spread["q"]
+                spread["path"] == "?tab=tarot" and spread["label"] == "타로" and "돈과 재물의 흐름" in spread["q"]
                 and spread["fan"] == 12 and spread["spreadVisible"] and spread["resultHidden"] is True and spread["chipOn"], spread)
         shot(page, "v78_tarot_spread_390x844.png", full=True)
         page.locator("#autoDrawBtn").click()
@@ -474,8 +476,8 @@ def main():
           len: document.getElementById('result').innerText.length,
           aiHowto: !!document.querySelector('#result .ai-howto'),
         })""")
-        check_b("타로 보기 카드 뽑기 → 결과(타로·사주·융합 3단 풀이) 표시",
-                rs["resultVisible"] and rs["stages"] == 3 and rs["len"] > 500 and rs["aiHowto"], rs)
+        check_b("타로 보기 카드 뽑기 → 결과(타로 풀이 한 단만) 표시",
+                rs["resultVisible"] and rs["stages"] == 1 and rs["len"] > 500 and rs["aiHowto"], rs)
         shot(page, "v78_tarot_result_390x844.png")
 
         # 대문 → 종합 (이미 뽑음 → 바로 종합 해석)
@@ -484,7 +486,7 @@ def main():
         page.locator("#gateCardAll").click()
         page.wait_for_timeout(500)
         al = page.evaluate("""() => ({
-          path: location.search, label: document.getElementById('innerBarLabel').textContent,
+          path: location.search, label: document.querySelector('.itab.is-active').textContent.trim(),
           guideHidden: document.getElementById('allGuide').hidden,
           resultVisible: document.getElementById('result').offsetParent !== null,
           stages: document.querySelectorAll('#result .rstage').length,
@@ -493,9 +495,9 @@ def main():
           askHidden: document.getElementById('askCard').hidden,
           switchChips: document.querySelectorAll('#resultSwitch .switch-chip').length,
         })""")
-        check_b("사주+타로 종합(이미 뽑음): 카드 뽑기 없이 바로 종합 해석(3단) · 질문 바 접힘 · 주제 전환 칩",
-                al["path"] == "?tab=all" and al["label"] == "사주+타로 종합" and al["guideHidden"] is True and al["resultVisible"] is True
-                and al["stages"] == 3 and al["shuffle"] is False and al["tarotPanelHidden"] is True and al["askHidden"] is True
+        check_b("사주+타로 종합(이미 뽑음): 카드 뽑기 없이 바로 종합 풀이 한 단 · 고정 질문 바 유지 · 주제 전환 칩(숨김)",
+                al["path"] == "?tab=all" and al["label"] == "종합" and al["guideHidden"] is True and al["resultVisible"] is True
+                and al["stages"] == 1 and al["shuffle"] is False and al["tarotPanelHidden"] is True and al["askHidden"] is False
                 and al["switchChips"] >= 12, al)
         shot(page, "v78_all_result_390x844.png")
 
@@ -521,7 +523,7 @@ def main():
         page.wait_for_timeout(3600)
         b1 = page.evaluate("""() => { const a = document.querySelector('audio[aria-hidden="true"]'); return { paused: a ? a.paused : null, vol: a ? Math.round(a.volume * 100) / 100 : null, loop: a ? a.loop : null }; }""")
         check_b("BGM: 음악 버튼 없음 · 오디오 요소 있음", b0["btn"] is False and b0["audio"] is True, b0)
-        check_b("BGM: 첫 터치 뒤 재생(paused=false) · 볼륨≈0.1 · 반복", b1["paused"] is False and 0.08 <= (b1["vol"] or 0) <= 0.12 and b1["loop"] is True, b1)
+        check_b("BGM: 첫 터치 뒤 재생(paused=false) · 볼륨≈0.06 · 반복", b1["paused"] is False and 0.055 <= (b1["vol"] or 0) <= 0.065 and b1["loop"] is True, b1)
         ctx.close()
 
         # ------------------------------------------------------------------
