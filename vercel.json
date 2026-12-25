@@ -5,7 +5,7 @@
   "redirects": [
     {
       "source": "/tarot",
-      "destination": "/",
+      "destination": "/?tab=tarot",
       "permanent": false
     },
     {
@@ -28,7 +28,7 @@
     },
     {
       "source": "/tarot.html",
-      "destination": "/",
+      "destination": "/?tab=tarot",
       "permanent": false
     }
   ],

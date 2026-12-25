@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. sw.js CACHE_NAME = 'saju-web-v77' (v74 없음)
+  1. sw.js CACHE_NAME = 'saju-web-v78' (v74 없음)
   2. 정적 확인 — index.html · api/saju.py
      · 주제별 가중치(돈=재성, 계약=관성·인성, 건강=충·형·기신, 가족=합·식상·비겁) · 5일 일진 · 지난 날짜 제외
      · 2단 사주 풀이용 [고민 주제별 달·일진] · [v75 관점 연결 — 총운과 이 고민의 차이]
@@ -78,7 +78,7 @@ TOPIC_KEYS = ["money", "contract", "health", "family"]
 # 1. sw.js 캐시 버전
 # ---------------------------------------------------------------------------
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v77'", "const CACHE_NAME = 'saju-web-v77';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v78'", "const CACHE_NAME = 'saju-web-v78';" in sw, sw[:200])
 check("sw.js 예전 캐시 이름(saju-web-v74) 없음", "saju-web-v74" not in sw, "")
 
 # ---------------------------------------------------------------------------
@@ -537,7 +537,7 @@ def main():
         page = ctx.new_page()
         page.on("console", lambda m: console_errors.append(m.text[:300]) if m.type == "error" else None)
         page.on("pageerror", lambda e: page_errors.append(str(e)[:300]))
-        page.goto(base + "/index.html", wait_until="load")
+        page.goto(base + "/index.html?tab=tarot", wait_until="load")
         page.wait_for_timeout(600)
 
         # ------------------------------------------------------------------
@@ -702,10 +702,10 @@ def main():
           return {n: cards.length, labels: cards.map(c => (c.querySelector('.topic-card__t') || {}).textContent || ''),
                   submit: (document.getElementById('qSubmit') || {}).textContent || '',
                   placeholder: (document.getElementById('qInput') || {}).getAttribute('placeholder') || '',
-                  ny: !!document.getElementById('nyHomeBanner')};
+                  ny: !!document.getElementById('gateNy')};
         }""")
-        check_b("QA[첫 화면]: 고민 카드 6개 · 질문칸 · '이 고민으로 보기' 버튼 · 2027 배너",
-                first["n"] == 6 and first["submit"].strip() == "이 고민으로 보기" and first["ny"]
+        check_b("QA[타로 보기]: 고민 카드 6개 · 질문칸 · '물어보기' 버튼 · 2027 배너(대문 gateNy)",
+                first["n"] == 6 and first["submit"].strip() == "물어보기" and first["ny"]
                 and "돈·재물" in first["labels"] and "건강" in first["labels"] and "가족·부부" in first["labels"],
                 first)
         shot(page, "v75_first_390.png")
@@ -818,7 +818,8 @@ def main():
 
         # ③ 2027 신년운세 + 초대장 QR + 가족 조회 + 타로 심층
         print("  --- QA: ③ 2027 신년운세 + 초대장 QR + 가족 조회 ---")
-        page.locator("#nyHomeBanner").click()
+        page.goto(base + "/index.html?mode=2027", wait_until="load")
+        page.wait_for_timeout(700)
         page.wait_for_selector("#nyInviteSave", timeout=8000)
         page.wait_for_timeout(500)
         text_ok(page, "2027 신년운세 전면")
