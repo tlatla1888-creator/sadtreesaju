@@ -1887,12 +1887,13 @@ export function computeAuspiciousDays(result, from, days = 62) {
 }
 
 /** 오행 → 몸의 자리 */
+/* v90 — 오행을 장기 이름 대신 컨디션 리듬의 결로만 적어 둔다(병·증상 단정 금지). */
 export const ELEMENT_BODY = {
-  목: { organ: '간·담·눈·힘줄', note: '간과 담, 눈, 힘줄과 신경' },
-  화: { organ: '심장·소장·혈압', note: '심장과 소장, 혈압과 혈관, 얼굴' },
-  토: { organ: '위·비장·소화기', note: '위와 비장, 소화기와 근육' },
-  금: { organ: '폐·대장·피부', note: '폐와 대장, 기관지와 피부, 코' },
-  수: { organ: '신장·방광·허리', note: '신장과 방광, 뼈와 허리, 귀' },
+  목: { tone: '성장·시작의 기운', note: '뻗어 나가고 새로 시작하는 기운' },
+  화: { tone: '열정·표현의 기운', note: '밖으로 타오르며 드러내는 기운' },
+  토: { tone: '안정·중심의 기운', note: '가운데를 잡고 품는 기운' },
+  금: { tone: '결단·정리의 기운', note: '맺고 끊고 정리하는 기운' },
+  수: { tone: '지혜·휴식의 기운', note: '안으로 가라앉으며 쉬는 기운' },
 };
 
 /** 사주 전체를 한 번에 분석한다. */
@@ -2316,72 +2317,147 @@ export function analyzeCompanion(result, analysis) {
     }));
 
   const hap = [];
-  const pushHap = (branch, type, base) => {
+  const pushHap = (branch, type, base, pairText) => {
     const found = hap.find((h) => h.branch === branch);
     if (found) {
       if (!found.types.includes(type)) found.types.push(type);
       if (!found.bases.includes(base)) found.bases.push(base);
+      if (pairText && !found.pairs.includes(pairText)) found.pairs.push(pairText);
       return;
     }
-    hap.push({ ...item(branch, {}), types: [type], bases: [base] });
+    hap.push({ ...item(branch, {}), types: [type], bases: [base], pairs: pairText ? [pairText] : [] });
   };
   [{ branch: dayBranch, label: '일지' }, { branch: monthBranch, label: '월지' }].forEach(({ branch, label }) => {
     const yuk = YUKHAP[branch];
-    if (yuk !== undefined) pushHap(yuk, '육합', label);
+    if (yuk !== undefined) {
+      const lo = Math.min(branch, yuk), hi = Math.max(branch, yuk);
+      pushHap(yuk, '육합', label, `${BRANCHES[lo]}${BRANCHES[hi]} 육합`);
+    }
     TRIADS.forEach((t) => {
       if (!t.members.includes(branch)) return;
-      t.members.filter((m) => m !== branch).forEach((m) => pushHap(m, `삼합(${t.element})`, label));
+      const trio = t.members.map((m) => BRANCHES[m]).join('');
+      t.members.filter((m) => m !== branch).forEach((m) => pushHap(m, `삼합(${t.element})`, label, `${trio} 삼합(${t.element})`));
     });
   });
 
   const avoid = [];
-  const pushAvoid = (branch, type, note) => {
+  const pushAvoid = (branch, type, note, pairText) => {
     const found = avoid.find((a) => a.branch === branch);
     if (found) {
       if (!found.types.includes(type)) {
         found.types.push(type);
         found.notes.push(note);
       }
+      if (pairText && !found.pairs.includes(pairText)) found.pairs.push(pairText);
       return;
     }
-    avoid.push({ ...item(branch, {}), types: [type], notes: [note] });
+    avoid.push({ ...item(branch, {}), types: [type], notes: [note], pairs: pairText ? [pairText] : [] });
   };
   const chung = CHUNG[dayBranch];
   if (chung !== undefined) {
-    pushAvoid(chung, '충', '일지와 부딪혀 생활 리듬이 어긋나기 쉽습니다. 미워할 띠가 아니라 거리와 시간을 나눌 띠입니다.');
+    pushAvoid(chung, '충', '일지와 부딪혀 생활 리듬이 어긋나기 쉽습니다. 미워할 띠가 아니라 거리와 시간을 나눌 띠입니다.',
+      `${BRANCHES[chung]}${BRANCHES[dayBranch]} 충`);
   }
   /* 형(刑) — branchPairs()와 같은 양방향 기준으로 후보 지지 0..11을 하나씩 맞대어 본다.
      예전에는 HYUNG[일지]·HYUNG[월지]만 한 방향으로 훑어, 寅 일지가 申을 놓치는 식의
      비대칭이 생겼다(巳·申은 서로 형인데 HYUNG[寅]에는 巳만 있음).
      이제 후보 지지 b가 일지·월지 어느 쪽과 형을 이루면(어느 방향이든) 회피 띠로 올린다. */
   for (let b = 0; b < 12; b += 1) {
-    const hyungWithDay = branchPairs(b, dayBranch).some((p) => p.type === '형');
-    const hyungWithMonth = b !== dayBranch && branchPairs(b, monthBranch).some((p) => p.type === '형');
-    if (hyungWithDay) {
-      pushAvoid(b, '형', '일지와 형이 되어 말과 일이 꼬이기 쉽습니다. 함께 일할 때는 역할을 또렷이 나누세요.');
-    } else if (hyungWithMonth) {
-      pushAvoid(b, '형', '월지와 형이 되어 일과 사회생활에서 부딪히기 쉽습니다.');
+    const dayHy = branchPairs(b, dayBranch).filter((p) => p.type === '형');
+    const monthHy = b !== dayBranch ? branchPairs(b, monthBranch).filter((p) => p.type === '형') : [];
+    if (dayHy.length) {
+      pushAvoid(b, '형', '일지와 형이 되어 말과 일이 꼬이기 쉽습니다. 함께 일할 때는 역할을 또렷이 나누세요.', dayHy[0].text);
+    }
+    if (monthHy.length) {
+      pushAvoid(b, '형', '월지와 형이 되어 일과 사회생활에서 부딪히기 쉽습니다.', monthHy[0].text);
     }
   }
 
   const yongsin = (analysis.yongsin.yongsin || []).filter(Boolean);
-  const people = yongsin.map((el) => ({
-    element: el,
-    dayMasters: (ELEM_STEMS[el] || []).map((i) => `${STEMS[i]}${STEM_KO[i]} 일간`),
-    branches: (ELEM_BRANCHES[el] || []).map((b) => `${BRANCHES[b]}(${ZODIAC[b]}띠)`),
-    season: ELEM_SEASON[el],
-  }));
+  const avoidByBranch = new Map(avoid.map((a) => [a.branch, a]));
+  const zh = (b) => `${BRANCHES[b]}(${ZODIAC[b]}띠)`;
+
+  /* v90 — 띠 3단 분류(100% 명리 근거) — 한 띠는 반드시 한 단에만 나온다.
+     ① 잘 맞는 띠(순수 길): 천을귀인·용신(오행)·육합·삼합이면서 충·형이 하나도 없는 띠
+     ② 도움과 부딪힘이 함께 오는 띠(양면): 용신·귀인·합이면서 충·형도 걸린 띠 — 두 이유를 모두 밝힌다
+     ③ 거리를 둘 띠(주의): 충·형만 있고 용신·귀인·합이 없는 띠
+     종전에는 충·형이 걸린 띠가 '기운이 통하는 띠'와 '거리를 둘 띠'에 동시에 올라 모순이 생겼다. */
+  const posMap = new Map();   /* branch → { elements: [], cheoneul, hap: [{types, bases}] } */
+  const addPos = (b, patch) => {
+    if (!posMap.has(b)) posMap.set(b, { elements: [], cheoneul: false, hap: [] });
+    const p = posMap.get(b);
+    if (patch.element && !p.elements.includes(patch.element)) p.elements.push(patch.element);
+    if (patch.cheoneul) p.cheoneul = true;
+    if (patch.hap) p.hap.push(patch.hap);
+    return p;
+  };
+  yongsin.forEach((el) => (ELEM_BRANCHES[el] || []).forEach((b) => addPos(b, { element: el })));
+  cheoneul.forEach((c) => addPos(c.branch, { cheoneul: true }));
+  hap.forEach((h) => addPos(h.branch, { hap: { types: h.types.slice(), bases: h.bases.slice(), pairs: (h.pairs || []).slice() } }));
+
+  const factorsOf = (pos) => (pos ? [
+    ...pos.elements.map((el) => `${el}(용신)`),
+    ...(pos.cheoneul ? ['천을귀인'] : []),
+    ...pos.hap.map((h) => `${h.pairs.join('·')}(${h.bases.join('·')})`),
+  ] : []);
+
+  const tiers = { good: [], mixed: [], caution: [] };
+  for (let b = 0; b < 12; b += 1) {
+    const pos = posMap.get(b);
+    const av = avoidByBranch.get(b);
+    const base = { branch: b, char: BRANCHES[b], animal: ZODIAC[b], already: myBranches.includes(b) };
+    const factors = factorsOf(pos);
+    if (pos && av) {
+      tiers.mixed.push({ ...base, factors, elements: pos.elements.slice(), conflicts: av.pairs.slice(),
+        types: av.types.slice(), notes: av.notes.slice() });
+    } else if (pos) {
+      tiers.good.push({ ...base, factors });
+    } else if (av) {
+      tiers.caution.push({ ...base, conflicts: av.pairs.slice(), types: av.types.slice(), notes: av.notes.slice() });
+    }
+  }
+
+  const goodSet = new Set(tiers.good.map((x) => x.branch));
+  const mixedSet = new Set(tiers.mixed.map((x) => x.branch));
+
+  const people = yongsin.map((el) => {
+    const all = (ELEM_BRANCHES[el] || []);
+    const pure = all.filter((b) => goodSet.has(b));
+    const mixed = all.filter((b) => mixedSet.has(b));
+    return {
+      element: el,
+      /* v90 — '庚경 일간'처럼 한자·한글이 뒤섞이던 표기를 '경(庚)'으로 다듬는다 */
+      dayMasters: (ELEM_STEMS[el] || []).map((i) => `${STEM_KO[i]}(${STEMS[i]})`),
+      branches: all.map(zh),
+      pureBranches: pure.map(zh),
+      mixedBranches: mixed.map(zh),
+      season: ELEM_SEASON[el],
+    };
+  });
+
+  const cheoneulPure = cheoneul.filter((c) => goodSet.has(c.branch));
+  const cheoneulMixed = cheoneul.filter((c) => mixedSet.has(c.branch));
+  const hapPure = hap.filter((h) => goodSet.has(h.branch));
+  const hapMixed = hap.filter((h) => mixedSet.has(h.branch));
 
   // 이미 곁에 있는 띠와 새로 만나면 좋은 띠를 구분
-  const near = hap.filter((h) => h.already);
-  const fresh = hap.filter((h) => !h.already);
+  const near = hapPure.filter((h) => h.already);
+  const fresh = hapPure.filter((h) => !h.already);
 
   return {
     cheoneul,
+    cheoneulPure,
+    cheoneulMixed,
     hap,
+    hapPure,
+    hapMixed,
     near,
     fresh,
     avoid,
+    good: tiers.good,
+    mixed: tiers.mixed,
+    caution: tiers.caution,
+    tiers,
     yongsin,
     people,
     myZodiac: ZODIAC[dayBranch],
@@ -2394,75 +2470,255 @@ export function analyzeCompanion(result, analysis) {
 /* 정통 명리 실전 통변 — 근묘화실 · 직업 적성 · 왕상휴수 · 육친궁 · 확장 신살*/
 /* ===================================================================== */
 
-/* ---------- 1) 근묘화실(根苗花實) — 내 인생 네 시절 ----------
-   v89 — "네 기둥을 나무에 비유합니다…" 같은 교과서 설명을 겉어 내고,
-   어린 시절 → 청년기 → 중년기 → 말년기를 "내 사주로 이랬을 거예요"로 직접 이야기한다. */
+/* ---------- 1) 근묘화실(根苗花實) — 사주로 읽어 보는 내 인생의 네 시절 (v90) ----------
+   v89 — 교과서 설명을 걷어 내고 "내 사주로 이랬을 거예요"로 직접 이야기.
+   v90 — 네 기둥(년주·월주·일주·시주)의 천간·지지 십성과 관계를 그대로 살려
+   · 년주 = 어린 시절 · 집안 분위기 · 어릴 적 성격 (1~15세)
+   · 월주 = 부모님(기질·지원) · 청년기 사회에 자리 잡은 모습 (16~32세)
+   · 일주 = 속마음 기질 · 배우자/동반자의 결 · 중년 삶의 중심 (33~48세)
+   · 시주 = 자녀 복 · 자식과의 거리/관계 · 말년에 남는 결실 (49세 이후)
+   로 유추한다. 십성 이름은 머리줄 괄호 (편관·편인)에만 작게 두고 본문은 일상어만 쓴다. */
 
 const AGE_PHASE_DEFS = [
   {
     key: 'year', name: '어린 시절', hanja: '', period: '초년', ages: '1~15세',
-    scope: '집안 어른과 어린 시절의 환경',
+    theme: '집안 분위기 · 어릴 적 성격',
+    scope: '집안 분위기와 어린 시절의 환경',
   },
   {
     key: 'month', name: '청년기', hanja: '', period: '청년', ages: '16~32세',
-    scope: '부모·형제와 사회에 나가 일을 배우던 때',
+    theme: '부모님 · 사회 첫걸음',
+    scope: '부모님의 기질·지원과 사회에 자리 잡던 때',
   },
   {
     key: 'day', name: '중년기', hanja: '', period: '중년', ages: '33~48세',
-    scope: '나와 배우자, 한창 삶을 펼치던 때',
+    theme: '나 · 배우자',
+    scope: '속마음 기질과 배우자, 중년 삶의 중심',
   },
   {
     key: 'time', name: '말년기', hanja: '', period: '말년', ages: '49세 이후',
-    scope: '자녀와 노후의 결실',
+    theme: '자식 · 말년 결실',
+    scope: '자녀 복과 자식과의 거리, 말년의 결실',
   },
 ];
 
-/* 기둥 지지의 십성(정기) 묶음 → 그 시절에 내 사주는 이랬을 거라고 직접 말해 준다 */
-const AGE_PHASE_NOTE = {
+/* 년주 천간(드러난 어릴 적 성격) · 지지(집안 분위기) — 십성 이름 그대로 찾는다 */
+const AGE_YEAR_STEM = {
+  비견: '어릴 적부터 제 생각을 또박또박 말하고 또래 사이에서 앞에 서는 아이였어요.',
+  겁재: '어릴 적부터 지기 싫어하는 기가 세고, 친구들 사이에서 좀처럼 물러서지 않는 아이였어요.',
+  식신: '어릴 적부터 말과 재주가 또래보다 먼저 트여, 어른들 앞에서도 재롱을 잘 떨었어요.',
+  상관: '어릴 적부터 말솜씨가 좋고 어른 앞에서도 할 말은 다 하는 아이였어요.',
+  편재: '어릴 적부터 바깥 구경과 새것에 눈이 멀어, 집에 가만히 있기 어려운 아이였어요.',
+  정재: '어릴 적부터 어른이 시킨 심부름을 야무지게 해내는, 알뜰한 아이였어요.',
+  편관: '어른의 기대와 규율이 또래보다 일찍 어깨에 얹혀, 눈치가 빠르고 책임감이 센 아이였어요.',
+  정관: '예의와 규칙을 잘 지켜 어른들에게 신임받는, 반듯한 아이였어요.',
+  편인: '호기심이 남달라 혼자 파고들며 노는 시간을 좋아하고, 생각이 많은 아이였어요.',
+  정인: '배우기를 좋아하고 윗대의 사랑을 넉넉히 받으며 자란 아이였어요.',
+};
+const AGE_YEAR_BRANCH = {
+  비견: '집안에는 형제·친척이 오가며 서로 제 몫을 스스로 챙기는 자립적인 분위기가 있었어요.',
+  겁재: '집안에 또래 형제·친척이 많아, 어릴 때부터 나눠 갖고 부대끼며 자라는 분위기였어요.',
+  식신: '집안에는 말과 웃음, 먹거리가 도는 푸근한 분위기가 깔려 있었어요.',
+  상관: '집안에는 하고 싶은 말을 숨기지 않고 재주를 재촉하는 기색이 있었어요.',
+  편재: '집안에는 살림과 바깥일을 부지런히 오가며 돈 이야기가 자연스럽게 오가는 분위기였어요.',
+  정재: '집안에는 근검절약하고 살림을 단단히 챙기는 알뜰한 분위기였어요.',
+  편관: '집안에는 규율과 기대가 살짝 빡빡하게 얹혀, 어린 마음이 일찍 어른이 되곤 했어요.',
+  정관: '집안에는 예의와 격식을 챙기는 반듯한 분위기가 흘렀어요.',
+  편인: '집안에는 배움·신앙·전통을 귀하게 여기거나 조용히 자기 안을 들여다보는 기색이 깔려 있었어요.',
+  정인: '집안에는 윗대의 돌봄과 배움이 넉넉해 아이를 감싸 주는 분위기였어요.',
+};
+
+/* 월주 천간(부모님의 기질·지원) · 지지(청년기에 사회에 자리 잡은 모습) */
+const AGE_MONTH_STEM = {
+  비견: '부모님이 자식과 친구처럼 대등하게 대해 주는 분이었어요.',
+  겁재: '부모님은 매사에 지기 싫어하는 기가 센 기질이라, 자식에게도 제 몫은 스스로 챙기라고 가르쳤어요.',
+  식신: '부모님이 먹이고 베풀기를 좋아하며, 자식의 재주를 말로 살려 주는 분이었어요.',
+  상관: '부모님은 표현이 분명하고 재주를 앞세우는 분이라, 자식의 말솜씨를 일찍 키워 주었어요.',
+  편재: '아버지가 바깥일과 돈을 쥐고 부지런히 뛰어다니는 분이라, 자식에게도 경제 감각을 일찍 심어 주었어요.',
+  정재: '부모님이 알뜰하게 살림을 꾸리는 분이라, 자식도 생활의 기틀을 물려받았어요.',
+  편관: '부모님의 기대와 규율이 유달리 컸고, 자식이 어른스럽게 자라기를 바라는 분이었어요.',
+  정관: '부모님이 예의와 책임을 중요하게 여기는 반듯한 분이라, 자식도 그 규율을 배웠어요.',
+  편인: '부모님이 배움과 생각을 귀하게 여기며, 자식이 자기 길을 찾도록 뒤에서 도와주는 분이었어요.',
+  정인: '부모님이 자식을 감싸고 배움을 넉넉히 대 주는 따뜻한 지원이었어요.',
+};
+const AGE_MONTH_BRANCH = {
+  비견: '청년기에는 내 힘으로 뚝심 있게 길을 열어, 또래 사이에서 제 자리를 인정받았을 거예요.',
+  겁재: '청년기에는 경쟁이 붙는 자리에서 지지 않고 부딪혀 이겨 내며 자리를 잡았을 거예요.',
+  식신: '청년기에는 재주와 말솜씨로 사람들 앞에 서고, 꾸준히 베풀어 인정받았을 거예요.',
+  상관: '청년기에는 표현과 재주로 두각을 드러내, 윗사람에게도 할 말은 하는 사람이었을 거예요.',
+  편재: '청년기에는 일과 돈이 일찍 붙어 성실함으로 인정받으며 지냈을 거예요.',
+  정재: '청년기에는 맡은 일을 알뜰히 챙겨 차곡차곡 모으는 성실함으로 신임을 얻었을 거예요.',
+  편관: '청년기에는 사회의 기대와 책임이 어깨에 얹혀, 고된 자리도 마다하지 않고 버텨 냈을 거예요.',
+  정관: '청년기에는 조직과 규율 안에서 자리를 잡고, 맡은 역할을 반듯하게 해내 신임을 얻었을 거예요.',
+  편인: '청년기에는 배움과 자격, 혼자 깊이 파고드는 분야에서 자기 자리를 찾았을 거예요.',
+  정인: '청년기에는 윗사람의 도움과 배움을 바탕으로 안정된 자리로 들어갔을 거예요.',
+};
+
+/* 일주 천간(일간) — 속마음 기질. 일간 이름 그대로 찾는다 */
+const AGE_DAY_STEM = {
+  甲: '속마음은 곧게 뻗은 큰 나무처럼 옳다고 믿는 일엔 물러서지 않고 앞장서지만, 답답하게 막히는 건 견디기 어려워해요.',
+  乙: '속마음은 바람에 흔들리며 자라는 덩굴처럼 유연하고 사람 사이를 잇는 감각이 좋지만, 눈치를 보느라 속으로 참는 일이 많아요.',
+  丙: '속마음은 하늘 높이 뜬 해처럼 기쁨도 서운함도 숨기지 못할 만큼 시원하고, 사람을 끌어모으는 밝음이 있어요.',
+  丁: '속마음은 어둠을 밝히는 등불처럼 섬세하고 따뜻해, 남의 작은 서운함까지 알아차리느라 혼자 오래 곱씹어요.',
+  戊: '속마음은 우뚝 선 큰 산처럼 쉽게 흔들리지 않고 묵묵히 중심을 지키지만, 속을 잘 드러내지 않아 답답해 보이기도 해요.',
+  己: '속마음은 씨앗을 키우는 기름진 밭처럼 알뜰하고 포근해, 남을 위해 조용히 뒤에서 애쓰다 혼자 짐을 지기 쉬워요.',
+  庚: '속마음은 벼려지지 않은 무쇠처럼 옳고 그름이 분명하고 결심하면 곧장 행동으로 옮기지만, 직선적인 말이 날카롭게 닿기 쉬워요.',
+  辛: '속마음은 잘 다듬어진 보석처럼 섬세하고 자존심이 또렷해, 겉은 담담해도 안으로는 옳고 아름다운 것을 예리하게 가려내요.',
+  壬: '속마음은 큰 바다와 긴 강물처럼 작은 일에 얽매이지 않고 크게 보며 품지만, 흐름을 따라가다 자기 것을 놓치기 쉬워요.',
+  癸: '속마음은 이슬비와 시냇물처럼 조용하지만 사람의 마음을 읽는 직관이 밝고, 생각이 많아 밤에 잠을 설치기 쉬워요.',
+};
+/* 일주 지지(배우자 자리) — 동반자의 결 */
+const AGE_DAY_BRANCH = {
+  비견: '배우자 자리에는 친구처럼 대등한 기운이 앉아, 서로의 몫을 나누면 편하지만 주도권을 다투면 서먹해져요.',
+  겁재: '배우자 자리에는 힘을 겨루는 기운이 앉아, 한 걸음 양보하는 쪽이 결국 관계를 오래 가져가요.',
+  식신: '배우자 자리에는 먹이고 챙기는 기운이 앉아, 말보다 손길로 정을 보이는 동반자를 만나요.',
+  상관: '배우자 자리에는 할 말을 아끼지 않는 기운이 앉아, 솔직함이 무기가 되지만 말이 앞서면 상처가 돼요.',
+  편재: '배우자 자리에는 바깥일과 돈을 함께 굴리는 기운이 앉아, 인연이 살림의 한 축을 맡아요.',
+  정재: '배우자 자리에는 살림과 재물을 단단히 챙기는 기운이 앉아, 배우자가 생활을 붙들어 주는 자리예요.',
+  편관: '배우자 자리에는 책임을 지는 기운이 앉아, 내가 이끌어 주는 만큼 무게를 혼자 지면 관계가 굳어요.',
+  정관: '배우자 자리에는 예의와 질서를 지키는 기운이 앉아, 서로 존중할 때 가장 오래 가요.',
+  편인: '배우자 자리에는 마음을 알아주는 벗 같은 기운이 앉아, 서로의 혼자 있는 시간을 이해해 주면 깊어져요.',
+  정인: '배우자 자리에는 감싸 주고 챙겨 주는 기운이 앉아, 기대는 만큼 베풀어야 균형이 맞아요.',
+};
+/* 일주 지지 묶음 — 중년 삶의 중심 */
+const AGE_DAY_GROUP = {
+  비겁: '중년에는 내 뜻대로 판을 열며 동료와 겨루고 손잡는 자리에서 삶의 중심을 잡았을 거예요.',
+  식상: '중년에는 표현과 재주로 이름을 얻으며 지낸 시기였을 거예요.',
+  재성: '중년에는 살림과 재물이 함께 굵어지는 시기였을 거예요.',
+  관성: '중년에는 책임과 자리가 무거워지며 예의로 사람을 대하던 시기였을 거예요.',
+  인성: '중년에는 배움과 돌봄이 삶의 중심이 된 시기였을 거예요.',
+};
+
+/* 시주 천간(자녀 복·자녀의 결) · 지지(자식과의 거리·말년 결실) */
+const AGE_TIME_STEM = {
+  비견: '자녀가 친구처럼 곁을 지키는 사이로, 말년에 자녀와 대등하게 지내요.',
+  겁재: '자녀가 기가 세고 자기 주장이 또렷해, 일찍 독립하는 사이예요.',
+  식신: '자녀가 먹고 베푸는 복이 있고 재주가 닮아, 말년에 자녀 덕을 봐요.',
+  상관: '자녀가 말솜씨와 재주가 밖으로 잘 터져, 자기 길을 뚜렷하게 가는 사이예요.',
+  편재: '자녀가 바깥일과 돈을 챙기는 활동적인 사람으로 자라, 말년에도 손때가 오가요.',
+  정재: '자녀가 알뜰하고 성실해, 제 살림을 단단히 꾸리는 복이 있어요.',
+  편관: '자녀가 책임과 자리를 일찍 짊어져, 말년에도 기대와 걱정이 함께 가는 사이예요.',
+  정관: '자녀가 예의 바르고 반듯하게 자라, 말년에 자녀의 자리가 또렷해져요.',
+  편인: '자녀가 생각이 깊고 자기 세계가 뚜렷해, 거리는 있어도 정이 깊은 사이예요.',
+  정인: '자녀가 배움에 밝고 부모를 챙겨, 말년의 든든한 의지가 돼요.',
+};
+const AGE_TIME_BRANCH = {
+  비견: '말년에는 자녀와 친구처럼 지내며 내 힘으로 서는 결이에요.',
+  겁재: '말년에는 자녀와 힘을 겨루지 않고 거리를 지키는 쪽이 편해요.',
+  식신: '말년에는 재주와 취미가 꽃피고 자녀와 말이 통할 결이에요.',
+  상관: '말년에도 재주와 표현이 살아 있어, 자녀와 솔직하게 말이 오가는 결이에요.',
+  편재: '말년에는 그동안 굴린 돈과 사람이 결실로 드러나고, 자녀와 바깥 활동이 이어져요.',
+  정재: '말년에는 그동안 모아 둔 것이 결실로 드러나 알뜰한 노후가 돼요.',
+  편관: '말년에는 자녀의 자리와 책임이 또렷해질 결이에요.',
+  정관: '말년에는 자녀가 제자리에 서고, 예의와 질서가 갖춰진 결이에요.',
+  편인: '말년에는 배움과 생각이 더 깊어져, 혼자만의 시간에서 충만함을 찾는 결이에요.',
+  정인: '말년에는 배움과 돌봄이 이어져, 마음이 더 깊고 넉넉해지는 결이에요.',
+};
+
+/* 천간 묶음 + 지지 묶음이 만나 한층 또렷해지는 결 — 있으면 한 줄 덧붙인다 */
+const AGE_PHASE_COMBO = {
   year: {
-    비겁: '형제·친척 사이에서 부대끼며 자립심을 일찍 배웠을 가능성이 커요.',
-    식상: '재주와 말이 일찍 드러나 어른들 눈에 띄었을 가능성이 커요.',
-    재성: '살림과 돈의 흐름을 가까이서 보고 자랐을 가능성이 커요.',
-    관성: '집안의 기대와 규율 속에서 책임을 일찍 배웠을 가능성이 커요.',
-    인성: '윗대의 돌봄과 배움을 넉넉히 받고 자랐을 가능성이 커요.',
+    '관성-인성': '그 기대를 배움과 생각으로 받아내는 힘이 어릴 적부터 붙었어요.',
+    '인성-관성': '집안의 기대가 배움의 씨앗이 되어, 생각이 깊고 예의 바른 아이로 자랐어요.',
+    '식상-재성': '보여 주고 만드는 재주가 살림과 돈의 감각으로 이어지는 집안이었어요.',
+    '재성-식상': '집안의 살림 감각과 아이의 재주가 맞물려, 손끝이 밝은 아이로 자랐어요.',
+    '관성-관성': '규율이 두 겹으로 얹혀, 어린 마음이 일찍 어른 자리를 배웠어요.',
+    '인성-인성': '배움이 겹겹이 쌓인 집안이라, 어린 시절부터 책을 가까이하고 혼자 생각할 줄 아는 아이로 자랐어요.',
+    '비겁-비겁': '또래와 부대끼며 제 몫을 스스로 지키는 아이로 자랐어요.',
+    '재성-재성': '살림과 돈 이야기가 늘 오가는 집안에서 생활 감각이 일찍 눈떴어요.',
+    '식상-식상': '말과 재주가 집안에서 늘 오가, 표현이 빠른 아이로 자랐어요.',
+    '관성-재성': '어른의 기대가 돈·살림과 얽혀, 어릴 적부터 현실 감각이 밝았어요.',
+    '재성-관성': '집안의 살림이 규율과 맞물려, 한 번 맡은 일은 끝까지 해내는 아이였어요.',
+    '비겁-관성': '또래와 부대끼는 가운데 규율이 얹혀, 자기 주장과 책임감을 함께 배웠어요.',
+    '식상-관성': '재주와 표현이 기대와 만나, 어른들이 일찍 알아보는 아이였어요.',
+    '인성-식상': '배움이 말과 재주로 풀려나, 어른들 눈에 띄는 아이였어요.',
+    '비겁-식상': '또래와 어울리며 재주를 펼쳐, 친구들 사이의 중심이 되는 아이였어요.',
+    '식상-비겁': '재주와 말이 여럿 사이에서 빛나, 또래의 부러움을 샀어요.',
   },
   month: {
-    비겁: '내 힘으로 부딪혀 길을 열어 간 시기였을 거예요.',
-    식상: '재주를 펼쳐 사람들 앞에 서기 시작한 때였을 거예요.',
-    재성: '일과 돈이 일찍 붙어 성실함으로 인정받으며 지냈을 거예요.',
-    관성: '부모와 사회의 기대가 이 시절을 잡아 준 때였을 거예요.',
-    인성: '배움과 윗사람의 도움이 청년기의 바탕이 되었을 거예요.',
-  },
-  day: {
-    비겁: '내 뜻대로 판을 열어 가며 배우자와 대등하게 선 시기였을 거예요.',
-    식상: '표현과 재주로 이름을 얻으며 지낸 때였을 거예요.',
-    재성: '살림과 재물이 함께 굵어지는 시기였을 거예요.',
-    관성: '책임과 자리가 무거워지며 예의로 배우자를 대하던 시기였을 거예요.',
-    인성: '배움과 돌봄이 삶의 중심이 된 시기였을 거예요.',
+    '식상-재성': '재주를 펼쳐 곧바로 밥벌이로 이어 붙여, 손끝이 밝다는 말을 들었을 거예요.',
+    '재성-식상': '살림 감각과 재주가 맞물려, 사람을 먹이고 챙기는 일로 자리를 잡았을 거예요.',
+    '관성-관성': '규율이 두 겹으로 얹혀, 남들보다 일찍 어른 대접을 받으며 지냈을 거예요.',
+    '관성-인성': '윗사람의 기대를 배움으로 받아내며, 배운 것으로 자리를 잡았을 거예요.',
+    '인성-관성': '배움과 도움 위에 책임이 얹혀, 조직 안에서 차근차근 자리를 넓혔을 거예요.',
+    '비겁-관성': '또래와 어깨를 나란히 하며 내 몫을 스스로 세워 나간 청년기였을 거예요.',
+    '비겁-비겁': '동료와 힘을 합쳐 판을 열어, 혼자보다 함께 이룬 청년기였을 거예요.',
+    '관성-재성': '책임이 돈과 만나, 일찍부터 살림을 맡아 꾸려 나갔을 거예요.',
+    '재성-관성': '돈을 만지며 책임도 함께 지어, 일찍부터 믿음을 얻는 자리에 섰을 거예요.',
+    '인성-인성': '배움과 돌봄이 겹쳐, 공부·자격처럼 배움이 필요한 자리로 갔을 거예요.',
+    '식상-관성': '재주를 기대가 받쳐 주어, 사람들 앞에 서는 자리를 얻었을 거예요.',
+    '인성-식상': '배운 것을 말과 재주로 풀어내, 가르치거나 알리는 자리에 섰을 거예요.',
   },
   time: {
-    비겁: '말년에도 내 힘으로 서서 자녀와 친구처럼 지낼 결이에요.',
-    식상: '재주와 취미가 꽃피고 자녀와 말이 통할 결이에요.',
-    재성: '그동안 모아 둔 것이 결실로 드러날 결이에요.',
-    관성: '자녀의 자리와 책임이 또렷해질 결이에요.',
-    인성: '배움과 돌봄이 이어져 마음이 더 깊어질 결이에요.',
+    '정재-편관': '자녀가 살림과 책임을 함께 맡는 자리라, 말년의 결실이 든든해요.',
+    '편재-정관': '자녀가 바깥일과 자리를 함께 챙기는 자리라, 말년에 기대가 커요.',
+    '겁재-편관': '자녀가 기개가 세고 책임을 일찍 짊어지는 자리라, 부모 말에 고분고분하지는 않아도 제 삶은 야무지게 꾸려요.',
+    '비견-식신': '자녀와 친구처럼 지내면서도 재주와 말이 통해, 말년이 한결 흐뭇해요.',
+    '비견-정관': '자녀가 부모와 친구처럼 지내면서 예의도 지키는 자리라, 말년이 반듯해요.',
+    '비견-편관': '자녀가 자기 주장이 또렷하고 책임을 지는 자리라, 서로 기대지만 부딪치기도 해요.',
+    '식신-정재': '자녀가 재주를 살려 알뜰히 살림하는 자리라, 말년 결실이 야무져요.',
+    '상관-편재': '자녀가 재주와 활동으로 제 길을 여는 자리라, 말년에 소식이 즐거워요.',
+    '정관-정인': '자녀가 반듯하게 자라 부모를 챙기는 자리라, 말년의 의지가 돼요.',
+    '편인-편관': '자녀가 생각이 깊고 책임을 지는 자리라, 거리는 있어도 정이 깊어요.',
+    '정인-정관': '자녀가 배움으로 자리를 잡고 책임을 지는 자리라, 말년에 자녀 덕이 든든해요.',
+    '편관-편관': '자녀가 책임과 자리를 일찍 짊어지는 자리라, 말년에 기대와 걱정이 함께 가요.',
+    '식신-정관': '자녀가 재주를 펼쳐 반듯한 자리에 서는 자리라, 말년이 흐뭇해요.',
+    '정재-정관': '자녀가 살림과 자리를 함께 단단히 잡는 자리라, 말년이 알뜰하고 반듯해요.',
+    '비견-비견': '자녀와 친구처럼 지내는 자리라, 말년에도 서로의 몫을 나누며 가까워요.',
+    '겁재-정관': '자녀가 기가 세지만 규율도 지키는 자리라, 말년에 기대와 염려가 함께 가요.',
+    '인성-식상': '자녀가 배움과 재주를 함께 누리는 자리라, 말년에 자녀 이야기가 흐뭇해요.',
   },
 };
 
-/* 일지(배우자 자리)와 맺는 지지 관계 — 있으면 한 줄 덧붙인다 */
+/* 일지(배우자 자리·나)와 맺는 지지 관계 — 시기마다 뜻이 다르다 */
 const AGE_PHASE_REL = {
-  육합: (t) => `${t}으로 일지와 짝을 이뤄 기운이 서로 통했어요.`,
-  반합: (t) => `${t}으로 일지와 기운이 모여 서로를 도왔어요.`,
-  충: (t) => `${t}으로 일지와 부딪히며 서로 다른 길을 걸었을 거예요.`,
+  year: {
+    육합: (t) => `${t}으로 어린 시절의 집안 기운이 지금의 나와 맞닿아, 초년의 결이 평생의 바탕이 됐어요.`,
+    반합: (t) => `${t}으로 집안의 기운이 일지와 모여, 어릴 적 받은 결이 중년의 밑천이 됐어요.`,
+    충: (t) => `${t}으로 어린 시절의 환경이 지금의 나와 부딪혀, 집을 일찍 벗어나 다른 길을 걸었을 수 있어요.`,
+  },
+  month: {
+    육합: (t) => `${t}으로 부모·청년의 자리가 일지와 짝을 이뤄, 부모의 도움이 중년까지 이어졌어요.`,
+    반합: (t) => `${t}으로 부모·청년의 자리가 일지와 기운을 모아, 그때 받은 도움이 중년의 밑천이 됐어요.`,
+    충: (t) => `${t}으로 부모·청년의 자리가 일지와 부딪혀, 청년기에 부모 곁을 벗어나 독립적으로 길을 냈을 거예요.`,
+  },
+  time: {
+    육합: (t) => `${t}으로 자녀 자리가 일지와 짝을 이뤄, 말년에 가족과 기운이 서로 통해요.`,
+    반합: (t) => `${t}으로 자녀 자리가 일지와 기운을 모아, 말년의 결실이 빛을 봐요.`,
+    충: (t) => `${t}으로 자녀 자리가 일지와 부딪혀, 자녀와는 서로 다른 길을 가지만 각자 제 자리에서 서요.`,
+  },
 };
 
+const AGE_PHASE_EMPTY_TIME = '태어난 시각을 몰라 이 시절은 비워 두고, 말년의 결실은 지금 지나는 대운(큰 계절)으로 대신 봐요.';
+
+function agePhaseText(def, ten, dayStemChar, result) {
+  const stemGroup = tenGodGroup(ten.stem);
+  const group = tenGodGroup(ten.branch);
+  const join = (parts) => parts.filter(Boolean).join(' ');
+  if (def.key === 'year') {
+    const combo = (AGE_PHASE_COMBO.year || {})[`${stemGroup}-${group}`] || '';
+    return join([AGE_YEAR_STEM[ten.stem], AGE_YEAR_BRANCH[ten.branch], combo]);
+  }
+  if (def.key === 'month') {
+    const combo = (AGE_PHASE_COMBO.month || {})[`${stemGroup}-${group}`] || '';
+    return join([AGE_MONTH_STEM[ten.stem], AGE_MONTH_BRANCH[ten.branch], combo]);
+  }
+  if (def.key === 'day') {
+    return join([AGE_DAY_STEM[dayStemChar], AGE_DAY_BRANCH[ten.branch], AGE_DAY_GROUP[group]]);
+  }
+  /* 시주 — 천간·지지 십성 이름이 그대로 맞을 때만 한 줄 더 얹는다(자녀의 결이 또렷해진다) */
+  const timeCombo = (AGE_PHASE_COMBO.time || {})[`${ten.stem}-${ten.branch}`] || '';
+  return join([AGE_TIME_STEM[ten.stem], AGE_TIME_BRANCH[ten.branch], timeCombo]);
+}
+
 /**
- * 근묘화실(根苗花實) — 년주(어린 시절)·월주(청년기)·일주(중년기)·시주(말년기)를
- * 시기와 역할로 풀어 낸다.
+ * 근묘화실(根苗花實) — 년주(어린 시절·집안)·월주(부모님·청년기)·일주(나·배우자·중년)·
+ * 시주(자식·말년)를 그 기둥의 천간·지지 십성과 일지 관계로 직접 유추한다.
  */
 export function analyzeAgePhases(result, analysis) {
   const tenGods = (analysis && analysis.tenGods) || {};
   const dayStem = result.pillars.day.stem;
+  const dayStemChar = STEMS[dayStem];
   const dayBranch = result.pillars.day.branch;
   const phases = AGE_PHASE_DEFS.map((def) => {
     const p = result.pillars[def.key];
@@ -2470,7 +2726,8 @@ export function analyzeAgePhases(result, analysis) {
       return {
         ...def, empty: true, pillarText: '', stemChar: '', branchChar: '',
         stemTenGod: '', branchTenGod: '', group: '', stemGroup: '',
-        element: '', branchElement: '', animal: '', plain: '', rel: '',
+        element: '', branchElement: '', animal: '',
+        plain: AGE_PHASE_EMPTY_TIME, rel: '',
       };
     }
     const ten = tenGods[def.key] || {
@@ -2480,8 +2737,9 @@ export function analyzeAgePhases(result, analysis) {
     const group = tenGodGroup(ten.branch);
     let rel = '';
     if (def.key !== 'day') {
-      const pair = branchPairs(p.branch, dayBranch).find((r) => AGE_PHASE_REL[r.type]);
-      if (pair) rel = AGE_PHASE_REL[pair.type](pair.text);
+      const rels = AGE_PHASE_REL[def.key] || {};
+      const pair = branchPairs(p.branch, dayBranch).find((r) => rels[r.type]);
+      if (pair) rel = rels[pair.type](pair.text);
     }
     return {
       ...def,
@@ -2498,7 +2756,7 @@ export function analyzeAgePhases(result, analysis) {
       element: p.stemElement,
       branchElement: p.branchElement,
       animal: ZODIAC[p.branch],
-      plain: (AGE_PHASE_NOTE[def.key] || {})[group] || '',
+      plain: agePhaseText(def, ten, dayStemChar, result),
       rel,
     };
   });

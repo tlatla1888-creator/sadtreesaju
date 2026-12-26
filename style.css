@@ -1112,6 +1112,20 @@ body.has-install { padding-bottom: 6.2rem; }
   letter-spacing: 0.04em;
 }
 
+/* v90 — 용신·합이면서 충·형도 걸린 '양면이 있는 띠' 칩 */
+.chip--mixed {
+  border-color: #d8b56a;
+  background: #fdf4dc;
+  color: #7a5a12;
+  font-weight: 700;
+}
+
+.chip--mixed::before {
+  content: '양면 · ';
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
 .shensha, .relations {
   margin: 0;
   padding: 0;
@@ -2195,7 +2209,7 @@ body.has-install { padding-bottom: 6.2rem; }
   color: var(--ink);
 }
 
-.phase__head em { font-style: normal; font-size: 0.82em; font-weight: 600; color: var(--gold-deep); }
+.phase__head em { font-style: normal; font-size: 0.78em; font-weight: 500; color: var(--ink-faint); letter-spacing: 0; }
 .phase__text { margin: 0; font-size: 0.95rem; line-height: 1.75; color: var(--ink-soft); }
 .phase__rel { display: block; margin-top: 0.35rem; font-size: 0.82rem; color: var(--gold-deep); }
 
@@ -2726,7 +2740,7 @@ body.has-result .hero { display: none; }
 .phase__badge { padding: 6px 2px; border-radius: 8px; font-size: 12px; }
 .phase__badge em { font-size: 9.5px; }
 .phase__head { margin: 0 0 2px; font-size: 13px; line-height: 1.5; }
-.phase__head em { font-size: 0.85em; }
+.phase__head em { font-size: 0.8em; }
 .phase__text { font-size: 13px; line-height: 1.65; }
 .phase__rel { margin-top: 3px; font-size: 11.5px; }
 

@@ -1338,6 +1338,8 @@
   .is-fresh-pending .rstage > *:not(.tr-ai):not(.tr-ai-note){display:none !important}
   .is-fresh-pending .rtoc,.is-fresh-pending .ai-howto,.is-fresh-pending .result-sep,
   .is-fresh-pending .tab-more,.is-fresh-pending .result-closing,.is-fresh-pending .result-head{display:none !important}
+  /* v90 — 종합 탭 로딩 중 이전 케｜스의 띠·카드 칩(verdict__keys)과 'AI가 … 엮은 한 줄' 문구도 감춘다 */
+  .is-fresh-pending .verdict__keys,.is-fresh-pending .verdict__from{display:none !important}
   .is-fresh-pending .tr-ai{display:block}
   .tr-ai.is-loading .tr-ai__body{
     display:flex;align-items:center;gap:9px;
@@ -3545,7 +3547,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v89</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v90</span></p>
 </div>
 
 <script>
@@ -6827,31 +6829,31 @@ TOPIC_DEEP.relation = {
       { today:"나무가 자라듯 천천히 쌓는 하루예요. 아침에 하나를 심으면 저녁에 조금 자라 있습니다.",
         money:"돈을 씨앗처럼 보는 사주예요. 한 번에 크게 벌기보다 꾸준히 키우는 쪽이 남고, 새로 시작한 일에 돈이 붙습니다.",
         job:"맡은 일을 키워 나가는 힘이 있어요. 새 일을 벌이기보다 지금 하는 일을 넓히고 후배를 가르칠 때 인정받습니다.",
-        health:"간과 눈, 근육의 긴장이 먼저 신호를 보내요. 오래 앉아 있기보다 자주 일어나 몸을 펴는 것이 약입니다.",
+        health:"새 일을 벌이고 뻗어 나가느라 기운을 앞서 쓰기 쉬운 사주예요. 오래 앉아 있기보다 자주 일어나 몸을 펴고, 눈과 어깨를 쉬게 해 주세요.",
         rest:"가만히 있으면 조급해지는 사주예요. 몸을 가볍게 움직이는 산책이 오히려 진짜 쉼이 됩니다.",
         relation:"사람을 이끌고 먼저 다가가는 쪽이에요. 다만 상대를 내 속도에 맞추려 하면 부딪힙니다."},
       { today:"불이 밝게 오르는 하루예요. 오전에 힘을 쏟고 오후에는 기운을 아끼셔도 좋아요.",
         money:"돈이 들어오고 나가는 속도가 빠른 사주예요. 벌 때와 쓸 때를 나눠 두면 남는 것이 생깁니다.",
         job:"열정과 표현으로 사람을 움직이는 사주예요. 발표·영업·사람을 만나는 일에서 성과가 납니다.",
-        health:"심장과 혈압, 수면의 리듬을 먼저 보시면 마음이 한결 편해요. 흥분이 오래가면 잠이 얕아집니다.",
+        health:"열정과 표현의 기운이 밖으로 타오르는 사주예요. 흥분이 오래가면 과열되기 쉬우니 저녁엔 화면을 일찍 끄고 수면 리듬을 챙겨 주세요.",
         rest:"쉬어도 머리가 식지 않아요. 불을 낮추듯 조명을 줄이고 일찍 눕는 것이 맞습니다.",
         relation:"정이 많고 표현이 앞서는 편이에요. 다만 말이 빨라 상대가 지칠 수 있습니다."},
       { today:"흙처럼 든든히 자리를 잡는 하루예요. 서두르지 않으면 일이 제자리에 놓입니다.",
         money:"돈을 안정적으로 모으는 사주예요. 저축이나 오래 두는 쪽이 맞고, 급한 투자는 피하시는 게 좋아요.",
         job:"신뢰와 꾸준함으로 인정받는 사주예요. 맡은 자리를 오래 지킬수록 힘이 됩니다.",
-        health:"소화기와 허리, 체중을 살펴보시면 어떨까요. 끼니를 거르지 않는 것이 가장 좋은 관리입니다.",
+        health:"안정과 중심을 잡는 기운이 가운데 머무는 사주예요. 생각이 무겁게 쌓이지 않게 틈틈이 몸을 풀고, 식사 시간을 일정하게 두세요.",
         rest:"집에서 푹 쉬는 것이 보약이에요. 잠자리와 식사를 일정하게 맞추시면 좋아요.",
         relation:"한번 정을 주면 오래가는 편이에요. 다만 속마음을 잘 말하지 않아 오해를 삼키기 쉽습니다."},
       { today:"쇠를 벼리는 하루예요. 미뤄 둔 정리와 결정을 하나씩 매듭짓기 좋습니다.",
         money:"돈을 정확히 계산하는 사주예요. 새는 곳을 막고 조건을 문서로 남길 때 재물이 남습니다.",
         job:"결단과 정리로 성과를 내는 사주예요. 계약·관리·품질처럼 정확함이 필요한 일에 강합니다.",
-        health:"폐와 기관지, 피부가 약점이 될 수 있어요. 건조함과 과로를 피하시면 좋겠어요.",
+        health:"결단과 정리의 기운이 긴장으로 굳기 쉬운 사주예요. 환기하고 가슴을 펴는 스트레칭으로 기운을 풀어 주세요.",
         rest:"쉬는 것도 계획적으로 해야 편한 사주예요. 시간을 정해 두고 아무것도 하지 않으시면 좋겠어요.",
         relation:"선이 분명하고 의리를 지키는 편이에요. 다만 말이 날카로워지면 정이 상합니다."},
       { today:"물이 흐르듯 유연한 하루예요. 막히면 돌아가면 됩니다. 고집은 잠시 내려놓으셔도 좋아요.",
         money:"돈이 물처럼 흐르는 사주예요. 들어오는 길을 여러 개 만들어 두면 마르지 않습니다.",
         job:"생각과 정보로 일하는 사주예요. 기획·연구·상담처럼 머리를 쓰는 일에 강합니다.",
-        health:"신장과 방광, 수면을 살펴보셔도 좋아요. 물을 자주 마시고, 밤은 일찍 주무시는 게 좋아요.",
+        health:"지혜와 휴식의 기운이 안으로 가라앉는 사주예요. 물을 자주 마시고 몸을 따뜻하게 하며, 밤은 일찍 잠자리에 들어 보세요.",
         rest:"생각을 멈추는 것이 쉼이에요. 몸을 먼저 움직이면 머리가 따라 조용해집니다.",
         relation:"사람의 마음을 잘 읽는 편이에요. 다만 속을 다 보이지 않아 상대가 서운해할 수 있습니다."}
     ],
@@ -10042,9 +10044,14 @@ TOPIC_DEEP.relation = {
     }
 
     /* v81 — 새 AI 호출 시작: 이전 AI 본문·한 줄 결론을 즉시 비우고 깔끔한 로딩만 보여 준다. */
-    beginAiRefresh(scope, opts.freshText || VERDICT_LOADING_TEXT);
-    showAiLoading(scope, opts.freshText || "");
-    clearAiNote(scope);
+    /* v90 — 종합 탭은 로딩 중 이전 케｜스 결과(본문·한 줄 결론·띠/카드 칩)를 통째로 숨기고 로딩만 남긴다. */
+    if(state.view === "all" && scope === result){
+      markFreshPending(scope, opts.freshText || VERDICT_LOADING_TEXT);
+    } else {
+      beginAiRefresh(scope, opts.freshText || VERDICT_LOADING_TEXT);
+      showAiLoading(scope, opts.freshText || "");
+      clearAiNote(scope);
+    }
 
     /* 주제를 연달아 누르면 마지막 것만 부른다 — 늦게 온 답이 덮지도 않고, 호출 수도 아낀다. */
     await aiWait(AI_TAP_DELAY);
@@ -14698,18 +14705,26 @@ TOPIC_DEEP.relation = {
     contract: { label: '일·계약·문서', focus: '관성·인성(정관·편관·정인·편인)에 무게', field: '일·계약', fieldPhrase: '일·계약 면에서는' },
     health: { label: '건강·컨디션', focus: '충·형과 조심할 기운(기신)에 무게', field: '건강', fieldPhrase: '건강 면에서는' },
     family: { label: '가족·관계', focus: '합·식상·비겁의 조화에 무게', field: '가족 관계', fieldPhrase: '가족 관계에서는' },
+    /* v90 — 연애·인연(상대 속마음)을 '가족·관계'에서 떼어 낸다 (연애 질문에 '가족 관계에서는' 문장이 섞이지 않게) */
+    person: { label: '연애·인연', focus: '배우자성·합·도화에 무게', field: '연애·인연', fieldPhrase: '연애·인연 면에서는' },
+    relation: { label: '사람·관계', focus: '합·식상·비겁의 조화에 무게', field: '사람 관계', fieldPhrase: '사람 관계에서는' },
   };   /* v76 — 모든 추천 달·날짜 문구에 붙일 분야명(field·fieldPhrase) */
   const V75_TOPIC_MAP = {
     money: 'money',
     job: 'contract', contract: 'contract',
     health: 'health', rest: 'health',
-    family: 'family', relation: 'family', person: 'family', child: 'family',
+    family: 'family', child: 'family',
+    /* v90 — 연애·인연은 가족이 아니라 별도 분류 */
+    person: 'person', relation: 'relation',
   };
   const V75_TOPIC_WORDS = [
     ['money', ['돈', '투자', '재물', '재산', '매매', '수입', '월급', '급여', '수금', '대출', '빚', '주식', '코인', '부동산', '매수', '매도', '적금', '예금', '연금', '장사', '수익', '지출', '목돈', '세금', '보험', '보너스', '상여', '저축', '모을까', '쓸까', '아낄', '지갑']],
     ['contract', ['직장', '직업', '일자리', '전직', '해고', '권고사직', '계약', '문서', '이직', '시험', '승진', '서류', '면접', '취업', '전세', '월세', '보증금', '창업', '거래처', '사업', '회사', '관청', '자격증', '합격', '서명', '특약', '위약금', '등기', '이사']],
     ['health', ['건강', '병원', '컨디션', '수술', '휴식', '아프', '치료', '검진', '수면', '불면', '피로', '다이어트', '운동', '회복', '통증', '혈압', '당뇨', '몸이', '몸도', '지쳐', '지침', '번아웃']],
-    ['family', ['가족', '연애', '부부', '자식', '인간관계', '사람', '아내', '남편', '배우자', '부모', '어머니', '아버지', '아들', '딸', '자녀', '손주', '친구', '동료', '상사', '이별', '결혼', '소개팅', '관계', '형제', '자매', '며느리', '사위', '친정', '시댁']],
+    /* v90 — 연애·인연(person) · 사람 관계(relation) · 가족(family)를 갈라 둔다 */
+    ['person', ['연애', '연인', '애인', '짝사랑', '썸', '고백', '이별', '재회', '결혼', '소개팅', '배우자', '남편', '아내', '속마음', '마음이 쓰이는', '좋아하는 사람', '그 사람', '그분', '상대']],
+    ['relation', ['인간관계', '친구', '동료', '상사', '관계', '사람']],
+    ['family', ['가족', '부부', '자식', '부모', '어머니', '아버지', '아들', '딸', '자녀', '손주', '형제', '자매', '며느리', '사위', '친정', '시댁']],
   ];
 
   function v75FitLabel(fit) {
@@ -14790,7 +14805,9 @@ TOPIC_DEEP.relation = {
       if (rest) { d += 0.4 * rest; why.push('회복 기운(식신·정인) ' + rest + '글자'); }
       const over = both((t) => t === '편관' || t === '상관');
       if (over) d -= 0.3 * over;
-    } else if (topicKey === 'family') {
+    } else if (topicKey === 'family' || topicKey === 'person' || topicKey === 'relation') {
+      /* v90 — 연애·인연(person)·사람 관계(relation)도 같은 합·식상·비겁·충형 점수를 쓰되,
+         분야명은 V75_TOPIC 의 '연애·인연' / '사람·관계'로 따로 붙는다(가족 문장 금지). */
       base = 0.5;
       if (rel['합']) { d += 1.0 * rel['합']; why.push('합 ' + rel['합'] + '곳'); }
       const sik = both((t) => t === '식신');
@@ -15200,7 +15217,7 @@ TOPIC_DEEP.relation = {
       const caution = byTotal.slice(-2).reverse().map((r, i) => {
         const hs = r.topics.health;
         let tip;
-        if (hs <= -4) tip = '건강·피로도 이달 최저권(' + hs + ') — 잠·혈압을 챙기고 무리한 일정은 피하세요';
+        if (hs <= -4) tip = '건강·피로도 이달 최저권(' + hs + ') — 수면 리듬을 챙기고 무리한 일정은 피하세요';
         else if (r.topics.money <= -3.5) tip = '지출·보증은 다음 날로 미루세요 — 지갑을 닫아 두는 편이 좋아요';
         else if ((r.avoid || []).some((x) => x.indexOf('말다툼') >= 0)) tip = '말을 아끼고 서두른 서명은 피하세요 — 하루 미루면 풀려요';
         else if ((r.avoid || []).some((x) => x.indexOf('잡생각') >= 0)) tip = '혼자 결론 내리지 말고 잠·휴식을 먼저 챙기세요';

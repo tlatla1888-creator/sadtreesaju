@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""v89 검증 — 상단 3탭바 폐지 → 2027 정미년 단일 배너 · 해 넘김·기신 모순 수정 ·
+"""v90 검증 — 상단 3탭바 폐지 → 2027 정미년 단일 배너 · 해 넘김·기신 모순 수정 ·
 근묘화실 '내 인생 네 시절' · 카드 뒷면 가득 채우기.
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v89' · index.html/saju.html 푸터 v89 · README v89 절
+  sw.js CACHE_NAME = 'saju-web-v90' · index.html/saju.html 푸터 v90 · README v90 절
   index.html — `.mtabs`/`.mtab` 3버튼 탭바 없음(오늘 사주·타로 | 2027년 운세 | 정통 사주)
                제목 <h1> 안 #headerHomeLink(마음을 읽는 사주타로) → 대문(#viewGate)
                제목 바로 아래 #topNyBanner ('🐑 2027 정미년 신년운세 · 1년 전체 흐름 보기')
@@ -27,7 +27,7 @@
   가로 넘침 0 · 콘솔 오류 0 · 페이지 오류 0
 
 실행:
-    python3 test/verify_v89.py [--shots /workspace/downloads/saju-v89-verify]
+    python3 test/verify_v90.py [--shots /workspace/downloads/saju-v90-verify]
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 """
 from __future__ import annotations
@@ -71,12 +71,12 @@ contents_js = (ROOT / "contents.js").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 head_html = idx[:idx.find("</head>")]
 
-print("--- 0. 버전 표기 (v89) ---")
-check("sw.js CACHE_NAME = 'saju-web-v89'", "const CACHE_NAME = 'saju-web-v89';" in sw, sw[:120])
+print("--- 0. 버전 표기 (v90) ---")
+check("sw.js CACHE_NAME = 'saju-web-v90'", "const CACHE_NAME = 'saju-web-v90';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v88) 없음", "saju-web-v88" not in sw, "")
-check("index.html 푸터에 v89 표기", re.search(r"site-foot.*?v89", idx) is not None, "")
-check("saju.html 푸터에 v89 표기", re.search(r'<footer class="footer">.*?v89', saju_html, re.S) is not None, "")
-check("README v89 절 추가", "v89 — 상단 3탭바 폐지 → 2027 정미년 단일 배너" in readme and "saju-web-v89" in readme, "")
+check("index.html 푸터에 v90 표기", re.search(r"site-foot.*?v90", idx) is not None, "")
+check("saju.html 푸터에 v90 표기", re.search(r'<footer class="footer">.*?v90', saju_html, re.S) is not None, "")
+check("README v90 절 추가", "v90 — 네 기둥 직언 유추" in readme and "saju-web-v90" in readme and "v89 — 상단 3탭바 폐지 → 2027 정미년 단일 배너" in readme, "")
 
 # ---------------------------------------------------------------------------
 # A. 정적 — index.html: 3탭바 폐지 · 2027 단일 배너 · 대문/제목 동선 · /saju 링크
@@ -174,12 +174,13 @@ check("교과서 설명(section__lead · '네 기둥을 나무에 비유') 삭�
 check("manseryeok.js 네 시절 이름 = 어린 시절 · 청년기 · 중년기 · 말년기",
       all(x in man for x in ["name: '어린 시절'", "name: '청년기'", "name: '중년기'", "name: '말년기'",
                              "ages: '1~15세'", "ages: '16~32세'", "ages: '33~48세'", "ages: '49세 이후'"]), "")
-check("직접 이야기 문장 — '성실함으로 인정받으며 지냈을 거예요' · '가능성이 커요' · 관계 한 줄(AGE_PHASE_REL)",
-      "일과 돈이 일찍 붙어 성실함으로 인정받으며 지냈을 거예요." in man and "가능성이 커요." in man
+check("직접 이야기 문장 — '성실함으로 인정받으며 지냈을 거예요' · 년주 편관 문장 · 관계 한 줄(AGE_PHASE_REL) — v90 문구 갱신",
+      "일과 돈이 일찍 붙어 성실함으로 인정받으며 지냈을 거예요." in man
+      and "어른의 기대와 규율이 또래보다 일찍 어깨에 얹혀" in man
       and "const AGE_PHASE_REL" in man and "rel," in man, "")
 check("app.js renderAgePhases: '시절(나이): 문장' 형식 · 말년기 시각 모름 한 줄 · 빈 칸 중복 문단 없음",
       "`${label}: ${p.plain}${p.rel ? ` ${p.rel}` : ''}`" in app_js
-      and "`${label}: 태어난 시각을 몰라 이 시절은 비워 두었어요." in app_js
+      and "`${label}: ${emptyText}`" in app_js
       and "함께 읽는 자리예요" not in app_js, "")
 
 # ---------------------------------------------------------------------------
@@ -451,7 +452,7 @@ def main():
                     and any("DwG7WiV" in x for x in g["footLinks"]), (g["topNyVis"], g["sajuVis"], g["sajuHref"], g["footLinks"]))
             check_b(f"{tag} 대문 가로 넘침 0", g["overflow"] <= 0, g["overflow"])
             if shots:
-                shot(page, f"v89_gate_{tag.replace('×', 'x')}.png")
+                shot(page, f"v90_gate_{tag.replace('×', 'x')}.png")
 
             # 대문 배너 클릭 → 2027년 운세 (1년 전체 운세 먼저)
             page.locator("#gateNy").click()
@@ -465,7 +466,7 @@ def main():
                     nv["gateBtnVis"] and "대문" in nv["gateBtnText"]
                     and nv["cta"] == ["📅 2027 길일 달력 보기", "🖼️ 2027년 1월 달력 이미지 내려받기"], (nv["gateBtnText"], nv["cta"]))
             if w == 390 and h == 844 and shots:
-                shot(page, "v89_2027_view_390x844.png")
+                shot(page, "v90_2027_view_390x844.png")
             # 🏠 대문 으로 돌아오기
             page.locator("#headerGateBtn").click()
             page.wait_for_timeout(700)
@@ -498,7 +499,7 @@ def main():
                     and d["sajuVis"] and d["sajuHref"] == "./saju" and d["overflow"] <= 0,
                     (d["homeHref"], d["homeText"], d["sajuVis"], d["overflow"]))
             if w == 390 and h == 844 and shots:
-                shot(page, "v89_inner_tarot_390x844.png")
+                shot(page, "v90_inner_tarot_390x844.png")
             # 제목 클릭 → 대문
             page.locator("#headerHomeLink").click()
             page.wait_for_timeout(700)
@@ -543,7 +544,7 @@ def main():
                 cb["ih"] >= cb["h"] - 12 and cb["gap"] <= 8 and cb["after"] in ("none", "normal", "\"\"")
                 and cb["fit"] == "cover", cb)
         if shots:
-            shot(page, "v89_tarot_deck_390x844.png")
+            shot(page, "v90_tarot_deck_390x844.png")
         page.get_by_role("button", name="카드 뽑기").first.click()
         page.wait_for_timeout(1600)
         cb2 = page.evaluate(CARD_BACK)
@@ -551,7 +552,7 @@ def main():
                 cb2["fanCount"] == 12 and cb2["fanImgH"] >= cb2["fanH"] - 10 and cb2["fanGap"] <= 6
                 and cb2["fanAfter"] in ("none", "normal", "\"\"") and cb2["fanFit"] == "cover", cb2)
         if shots:
-            shot(page, "v89_spread_390x844.png")
+            shot(page, "v90_spread_390x844.png")
         ctx.close()
 
         # ------------------------------------------------------------------
@@ -573,7 +574,7 @@ def main():
                     "2026년" not in t and "丙午" not in t and "불기운으로 따뜻함을 보태면" not in t
                     and "금기운으로 넘치는 가지를 쳐 주고 흙기운으로 중심을 잡아 주면 좋아요" in t, t[:260])
             if w == 390 and shots:
-                shot(page, "v89_saju_yongshin_390x844.png")
+                shot(page, "v90_saju_yongshin_390x844.png")
             # 성향·재능 탭 — 근묘화실
             page.evaluate("() => document.querySelector('#solo-tabs [data-rtab=\"talent\"]').click()")
             page.wait_for_timeout(500)
@@ -587,17 +588,18 @@ def main():
                     and "丁未" in ph[0]["head"] and "편관·편인" in ph[0]["head"]
                     and "癸卯" in ph[1]["head"] and "식신·편재" in ph[1]["head"]
                     and "辛未" in ph[2]["head"] and "甲午" in ph[3]["head"], [x["badge"] for x in ph])
-            check_b(f"{tag} 직접 이야기: '어린 시절(1~15세): …가능성이 커요' · '청년기(16~32세): 일과 돈이 일찍 붙어 성실함으로 인정받으며 지냈을 거예요.' · 관계 한 줄",
-                    ph[0]["text"].startswith("어린 시절(1~15세): ") and ph[0]["text"].endswith("가능성이 커요.")
-                    and ph[1]["text"].startswith("청년기(16~32세): 일과 돈이 일찍 붙어 성실함으로 인정받으며 지냈을 거예요.")
-                    and "卯未 반합(목)으로 일지와" in ph[1]["text"]
+            check_b(f"{tag} 직접 이야기(v90 갱신): '어린 시절(1~15세): 어른의 기대와 규율…' · '청년기(16~32세): 부모님이 … 청년기에는 일과 돈이' · 관계 한 줄",
+                    ph[0]["text"].startswith("어린 시절(1~15세): ") and "어른의 기대와 규율이 또래보다 일찍" in ph[0]["text"]
+                    and ph[1]["text"].startswith("청년기(16~32세): 부모님이 ")
+                    and "청년기에는 일과 돈이 일찍 붙어 성실함으로 인정받으며 지냈을 거예요." in ph[1]["text"]
+                    and "卯未 반합(목)으로 부모·청년의 자리가 일지와" in ph[1]["text"]
                     and ph[2]["text"].startswith("중년기(33~48세): ") and ph[3]["text"].startswith("말년기(49세 이후): ")
-                    and "午未 육합으로 일지와" in ph[3]["text"], ph)
+                    and "午未 육합으로 자녀 자리가 일지와" in ph[3]["text"], ph)
             check_b(f"{tag} 교과서 말투 0: '뿌리'·'줄기'·'꽃'·'함께 읽는 자리' 없음 · 가로 넘침 0",
                     all(x not in ap["text"] for x in ["뿌리", "줄기", "함께 읽는 자리", "나무에 비유", "네 기둥"])
                     and ap["overflow"] <= 0, ap["text"][:200])
             if w == 390 and shots:
-                shot(page, "v89_saju_agephase_390x844.png")
+                shot(page, "v90_saju_agephase_390x844.png")
             ctx.close()
 
         # 시각 모름 — 말년기 칸 안 한 줄 · 아래 중복 문단 없음
@@ -618,17 +620,17 @@ def main():
         page.wait_for_timeout(500)
         ap = page.evaluate(AGEPHASE)
         ph = ap["phases"]
-        check_b("시각 모름: 말년기 칸 — '시주 · 시각 모름' + 한 줄만 · 중복 안내 문단 없음(#age-phases-note 없음 · '시각을 몰라' 1번)",
+        check_b("시각 모름: 말년기 칸 — '시주 · 시각 모름' + 한 문장만 · 중복 안내 문단 없음(#age-phases-note 없음 · '시각을 몰라' 1번) — v90 문구 갱신",
                 len(ph) == 4 and ph[3]["empty"] and "시각 모름" in ph[3]["head"]
-                and ph[3]["text"].startswith("말년기(49세 이후): 태어난 시각을 몰라 이 시절은 비워 두었어요.")
-                and ap["text"].count("시각을 몰라") == 1 and ap["text"].count("비워 두었") == 1 and not ap["note"]
+                and ph[3]["text"].startswith("말년기(49세 이후): 태어난 시각을 몰라 이 시절은 비워 두고, 말년의 결실은 지금 지나는 대운")
+                and ap["text"].count("시각을 몰라") == 1 and ap["text"].count("비워 두") == 1 and not ap["note"]
                 and "뿌리" not in ap["text"] and "줄기" not in ap["text"], (ph[3] if len(ph) == 4 else ph, ap["text"].count("시각을 몰라")))
         check_b("시각 모름: 앞 세 시절(어린 시절·청년기·중년기)은 그대로 직접 이야기 · 가로 넘침 0",
                 [x["badge"] for x in ph[:3]] == ["어린 시절 1~15세", "청년기 16~32세", "중년기 33~48세"]
                 and all(x["text"].startswith(lbl) for x, lbl in zip(ph[:3], ["어린 시절(1~15세): ", "청년기(16~32세): ", "중년기(33~48세): "]))
                 and ap["overflow"] <= 0, ap["overflow"])
         if shots:
-            shot(page, "v89_saju_agephase_nohour_390x844.png")
+            shot(page, "v90_saju_agephase_nohour_390x844.png")
         ctx.close()
 
         # ------------------------------------------------------------------

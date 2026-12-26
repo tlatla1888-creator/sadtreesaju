@@ -2,8 +2,8 @@
 """v88 검증 — 2027년 운세 독립(길일 달력 분리) · 정통사주 대운·상세 개편.
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v89' · index.html/saju.html 푸터 v88 · README v88 절
-  index.html — 2027년 운세 화면 #viewNewyear · 대문 배너 '1년 전체 흐름' (v89부터 상단 3탭바는 #topNyBanner 단일 배너로 바뀜)
+  sw.js CACHE_NAME = 'saju-web-v90' · index.html/saju.html 푸터 v88 · README v88 절
+  index.html — 2027년 운세 화면 #viewNewyear · 대문 배너 '1년 전체 흐름' (v90부터 상단 3탭바는 #topNyBanner 단일 배너로 바뀜)
                #viewNewyear 안에 nyPanel · .ny-banner/nyBanner 삭제
                맨 아래 nyCalendarOpen '📅 2027 길일 달력 보기' · nyCalImageBtn '🖼️ 2027년 1월 달력 이미지 내려받기'
                #viewCalendar 맨 위 gcalBackNy '← 2027년 운세로' · makeGcalCardImage 에 cardFontsThen 적용
@@ -69,19 +69,19 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 head_html = idx[:idx.find("</head>")]
 
 print("--- 0. 버전 표기 (v88) ---")
-check("sw.js CACHE_NAME = 'saju-web-v89'", "const CACHE_NAME = 'saju-web-v89';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v90'", "const CACHE_NAME = 'saju-web-v90';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v87) 없음", "saju-web-v87" not in sw, "")
-check("index.html 푸터에 v89 표기", re.search(r"site-foot.*?v89", idx) is not None, "")
-check("saju.html 푸터에 v89 표기", re.search(r'<footer class="footer">.*?v89', saju_html, re.S) is not None, "")
-check("README v88 절 추가", "v88 — 2027년 운세 독립(길일 달력 분리) · 정통사주 대운·상세 개편" in readme and "saju-web-v89" in readme, "")
+check("index.html 푸터에 v90 표기", re.search(r"site-foot.*?v90", idx) is not None, "")
+check("saju.html 푸터에 v90 표기", re.search(r'<footer class="footer">.*?v90', saju_html, re.S) is not None, "")
+check("README v88 절 추가", "v88 — 2027년 운세 독립(길일 달력 분리) · 정통사주 대운·상세 개편" in readme and "saju-web-v90" in readme, "")
 
 # ---------------------------------------------------------------------------
 # A. 정적 — index.html: 2027년 운세 독립 · 길일 달력 분리
 # ---------------------------------------------------------------------------
 print("--- A. index.html · 2027년 운세 독립·길일 달력 분리 ---")
-# v89 — 상단 3탭바(.mtabs)는 제목 아래 2027 정미년 단일 배너(#topNyBanner)로 바뀌었다.
+# v90 — 상단 3탭바(.mtabs)는 제목 아래 2027 정미년 단일 배너(#topNyBanner)로 바뀌었다.
 topny_m = re.search(r'<a[^>]*id="topNyBanner"[^>]*>.*?</a>', idx, re.S)
-check("상단 2027 배너 #topNyBanner · 🐑 2027 정미년 신년운세 · 1년 전체 흐름 보기 (v89 탭바 폐지)",
+check("상단 2027 배너 #topNyBanner · 🐑 2027 정미년 신년운세 · 1년 전체 흐름 보기 (v90 탭바 폐지)",
       topny_m is not None and "🐑" in topny_m.group(0) and "2027 정미년 신년운세" in topny_m.group(0)
       and "1년 전체 흐름" in topny_m.group(0) and 'class="mtabs"' not in idx, topny_m.group(0)[:140] if topny_m else None)
 check("중복 배너 삭제: id=nyBanner 없음 · .ny-banner 없음 · '2027 정미년 신년운세 보기' 없음",
@@ -187,7 +187,7 @@ check("style.css v88 층: 전체 사주 총평 · 3단 생애 card · 쉬운 대
                                   ".daewun__row--next", ".mtable-wrap", ".glance__term"]), "")
 
 
-# v89 — manseryeok.js · api/saju.py · contents.js 는 v89에서 조후 기신 가드(johuAdviceText) ·
+# v90 — manseryeok.js · api/saju.py · contents.js 는 v90에서 조후 기신 가드(johuAdviceText) ·
 #   근묘화실 '내 인생 네 시절' 문장 · 프롬프트 한 줄(시주(말년기))만 바뀌었다(계산 로직 무변경).
 #   v88이 기댄 공개 함수·표기들이 그대로 있는지로 확인한다.
 man_s = (ROOT / "manseryeok.js").read_text(encoding="utf-8")

@@ -670,16 +670,21 @@ function renderCompanionChips(companion) {
   el.innerHTML = '';
   const seen = new Set();
   const add = (animal, kind) => {
-    if (seen.has(animal)) return;
+    if (!animal || seen.has(animal)) return;
     seen.add(animal);
     const span = document.createElement('span');
-    span.className = `chip chip--zodiac${kind === 'avoid' ? ' chip--avoid' : ''}`;
+    const cls = kind === 'avoid' ? ' chip--avoid' : (kind === 'mixed' ? ' chip--mixed' : '');
+    span.className = `chip chip--zodiac${cls}`;
     span.textContent = `${animal}띠`;
+    if (kind === 'mixed') span.title = '용신·합이면서 충·형도 걸린 양면의 띠';
     el.appendChild(span);
   };
-  companion.cheoneul.forEach((c) => add(c.animal, 'good'));
-  companion.hap.forEach((h) => add(h.animal, 'good'));
-  companion.avoid.forEach((a) => add(a.animal, 'avoid'));
+  /* v90 — 띠 3단 분류: 잘 맞는 띠(good) · 도움과 부딪힘이 함께 오는 띠(mixed) · 거리를 둘 띠(avoid).
+     충·형이 걸린 띠는 편한 띠 칩에서 빼고 '양면'(mixed) 칩으로 따로 표시한다. */
+  const tiers = companion.tiers || { good: companion.good || [], mixed: companion.mixed || [], caution: companion.caution || [] };
+  (tiers.good || []).forEach((g) => add(g.animal, 'good'));
+  (tiers.mixed || []).forEach((m) => add(m.animal, 'mixed'));
+  (tiers.caution || []).forEach((c) => add(c.animal, 'avoid'));
 }
 
 /* ---------------- 사주의 뼈대 ---------------- */
@@ -807,17 +812,19 @@ function renderAgePhases(agePhases) {
   const el = $('age-phases');
   if (!el || !agePhases) return;
   el.innerHTML = '';
-  /* v89 — "뿌리·줄기·꽃·열매" 교과서 설명을 걷어 내고, 내 사주로 내 인생 네 시절을 직접 이야기한다.
-     시각을 모를 때는 말년기(시주) 칸 안 한 줄로 끝낸다 — 아래 중복 안내 문단 없음. */
+  /* v90 — 네 기둥(년주·월주·일주·시주)을 어린 시절(집안 분위기) · 부모님과 청년기 ·
+     나와 배우자(중년) · 자식과 말년으로 직접 유추한다. 십성 이름은 머리줄 괄호 (편관·편인)에만
+     작게 두고, 본문은 일상어만 쓴다. 시각을 모를 때는 말년기(시주) 칸 안 한 문장으로 끝낸다. */
   agePhases.phases.forEach((p) => {
     const div = document.createElement('div');
     div.className = `phase${p.empty ? ' phase--empty' : ''}`;
     const label = `${p.name}(${p.ages})`;
     const head = p.empty
       ? `${PHASE_POS_KO[p.key]} · 시각 모름`
-      : `${p.pillarText} <em>${p.stemTenGod}·${p.branchTenGod}</em> · ${PHASE_POS_KO[p.key]}`;
+      : `${p.pillarText} <em>(${p.stemTenGod}·${p.branchTenGod})</em> · ${PHASE_POS_KO[p.key]}${p.theme ? ` · ${p.theme}` : ''}`;
+    const emptyText = p.plain || '태어난 시각을 몰라 이 시절은 비워 두고, 말년의 결실은 지금 지나는 대운(큰 계절)으로 대신 봐요.';
     const text = p.empty
-      ? `${label}: 태어난 시각을 몰라 이 시절은 비워 두었어요. 말년의 결실은 지금 지나는 큰 계절과 앞으로의 흐름으로 대신 봅니다.`
+      ? `${label}: ${emptyText}`
       : `${label}: ${p.plain}${p.rel ? ` ${p.rel}` : ''}`;
     div.innerHTML = `
       <span class="phase__badge">${escapeHtml(p.name)}<em>${escapeHtml(p.ages)}</em></span>
@@ -884,13 +891,13 @@ function renderSeasonState(seasonState) {
   if (seasonState.excess.length) {
     facts.push({
       label: '넘치는 기운',
-      value: `${seasonState.excess.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — 계절을 만나 힘이 넘치는 때라, 이 기운을 밖으로 써 내는 일(땀 흘리기·말하기·만들기)로 풀어 주세요. 쌓아 두면 몸이 먼저 무거워집니다.`,
+      value: `${seasonState.excess.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — 계절을 만나 힘이 넘치는 때예요. 이 기운을 밖으로 써 내는 일(땀 흘리기·말하기·만들기)로 풀어 주세요. 쌓아 두면 기운이 무겁게 가라앉아요.`,
     });
   }
   if (seasonState.weak.length) {
     facts.push({
       label: '기운이 약한 곳',
-      value: `${seasonState.weak.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — 계절에 눌리거나 갇힌 기운입니다. 이 기운은 생활 습관과 주변 사람, 따뜻한 음식으로 채워 주시면 좋아요.`,
+      value: `${seasonState.weak.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — 계절에 눌리거나 갇힌 기운입니다. 이 기운은 생활 습관과 주변 사람, 충분한 휴식과 수분으로 채워 주시면 좋아요.`,
     });
   }
   if (!seasonState.excess.length && !seasonState.weak.length) {
@@ -1419,12 +1426,30 @@ function buildPayload(ctx) {
     },
     companion: companion && {
       cheoneul: companion.cheoneul.map((c) => ({ char: c.char, animal: c.animal })),
+      cheoneulPure: (companion.cheoneulPure || []).map((c) => ({ char: c.char, animal: c.animal })),
+      cheoneulMixed: (companion.cheoneulMixed || []).map((c) => ({ char: c.char, animal: c.animal })),
       hap: companion.hap.map((h) => ({
-        char: h.char, animal: h.animal, types: h.types, bases: h.bases, already: h.already,
+        char: h.char, animal: h.animal, types: h.types, bases: h.bases, pairs: h.pairs || [], already: h.already,
+      })),
+      hapPure: (companion.hapPure || []).map((h) => ({
+        char: h.char, animal: h.animal, types: h.types, bases: h.bases, pairs: h.pairs || [], already: h.already,
+      })),
+      hapMixed: (companion.hapMixed || []).map((h) => ({
+        char: h.char, animal: h.animal, types: h.types, bases: h.bases, pairs: h.pairs || [], already: h.already,
       })),
       avoid: companion.avoid.map((a) => ({
-        char: a.char, animal: a.animal, types: a.types, notes: a.notes,
+        char: a.char, animal: a.animal, types: a.types, notes: a.notes, pairs: a.pairs || [],
       })),
+      /* v90 — 띠 3단 분류(잘 맞는 띠·도움과 부딪힘이 함께 오는 띠·거리를 둘 띠)를 AI 프롬프트에 그대로 넘긴다 */
+      tiers: {
+        good: (companion.tiers && companion.tiers.good || []).map((g) => ({ char: g.char, animal: g.animal, factors: g.factors, already: g.already })),
+        mixed: (companion.tiers && companion.tiers.mixed || []).map((m) => ({
+          char: m.char, animal: m.animal, factors: m.factors, conflicts: m.conflicts, types: m.types,
+        })),
+        caution: (companion.tiers && companion.tiers.caution || []).map((c) => ({
+          char: c.char, animal: c.animal, conflicts: c.conflicts, types: c.types, notes: c.notes,
+        })),
+      },
       people: companion.people,
     },
     seun: {

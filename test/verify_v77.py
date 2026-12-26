@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. 정적 — sw.js CACHE_NAME = 'saju-web-v89'(v76 없음) · index.html/saju.html 푸터 v77
+  1. 정적 — sw.js CACHE_NAME = 'saju-web-v90'(v76 없음) · index.html/saju.html 푸터 v77
      · 월 이동(‹ 이전 달 · 다음 달 › · 오늘) 유지 + 2027년 1월 바로 보기 버튼 + ?tab=calendar&ym=YYYY-MM
      · 대길 TOP 3 / 조심 TOP 2 요약 렌더 · 무생년월일 안내 문구와 연결 버튼
      · 카톡용 한 장 카드(1080×1920 canvas) · 실명 미사용 · 계산은 기존 엔진(analyzeDay·v75TopicScore·computeMonthly) 재사용
@@ -59,10 +59,10 @@ sw = (ROOT / "sw.js").read_text(encoding="utf-8")
 idx = (ROOT / "index.html").read_text(encoding="utf-8")
 saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v89'", "const CACHE_NAME = 'saju-web-v89';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v90'", "const CACHE_NAME = 'saju-web-v90';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v76) 없음", "saju-web-v76" not in sw, "")
-check("index.html 푸터에 v89 표기", re.search(r"site-foot.*?v89", idx) is not None, "")
-check("saju.html 푸터에 v89 표기", re.search(r'<footer class="footer">.*?v89', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v90 표기", re.search(r"site-foot.*?v90", idx) is not None, "")
+check("saju.html 푸터에 v90 표기", re.search(r'<footer class="footer">.*?v90', saju_html, re.S) is not None, "")
 
 for needle in [
     'id="gcalPrev"', 'id="gcalToday"', 'id="gcalNext"',
@@ -532,7 +532,7 @@ def main():
           sub: (document.querySelector('#viewGate .g-askcard__sub') || {}).textContent || '',
           presetHidden: document.getElementById('presetLanding').hidden,
         })""")
-        check_b("v78 첫 화면: 3카드 대문 열림 · 그림 버튼 3개 · 2027 배너(단일) · 타로와 사주 문구 (v89 탭바 폐지)",
+        check_b("v78 첫 화면: 3카드 대문 열림 · 그림 버튼 3개 · 2027 배너(단일) · 타로와 사주 문구 (v90 탭바 폐지)",
                 home["gateHidden"] is False and home["readHidden"] is True and home["calHidden"] is True
                 and home["tabs"] == 0 and "2027 정미년 신년운세" in home["tabCal"] and home["banner"]
                 and home["cards"] == 3 and "타로와 사주를 함께" in home["sub"] and home["presetHidden"] is True, home)

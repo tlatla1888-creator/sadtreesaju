@@ -156,9 +156,9 @@ const SAMPLE = {
     return `재물은 ${money}입니다. 한 번에 크게 들어오기보다 쌓여 가는 쪽이라, `
       + '믿을 만한 곳에 꾸준히 두는 방식이 선생님께는 잘 맞습니다. '
       + '다만 사람을 믿고 돈을 맡기는 일만은 서두르지 않으셔도 괜찮아요. '
-      + '건강은 소화기와 허리, 그리고 잠을 살피시면 좋습니다. '
-      + '마음에 담아 둔 걱정이 먼저 배로 내려앉는 사주이니, 저녁 산책처럼 가볍게 걷는 시간을 하루에 한 번쯤 가지시면 '
-      + '잠이 한결 깊어집니다.';
+      + '건강은 생활 리듬과 잠, 그리고 쉼을 살피시면 좋습니다. '
+      + '마음에 담아 둔 걱정이 먼저 몸을 무겁게 하는 사주이니, 저녁 산책처럼 가볍게 걷는 시간을 하루에 한 번쯤 가지시면 '
+      + '마음이 한결 가벼워집니다.';
   },
 };
 
@@ -169,7 +169,6 @@ const SAMPLE = {
 export const ELEM_DIRECTION = { 목: '동쪽', 화: '남쪽', 토: '집 안·중앙', 금: '서쪽', 수: '북쪽' };
 export const ELEM_COLOR = { 목: '푸른색·초록', 화: '붉은색·주황', 토: '노란색·갈색', 금: '흰색·은색', 수: '검정·짙은 남색' };
 const PLACE = { 목: '동쪽 창가', 화: '남쪽 창가', 토: '집 안 마당이나 베란다', 금: '서쪽 창가', 수: '북쪽 창가' };
-const ELEM_TASTE = { 목: '신맛', 화: '쓴맛', 토: '단맛', 금: '매운맛', 수: '짠맛' };
 
 const TEN_LABEL = {
   비견: '비견', 겁재: '겁재', 식신: '식신', 상관: '상관',
@@ -300,12 +299,12 @@ function daewunNote(stem, branch, kind) {
     식신: '베풀고 즐기는 때라 사람과 음식, 콘텐츠로 풀립니다',
     상관: '재주와 말이 앞서는 때라 홍보·영업에 강합니다',
     정인: '배움과 도움을 받는 때라 공부·자격·문서에 좋습니다',
-    편인: '혼자 깊어지는 때라 생각이 많고 잠이 얕아집니다',
+    편인: '혼자 깊어지는 때라 생각이 많아지고 마음이 안으로 가라앉아요',
     비견: '내 힘으로 버티는 때라 독립·자립에 좋습니다',
     겁재: '경쟁과 지출이 붙는 때라 보증·동업을 피해야 합니다',
   }[stem];
   const branchNote = {
-    편관: '지지에도 편관이 깔려 몸이 긴장에서 풀리지 않습니다',
+    편관: '지지에도 편관이 깔려 긴장이 오래가기 쉬워요',
     정관: '지지가 정관이라 조직·제도 안에서 안정됩니다',
     편재: '지지가 편재라 돈의 흐름이 빨라집니다',
     정재: '지지가 정재라 모으는 힘이 붙습니다',
@@ -334,14 +333,34 @@ function seunNote(seun) {
   return `${parts.join('. ')}.`;
 }
 
-/* ---------------- 건강운 ---------------- */
+/* ---------------- 건강운 (v90 — 병·증상 단정 대신 오행 컨디션·생활 리듬) ---------------- */
 
 const BODY = {
-  목: { organ: '간·담·눈·힘줄', symptom: '눈이 뻑뻑해지거나 힘줄이 당기는 느낌이 올 수 있어요' },
-  화: { organ: '심장·혈압·혈관·얼굴', symptom: '얼굴이 달아오르거나 가슴이 두근거리고 잠이 얕아질 수 있어요' },
-  토: { organ: '위·비장·소화기', symptom: '속이 더부룩하거나 붓기가 오래갈 수 있어요' },
-  금: { organ: '폐·기관지·피부·대장', symptom: '기침·가래, 피부 건조, 코막힘이 잦을 수 있어요' },
-  수: { organ: '신장·방광·허리·뼈', symptom: '허리가 시리거나 밤에 소변이 잦아지고 이명이 올 수 있어요' },
+  목: {
+    tone: '성장·시작의 기운',
+    over: '새 일을 벌이고 뻗어 나가느라 기운을 앞서 쓰기 쉬워요. 눈과 목, 어깨를 자주 쉬게 해 주세요.',
+    under: '의욕이 앞서다 지치기 쉬워요. 아침에 잠깐 걷고, 한 번에 하나씩 천천히 해 보세요.',
+  },
+  화: {
+    tone: '열정·표현의 기운',
+    over: '기운이 밖으로 타오르는 쪽이라 바쁘거나 흥분하면 쉽게 과열돼요. 저녁엔 화면을 일찍 끄고 수면 리듬을 챙겨 주세요.',
+    under: '기운이 잘 안 올라와 무기력해지기 쉬워요. 햇볕을 쐬고 좋아하는 사람과 이야기를 나눠 보세요.',
+  },
+  토: {
+    tone: '안정·중심의 기운',
+    over: '생각과 일이 가운데에 쌓여 무겁게 가라앉기 쉬워요. 틈틈이 일어나 몸을 풀고, 걱정은 글로 꺼내 두세요.',
+    under: '중심이 흔들려 쉽게 지치고 매사에 확신이 안 서기 쉬워요. 식사와 잠자는 시간을 일정하게 두세요.',
+  },
+  금: {
+    tone: '결단·정리의 기운',
+    over: '긴장이 오래가면 몸이 굳고 숨이 얕아지기 쉬워요. 환기하고 어깨와 가슴을 펴 주세요.',
+    under: '결정을 미루고 망설이기 쉬워요. 작은 일부터 하나씩 정리해 결을 잡아 보세요.',
+  },
+  수: {
+    tone: '지혜·휴식의 기운',
+    over: '생각이 많아지고 밤에 잠자리에 누워도 머리가 도는 쪽이에요. 밤엔 생각을 종이에 내려놓고 잠자리에 들어 보세요.',
+    under: '기운이 차게 가라앉아 몸이 굳고 의욕이 줄기 쉬워요. 물을 자주 마시고 몸을 따뜻하게 해 주세요.',
+  },
 };
 
 export function buildHealthFacts({ result, analysis }) {
@@ -354,55 +373,55 @@ export function buildHealthFacts({ result, analysis }) {
   const ctrl = { 목: '토', 화: '금', 토: '수', 금: '목', 수: '화' };
 
   facts.push({
-    label: '타고난 몸',
-    value: `일간이 ${result.dayMaster}(${dayEl}) — 몸의 중심은 ${BODY[dayEl].organ}입니다. `
-      + `${SEASON_TEXT[analysis.strength.season]}에 태어나 ${dayEl}의 기운을 받았으니, `
-      + `${weakSeasonNote(dayEl, analysis.strength.season)}`,
+    label: '타고난 컨디션의 결',
+    value: `일간이 ${result.dayMaster}(${dayEl}) — 기운의 바탕은 ${BODY[dayEl].tone}이에요. `
+      + `${SEASON_TEXT[analysis.strength.season]}에 태어나 ${dayEl} 기운을 받았으니, ${weakSeasonNote(dayEl, analysis.strength.season)} `
+      + '이 풀이는 병을 진단하지 않고, 오행의 기운을 생활 리듬으로만 풀어 드려요.',
   });
 
   if (strong.length) {
     facts.push({
       label: '넘치는 기운',
-      value: `${strong.map((e) => `${e} ${counts[e]}개`).join('·')}(전체 ${total}글자). `
-        + `${strong.map((e) => BODY[e].organ).join(' · ')} 쪽이 과하게 오르기 쉬워요. `
-        + `그때 몸이 보내는 신호로는 ${strong.map((e) => BODY[e].symptom).join('. ')}.`,
+      value: `${strong.map((e) => `${e} ${counts[e]}개`).join('·')}(전체 ${total}글자) — ${strong.map((e) => BODY[e].tone).join(' · ')}이 유난히 넘치는 때예요. `
+        + `${strong.map((e) => BODY[e].over).join(' ')} `
+        + '넘치는 기운은 걷기·말하기·만들기처럼 밖으로 써 내는 일로 덜어 주세요.',
     });
   } else {
     facts.push({
       label: '오행의 균형',
       value: `한 기운이 치우치지 않고 ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join('·')}로 고르게 퍼져 있습니다. `
-        + '한 곳이 크게 무너지기보다는 골고루 지치는 편이라, 한 곳이 불편할 때 다른 곳도 함께 살펴보시면 좋아요.',
+        + '어느 한쪽이 크게 치우치기보다 컨디션이 고르게 오르내리는 편이라, 지칠 때는 쉬는 시간을 먼저 확보해 주세요.',
     });
   }
 
   if (thin.length) {
     facts.push({
       label: '얇은 기운',
-      value: `${thin.map((e) => `${e} ${counts[e]}개`).join('·')}로 가장 얇습니다. `
-        + `${thin.map((e) => BODY[e].organ).join(' · ')} — 이 자리가 먼저 지치기 쉽고, ${thin.map((e) => BODY[e].symptom).join('. ')}. `
-        + '기운이 없는 것이 아니라 스스로 채워 가며 사는 자리이니, 아래 생활 관리로 천천히 돌봐 주세요.',
+      value: `${thin.map((e) => `${e} ${counts[e]}개`).join('·')}로 가장 얇습니다 — ${thin.map((e) => BODY[e].tone).join(' · ')}이 조금 얇아요. `
+        + `${thin.map((e) => BODY[e].under).join(' ')} `
+        + '기운이 없는 것이 아니라 스스로 채워 가며 사는 자리이니, 아래 생활 리듬으로 천천히 돌봐 주세요.',
     });
   }
 
-  // 얇은 오행을 누르고 있는 기운
+  /* 얇은 오행을 누르고 있는 기운 */
   const pressed = thin
     .map((e) => ({ target: e, presser: Object.keys(ctrl).find((k) => ctrl[k] === e) }))
     .filter((x) => x.presser && counts[x.presser] >= 2);
   if (pressed.length) {
     const list = [...new Set(pressed.map((x) => `${x.presser} 기운 ${counts[x.presser]}개가 ${x.target} 기운 ${counts[x.target]}개를 누름`))];
     facts.push({
-      label: '눌리는 곳',
+      label: '기운이 눌리는 자리',
       value: `${list.join(', ')}. `
-        + `${[...new Set(pressed.map((x) => BODY[x.target].organ))].join('·')} 쪽에서 먼저 신호가 올 수 있어요. `
-        + '이런 신호가 되풀이되면 병원에서 그 계통을 한 번 확인해 보시는 게 좋아요.',
+        + `${[...new Set(pressed.map((x) => BODY[x.target].tone))].join('·')} 쪽이 먼저 지치기 쉬워요. `
+        + '잠과 식사, 휴식 리듬을 먼저 챙기고, 불편함이 이어지면 의료진·전문가와 상담해 보세요.',
     });
   }
 
   facts.push({
-    label: '생활 관리',
+    label: '생활 리듬',
     value: thin.length
-      ? thin.map((e) => `${ELEMENT_PROFILES[e].name} 기운이 얇을 때는 ${ELEM_TASTE[e]}이 나는 음식을 살짝 곁들여 보시는 정도가 좋아요. ${PLACE[e]}에서 바람을 쐬며 가볍게 걸어 보시면 기분 전환에 도움이 돼요. ${CARE[e]}`).join(' ')
-      : '오행이 고르게 채워져 큰 병은 없습니다. 다만 넘치는 기운을 쓰지 않고 쌓아 두면 부담이 될 수 있으니, 땀 흘리는 시간을 꾸준히 두시면 좋아요.',
+      ? thin.map((e) => `${ELEMENT_PROFILES[e].name} 기운이 얇을 때는 ${CARE[e]} ${PLACE[e]}에서 바람을 쐬며 가볍게 쉬어 가 보세요.`).join(' ')
+      : '오행이 고르게 채워져 한쪽으로 크게 쏠린 기운은 적어요. 다만 넘치는 기운을 쓰지 않고 쌓아 두면 부담이 될 수 있으니, 몸을 움직이는 시간을 꾸준히 두시면 좋아요.',
   });
 
   facts.push({ label: '계절 주의', value: SEASON_CARE[analysis.strength.season] });
@@ -414,18 +433,23 @@ export function buildHealthFacts({ result, analysis }) {
     const strongInSeason = seasonState.items.filter((i) => i.tone === 'excess');
     const parts = [];
     if (strongInSeason.length) {
-      parts.push(`${strongInSeason.map((i) => i.element).join('·')}은 계절을 만나 힘이 넘치는 때(旺)라 ${strongInSeason.map((i) => BODY[i.element].organ).join('·')} 쪽이 부담을 받기 쉬워요`);
+      parts.push(`${strongInSeason.map((i) => i.element).join('·')}은 계절을 만나 힘이 넘치는 때(旺)라 ${strongInSeason.map((i) => BODY[i.element].tone).join('·')}이 한쪽으로 쏠리기 쉬워요`);
     }
     if (weakInSeason.length) {
-      parts.push(`${weakInSeason.map((i) => `${i.element}(${i.state})`).join('·')}은 계절에 눌리거나 갈힌 기운이라 ${weakInSeason.map((i) => BODY[i.element].organ).join('·')} 쪽이 먼저 지치기 쉬워요`);
+      parts.push(`${weakInSeason.map((i) => `${i.element}(${i.state})`).join('·')}은 계절에 눌리거나 갇힌 기운이라 ${weakInSeason.map((i) => BODY[i.element].tone).join('·')}이 먼저 지치기 쉬워요`);
     }
     facts.push({
       label: '계절 속 기운의 세기(왕상휴수)',
       value: `${seasonState.seasonName}에 태어나 ${seasonState.items.map((i) => `${i.element} ${i.state}`).join(' · ')}의 상태에 있습니다. `
         + (parts.length ? `${parts.join('. ')}. ` : '한 기운이 크게 넘치거나 눌리지 않아 계절의 흔들림을 무난히 넘기는 편입니다. ')
-        + '넘치는 기운은 밖으로 풀어 주고(땀 흘리기·말하기·만들기), 약한 기운은 생활 습관과 따뜻한 음식으로 채워 주시면 좋아요.',
+        + '넘치는 기운은 밖으로 풀어 주고(땀 흘리기·말하기·만들기), 약한 기운은 충분한 휴식과 수분, 일정한 생활 리듬으로 채워 주세요.',
     });
   }
+
+  facts.push({
+    label: '꼭 기억해 주세요',
+    value: '오행으로 본 기운은 병을 진단하는 의학적 소견이 아니에요. 충분한 휴식과 수분을 챙기고, 불편한 곳이 이어지면 병원·전문가와 상담해 주세요.',
+  });
 
   return facts;
 }
@@ -434,21 +458,21 @@ export function buildHealthFacts({ result, analysis }) {
 
 const POS_KO = { year: '년주', month: '월주', day: '일주', time: '시주' };
 
-/** 근묘화실 — 어린 시절부터 말년까지 네 시절을 내 사주로 직접 이야기한다 (v89) */
+/** 근묘화실 — 어린 시절부터 말년까지 네 기둥을 직접 유추한다 (v90) */
 export function buildAgePhaseFacts({ agePhases }) {
   const facts = [];
   if (!agePhases) return facts;
   agePhases.phases.forEach((p) => {
     if (p.empty) {
       facts.push({
-        label: `${p.name} · ${p.period} · ${POS_KO[p.key]}`,
-        value: `${p.ages} — 태어난 시각을 몰라 이 시절은 비워 두었어요. 말년의 결실은 지금 지나는 큰 계절과 앞으로의 흐름으로 대신 봅니다.`,
+        label: `${p.name} · ${p.period} · ${POS_KO[p.key]}${p.theme ? ` · ${p.theme}` : ''}`,
+        value: `${p.ages} — ${p.plain}`,
       });
       return;
     }
     facts.push({
-      label: `${p.name} · ${p.period} · ${POS_KO[p.key]}`,
-      value: `${p.ages} — ${p.pillarText}(${p.stemTenGod}·${p.branchTenGod})가 앉았습니다. ${p.plain}${p.rel ? ` ${p.rel}` : ''}`,
+      label: `${p.name} · ${p.period} · ${POS_KO[p.key]}${p.theme ? ` · ${p.theme}` : ''}`,
+      value: `${p.ages} — ${p.pillarText}(${p.stemTenGod}·${p.branchTenGod}). ${p.plain}${p.rel ? ` ${p.rel}` : ''}`,
     });
   });
   return facts;
@@ -485,14 +509,14 @@ export function buildJobTypeFacts({ jobType }) {
 }
 
 const SEASON_STATE_LINE = {
-  왕: '넘치는 때라 밖으로 풀어 줘야 병이 되지 않습니다',
+  왕: '넘치는 때라 밖으로 풀어 줘야 기운이 쌓이지 않습니다',
   상: '도움을 받아 오르는 때라 새로 배우고 시작하기에 좋습니다',
   휴: '일을 마치고 쉬어 가는 때라 쉬는 것이 곧 채우는 일입니다',
   수: '갈혀 힘을 못 쓰는 때라 억지로 꺼내기보다 때를 기다리는 쪽이 낫습니다',
   사: '기운이 가장 약한 때라 생활 습관과 주변 사람으로 채워 주시면 좋습니다',
 };
 
-/** 왕상휴수 — 계절 속 다섯 기운의 세기와 오행·건강·생활 처방 */
+/** 왕상휴수 — 계절 속 다섯 기운의 세기와 오행 컨디션·생활 리듬 (v90) */
 export function buildSeasonFacts({ seasonState }) {
   const facts = [];
   if (!seasonState) return facts;
@@ -508,15 +532,15 @@ export function buildSeasonFacts({ seasonState }) {
   if (seasonState.excess.length) {
     facts.push({
       label: '넘치는 기운',
-      value: `${seasonState.excess.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — ${seasonState.excess.map((i) => `${BODY[i.element].organ} 쪽이 과열되기 쉽고, ${BODY[i.element].symptom}`).join('. ')}. `
+      value: `${seasonState.excess.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — ${seasonState.excess.map((i) => `${BODY[i.element].tone}이 한쪽으로 쏠리기 쉬워요. ${BODY[i.element].over}`).join(' ')} `
         + '이 기운을 밖으로 써 내는 일(땀 흘리기·말하기·만들기)로 풀어 주세요.',
     });
   }
   if (seasonState.weak.length) {
     facts.push({
       label: '기운이 약한 곳',
-      value: `${seasonState.weak.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — ${seasonState.weak.map((i) => BODY[i.element].organ).join('·')} 쪽이 먼저 지치기 쉬워요. `
-        + seasonState.weak.map((i) => `${ELEMENT_PROFILES[i.element].name} 기운은 ${ELEM_TASTE[i.element]}이 나는 음식을 살짝 곁들여 보시고, ${PLACE[i.element]}에서 가볍게 산책해 보시는 정도면 좋아요. ${CARE[i.element]}`).join(' '),
+      value: `${seasonState.weak.map((i) => `${i.element} ${i.state} ${i.count}개`).join('·')} — ${seasonState.weak.map((i) => `${BODY[i.element].tone}이 먼저 지치기 쉬워요. ${BODY[i.element].under}`).join(' ')} `
+        + seasonState.weak.map((i) => `${ELEMENT_PROFILES[i.element].name} 기운은 ${PLACE[i.element]}에서 가볍게 산책하며 쉬어 가 보세요. ${CARE[i.element]}`).join(' '),
     });
   }
   if (!seasonState.excess.length && !seasonState.weak.length) {
@@ -526,7 +550,7 @@ export function buildSeasonFacts({ seasonState }) {
     });
   }
   const tone = seasonState.items.map((i) => `${i.element} — ${SEASON_STATE_LINE[i.state]}`).join(' / ');
-  facts.push({ label: '생활 처방', value: tone });
+  facts.push({ label: '생활 리듬', value: tone });
   return facts;
 }
 
@@ -556,27 +580,27 @@ export function buildFamilyPalaceFacts({ familyPalaces }) {
 
 function weakSeasonNote(dayEl, season) {
   const notes = {
-    봄: `${dayEl} 기운이 아직 여물기 전의 계절이라 봄기운에 먼저 흔들립니다`,
-    여름: `${dayEl} 기운이 더위에 눌리기 쉬운 계절이라 열 관리가 먼저입니다`,
-    가을: `${dayEl} 기운이 제 철을 만나 힘을 쓰지만 건조함에는 약합니다`,
-    겨울: `${dayEl} 기운이 찬 기운에 굳기 쉬운 계절이라 몸을 따뜻이 하는 것이 먼저입니다`,
+    봄: `${dayEl} 기운이 아직 여물기 전의 계절이라 초봄의 들뜬 기운에 먼저 흔들리기 쉬워요.`,
+    여름: `${dayEl} 기운이 더위에 눌려 지치기 쉬워요. 수분과 휴식을 먼저 챙기면 좋아요.`,
+    가을: `${dayEl} 기운이 제 철을 만나 힘을 쓰지만 건조함에는 약해지기 쉬워요.`,
+    겨울: `${dayEl} 기운이 찬 기운에 굳기 쉬워요. 몸을 따뜻이 하는 것이 먼저예요.`,
   };
   return notes[season];
 }
 
 const SEASON_TEXT = { 봄: '봄', 여름: '여름', 가을: '가을', 겨울: '겨울' };
 const CARE = {
-  목: '눈을 자주 쉬게 하고, 새벽 술을 줄이시면 좋겠어요.',
-  화: '밤늦게까지 화면을 보지 말고, 짜증이 오르면 한 박자 쉬셔도 좋아요.',
-  토: '찬 음식·밀가루를 줄이고 식사 시간을 일정하게 두시면 마음이 한결 편해요.',
-  금: '환기와 물 마시기, 미세먼지 심한 날 마스크를 챙기시는 게 좋아요.',
-  수: '물을 자주 마시고 허리와 발을 따뜻하게 하시면 어떨까요.',
+  목: '눈을 자주 쉬게 하고, 아침에 가볍게 걸어 주세요.',
+  화: '저녁엔 화면을 일찍 끄고, 잠들기 전 조명을 낮춰 수면 리듬을 챙겨 주세요.',
+  토: '식사 시간을 일정하게 두고, 틈틈이 일어나 몸을 풀어 주세요.',
+  금: '환기와 물 마시기, 가슴을 펴는 스트레칭을 곁들여 주세요.',
+  수: '물을 자주 마시고 몸을 따뜻하게 하며, 잠들기 전 생각을 종이에 내려놓아 보세요.',
 };
 const SEASON_CARE = {
-  봄: '봄에 태어난 사주는 환절기(3~4월)에 간과 기관지에 부담이 오기 쉬워요. 꽃가루와 미세먼지 심한 날은 실내 운동으로 바꾸시면 좋아요.',
-  여름: '여름에 태어난 사주는 더위에 체온과 혈압이 오르기 쉬워요. 한낮 야외 일을 피하고 물을 나눠 마시면 좋겠어요.',
-  가을: '가을에 태어난 사주는 건조함에 폐와 피부가 마르기 쉬워요. 가습과 보습을 챙기고, 기침이 잦으면 기관지를 살펴보세요.',
-  겨울: '겨울에 태어난 사주는 찬 기운에 신장과 허리가 시리기 쉬워요. 허리와 발을 따뜻하게 하고 밤의 소변을 살펴보세요.',
+  봄: '봄에 태어난 사주는 환절기(3~4월)에 컨디션이 먼저 흔들리기 쉬워요. 잠과 식사 리듬을 일정하게 두고, 황사·미세먼지 심한 날은 실내 활동으로 바꿔 주세요.',
+  여름: '여름에 태어난 사주는 더위에 기운이 쉽게 소진될 수 있어요. 한낮 야외 일을 피하고 물을 나눠 마시며, 시원한 곳에서 짧게라도 쉬어 주세요.',
+  가을: '가을에 태어난 사주는 건조함에 기운이 메마르기 쉬워요. 물 마시기와 가습·보습을 챙기고, 목이 불편하면 전문가와 상담해 보세요.',
+  겨울: '겨울에 태어난 사주는 찬 기운에 몸이 굳기 쉬워요. 몸을 따뜻하게 하고 아침에 천천히 몸을 풀어 주세요. 불편한 곳이 이어지면 전문가와 상담해 주세요.',
 };
 
 /* ---------------- 연애·배우자운 ---------------- */
@@ -800,38 +824,49 @@ export function buildCareerFacts({ result, analysis, career }) {
 
 export function buildCompanionFacts({ result, analysis, companion }) {
   const facts = [];
+  const tiers = companion.tiers || { good: companion.good || [], mixed: companion.mixed || [], caution: companion.caution || [] };
+  const good = tiers.good || [];
+  const mixed = tiers.mixed || [];
+  const caution = tiers.caution || [];
+  const zh = (b) => `${b.char}(${b.animal}띠)`;
 
+  /* v90 — 띠 3단 분류(100% 명리 근거): ① 잘 맞는 띠(순수 길) ② 도움과 부딪힘이 함께 오는 띠(양면)
+     ③ 거리를 둘 띠(주의). 한 띠는 반드시 한 단에만 나오고, 충·형이 걸린 띠는 '잘 맞는 띠'에서 빠진다. */
   facts.push({
-    label: '귀인의 띠 (천을귀인)',
-    value: companion.cheoneul.length
-      ? `${companion.cheoneul.map((c) => `${c.char}(${c.animal}띠)`).join('·')} — 내 사주의 천을귀인 자리입니다. 이 띠의 사람이 곁에 있으면 막힐 때 길을 열어 줍니다.`
-      : '천을귀인 자리가 여덟 글자에 없습니다. 귀인은 저절로 오기보다 내가 먼저 손을 내밀 때 붙는 사주입니다.',
-  });
-
-  facts.push({
-    label: '잘 맞는 띠 (합)',
-    value: companion.hap.length
-      ? companion.hap.map((h) => `${h.char}(${h.animal}띠) — ${h.bases.join('·')}와 ${h.types.join('·')}${h.already ? ' (이미 내 사주 안에 있는 띠)' : ''}`).join(' / ')
-        + ' — 말이 통하고 함께 있으면 기운이 모이는 띠입니다.'
-      : '육합·삼합으로 묶이는 띠가 사주에 드러나지 않습니다. 사람을 가리지 않고 두루 어울리는 편이 이 사주에는 낫습니다.',
+    label: '잘 맞는 띠 (천을귀인·용신·합 · 충·형 없음)',
+    value: good.length
+      ? `${good.map((g) => `${zh(g)} — ${g.factors.join('·')}${g.already ? ' (이미 내 사주 안에 있는 띠)' : ''}`).join(' / ')} — 내게 힘이 되면서 일지·월지와 충·형이 하나도 없는, 마음 놓고 곁에 둘 띠입니다.`
+      : '천을귀인·용신·합 가운데 충·형이 없는 띠가 따로 드러나지 않습니다. 아래 양면 띠·거리를 둘 띠를 보고 사람을 가리지 않고 두루 어울리는 편이 이 사주에는 낫습니다.',
   });
 
   facts.push({
     label: '기운이 통하는 사람 (용신)',
-    value: companion.people.map((p) => `${p.element} 기운 — ${p.dayMasters.join('·')}, ${p.season}, 띠로는 ${p.branches.join('·')}`).join(' / ')
-      + ` — 내게 약이 되는 ${companion.yongsin.join('·')} 기운을 넉넉히 가진 분이라, 곁에 있으면 마음이 편해집니다.`,
+    value: companion.people.map((p) => {
+      const pure = p.pureBranches || [];
+      return `${p.element} 기운 — ${p.dayMasters.join('·')} 일간, ${p.season}${pure.length ? `, 띠로는 ${pure.join('·')}` : ''}`;
+    }).join(' / ')
+      + ` — 내게 약이 되는 ${companion.yongsin.join('·')} 기운을 넉넉히 가진 분이라, 곁에 있으면 마음이 편해집니다.`
+      + (mixed.length ? ' 이 기운을 가진 띠 가운데 충·형도 함께 걸린 띠는 아래 ‘도움과 부딪힘이 함께 오는 띠’로 따로 적었습니다.' : ''),
   });
 
-  if (companion.avoid.length) {
+  if (mixed.length) {
+    facts.push({
+      label: '도움과 부딪힘이 함께 오는 띠',
+      value: mixed.map((m) => `${zh(m)} — ${m.factors.join('·')}인데 ${m.conflicts.join('·')}이 함께 걸려요`).join(' / ')
+        + ' — 힘이 되는 기운·귀인·합이 있으면서도 충·형도 함께 오는 양면의 띠입니다. 역할과 거리를 분명히 나누면 귀인이 되고, 일·돈을 섞거나 붙어 지내면 서운해지기 쉬워요.',
+    });
+  }
+
+  if (caution.length) {
     facts.push({
       label: '거리를 둘 띠',
-      value: companion.avoid.map((a) => `${a.char}(${a.animal}띠) — ${a.types.join('·')}: ${a.notes.join(' ')}`).join(' / ')
-        + ' (이 띠라도 함께 지내는 자리가 많다면 마음이 아니라 생활 리듬을 조절하면 됩니다.)',
+      value: caution.map((c) => `${zh(c)} — ${c.conflicts.join('·')}: ${c.notes.join(' ')}`).join(' / ')
+        + ' (충·형이 걸렸으나 힘이 되는 기운(용신)·귀인·합은 없는 띠입니다. 이 띠라도 함께 지내는 자리가 많다면 마음이 아니라 생활 리듬을 조절하면 됩니다.)',
     });
   } else {
     facts.push({
       label: '거리를 둘 띠',
-      value: '일지와 충·형이 되는 띠가 여덟 글자에 드러나지 않습니다. 누구와도 크게 부딪히지 않는 편안한 사주입니다.',
+      value: '충·형만 걸리고 힘이 되는 기운(용신)·귀인·합이 없는 띠는 없습니다. 충·형이 걸려도 도움이 함께 있는 띠는 모두 위 ‘도움과 부딪힘이 함께 오는 띠’에 적어 두었습니다.',
     });
   }
 
