@@ -47,10 +47,10 @@ sw = (ROOT / "sw.js").read_text(encoding="utf-8")
 saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v81) ---")
-check("sw.js CACHE_NAME = 'saju-web-v86'", "const CACHE_NAME = 'saju-web-v86';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v87'", "const CACHE_NAME = 'saju-web-v87';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v79·v80·v81) 없음", "saju-web-v79" not in sw and "saju-web-v80" not in sw and "saju-web-v81" not in sw, "")
-check("index.html 푸터에 v86 표기", re.search(r"site-foot.*?v86", idx) is not None, "")
-check("saju.html 푸터에 v86 표기", re.search(r'<footer class="footer">.*?v86', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v87 표기", re.search(r"site-foot.*?v87", idx) is not None, "")
+check("saju.html 푸터에 v87 표기", re.search(r'<footer class="footer">.*?v87', saju_html, re.S) is not None, "")
 
 print("--- A. api/saju.py (v81 프롬프트·검증) ---")
 check("V81_STYLE_SYSTEM 정의 + TAROT_SYSTEM_PROMPT 35번으로 추가",

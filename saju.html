@@ -153,28 +153,34 @@
       <p class="result__dates" id="result-dates"></p>
     </div>
 
-    <nav class="rtoc" aria-label="이 풀이의 목차">
-      <p class="rtoc__label">한 줄 요약</p>
-      <p class="rtoc__summary" id="solo-summary"></p>
-      <div class="rtoc__links">
-        <a class="rtoc__link" href="#card-pillars" data-target="#card-pillars">여덟 글자</a>
-        <a class="rtoc__link" href="#card-elements" data-target="#card-elements">오행</a>
-        <a class="rtoc__link" href="#card-master" data-target="#card-master">내 중심 기운</a>
-        <a class="rtoc__link" href="#card-agephase" data-target="#card-agephase">네 기둥의 때</a>
-        <a class="rtoc__link" href="#card-jobtype" data-target="#card-jobtype">일의 그릇</a>
-        <a class="rtoc__link" href="#card-season" data-target="#card-season">계절 속 기운</a>
-        <a class="rtoc__link" href="#card-family" data-target="#card-family">가족 자리</a>
-        <a class="rtoc__link" href="#card-lifetime" data-target="#card-lifetime">평생의 흐름</a>
-        <a class="rtoc__link" href="#card-wealth" data-target="#card-wealth">재물·건강</a>
-        <a class="rtoc__link" href="#card-love" data-target="#card-love">연애·직업</a>
-        <a class="rtoc__link" href="#card-structure" data-target="#card-structure">뼈대·대운</a>
-        <a class="rtoc__link" href="#card-months" data-target="#card-months">월별 운세</a>
-        <a class="rtoc__link" href="#card-days" data-target="#card-days">날마다의 길흉</a>
+
+    <nav class="rtabs-wrap" id="solo-tabs" aria-label="사주 풀이 갈래">
+      <div class="rtabs" role="tablist" aria-label="사주 풀이 갈래">
+        <button type="button" class="rtab is-active" role="tab" id="rtabbtn-summary" data-rtab="summary" aria-controls="rtab-summary" aria-selected="true">요약</button>
+        <button type="button" class="rtab" role="tab" id="rtabbtn-talent" data-rtab="talent" aria-controls="rtab-talent" aria-selected="false" tabindex="-1">성향·재능</button>
+        <button type="button" class="rtab" role="tab" id="rtabbtn-money" data-rtab="money" aria-controls="rtab-money" aria-selected="false" tabindex="-1">돈·일·건강</button>
+        <button type="button" class="rtab" role="tab" id="rtabbtn-months" data-rtab="months" aria-controls="rtab-months" aria-selected="false" tabindex="-1">월별·길일</button>
+        <button type="button" class="rtab" role="tab" id="rtabbtn-deep" data-rtab="deep" aria-controls="rtab-deep" aria-selected="false" tabindex="-1">심화 뼈대</button>
       </div>
     </nav>
 
+    <!-- ① 요약 -->
+    <div class="rtab-panel" id="rtab-summary" data-rtab-panel="summary" role="tabpanel" aria-labelledby="rtabbtn-summary">
+
+      <div class="card card--hero" id="card-hero">
+        <div class="hero-ilju">
+          <p class="hero-ilju__hanja" id="solo-hero-hanja" aria-hidden="true"></p>
+          <div class="hero-ilju__meta">
+            <p class="card__eyebrow">일주 · 일간</p>
+            <p class="hero-ilju__title" id="solo-hero-ilju"></p>
+            <p class="hero-ilju__sub" id="solo-hero-sub"></p>
+          </div>
+        </div>
+        <p class="essence" id="solo-summary"></p>
+      </div>
+
     <div class="card" id="card-pillars">
-      <h2 class="card__title">사주팔자 여덟 글자</h2>
+      <h2 class="card__title">원국 · 여덟 글자</h2>
       <div class="pillars" id="pillars"></div>
       <p class="pillars__caption" id="pillars-caption">위쪽 큰 글자는 겉으로 드러나는 하늘 기운(천간), 아래 글자는 속마음과 현실의 바탕인 땅 기운(지지)이에요.</p>
       <p class="pillars__note" id="pillars-dst-note" hidden></p>
@@ -183,10 +189,20 @@
     <div class="card" id="card-elements">
       <h2 class="card__title">오행의 분포</h2>
       <div class="elgraph" id="element-graph"></div>
-      <div class="elements" id="elements"></div>
+      <div class="elements" id="elements" hidden></div>
       <p class="elements__summary" id="elements-summary"></p>
-      <div class="elements__yongsin" id="elements-yongsin"></div>
     </div>
+
+      <div class="card card--glance" id="card-glance">
+        <p class="card__eyebrow" id="glance-eyebrow">한 해의 핵심</p>
+        <h2 class="card__title" id="glance-title">한눈에</h2>
+        <div class="glance" id="solo-glance"></div>
+      </div>
+
+    </div>
+
+    <!-- ② 성향·재능 -->
+    <div class="rtab-panel" id="rtab-talent" data-rtab-panel="talent" role="tabpanel" aria-labelledby="rtabbtn-talent" hidden>
 
     <div class="card card--master" id="card-master">
       <p class="card__eyebrow">나를 나타내는 중심 기운 · 일간(日干)</p>
@@ -237,6 +253,11 @@
       <div id="lifetime-body" class="ai__sections"></div>
     </div>
 
+    </div>
+
+    <!-- ③ 돈·일·건강 -->
+    <div class="rtab-panel" id="rtab-money" data-rtab-panel="money" role="tabpanel" aria-labelledby="rtabbtn-money" hidden>
+
     <div class="card card--fortune" id="card-wealth">
       <p class="card__eyebrow">재물운 · 財</p>
       <h2 class="card__title">돈이 붙는 자리, 돈이 새는 자리</h2>
@@ -244,11 +265,11 @@
       <div class="fortune__ai" id="wealth-ai"></div>
     </div>
 
-    <div class="card card--fortune" id="card-health">
-      <p class="card__eyebrow">건강운 · 身</p>
-      <h2 class="card__title">조심할 몸의 자리</h2>
-      <dl class="facts" id="health-facts"></dl>
-      <div class="fortune__ai" id="health-ai"></div>
+    <div class="card card--fortune" id="card-career">
+      <p class="card__eyebrow">직업·진급운 · 職</p>
+      <h2 class="card__title">맞는 일, 힘이 붙는 때</h2>
+      <dl class="facts" id="career-facts"></dl>
+      <div class="fortune__ai" id="career-ai"></div>
     </div>
 
     <div class="card card--fortune" id="card-love">
@@ -256,13 +277,6 @@
       <h2 class="card__title">인연의 자리, 배우자와의 결</h2>
       <dl class="facts" id="love-facts"></dl>
       <div class="fortune__ai" id="love-ai"></div>
-    </div>
-
-    <div class="card card--fortune" id="card-career">
-      <p class="card__eyebrow">직업·진급운 · 職</p>
-      <h2 class="card__title">맞는 일, 힘이 붙는 때</h2>
-      <dl class="facts" id="career-facts"></dl>
-      <div class="fortune__ai" id="career-ai"></div>
     </div>
 
     <div class="card card--fortune" id="card-companion">
@@ -273,36 +287,17 @@
       <div class="fortune__ai" id="companion-ai"></div>
     </div>
 
-    <div class="card" id="card-structure">
-      <h2 class="card__title">사주의 뼈대 — 쉬운 말로 풀어 보면</h2>
-      <p class="section__lead">여덟 글자가 서로 어떻게 얽혀 있는지 봅니다. 같은 사주라도 이 얽힘에 따라 풀이가 달라집니다. 어려운 이름은 괄호 안에 두고, 먼저 일상어로 읽어 보세요.</p>
-      <div class="struct__block">
-        <h3 class="struct__title">다섯 기운의 균형(십성)</h3>
-        <div class="chips" id="ten-god-chips"></div>
-        <p class="struct__note" id="ten-god-note"></p>
-        <ul class="glossary">
-          <li><b>내 힘으로 서는 기운(비겁)</b> — 스스로 밀고 나가는 힘, 경쟁심과 독립심</li>
-          <li><b>표현하고 만들어 내는 기운(식상)</b> — 말재주, 아이디어, 손으로 무언가를 빚어내는 힘</li>
-          <li><b>돈과 사람을 움직이는 기운(재성)</b> — 재물을 다루는 감각, 현실적인 성과와 인연</li>
-          <li><b>자리와 책임을 지키는 기운(관성)</b> — 규칙, 명예, 맡은 역할을 해내는 힘</li>
-          <li><b>배우고 채우는 기운(인성)</b> — 생각의 깊이, 공부, 주변에서 들어오는 도움</li>
-        </ul>
-      </div>
-      <div class="struct__block">
-        <h3 class="struct__title">내 사주에 담긴 특별한 재능과 결(신살)</h3>
-        <ul class="shensha" id="shensha"></ul>
-      </div>
-      <div class="struct__block">
-        <h3 class="struct__title">10년마다 바뀌는 인생의 큰 계절(대운)</h3>
-        <p class="struct__note" id="daewun-note"></p>
-        <div class="daewun" id="daewun"></div>
-      </div>
-      <div class="struct__block">
-        <h3 class="struct__title">서로 손잡는 기운(합)과 부딪히는 기운(충)</h3>
-        <p class="struct__note">충은 나쁜 뜻이 아니라, 고여 있던 것을 흔들어 새 길을 내는 힘이기도 해요. 겁내지 않고 참고로만 봐 주세요.</p>
-        <ul class="relations" id="relations"></ul>
-      </div>
+    <div class="card card--fortune" id="card-health">
+      <p class="card__eyebrow">건강운 · 身</p>
+      <h2 class="card__title">조심할 몸의 자리</h2>
+      <dl class="facts" id="health-facts"></dl>
+      <div class="fortune__ai" id="health-ai"></div>
     </div>
+
+    </div>
+
+    <!-- ④ 월별·길일 -->
+    <div class="rtab-panel" id="rtab-months" data-rtab-panel="months" role="tabpanel" aria-labelledby="rtabbtn-months" hidden>
 
     <div class="card" id="card-months">
       <p class="card__eyebrow" id="months-eyebrow">다음 해 · 월별 운세</p>
@@ -327,6 +322,62 @@
       <h3 class="days__title days__title--bad">조금 쉬어 갈 날</h3>
       <div class="days" id="days-bad"></div>
       <p class="days__note">조심할 날은 무서워하라고 알려 드리는 게 아니에요. 큰 결정이나 급한 약속만 하루쯤 미루고, 조금 더 쉬어 가라는 신호로 봐 주세요. 날짜를 누르면 그날의 이유와 하기 좋은 일, 하루쯤 미뤄 둘 일이 펼쳐집니다.</p>
+    </div>
+
+    </div>
+
+    <!-- ⑤ 심화 뼈대 -->
+    <div class="rtab-panel" id="rtab-deep" data-rtab-panel="deep" role="tabpanel" aria-labelledby="rtabbtn-deep" hidden>
+
+      <div class="card" id="card-daewun">
+        <p class="card__eyebrow">10년마다 바뀌는 큰 계절</p>
+        <h2 class="card__title">대운(大運) — 인생의 큰 계절</h2>
+        <p class="struct__note" id="daewun-note"></p>
+        <div class="daewun" id="daewun"></div>
+      </div>
+
+      <div class="card" id="card-shensha">
+        <p class="card__eyebrow">타고난 특별한 결</p>
+        <h2 class="card__title">신살(神煞) — 특별한 재능과 결</h2>
+        <ul class="shensha" id="shensha"></ul>
+      </div>
+
+      <div class="card" id="card-yongsin">
+        <p class="card__eyebrow">억부(抑扶) · 조후(調候)</p>
+        <h2 class="card__title">용신 · 기신 — 균형의 열쇠</h2>
+        <div class="elements__yongsin" id="elements-yongsin"></div>
+      </div>
+
+      <div class="card" id="card-relations">
+        <p class="card__eyebrow">합(合) · 충(沖) · 형(刑) · 파(破) · 해(害)</p>
+        <h2 class="card__title">서로 손잡는 기운과 부딪히는 기운</h2>
+        <p class="struct__note">충은 나쁜 뜻이 아니라, 고여 있던 것을 흔들어 새 길을 내는 힘이기도 해요. 겁내지 않고 참고로만 봐 주세요.</p>
+        <ul class="relations" id="relations"></ul>
+      </div>
+
+      <div class="card" id="card-tengod">
+        <p class="card__eyebrow">다섯 기운의 균형</p>
+        <h2 class="card__title">십성(十星) — 내게 어떤 기운이 많은가</h2>
+        <div class="chips" id="ten-god-chips"></div>
+        <p class="struct__note" id="ten-god-note"></p>
+        <details class="glossary-wrap">
+          <summary>십성 다섯 이름 풀어 보기</summary>
+        <ul class="glossary">
+          <li><b>내 힘으로 서는 기운(비겁)</b> — 스스로 밀고 나가는 힘, 경쟁심과 독립심</li>
+          <li><b>표현하고 만들어 내는 기운(식상)</b> — 말재주, 아이디어, 손으로 무언가를 빚어내는 힘</li>
+          <li><b>돈과 사람을 움직이는 기운(재성)</b> — 재물을 다루는 감각, 현실적인 성과와 인연</li>
+          <li><b>자리와 책임을 지키는 기운(관성)</b> — 규칙, 명예, 맡은 역할을 해내는 힘</li>
+          <li><b>배우고 채우는 기운(인성)</b> — 생각의 깊이, 공부, 주변에서 들어오는 도움</li>
+        </ul>
+        </details>
+      </div>
+
+      <div class="card" id="card-manseryeok">
+        <p class="card__eyebrow">계산 근거</p>
+        <h2 class="card__title">전문 만세력 표</h2>
+        <dl class="facts mtable" id="solo-manseryeok"></dl>
+      </div>
+
     </div>
 
     <div class="share" data-share data-mode="solo">
@@ -641,7 +692,7 @@
   </div>
 
   <footer class="footer">
-    <p>© 늘 슬픈 나무 · 마음을 읽는 사주타로 <span class="site-ver" style="font-size:11px;opacity:.55">v86</span></p>
+    <p>© 늘 슬픈 나무 · 마음을 읽는 사주타로 <span class="site-ver" style="font-size:11px;opacity:.55">v87</span></p>
   </footer>
 </main>
 

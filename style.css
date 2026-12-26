@@ -2244,3 +2244,695 @@ body.has-install { padding-bottom: 6.2rem; }
 .season-row__count { text-align: right; color: var(--ink-faint); }
 .season-row--excess { border-color: #d8a98f; background: #fdf2e8; }
 .season-row--weak, .season-row--blocked { border-color: #cdc4b6; background: #f7f3ea; }
+
+/* ===================================================================== */
+/* v87 — 정통사주(/saju) 차분한 5탭 개편                                   */
+/*  · index.html(v86)과 같은 한지·오트밀 팔레트, 1px 헤어라인, 그림자 최소   */
+/*  · 본문 14.5px · 소제목 11px · 카드 제목 15.5px · 여백은 넉넉하게        */
+/*  · 결과: 요약 | 성향·재능 | 돈·일·건강 | 월별·길일 | 심화 뼈대 (고정 칩 탭) */
+/* ===================================================================== */
+:root {
+  --paper: #f5f0e5;
+  --paper-light: #fffdf8;
+  --paper-deep: #f1eadb;
+  --ink: #251f18;
+  --ink-soft: #5d5447;
+  --ink-faint: #8c8272;
+  --line: #e6dcc9;
+  --line-2: #d5c7ac;
+  --gold: #96702a;
+  --gold-deep: #7d5c1e;
+  --gold-soft: #f1e6cc;
+  --red: #96413a;
+  --shadow: none;
+  --shadow-lg: none;
+  --mok: #3d7a4f;
+  --hwa: #b94a33;
+  --to: #96762f;
+  --geum: #6f7885;
+  --su: #37648f;
+  --radius: 14px;
+  --topbar-h: 52px;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: var(--ink);
+  background:
+    radial-gradient(120% 46% at 50% -6%, #fdf9f1 0%, rgba(0, 0, 0, 0) 60%),
+    var(--paper);
+  background-repeat: no-repeat;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hanji { display: none; }
+
+.page {
+  max-width: 32rem;
+  padding: 0 15px 44px;
+}
+
+/* ---------- 상단 바 ---------- */
+.topbar {
+  margin: 0 -15px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 15px 8px;
+  gap: 8px;
+  background: rgba(245, 240, 229, 0.94);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.topbar__back {
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  box-shadow: none;
+  transition: background 0.15s ease;
+}
+.topbar__back:hover { background: #fff; box-shadow: none; }
+
+.topbar__link {
+  min-height: 38px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--paper-light);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.topbar__nav { gap: 6px; }
+
+/* ---------- 머리글 (저장 정보가 없어 입력 칸이 열려 있을 때만) ---------- */
+.hero { padding: 16px 0 14px; }
+body.has-result .hero { display: none; }
+
+.hero__eyebrow {
+  margin: 0 0 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  color: var(--gold);
+}
+.hero__title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.hero__lead {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.hero__free {
+  margin: 10px 0 0;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid rgba(150, 112, 42, 0.34);
+  background: rgba(246, 232, 200, 0.45);
+  color: var(--gold);
+}
+
+/* ---------- 카드 ---------- */
+.card {
+  background: var(--paper-light);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: none;
+  padding: 15px 15px 14px;
+  margin-bottom: 10px;
+}
+.card__title {
+  margin: 0 0 10px;
+  font-size: 15.5px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.card__eyebrow {
+  margin: 0 0 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+.card--master,
+.card--fortune,
+.card--ai { background: var(--paper-light); border-color: var(--line); }
+.card--hero { background: linear-gradient(170deg, #fffdf8 0%, #faf4e7 100%); }
+.card--glance { background: linear-gradient(170deg, #fffdf8 0%, #fbf5e8 100%); }
+
+.section__lead {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.68;
+  color: var(--ink-soft);
+}
+
+.card[id], .share { scroll-margin-top: calc(var(--topbar-h, 52px) + 56px); }
+
+/* ---------- 입력 폼 (저장 정보가 없을 때) ---------- */
+.form-card { padding: 16px 15px 14px; }
+.field { margin-bottom: 14px; }
+.field__label { margin-bottom: 6px; font-size: 13.5px; font-weight: 700; }
+.field__hint { font-size: 12px; font-weight: 400; color: var(--ink-faint); }
+.field__note { margin: 6px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-faint); }
+
+.input, .select {
+  font-size: 16px;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background-color: #fffdf8;
+}
+.select { padding-right: 30px; background-position: right 10px center; }
+.selects { gap: 6px; }
+
+.segment { gap: 6px; }
+.segment__item span {
+  min-height: 44px;
+  font-size: 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: #fffdf8;
+  color: var(--ink-soft);
+}
+.segment--3 .segment__item span,
+.segment--three .segment__item span { font-size: 14px; min-height: 44px; }
+.segment__item input:checked + span {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold-deep);
+  font-weight: 700;
+}
+
+.check, .radio { margin-top: 8px; font-size: 13.5px; min-height: 36px; gap: 8px; }
+.check input, .radio input { width: 20px; height: 20px; }
+
+.advanced { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+.advanced summary { font-size: 12.5px; padding: 4px 0; }
+.advanced__body { padding-top: 4px; }
+
+.button {
+  min-height: 48px;
+  padding: 11px 14px;
+  font-size: 14.5px;
+  border-radius: 12px;
+  letter-spacing: 0;
+}
+.button--primary {
+  margin-top: 4px;
+  background: #33291f;
+  color: #fbf3e0;
+  box-shadow: none;
+}
+.button--ghost {
+  margin-top: 8px;
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 500;
+  border-color: var(--line-2);
+  color: var(--ink-soft);
+}
+.button--gold {
+  background: linear-gradient(180deg, #a47d33 0%, #8a6520 100%);
+  color: #fff9ea;
+  box-shadow: none;
+}
+.button--mini, .button--mini-ghost {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+.button--mini { background: #33291f; box-shadow: none; }
+.form__error { margin-top: 10px; padding: 10px 12px; font-size: 12.5px; border-radius: 10px; }
+
+.saved {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-light);
+}
+.saved__title { font-size: 12px; }
+.saved__value { font-size: 13.5px; }
+.saved__note { font-size: 12px; }
+
+/* 접힌 저장 정보 한 줄 */
+.form-card.is-collapsed { padding: 9px 13px; }
+.saved-line { margin: 0; }
+.saved-line__text { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); line-height: 1.45; }
+.saved-line__btn {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--line-2);
+  color: var(--ink-soft);
+  background: var(--paper-light);
+}
+
+/* ---------- 결과 머리 ---------- */
+.result__head { padding: 6px 2px 10px; text-align: left; }
+.result__owner { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.35; }
+.result__dates { margin: 4px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-faint); }
+.result__flag { margin: 0 0 6px; padding: 4px 10px; font-size: 11.5px; border-radius: 999px; }
+.gender-ref-note { font-size: 11.5px; }
+
+/* ---------- 결과 5탭 (고정 칩 바) ---------- */
+.rtabs-wrap {
+  position: sticky;
+  top: var(--topbar-h, 52px);
+  z-index: 35;
+  margin: 0 -15px 12px;
+  padding: 8px 15px;
+  background: rgba(245, 240, 229, 0.96);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.rtabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+}
+.rtab {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 2px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.rtab.is-active { color: #fbf3e0; background: #33291f; }
+.rtab:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+.rtab-panel { scroll-margin-top: calc(var(--topbar-h, 52px) + 58px); }
+
+/* ---------- 요약: 일주·일간 머리 ---------- */
+.card--hero { padding: 15px 15px 14px; }
+.hero-ilju { display: flex; align-items: center; gap: 14px; }
+.hero-ilju__hanja {
+  margin: 0;
+  display: flex;
+  gap: 1px;
+  flex: none;
+  font-family: "Nanum Myeongjo", "Noto Serif CJK KR", serif;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.hero-ilju__meta { min-width: 0; }
+.hero-ilju__meta .card__eyebrow { margin: 0 0 3px; }
+.hero-ilju__title { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.4; }
+.hero-ilju__sub { margin: 2px 0 0; font-size: 12px; color: var(--gold); line-height: 1.5; }
+.essence {
+  margin: 12px 0 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+/* ---------- 원국 여덟 글자 (압축 표) ---------- */
+.pillars { gap: 6px; }
+.pillar {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffdf8;
+  padding: 8px 2px 8px;
+}
+.pillar--day { border-color: var(--gold); background: #fbf4e2; box-shadow: none; }
+.pillar__label {
+  height: auto;
+  min-height: 0;
+  margin-bottom: 5px;
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  color: var(--ink-faint);
+}
+.pillar__label em { font-size: 1em; opacity: 0.7; }
+.pillar__ten { font-size: 10px; line-height: 1.4; color: var(--ink-faint); }
+.pillar__ten + .pillar__hanja { margin-top: 0; }
+.pillar__hanja { font-size: 26px; line-height: 1.22; font-weight: 800; }
+.pillar__ko { margin-top: 2px; font-size: 11px; letter-spacing: 0.08em; color: var(--ink-soft); }
+.pillar__els { margin-top: 4px; gap: 3px; }
+.pillar__el { font-size: 9.5px; line-height: 1.5; padding: 0 4px; border-radius: 5px; }
+.pillars__caption { margin: 9px 0 0; font-size: 11.5px; line-height: 1.55; text-align: left; color: var(--ink-faint); }
+.pillars__note { margin: 6px 0 0; font-size: 11px; line-height: 1.55; text-align: left; }
+
+/* ---------- 오행 ---------- */
+.elgraph { margin: 0 0 8px; }
+.elgraph__bar { height: 12px; border: 0; border-radius: 6px; background: var(--paper-deep); }
+.elgraph__legend { gap: 4px; margin-top: 9px; }
+.elgraph__item { padding: 3px 1px; border: 0; border-radius: 0; background: transparent; }
+.elgraph__item .eg-name { font-size: 11.5px; }
+.elgraph__item .eg-val { font-size: 10px; }
+.elgraph__item .eg-val .eg-count { font-size: 12px; }
+.elgraph__note { margin-top: 8px; font-size: 10.5px; line-height: 1.55; color: var(--ink-faint); }
+.elements { display: none; }
+.elements__summary { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--ink-soft); }
+
+/* 용신·기신 (심화 뼈대) */
+.elements__yongsin {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #faf5e8;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.elements__yongsin b { color: var(--gold-deep); }
+.elements__yongsin p + p { margin-top: 5px; }
+.elements__yongsin--good { border-color: #c3d6bc; background: #f4f8ef; }
+.elements__yongsin--caution { border-color: #e3c2b1; background: #fbf2ec; }
+
+/* ---------- 2027 한눈에 ---------- */
+.glance { display: block; }
+.glance__row {
+  display: grid;
+  grid-template-columns: 4.7rem 1fr;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.glance__row:first-child { border-top: 0; padding-top: 0; }
+.glance__label { padding-top: 1px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: var(--gold); }
+.glance__value { min-width: 0; color: var(--ink); }
+.glance__value b { font-weight: 700; }
+.glance__tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--gold-deep);
+  background: var(--gold-soft);
+  border-radius: 999px;
+}
+.glance__months { display: flex; flex-wrap: wrap; gap: 4px; }
+.glance__month {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffdf8;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.glance__month em { font-style: normal; font-weight: 400; font-size: 10.5px; color: var(--ink-faint); }
+.glance__month--good { border-color: #b9cfa8; background: #f0f6e9; color: #35562a; }
+.glance__month--bad { border-color: #e0b5a7; background: #fbeee9; color: #82301f; }
+.glance__none { font-style: normal; font-size: 12px; color: var(--ink-faint); }
+.glance__foot { margin: 9px 0 0; padding-top: 9px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.6; color: var(--ink-soft); }
+
+/* ---------- 일간·성향 ---------- */
+.master { margin: 0; font-size: 20px; letter-spacing: 0.03em; }
+.master__sub { margin: 2px 0 8px; font-size: 12.5px; }
+.master__text { font-size: 14px; line-height: 1.75; }
+
+/* ---------- 항목별 사실 (재물·건강·직업·귀인 등) ---------- */
+.facts { margin: 0; }
+.facts__row { padding: 9px 0; border-top: 1px solid var(--line); }
+.facts__label { margin-bottom: 2px; font-size: 11px; letter-spacing: 0.06em; color: var(--gold); }
+.facts__value { font-size: 13.5px; line-height: 1.7; }
+
+.fortune__ai { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.fortune__ai p { font-size: 14px; line-height: 1.78; }
+.fortune__ai .ai-loading { font-size: 12.5px; }
+.fortune__ai--sample { padding-left: 10px; border-left: 2px dashed #dcc283; }
+.fortune__ai--sample::before { margin-bottom: 4px; font-size: 11px; }
+
+/* AI 블록 */
+.ai__head { margin-bottom: 4px; }
+.ai__head .card__title { margin: 0; }
+.badge { min-height: 20px; padding: 2px 8px; font-size: 10.5px; font-weight: 700; border-radius: 999px; }
+.ai__note { margin: 0 0 10px; font-size: 11.5px; line-height: 1.6; }
+.ai__sections { gap: 10px; }
+.ai-block { padding-top: 10px; }
+.ai-block__body { background: none; font-size: 14px; line-height: 1.8; }
+.ai-loading { padding: 4px 0; font-size: 12.5px; }
+.spinner { width: 15px; height: 15px; border-width: 2px; }
+
+/* ---------- 근묘화실 · 육친궁 ---------- */
+.phases, .palaces { gap: 0; margin-top: 2px; }
+.phase { grid-template-columns: 3.9rem 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.phase__badge { padding: 6px 2px; border-radius: 8px; font-size: 12px; }
+.phase__badge em { font-size: 9.5px; }
+.phase__head { margin: 0 0 2px; font-size: 13px; line-height: 1.5; }
+.phase__head em { font-size: 0.85em; }
+.phase__text { font-size: 13px; line-height: 1.65; }
+.phase__rel { margin-top: 3px; font-size: 11.5px; }
+
+/* ---------- 직업 적성 · 왕상휴수 ---------- */
+.jobtype { gap: 6px; margin: 8px 0 10px; }
+.jt { grid-template-columns: 4.8rem 1fr 2.4rem; gap: 6px; font-size: 12px; }
+.jt__bar { height: 8px; }
+.season { gap: 4px; margin: 8px 0 0; }
+.season-row { grid-template-columns: 2rem 1fr 2.2rem; gap: 6px; padding: 6px 8px; border-radius: 8px; font-size: 12px; }
+.season-row__el { font-size: 13px; }
+
+/* ---------- 십성 · 신살 · 대운 · 합충 ---------- */
+.struct__block { padding: 10px 0; border-top: 1px solid var(--line); }
+.struct__title { margin: 0 0 6px; font-size: 13.5px; }
+.struct__note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.65; }
+.chips { gap: 6px; }
+.chip { padding: 4px 9px; font-size: 12px; }
+.chips--zodiac { margin-bottom: 9px; }
+.chip--zodiac { font-size: 12px; }
+.chip--avoid::before { font-size: 10px; }
+
+.glossary-wrap { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line); }
+.glossary-wrap summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+  list-style: none;
+}
+.glossary-wrap summary::-webkit-details-marker { display: none; }
+.glossary-wrap summary::after {
+  content: "▾";
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--gold);
+  transition: transform 0.2s ease;
+}
+.glossary-wrap[open] summary::after { transform: rotate(180deg); }
+.glossary { margin: 6px 0 0; padding: 6px 0 0; border-top: 1px dotted var(--line); }
+.glossary li { margin: 4px 0; font-size: 12px; line-height: 1.6; }
+
+.shensha li, .relations li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.65; }
+.shensha__plain { margin-top: 0; font-size: 12.5px; }
+.shensha__at { font-size: 11px; }
+
+.daewun { gap: 4px; margin-top: 8px; }
+.daewun__row {
+  grid-template-columns: 3rem 4.6rem 1fr;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fffdf8;
+  font-size: 11.5px;
+}
+.daewun__row--now { border-color: var(--gold); background: var(--gold-soft); }
+.daewun__pillar { font-size: 13.5px; }
+
+/* 전문 만세력 표 */
+.mtable .facts__row {
+  display: grid;
+  grid-template-columns: 6.1rem minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.mtable .facts__row:first-child { border-top: 0; padding-top: 0; }
+.mtable .facts__label { margin: 0; padding-top: 1px; font-size: 11px; letter-spacing: 0.02em; color: var(--gold); }
+.mtable .facts__value { font-size: 12.5px; line-height: 1.6; }
+
+/* ---------- 월별 운세 · 길일 ---------- */
+.months { gap: 6px; }
+.month { border: 1px solid var(--line); border-radius: 11px; background: #fffdf8; }
+.month[open] { border-color: var(--gold); box-shadow: none; background: #fffef9; }
+.month > summary { padding: 9px 11px; min-height: 50px; align-items: center; gap: 8px; }
+.month__no { font-size: 13.5px; }
+.month__ganji { font-size: 13.5px; }
+.month__line { font-size: 11px; line-height: 1.5; }
+.month__body { padding: 0 11px 12px; border-top: 1px solid var(--line); }
+.month__period { margin: 8px 0 4px; font-size: 10.5px; }
+.month__advice { font-size: 13.5px; line-height: 1.75; }
+.month__actions { margin-top: 8px; gap: 6px; }
+.month__act { padding: 7px 10px; border-radius: 8px; font-size: 12px; line-height: 1.6; }
+.month__act b { font-size: 10.5px; }
+
+.grade { padding: 3px 8px; font-size: 10.5px; font-weight: 700; border: 1px solid var(--line); border-radius: 999px; }
+.grade--상 { background: #eaf2e2; border-color: #b8cfa7; color: #35562a; }
+.grade--중 { background: var(--paper-deep); border-color: var(--line); color: var(--ink-soft); }
+.grade--주의 { background: #fbeee9; border-color: #e0b5a7; color: #82301f; }
+.grade--good { background: #eaf2e2; border-color: #b8cfa7; color: #35562a; }
+.grade--neutral { background: var(--paper-deep); border-color: var(--line); color: var(--ink-soft); }
+.grade--bad { background: #fbeee9; border-color: #e0b5a7; color: #82301f; }
+
+.calendar-wrap { gap: 10px; margin-bottom: 8px; }
+.cal { padding: 10px 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf8; }
+.cal__title { margin: 0 0 6px; font-size: 12.5px; }
+.cal__grid { gap: 2px; }
+.cal__dow { padding-bottom: 2px; font-size: 10px; }
+.cal__cell { border-radius: 6px; font-size: 12.5px; }
+.cal__cell--good { background: #eaf2e2; border-color: #b8cfa7; }
+.cal__cell--soft { background: #f6f1e2; border-color: #e3d7b9; }
+.cal__cell--bad { background: #fbeee9; border-color: #e0b5a7; color: #82301f; }
+.cal__cell--today { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.cal__cell--picked { box-shadow: inset 0 0 0 2px var(--gold); }
+
+.day-legend { gap: 10px; margin: 6px 0 12px; font-size: 11px; }
+.dot { width: 9px; height: 9px; border-radius: 3px; }
+.days__title { margin: 14px 0 6px; font-size: 13.5px; }
+.days { gap: 5px; }
+.day { border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; }
+.day > summary { padding: 9px 10px; min-height: 44px; gap: 6px; }
+.day__date { font-size: 13px; }
+.day__date em { font-size: 11px; }
+.day__reason { font-size: 11.5px; line-height: 1.55; }
+.day__body { padding: 0 10px 10px; border-top: 1px solid var(--line); }
+.day__reasons { font-size: 12.5px; line-height: 1.7; }
+.days__note { margin-top: 10px; font-size: 11.5px; line-height: 1.6; }
+.day-detail { margin: 0 0 10px; padding: 12px; border: 1px solid var(--gold); border-radius: 12px; background: #fbf5e8; }
+.day-detail__date { font-size: 14px; }
+.day-detail__meta { font-size: 11.5px; }
+
+/* ---------- 공유 · 다시 보기 · 안내 · 면책 ---------- */
+.share {
+  margin: 18px 0 0;
+  padding: 14px;
+  border: 1px dashed var(--line-2);
+  border-radius: 14px;
+  background: rgba(253, 248, 236, 0.7);
+}
+.share__title { font-size: 14px; }
+.share__desc { margin: 4px 0 10px; font-size: 12px; }
+.share__btn { min-height: 44px; font-size: 13px; }
+.share__note { font-size: 12px; }
+
+.again { min-height: 46px; margin: 12px 0 0; padding: 10px 14px; font-size: 13px; background: var(--paper-light); border: 1px solid var(--line-2); border-radius: 12px; }
+.again::before { font-size: 14px; }
+
+.cta { margin: 12px 0 0; padding: 16px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper-light); }
+.cta__eyebrow { margin: 0 0 4px; font-size: 11px; }
+.cta__title { margin: 0 0 5px; font-size: 14px; line-height: 1.45; }
+.cta__desc { margin: 0 0 10px; font-size: 12.5px; line-height: 1.65; }
+.cta__link { min-height: 44px; padding: 9px 12px; font-size: 13px; border-radius: 10px; }
+.cta__note { margin: 7px 0 0; font-size: 11px; }
+
+.disclaimer { margin: 14px 0 16px; padding-top: 12px; font-size: 11.5px; line-height: 1.7; color: var(--ink-faint); }
+.footer { padding-top: 4px; font-size: 10.5px; color: var(--ink-faint); }
+
+/* ---------- 설치 안내 띠 ---------- */
+.install { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line-2); box-shadow: 0 -6px 20px rgba(74, 55, 32, 0.12); }
+.install__title { font-size: 13.5px; }
+.install__desc { font-size: 11.5px; }
+.install__btn { min-height: 40px; font-size: 12.5px; }
+.install__close { width: 36px; height: 36px; font-size: 18px; }
+body.has-install { padding-bottom: 5.2rem; }
+
+/* ---------- 궁합·오늘의 운세 — 같은 결로 맞춘 축소 ---------- */
+.person { padding: 12px 12px 2px; border-radius: 12px; margin-bottom: 6px; }
+.person__title { font-size: 14px; }
+.person__badge { width: 26px; height: 26px; font-size: 12px; }
+.person__hint { font-size: 11.5px; }
+.person .select { font-size: 16px; }
+.person__divider { margin: 6px 0 8px; font-size: 16px; }
+
+.gh-person__name { font-size: 14px; }
+.gh-person__meta { font-size: 11.5px; }
+.pillars--duo .pillar__hanja { font-size: 22px; }
+.pillars--duo .pillar__label { height: auto; font-size: 10px; }
+.pillars--duo .pillar__ko { font-size: 10px; }
+.gh-person__summary { font-size: 12.5px; line-height: 1.7; }
+.score__num span { font-size: 40px; }
+.score__num em { font-size: 13px; }
+.score__band { font-size: 15px; }
+.score__desc { font-size: 13px; line-height: 1.7; }
+.score__bar { height: 8px; margin: 10px 0 8px; }
+.chip--plus, .chip--minus, .chip--soft { font-size: 12px; }
+.chip-group__label { font-size: 11.5px; }
+.chip-group__note { font-size: 11.5px; }
+.gh-ai-summary { font-size: 13.5px; }
+.gh-ai-body { font-size: 13.5px; line-height: 1.8; }
+
+.today-now { padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+.today-now__date { margin-bottom: 6px; font-size: 12px; }
+.today-ganji__chars { font-size: 40px; }
+.today-ganji__ko { font-size: 14px; }
+.today-ganji__meta { font-size: 11.5px; }
+.today-pillar__cell .pillar__hanja { font-size: 34px; }
+.today-pillar__cell .pillar__ten { font-size: 12px; }
+.today-headline { font-size: 15px; }
+.today-mindline { font-size: 13px; }
+
+/* 아주 좁은 화면 */
+@media (max-width: 359px) {
+  .rtab { font-size: 11.5px; }
+  .hero-ilju__hanja { font-size: 30px; }
+  .glance__row { grid-template-columns: 4.2rem 1fr; }
+  .mtable .facts__row { grid-template-columns: 5.2rem minmax(0, 1fr); }
+}
+
+/* 큰 화면 — 여유 있는 한 단 */
+@media (min-width: 40rem) {
+  .page { max-width: 34rem; }
+  .hero__title { font-size: 24px; }
+  .pillar__hanja { font-size: 28px; }
+}

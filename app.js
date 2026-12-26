@@ -233,6 +233,8 @@ function render(ctx) {
   const { result, analysis } = ctx;
   const resultEl = $('result');
   resultEl.hidden = false;
+  /* v87 — 결과가 나오면 맨 위 대문 머리글은 접어, 저장 정보 한 줄·이름·탭부터 바로 보이게 한다. */
+  document.body.classList.add('has-result');
 
   $('result-owner').textContent = ctx.name ? `${ctx.name} 님의 사주` : '사주의 여덟 글자';
   if ($('result-example')) $('result-example').hidden = !exampleMode.solo;
@@ -244,6 +246,7 @@ function render(ctx) {
     + `입춘 ${formatTerm(result.yearTerm)} · ${result.monthTerm.name} ${formatTerm(result.monthTerm)} 기준`;
 
   $('solo-summary').textContent = soloSummaryLine(result, analysis);
+  renderSoloHero(result);
 
   // 여덟 글자 (+ 십성)
   const pillarDefs = [
@@ -358,8 +361,92 @@ function render(ctx) {
   renderFamilyPalaces(analysis.familyPalaces);
   renderMonths(ctx);
   renderDays(ctx);
+  renderSoloGlance(ctx);
+  renderManseryeok(ctx);
 
   if (!suppressResultScroll) resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------------- v87 — 요약 탭: 일주·일간 머리 + 한 해 한눈에 + 전문 만세력 표 ---------------- */
+
+/** 요약 맨 위 — 일주(두 글자)를 오행 색으로 크게, 옆에 일간과 성향 한 줄 */
+function renderSoloHero(result) {
+  const day = result.pillars.day;
+  const hanjaEl = $('solo-hero-hanja');
+  const titleEl = $('solo-hero-ilju');
+  const subEl = $('solo-hero-sub');
+  const profile = STEM_PROFILES[day.stem];
+  if (hanjaEl) {
+    hanjaEl.innerHTML = `<span class="el--${day.stemElement}">${day.stemChar}</span>`
+      + `<span class="el--${day.branchElement}">${day.branchChar}</span>`;
+  }
+  if (titleEl) titleEl.textContent = `${STEMS[day.stem]}${day.branchChar}일 · ${STEM_KO[day.stem]}${BRANCH_KO[day.branch]}일`;
+  if (subEl) subEl.textContent = `${profile.title} — ${profile.subtitle}`;
+}
+
+/** 해 넘김 한눈에 — 세운 간지·십성, 올해의 결, 좋은 달·조심할 달 */
+function renderSoloGlance(ctx) {
+  const box = $('solo-glance');
+  if (!box) return;
+  const { seun, months } = ctx;
+  const eyebrow = $('glance-eyebrow');
+  const title = $('glance-title');
+  if (eyebrow) eyebrow.textContent = `${seun.year}년 세운`;
+  if (title) title.textContent = `${seun.year} ${seun.pillar.text}년 한눈에`;
+
+  const yearMonths = months.filter((m) => m.year === seun.year);
+  const ranked = yearMonths.slice().sort((a, b) => (b.score - a.score) || (a.month - b.month));
+  const best = ranked.filter((m) => m.grade === '상');
+  const good = (best.length ? best : ranked.slice(0, 2)).slice(0, 3);
+  const caution = yearMonths.filter((m) => m.grade === '주의');
+  const monthChip = (m, tone) => `<span class="glance__month glance__month--${tone}">${m.month}월<em>${m.pillar.text}</em></span>`;
+
+  const tags = [];
+  if (seun.isBenmyeong) tags.push('<em class="glance__tag">본명년</em>');
+  if (seun.isBogeum) tags.push('<em class="glance__tag">복음</em>');
+
+  const rows = [];
+  rows.push(`<div class="glance__row"><span class="glance__label">올해의 세운</span>`
+    + `<span class="glance__value"><b>${seun.pillar.text}년</b> — ${seun.stemTenGod}·${seun.branchTenGod}${tags.join('')}</span></div>`);
+  rows.push(`<div class="glance__row"><span class="glance__label">올해의 결</span>`
+    + `<span class="glance__value"><span class="grade grade--${seun.grade}">${seun.grade}</span> ${seun.age}세의 해</span></div>`);
+  rows.push(`<div class="glance__row"><span class="glance__label">좋은 달</span>`
+    + `<span class="glance__value glance__months">${good.map((m) => monthChip(m, 'good')).join('') || '<em class="glance__none">올해는 크게 기울지 않아요</em>'}</span></div>`);
+  rows.push(`<div class="glance__row"><span class="glance__label">조심할 달</span>`
+    + `<span class="glance__value glance__months">${caution.map((m) => monthChip(m, 'bad')).join('') || '<em class="glance__none">크게 조심할 달은 없어요</em>'}</span></div>`);
+  if (seun.isBenmyeong) {
+    rows.push('<p class="glance__foot">태어난 해와 같은 간지가 다시 돌아오는 본명년(本命年)이라, 이제껏 쌓아 온 것이 그대로 드러나는 해예요.</p>');
+  }
+  box.innerHTML = rows.join('');
+}
+
+/** 심화 뼈대 — 전문 만세력 표 (계산에 쓴 값 그대로: 절기·시주·자시 기준·신강약·대운·용신) */
+function renderManseryeok(ctx) {
+  const box = $('solo-manseryeok');
+  if (!box) return;
+  const { result, analysis, seun } = ctx;
+  const day = result.pillars.day;
+  const lunar = result.lunar;
+  const timeText = result.hasTime
+    ? `${String(result.birthHour).padStart(2, '0')}시 ${String(result.birthMinute || 0).padStart(2, '0')}분`
+    : '시각 모름';
+  const y = analysis.yongsin || {};
+  const dw = analysis.daewun || {};
+  const now = dw.current;
+  const rows = [
+    ['양력 생일', `${result.solar.year}년 ${result.solar.month}월 ${result.solar.day}일 · ${timeText}`],
+    ['음력 생일', `${lunar.year}년 ${lunar.isLeapMonth ? '윤' : ''}${lunar.month}월 ${lunar.day}일`],
+    ['절기 기준', `입춘 ${formatTerm(result.yearTerm)} · ${result.monthTerm.name} ${formatTerm(result.monthTerm)}`],
+    ['자시 기준', ctx.jasiMode === 'yaja' ? '야자시(자정이 지나야 일진이 바뀜)' : '조자시(밤 11시부터 다음 날 일진)'],
+    ['일간', `${STEMS[day.stem]}${STEM_KO[day.stem]} · ${ELEMENT_NAME[result.dayMasterElement] || result.dayMasterElement}`],
+    ['월령', `${analysis.seasonState.monthBranchChar}월 · ${analysis.strength.season} · 계절의 주인 ${analysis.strength.monthElement}`],
+    ['신강 · 신약', `${STRENGTH_PLAIN[analysis.strength.verdict] || analysis.strength.verdict} · 내 힘 ${analysis.strength.supportPct}% (${analysis.strength.summary})`],
+    ['대운', `${dw.forward ? '순행' : '역행'} · ${dw.startAge}세 시작`
+      + (now ? ` · 지금 ${now.pillar.text} (만 ${now.ageFrom}~${now.ageTo}세, ${now.yearFrom}~${now.yearTo}년)` : '')],
+    ['용신 · 희신 · 기신', `용신 ${(y.yongsin || []).join('·') || '—'} · 희신 ${(y.huisin || []).join('·') || '없음'} · 기신 ${(y.gisin || []).join('·') || '없음'}`],
+    ['세운', `${seun.year} ${seun.pillar.text}년 · ${seun.stemTenGod}·${seun.branchTenGod}`],
+  ];
+  renderFacts(box, rows.map(([label, value]) => ({ label, value })));
 }
 
 /* ---------------- 재물운 · 건강운 · 연애 · 직업 · 귀인 카드 ---------------- */
@@ -1358,6 +1445,77 @@ const initialPanel = (() => {
   return PANELS.some((p) => p.key === want) ? want : 'solo';
 })();
 selectPanel(initialPanel);
+
+/* ===================================================================== */
+/* v87 — 정통사주(/saju) 결과 5탭: 요약 · 성향·재능 · 돈·일·건강 · 월별·길일 · 심화 뼈대 */
+/*  · 주소 ?tab=summary|talent|money|months|deep 로 바로 열 수 있다            */
+/*  · 탭 바는 상단 고정, 상단 topbar 높이를 --topbar-h에 담아 겹치지 않게 한다 */
+/* ===================================================================== */
+
+const SOLO_TABS = ['summary', 'talent', 'money', 'months', 'deep'];
+let soloTab = 'summary';
+
+function syncTopbarHeight() {
+  const bar = document.querySelector('.topbar');
+  if (!bar) return;
+  const h = Math.round(bar.getBoundingClientRect().height);
+  if (h > 0) document.documentElement.style.setProperty('--topbar-h', `${h}px`);
+}
+
+function selectSoloTab(key, { scroll = false, keepUrl = false } = {}) {
+  const want = SOLO_TABS.includes(key) ? key : 'summary';
+  soloTab = want;
+  document.querySelectorAll('#solo-tabs [data-rtab]').forEach((btn) => {
+    const on = btn.dataset.rtab === want;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    btn.tabIndex = on ? 0 : -1;
+  });
+  document.querySelectorAll('#result [data-rtab-panel]').forEach((panel) => {
+    panel.hidden = panel.dataset.rtabPanel !== want;
+  });
+  if (!keepUrl) {
+    try {
+      const url = new URL(window.location.href);
+      if (want === 'summary') url.searchParams.delete('tab');
+      else url.searchParams.set('tab', want);
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch (error) { /* 주소를 못 바꿔도 화면은 그대로 동작한다 */ }
+  }
+  if (scroll) {
+    const panel = document.querySelector(`#result [data-rtab-panel="${want}"]`);
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+(function initSoloTabs() {
+  const bar = $('solo-tabs');
+  if (!bar) return;
+  syncTopbarHeight();
+  window.addEventListener('resize', syncTopbarHeight);
+  window.addEventListener('load', syncTopbarHeight);
+
+  bar.querySelectorAll('[data-rtab]').forEach((btn) => {
+    btn.addEventListener('click', () => selectSoloTab(btn.dataset.rtab, { scroll: true }));
+    btn.addEventListener('keydown', (event) => {
+      const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+      if (!keys.includes(event.key)) return;
+      event.preventDefault();
+      const at = SOLO_TABS.indexOf(soloTab);
+      let next = at;
+      if (event.key === 'ArrowRight') next = (at + 1) % SOLO_TABS.length;
+      else if (event.key === 'ArrowLeft') next = (at + SOLO_TABS.length - 1) % SOLO_TABS.length;
+      else if (event.key === 'Home') next = 0;
+      else next = SOLO_TABS.length - 1;
+      selectSoloTab(SOLO_TABS[next], { scroll: true });
+      const nextBtn = bar.querySelector(`[data-rtab="${SOLO_TABS[next]}"]`);
+      if (nextBtn) nextBtn.focus();
+    });
+  });
+
+  const fromUrl = new URLSearchParams(window.location.search).get('tab');
+  selectSoloTab(SOLO_TABS.includes(fromUrl) ? fromUrl : 'summary', { keepUrl: true });
+})();
 
 /* ===================================================================== */
 /* 2인 궁합 — 두 사람 입력과 결과                                          */
