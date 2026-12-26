@@ -576,6 +576,75 @@ _V83_ELEMENTS = ("목", "화", "토", "금", "수")
 _V83_GLANCE_RE = re.compile(r"(?m)^\s*한\s*눈에\s*보[기가]\s*[:：]?\s*$")
 _V83_SENT_END_RE = re.compile(r"^(.+?[.!?…])(?:\s+|$)")
 
+# v92 — 괄호 깊이·첫 문장 끝 도우미. '(금 12%, 토 50%)' 같은 괄호 안 쉼표, '12.5%' 소수점,
+# 괄호 안 문장부호에서 한 줄 결론이 조각('토 50%)과 …')으로 끊기지 않게 한다.
+_V92_OPEN = "(（[【"
+_V92_CLOSE = ")）]】"
+
+def _v92_paren_depth(s: str) -> list[int]:
+    out: list[int] = []
+    d = 0
+    for ch in str(s or ""):
+        if ch in _V92_OPEN:
+            out.append(d)
+            d += 1
+        elif ch in _V92_CLOSE:
+            if d > 0:
+                d -= 1
+            out.append(d)
+        else:
+            out.append(d)
+    out.append(d)
+    return out
+
+def _v92_first_sentence_cut(s: str) -> int:
+    """괄호 밖에서 끝나는 첫 문장의 끝 위치(그 문장까지의 길이). 없으면 -1. 소수점(12.5)은 문장 끝이 아니다."""
+    text = str(s or "")
+    d = 0
+    n = len(text)
+    for i, ch in enumerate(text):
+        if ch in _V92_OPEN:
+            d += 1
+            continue
+        if ch in _V92_CLOSE:
+            if d > 0:
+                d -= 1
+            continue
+        if d != 0:
+            continue
+        if ch == "." and 0 < i < n - 1 and text[i - 1].isdigit() and text[i + 1].isdigit():
+            continue
+        if ch in ".!?…":
+            k = i + 1
+            while k < n and text[k] in "\"'”’」』":
+                k += 1
+            if k >= n or text[k].isspace() or text[k] in "(（":
+                return k
+    return -1
+
+def _v92_bad_tail_start(t: str) -> bool:
+    """꼬리 문장이 조각난 괄호·문장부호·닫는 괄호로 시작하면 쓰지 않는다 — '%)', ')과', ', …' 금지."""
+    s = str(t or "").strip()
+    if not s:
+        return True
+    if s[0] in ")）]】%％,，·.…!?":
+        return True
+    if s[0] in "(（":
+        return True
+    if re.match(r"^[가-힣A-Za-z0-9]+[%％]?[)）]", s):
+        return True
+    return False
+
+_V92_CLAUSE_END_RE = re.compile(
+    r"(?:과|와|은|는|이|가|을|를|에|에서|의|로|으로|도|만|부터|까지|보다|처럼|에게|한테|께|이나|나|고|며|면|서|어|아|여|지|게|도록|지만|는데|니까|하며|하고|해서|되어|하여)$"
+)
+
+def _v92_clause_cut(toks: list[str], i: int) -> bool:
+    """토막 꼬리의 앞 낱말이 조사·어미로 끊기는 자리인지 — '…과 | 뽑힌 …' 처럼 절 경계에서 시작할 때만 꼬리로 쓴다."""
+    if i < 1 or i >= len(toks):
+        return False
+    return bool(_V92_CLAUSE_END_RE.search(str(toks[i - 1] or "")))
+
 
 def _v83_headline_from_body(body: str) -> str:
     """v83 — 본문 첫 문단의 첫 문장(한 줄 직언)을 꺼낸다. '한눈에 보기' 박스는 건너뛴다.
@@ -594,10 +663,11 @@ def _v83_headline_from_body(body: str) -> str:
     first = " ".join(paras[0].split())
     if not first:
         return ""
-    mm = _V83_SENT_END_RE.match(first)
-    if mm:
-        head = mm.group(1).strip()
-        rest = first[mm.end():].strip()
+    # v92 — 괄호 밖에서 끝나는 첫 문장만 꺼낸다(소수점·괄호 안 마침표에서 끊지 않음).
+    cut = _v92_first_sentence_cut(first)
+    if cut > 0:
+        head = first[:cut].strip()
+        rest = first[cut:].strip()
         if rest[:1] in ("(", "（"):
             pm = re.match(r"^[（(][^)）]{1,60}[)）]", rest)
             if pm:
@@ -701,9 +771,12 @@ def _v84_sentence_final(s: str) -> bool:
 def _v84_boundaries(s: str) -> list[int]:
     """문장 안에서 의미가 끊기지 않는 구절 경계(다음 구절이 시작되는 위치) 목록."""
     cuts = set()
-    for m in re.finditer(r"[,，]\s*", s):
-        cuts.add(m.end())
     n = len(s)
+    depth = _v92_paren_depth(s)
+    # v92 — 괄호 밖(depth 0)의 쉼표에서만 끊는다. 괄호 안 쉼표 '(금 12%, 토 50%)' 금지.
+    for m in re.finditer(r"[,，]\s*", s):
+        if m.start() < len(depth) and depth[m.start()] == 0 and depth[m.end()] == 0:
+            cuts.add(m.end())
     for c in _V84_CONNECTIVES:
         start = 0
         while True:
@@ -712,7 +785,8 @@ def _v84_boundaries(s: str) -> list[int]:
                 break
             start = i + 1
             j = i + len(c)
-            if j < n and s[j] == " " and i > 0 and s[i - 1] != " ":
+            if (j < n and s[j] == " " and i > 0 and s[i - 1] != " "
+                    and depth[i] == 0 and depth[j] == 0):
                 cuts.add(j + 1)
     return sorted(x for x in cuts if 0 < x < n)
 
@@ -764,14 +838,14 @@ def _v84_compact_verdict(text: str) -> str:
     if len(t) <= V84_VERDICT_MAX:
         return t
     ev = ""
-    m = _V84_SENT_TAIL_RE.match(t)
-    if m:
-        base, ev = m.group(1).strip(), m.group(2).strip()
-    else:
-        base = t
-        sm = _V84_FIRST_SENT_RE.match(base)
-        if sm:
-            base = sm.group(1).strip()
+    # v92 — 괄호 밖 첫 문장까지를 기본으로 삼는다(소수점·괄호 안 문장부호에서 끊지 않음).
+    base = t
+    cut = _v92_first_sentence_cut(t)
+    if cut > 0:
+        base = t[:cut].strip()
+        rest_t = t[cut:].strip()
+        if re.match(r"^[（(][^()（）]{1,60}[)）]$", rest_t):
+            ev = rest_t
 
     def _fit(cand: str) -> str:
         cand = cand.strip(" ,·")
@@ -788,26 +862,32 @@ def _v84_compact_verdict(text: str) -> str:
         cands = []
         for c in _v84_boundaries(b):
             tail = b[c:].strip()
-            if tail and _v84_sentence_final(tail) and len(tail) <= V84_VERDICT_MAX:
+            if tail and len(tail) >= 12 and not _v92_bad_tail_start(tail) and _v84_sentence_final(tail) and len(tail) <= V84_VERDICT_MAX:
                 cands.append(tail)
         if cands:
             best = max(cands, key=len)
             return _v84_shave_lead(_fit(best))
 
-    # 어절 경계에서 시작하는 꼬리 — 낱말이 중간에서 깨지지 않는다
+    # 어절 경계에서 시작하는 꼬리 — 낱말이 중간에서 깨지지 않고, 괄호 밖(depth 0)에서만 자른다
     toks = base2.split(" ")
+    tdepth = _v92_paren_depth(base2)
+    toff: list[int] = []
+    _p = 0
+    for _tk in toks:
+        toff.append(_p)
+        _p += len(_tk) + 1
     for i in range(1, len(toks)):
-        if toks[i] in _V84_PARTICLES:
+        if toff[i] >= len(tdepth) or tdepth[toff[i]] != 0:
+            continue
+        if toks[i] in _V84_PARTICLES or not _v92_clause_cut(toks, i):
             continue
         tail = " ".join(toks[i:]).strip()
+        if _v92_bad_tail_start(tail):
+            continue
         if 12 <= len(tail) <= V84_VERDICT_MAX and _v84_sentence_final(tail):
             return _v84_shave_lead(_fit(tail))
-    # 마지막 안전망 — 어절 경계까지만 앞을 줄인다(중간 낱말 잘림 없음)
-    for i in range(1, len(toks)):
-        tail = " ".join(toks[i:]).strip()
-        if tail and len(tail) <= V84_VERDICT_MAX:
-            return _v84_shave_lead(tail)
-    return base[:V84_VERDICT_MAX].rsplit(" ", 1)[0] or base[:V84_VERDICT_MAX]
+    # v92 — 절 경계에서 깔끔한 꼬리가 없으면 토막을 만들지 않고 괄호 밖 첫 문장을 통째로 둔다(완결된 문장 보장).
+    return (base + ((" " + ev) if ev else "")).strip()
 
 
 def _v83_ask_block(wanted: list, deep: str) -> str:

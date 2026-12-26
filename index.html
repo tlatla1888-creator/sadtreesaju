@@ -84,6 +84,9 @@
     }
   }
   html,body{height:100%}
+  /* v92 — 삼성 인터넷·안드로이드 크롬의 글자 자동 확대(font boosting)가 레이아웃 폭을 넘겨
+     고정 질문 바·AI 풀이가 오른쪽에서 잘리는 것을 막는다. 접근성 핀치 확대는 그대로 된다. */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{
     margin:0;
     color:var(--ink);
@@ -96,14 +99,15 @@
     line-height:1.76;
     letter-spacing:-.002em;
     word-break:keep-all;
-    overflow-wrap:break-word;
+    overflow-wrap:anywhere;
     -webkit-font-smoothing:antialiased;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;
     padding:calc(22px + env(safe-area-inset-top,0px)) 18px 26px;
     padding-bottom:calc(30px + var(--safe));
     overflow-x:clip;
   }
   [hidden]{display:none !important}
-  .app{max-width:880px;margin:0 auto}
+  .app{max-width:880px;width:100%;min-width:0;margin:0 auto}
   .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0}
 
   /* ---------- masthead ---------- */
@@ -2911,6 +2915,39 @@
   /* v89 — 이미 2027 영역(운세·달력)으로 들어오는 첫 주소에서는 상단 2027 배너를 첫 페인트부터 감춘다 */
   html[data-init-view="newyear"] #topNyBanner,
   html[data-init-view="calendar"] #topNyBanner{display:none !important}
+
+  /* ===================================================================== */
+  /* v92 — 가로 넘침·오른쪽 잘림 방지 가드 + 2027 심층 풀이 펼쳐 보기 버튼        */
+  /* ===================================================================== */
+  /* 넘쳐도 줄어들 수 있게: 띄잠 금(sticky) 질문 바·탭·AI 풀이 본문 전부 */
+  main,.view,.inner-panel,#resultZone,#result,.result,.rstage,.verdict,.tr-ai{min-width:0;max-width:100%}
+  .inner-top{max-width:100%}
+  .inner-top__row{flex-wrap:wrap;min-width:0}
+  .itabs{max-width:100%;flex-wrap:nowrap;min-width:0}
+  .inner-top__row .itabs{margin-left:auto}
+  .qbar{max-width:100%;min-width:0}
+  .qbar .q-input{flex:1 1 0%;width:0;min-width:0}
+  .qbar .q-submit{flex:0 0 auto;max-width:100%}
+  .rstage-head{min-width:0}
+  .rstage-title{min-width:0;overflow-wrap:anywhere}
+  /* AI 풀이·한 줄 결론·단 안내는 어디서든 줄바꿈 — 긴 괄호·수치·영문도 폭을 넘기지 않는다 */
+  .tr-ai__body p,.tr-ai__head,.tr-ai__glance li,.verdict__line,.verdict__keys,.rstage-lead,.rstage-note,
+  .stage-bridge,.fuse-row,.sj-row,.dp,.fstep p,.tab-more__btn,.ny-more__lead,.ny-more__btn{overflow-wrap:anywhere;word-break:keep-all;min-width:0}
+  .tr-ai,.tr-ai__body{overflow-wrap:anywhere}
+  .cards-grid,.draw{min-width:0;max-width:100%}
+  .draw .card,.card-slot{max-width:100%}
+  .table-wrap,table{max-width:100%}
+  img,svg,canvas,video{max-width:100%}
+  /* 2027 심층 풀이 — 지금 탭이 아닌 단: 미리보기 문장 + 펼쳐 보기 버튼 */
+  .ny-more{margin:0 0 4px}
+  .ny-more__lead{margin:0 0 12px;font-size:14px;line-height:1.82;color:var(--ink-2);letter-spacing:-.005em}
+  .ny-more__btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:48px;padding:11px 14px;
+    border-radius:12px;border:1px solid var(--gold-2);background:linear-gradient(168deg,var(--surface) 0%,var(--surface) 48%,var(--gold-soft) 100%);
+    color:var(--ink);font:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;text-align:center;
+    box-shadow:var(--shadow)}
+  .ny-more__btn:active{transform:translateY(1px)}
+  .ny-more__btn:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
+  .ny-more__btn span{color:var(--gold);font-size:13px;flex:0 0 auto}
 </style>
 <script>
   /* v80 — 첫 페인트(FOUC 0ms): 본문을 그리기 전에 주소를 읽어 data-init-view 를 박아 둔다.
@@ -3547,7 +3584,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v91</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v92</span></p>
 </div>
 
 <script>
@@ -7889,7 +7926,64 @@ TOPIC_DEEP.relation = {
         savedAt:new Date().toISOString()
       }));
     }catch(e){}
+    /* v92 — 생년월일시가 바뀌면 그 전 생년월일로 받아 둔 종합·타로 결과와 AI 글을 즉시 버린다. */
+    try{ invalidateBirthDependentResults(p); }catch(e){}
     return true;
+  }
+
+  /* v92 — 생년월일 스냅샷 지문 · 바뀐 생년월일로 오래된 결과·AI 캐시 비우기 */
+  function birthSnapKey(b){
+    if(!b) return "";
+    return [b.y, b.m, b.d, b.h, (typeof b.mi === "number" ? b.mi : -1), b.cal || "solar",
+      b.leap ? 1 : 0, b.g || "", b.jasi || "josi", b.ty || "", b.tm || "", b.td || "", b.th || ""].join("|");
+  }
+  function purgeAiStoreByBase(base){
+    if(!base) return;
+    try{
+      var all = aiStoreRead(), k, changed = false;
+      for(k in all){ if(Object.prototype.hasOwnProperty.call(all, k) && k.indexOf(base) === 0){ delete all[k]; changed = true; } }
+      if(changed) window.localStorage.setItem(AI_STORE, JSON.stringify(all));
+    }catch(e){}
+  }
+  function adoptBirthForReading(reading, nextBirth, nextProfile){
+    /* reading 의 사주 스냅샷이 지금 저장된 생년월일과 다르면 새 스냅샷으로 바꾸고
+       그 전 생년월일로 받아 둔 AI 캐시·렌더 상태를 모두 버린다. */
+    if(!reading) return false;
+    var oldKey = birthSnapKey(reading.birth || null);
+    var newKey = birthSnapKey(nextBirth || null);
+    if(oldKey === newKey) return false;
+    var oldBase = "";
+    try{ oldBase = aiCacheKey(reading); }catch(e){ oldBase = ""; }
+    if(nextBirth) reading.birth = nextBirth; else delete reading.birth;
+    if(reading.newyear || reading.topicKey === "newyear"){
+      var nm = null;
+      try{ nm = nextProfile ? nyModelOf(nextProfile) : null; }catch(e){ nm = null; }
+      if(nm){ reading.nyModel = nm; reading.newyear = true; }
+      else if(!nextBirth){ delete reading.nyModel; }
+    }
+    try{ saveReading(reading); }catch(e){}
+    state.aiCache = {};
+    purgeAiStoreByBase(oldBase);
+    state.renderedId = "";
+    state.renderedView = "";
+    return true;
+  }
+  function invalidateBirthDependentResults(profileP){
+    /* 저장(saveBirth)·초기화 직후 — 들고 있는 카드 결과의 생년월일 스냅샷을 새 값으로 맞춘다. */
+    var b = profileP ? birthOf(profileP) : null;
+    var changed = false;
+    if(state.lastReading && state.lastReading.items && state.lastReading.items.length){
+      changed = adoptBirthForReading(state.lastReading, b, b ? profileP : null);
+    }
+    if(changed && (state.view === "tarot" || state.view === "all") && state.phase === "done" && result && !result.hidden){
+      /* 보고 있는 탭이 결과를 다시 그린다 — 이전 생년월일 문장이 즉시 사라지고 로딩이 뜬다. */
+      try{ renderResult(state.lastReading, { flipped: true, animate: false }); }catch(e){}
+    }
+    return changed;
+  }
+  function syncReadingBirthWithProfile(reading){
+    var p = loadBirth(), b = p ? birthOf(p) : null;
+    return adoptBirthForReading(reading, b, p);
   }
 
   function birthOf(p){
@@ -8937,8 +9031,10 @@ TOPIC_DEEP.relation = {
       state.lastReading.birth = b;
       saveReading(state.lastReading);
       if(state.phase !== "done") state.phase = "done";
+      /* v92 — 새 생년월일로 종합 탭을 다시 그린다(enterAllView 가 한 번만 그린다). */
+      state.renderedId = "";
+      state.renderedView = "";
       goTab("all");
-      renderResult(state.lastReading, { flipped:false });
       window.setTimeout(function(){
         var t = result.querySelector(".rstage--saju, .rstage--fuse");
         if(!t) return;
@@ -8956,6 +9052,8 @@ TOPIC_DEEP.relation = {
     if(previewPreset){ resetPreviewPreset(); return; }
     try{ localStorage.removeItem(BIRTH_KEY); }catch(e){}
     try{ localStorage.removeItem("saju_profile_v1"); }catch(e){}
+    /* v92 — 생년월일을 지우면 그 전 생년월일로 받아 둔 종합·타로 결과와 AI 글도 버린다. */
+    try{ invalidateBirthDependentResults(null); }catch(e){}
     sajuError.hidden = true;
     sajuOk.hidden = true;
     selYear.value = "";
@@ -9707,8 +9805,12 @@ TOPIC_DEEP.relation = {
   }
 
   function showAiLoading(scope, text){
-    var boxes = aiBoxes(scope), i, body;
+    var only = arguments.length > 2 ? arguments[2] : null;
+    var boxes = aiBoxes(scope), i, body, k;
     for(i = 0; i < boxes.length; i++){
+      k = boxes[i].getAttribute("data-ai");
+      /* v92 — 지금 부르는 단만 로딩을 보여 준다(2027 심층 풀이처럼 한 화면에 여러 단 상자가 있을 때). */
+      if(only && only.length && only.indexOf(k) === -1){ boxes[i].classList.remove("is-loading"); boxes[i].hidden = true; continue; }
       body = boxes[i].querySelector("[data-ai-body]");
       boxes[i].hidden = false;
       boxes[i].classList.add("is-loading");
@@ -9797,6 +9899,55 @@ TOPIC_DEEP.relation = {
   function v84SentenceFinal(s){
     return /[.!?…]["'”’」』)）]?\s*$/.test(String(s || "").trim());
   }
+  /* v92 — 괄호 속에서 문장·구절을 끊지 않기 위한 도우미.
+     '(금 12%, 토 50%)' 같은 괄호 안 쉼표, '12.5%' 같은 소수점, 괄호 안 문장부호에서 한 줄 결론이
+     조각('토 50%)과 …')으로 시작하던 문제를 막는다. */
+  function v92ParenDepth(s){
+    var out = [], d = 0, i, ch;
+    for(i = 0; i < s.length; i++){
+      ch = s.charAt(i);
+      if(ch === "(" || ch === "（" || ch === "[" || ch === "【"){ out.push(d); d++; }
+      else if(ch === ")" || ch === "）" || ch === "]" || ch === "】"){ if(d > 0) d--; out.push(d); }
+      else out.push(d);
+    }
+    out.push(d);
+    return out;
+  }
+  /* 괄호 밖에서 끝나는 첫 문장의 끝 위치(그 문장까지의 길이). 없으면 -1. 소수점(12.5)은 문장 끝이 아니다. */
+  function v92FirstSentenceCut(s){
+    var str = String(s || ""), d = 0, i, ch, prev, next, k, nc;
+    for(i = 0; i < str.length; i++){
+      ch = str.charAt(i);
+      if(ch === "(" || ch === "（" || ch === "[" || ch === "【"){ d++; continue; }
+      if(ch === ")" || ch === "）" || ch === "]" || ch === "】"){ if(d > 0) d--; continue; }
+      if(d !== 0) continue;
+      if(ch === "."){
+        prev = i > 0 ? str.charAt(i - 1) : ""; next = str.charAt(i + 1) || "";
+        if(/\d/.test(prev) && /\d/.test(next)) continue;
+      }
+      if(ch === "." || ch === "!" || ch === "?" || ch === "…"){
+        k = i + 1;
+        while(k < str.length && /["'”’」』]/.test(str.charAt(k))) k++;
+        nc = str.charAt(k);
+        if(k >= str.length || /\s/.test(nc) || nc === "(" || nc === "（") return k;
+      }
+    }
+    return -1;
+  }
+  /* 꼬리 문장이 조각난 괄호·문장부호·닫는 괄호로 시작하면 쓰지 않는다 — '%)', ')과', ', …' 금지 */
+  function v92BadTailStart(t){
+    var s = String(t || "").trim();
+    if(!s) return true;
+    if(/^[)\）\]】%％,，·.…!?]/.test(s)) return true;
+    if(/^[（(]/.test(s)) return true;
+    if(/^[가-힣A-Za-z0-9]+[%％]?[)\）]/.test(s)) return true;
+    return false;
+  }
+  /* 토막 꼬리의 앞 낱말이 조사·어미로 끊기는 자리인지 — '…과 | 뽑힌 …' 처럼 절 경계에서 시작할 때만 꼬리로 쓴다. */
+  function v92ClauseCut(toks, i){
+    if(i < 1 || i >= toks.length) return false;
+    return /(?:과|와|은|는|이|가|을|를|에|에서|의|로|으로|도|만|부터|까지|보다|처럼|에게|한테|께|이나|나|고|며|면|서|어|아|여|지|게|도록|지만|는데|니까|하며|하고|해서|되어|하여)$/.test(String(toks[i - 1] || ""));
+  }
   function v84DropDupParens(s){
     return String(s || "").replace(/[（(]([^()（）]{1,60})[)）]/g, function(whole, inner, off, str){
       var t = String(inner || "").trim();
@@ -9812,13 +9963,16 @@ TOPIC_DEEP.relation = {
     }).replace(/\s{2,}/g, " ").replace(/\s+([,.，])/g, "$1").trim();
   }
   function v84Boundaries(s){
-    var cuts = {}, i, j, m, re = /[,，]\s*/g, arr = [], k, n;
-    while((m = re.exec(s))){ if(m.index > 0 && m.index < s.length - 1) cuts[m.index + m[0].length] = 1; }
+    var cuts = {}, i, j, m, re = /[,，]\s*/g, arr = [], k, n, depth = v92ParenDepth(s);
+    /* v92 — 괄호 밖(depth 0)의 쉼표에서만 끊는다. 괄호 안 쉼표 '(금 12%, 토 50%)' 금지. */
+    while((m = re.exec(s))){
+      if(m.index > 0 && m.index < s.length - 1 && depth[m.index] === 0 && depth[m.index + m[0].length] === 0) cuts[m.index + m[0].length] = 1;
+    }
     for(i = 0; i < V84_CONNECTIVES.length; i++){
       var c = V84_CONNECTIVES[i], p = 0;
       while((p = s.indexOf(c, p)) !== -1){
         j = p + c.length;
-        if(p > 0 && s.charAt(p - 1) !== " " && j < s.length && s.charAt(j) === " ") cuts[j + 1] = 1;
+        if(p > 0 && s.charAt(p - 1) !== " " && j < s.length && s.charAt(j) === " " && depth[p] === 0 && depth[j] === 0) cuts[j + 1] = 1;
         p = p + 1;
       }
     }
@@ -9840,9 +9994,14 @@ TOPIC_DEEP.relation = {
     var t = String(text || "").replace(/\s+/g, " ").trim(), ev = "", base, m, sm, base2, bases, bi, b, cuts, cands, tail, best, i, toks;
     if(!t) return "";
     if(t.length <= V84_VERDICT_MAX) return t;
-    m = t.match(/^(.+?[.!?…])\s*([（(][^()（）]{1,60}[)）])\s*$/);
-    if(m){ base = m[1].trim(); ev = m[2].trim(); }
-    else { base = t; sm = t.match(/^(.+?[.!?…])(?:\s+|$)/); if(sm) base = sm[1].trim(); }
+    /* v92 — 괄호 밖 첫 문장까지를 기본으로 삼는다(소수점·괄호 안 문장부호에서 끊지 않음). */
+    var cut = v92FirstSentenceCut(t);
+    base = t; ev = "";
+    if(cut > 0){
+      base = t.slice(0, cut).trim();
+      var restT = t.slice(cut).trim();
+      if(/^[（(][^()（）]{1,60}[)）]$/.test(restT)) ev = restT;
+    }
     function fit(cand){
       cand = cand.replace(/^[\s,·]+|[\s,·]+$/g, "");
       if(ev && v84SentenceFinal(cand) && cand.length + 1 + ev.length <= V84_VERDICT_MAX) return cand + " " + ev;
@@ -9855,7 +10014,7 @@ TOPIC_DEEP.relation = {
       b = bases[bi]; cuts = v84Boundaries(b); cands = [];
       for(i = 0; i < cuts.length; i++){
         tail = b.slice(cuts[i]).trim();
-        if(tail && v84SentenceFinal(tail) && tail.length <= V84_VERDICT_MAX) cands.push(tail);
+        if(tail && tail.length >= 12 && !v92BadTailStart(tail) && v84SentenceFinal(tail) && tail.length <= V84_VERDICT_MAX) cands.push(tail);
       }
       if(cands.length){
         best = cands[0];
@@ -9864,16 +10023,18 @@ TOPIC_DEEP.relation = {
       }
     }
     toks = base2.split(" ");
+    /* v92 — 어절 경계가 괄호 밖(depth 0)일 때만 꼬리로 자른다 — '토 50%)과'·'50%)과' 조각 금지. */
+    var tdepth = v92ParenDepth(base2), toff = [], tpos = 0;
+    for(i = 0; i < toks.length; i++){ toff.push(tpos); tpos += toks[i].length + 1; }
     for(i = 1; i < toks.length; i++){
-      if(V84_PARTICLES[toks[i]]) continue;
+      if(tdepth[toff[i]] !== 0) continue;
+      if(V84_PARTICLES[toks[i]] || !v92ClauseCut(toks, i)) continue;
       tail = toks.slice(i).join(" ").trim();
+      if(v92BadTailStart(tail)) continue;
       if(tail.length >= 12 && tail.length <= V84_VERDICT_MAX && v84SentenceFinal(tail)) return v84ShaveLead(fit(tail));
     }
-    for(i = 1; i < toks.length; i++){
-      tail = toks.slice(i).join(" ").trim();
-      if(tail && tail.length <= V84_VERDICT_MAX) return v84ShaveLead(tail);
-    }
-    return base.slice(0, V84_VERDICT_MAX).replace(/\s+\S*$/, "") || base.slice(0, V84_VERDICT_MAX);
+    /* v92 — 절 경계에서 깔끔한 꼬리가 없으면 토막을 만들지 않고 괄호 밖 첫 문장을 통째로 둔다(완결된 문장 보장). */
+    return (base + (ev ? " " + ev : "")).trim();
   }
 
   /* v81/v83 — AI 본문의 첫 문장(맨 위 한 줄 결론과 같은 문장)을 꺼낸다.
@@ -9899,10 +10060,11 @@ TOPIC_DEEP.relation = {
       if(!s) continue;
       if(s.replace(/[*#`_~\s]/g, "").replace(/[:：]$/, "") === "한눈에보기") break;
       var first = s.replace(/\s+/g, " ");
-      var sm = first.match(/^(.+?[.!?…])(?:\s+|$)/);
-      if(!sm) return compactVerdictLine(first.slice(0, 300));
-      var head = sm[1];
-      var rest = first.slice(sm[0].length).replace(/^\s+/, "");
+      /* v92 — 괄호 밖에서 끝나는 첫 문장을 꺼낸다(괄호 안 마침표·소수점 12.5% 에서 끊지 않음). */
+      var fc = v92FirstSentenceCut(first);
+      if(fc < 1) return compactVerdictLine(first.slice(0, 300));
+      var head = first.slice(0, fc).trim();
+      var rest = first.slice(fc).replace(/^\s+/, "");
       if(rest.charAt(0) === "(" || rest.charAt(0) === "（"){
         var pm = rest.match(/^[（(][^)）]{1,60}[)）]/);
         if(pm) head += " " + pm[0];
@@ -9915,12 +10077,18 @@ TOPIC_DEEP.relation = {
   /* v81 — 새 AI 호출 시작 시 이전 AI 본문과 이전 한 줄 결론을 즉시 비운다. */
   function beginAiRefresh(scope, text){
     var root = scope || result;
-    var boxes = aiBoxes(root), i, body;
+    var boxes = aiBoxes(root), i, body, tt;
     for(i = 0; i < boxes.length; i++){
       body = boxes[i].querySelector("[data-ai-body]");
       if(body) body.innerHTML = "";
       boxes[i].hidden = true;
       boxes[i].classList.remove("is-loading");
+      /* v92 — 메인 단을 다시 부를 때, 눌러서 펼쳤던 단은 미리보기+버튼 상태로 돌려 둔다(빈 카드 0). */
+      if(boxes[i].getAttribute("data-ny-loaded") === "1"){
+        boxes[i].removeAttribute("data-ny-loaded");
+        tt = (boxes[i].parentNode && boxes[i].parentNode.querySelector) ? boxes[i].parentNode.querySelector("[data-ny-teaser]") : null;
+        if(tt) tt.hidden = false;
+      }
     }
     var line = root.querySelector ? root.querySelector("[data-verdict-line]") : null;
     if(line){ line.textContent = text || VERDICT_LOADING_TEXT; line.classList.remove("is-ai"); }
@@ -9932,11 +10100,14 @@ TOPIC_DEEP.relation = {
 
   /* v81 — 질문·생년월일이 바뀌는 즉시 이전 정적·AI 풀이와 한 줄 결론을 숨기고 로딩만 보여 준다. */
   function markFreshPending(scope, text){
+    var only = arguments.length > 2 ? arguments[2] : null;
     var root = scope || result; if(!root) return;
     root.classList.add("is-fresh-pending");
     beginAiRefresh(root, text);
-    var boxes = aiBoxes(root), i, body;
+    var boxes = aiBoxes(root), i, body, k;
     for(i = 0; i < boxes.length; i++){
+      k = boxes[i].getAttribute("data-ai");
+      if(only && only.length && only.indexOf(k) === -1) continue;
       body = boxes[i].querySelector("[data-ai-body]");
       boxes[i].hidden = false;
       boxes[i].classList.add("is-loading");
@@ -9974,7 +10145,8 @@ TOPIC_DEEP.relation = {
           if(body) body.innerHTML = AI_WAIT_HTML;
         }else{
           box.classList.remove("is-loading");
-          box.hidden = true;
+          /* v92 — 눌러서 이미 펼쳐 둔 단은 다른 단 응답이 와도 숨기지 않는다. */
+          if(box.getAttribute("data-ny-loaded") !== "1") box.hidden = true;
         }
         continue;
       }
@@ -10046,10 +10218,10 @@ TOPIC_DEEP.relation = {
     /* v81 — 새 AI 호출 시작: 이전 AI 본문·한 줄 결론을 즉시 비우고 깔끔한 로딩만 보여 준다. */
     /* v90 — 종합 탭은 로딩 중 이전 케｜스 결과(본문·한 줄 결론·띠/카드 칩)를 통째로 숨기고 로딩만 남긴다. */
     if(state.view === "all" && scope === result){
-      markFreshPending(scope, opts.freshText || VERDICT_LOADING_TEXT);
+      markFreshPending(scope, opts.freshText || VERDICT_LOADING_TEXT, plan.stages);
     } else {
       beginAiRefresh(scope, opts.freshText || VERDICT_LOADING_TEXT);
-      showAiLoading(scope, opts.freshText || "");
+      showAiLoading(scope, opts.freshText || "", plan.stages);
       clearAiNote(scope);
     }
 
@@ -10418,9 +10590,11 @@ TOPIC_DEEP.relation = {
   function firstSentence(text){
     var s = String(text || "").replace(/\s+/g, " ").trim();
     if(!s) return "";
-    var m = s.match(/^[^.!?]+[.!?]/);
-    if(m) s = m[0];
-    return s.length > 56 ? s.slice(0, 54).replace(/\s+\S*$/, "") + "…" : s;
+    /* v92 — 괄호 밖에서 끝나는 첫 문장만 꺼내고(소수점·괄호 안 마침표 무시),
+       길면 '…'로 중간을 잘라 내지 않고 compactVerdictLine으로 완결된 꼬리 문장을 남긴다. */
+    var cut = v92FirstSentenceCut(s);
+    if(cut > 0) s = s.slice(0, cut).trim();
+    return s.length > 56 ? compactVerdictLine(s) : s;
   }
 
   /* 통합 해석(③)이 쓰는 상태(open·held·surface·root)를 결론 카드에서도 같은 식으로 뽑는다. */
@@ -10583,7 +10757,7 @@ TOPIC_DEEP.relation = {
     opts = opts || {};
     /* 2027 정미년 신년운세는 첫 화면에서 만든 계산값(nyModel)을 그대로 쓴다. */
     if(reading && reading.newyear && reading.nyModel && window.NY2027){
-      return nyReadingBodyHTML(reading);
+      return nyReadingBodyHTML(reading, opts);
     }
     var mode = modeOf(reading.mode);
     opts.withEl = !!reading.birth;
@@ -12891,6 +13065,8 @@ TOPIC_DEEP.relation = {
     var reading = (state.lastReading && state.lastReading.items && state.lastReading.items.length) ? state.lastReading : null;
     if(!reading) return;
     if(state.phase === "shuffling" || state.phase === "revealing" || state.phase === "spread") return;
+    /* v92 — 저장된 생년월일이 바뀌었으면(사주 탭·/saju 에서 변경) 옛 생년월일 결과를 다시 그리지 않게 맞춘다. */
+    syncReadingBirthWithProfile(reading);
     if(state.renderedId !== (reading.id || "") || state.renderedView !== "tarot" || result.hidden){
       state.phase = "done";
       renderResult(reading, { flipped:true, animate:false });
@@ -12914,14 +13090,11 @@ TOPIC_DEEP.relation = {
     }
     if(allGuide) allGuide.hidden = !!reading;
     if(reading){
-      if(!reading.birth){
-        try{
-          var pb = loadBirth();
-          var bb = pb ? birthOf(pb) : null;
-          if(bb){ reading.birth = bb; saveReading(reading); }
-        }catch(e){}
-      }
-      if(fromHistory){
+      /* v92 — 종합 탭은 늘 지금 저장된 생년월일로 풀어야 한다. 생년월일이 바뀐 경우
+         이전 생년월일의 정적 문장·AI 글을 버리고 새로 그린다(오래된 결과 잔존 0). */
+      var birthSwitched = false;
+      try{ birthSwitched = syncReadingBirthWithProfile(reading); }catch(e){ birthSwitched = false; }
+      if(fromHistory || birthSwitched){
         renderAllFromHistory(reading);
       }else{
         state.phase = "done";
@@ -13926,7 +14099,48 @@ TOPIC_DEEP.relation = {
     '</article>';
   }
 
-  function nyReadingBodyHTML(reading){
+  /* v92 — 2027 심층 풀이를 탭별로: 지금 탭이 부르는 단(AI)만 펼치고, 나머지 두 단은
+     빈 카드로 두지 않고 실제 계산값 미리보기 + 눌러서 펼치는 버튼으로 보여 준다.
+     (탭별 한 단 전용 = AI 호출은 한 번만 · 누르면 그 단만 추가로 불러온다) */
+  function nyStageActiveKeys(tabView){
+    if(tabView === "tarot") return ["mirror"];
+    if(tabView === "all") return ["step"];
+    return ["mirror", "weather", "step"];
+  }
+  function nyTeaserLead(stage, reading){
+    var m = reading && reading.nyModel, items = (reading && reading.items) || [], i, names = [], c;
+    if(stage === "mirror"){
+      for(i = 0; i < items.length; i++){ c = BY_N[items[i].n]; if(c) names.push(c.ko + (items[i].rev ? " 역" : "")); }
+      return "뽑은 카드 " + items.length + "장(" + names.join(" · ") + ")의 그림과 자리로 2027년의 마음을 읽어요.";
+    }
+    if(stage === "weather"){
+      if(m && m.best && m.caution && m.best.length && m.caution.length){
+        return "2027 정미년 세운 — 좋은 달 " + m.best.map(function(b){ return b.month + "월"; }).join("·") +
+          ", 조심할 달 " + m.caution.map(function(cn){ return cn.month + "월"; }).join("·") +
+          ". 왜 그 달인지 내 사주 글자와 세운·월운으로 풀어 드려요.";
+      }
+      return "타고난 결과 2027 정미년 세운·월운·길일을 사주로 풀어 드려요.";
+    }
+    return "뽑은 카드 " + items.length + "장과 2027년 세운을 겹쳐, 2027년에 실제로 움직일 세 가지를 정해 드려요.";
+  }
+  function nyTeaserHTML(stage, reading){
+    return '<div class="ny-more" data-ny-teaser="' + stage + '">' +
+      '<p class="ny-more__lead">' + esc(nyTeaserLead(stage, reading)) + '</p>' +
+      '<button type="button" class="ny-more__btn" data-ny-stage="' + stage + '">' +
+        '<span aria-hidden="true">✦</span> ' + esc(AI_STAGE_NAME[stage] || "풀이") + ' 펼쳐 보기</button>' +
+    '</div>';
+  }
+  /* AI 블록은 활성 단이든 아니든 두고(숨김), 비활성 단은 그 앞에 미리보기 + 버튼을 둔다. */
+  function nyStageBlockHTML(stage, reading, active){
+    var box = aiBlockHTML(stage) + '<div class="tr-ai-note" data-ai-note hidden></div>';
+    return active ? box : nyTeaserHTML(stage, reading) + box;
+  }
+  function nyReadingBodyHTML(reading, opts){
+    opts = opts || {};
+    var tabView = opts.tab || ((state.view === "all") ? "all" : (state.view === "tarot" ? "tarot" : "full"));
+    if(tabView !== "tarot" && tabView !== "all") tabView = "full";
+    var active = nyStageActiveKeys(tabView);
+    function isOn(k){ return active.indexOf(k) !== -1; }
     var html = '<div class="result-head">' +
       '<p class="result-mode">2027 정미년 신년운세</p>' +
       '<p class="result-subject">카드 세 장 + 내 사주(원국과 2027 정미년 세운)를 겹쳐 보는 한 해</p>' +
@@ -13941,20 +14155,100 @@ TOPIC_DEEP.relation = {
     html += '<section class="rstage rstage--tarot" id="taro-s1">' +
       stageHead("①", "타로 풀이 — 타로가 보는 2027년", "카드 세 장이 비추는 한 해의 마음", "카드 " + reading.items.length + "장") +
       revNoteHTML(reading) +
-      aiBlockHTML("mirror") +
-      '<div class="tr-ai-note" data-ai-note hidden></div>' +
+      nyStageBlockHTML("mirror", reading, isOn("mirror")) +
       '<div class="cards-grid">' + cards + '</div>' +
     '</section>';
-    html += '<section class="rstage" id="taro-s2">' +
+    html += '<section class="rstage" id="taro-s2"' + (isOn("weather") ? "" : ' data-ny-idle="weather"') + '>' +
       stageHead("②", "사주 풀이 — 사주로 보는 2027 정미년", "타고난 결 + 2027년 세운·월운·길일", "2027 세운") +
-      aiBlockHTML("weather") +
+      nyStageBlockHTML("weather", reading, isOn("weather")) +
     '</section>';
-    html += '<section class="rstage" id="taro-s3">' +
+    html += '<section class="rstage" id="taro-s3"' + (isOn("step") ? "" : ' data-ny-idle="step"') + '>' +
       stageHead("③", "타로·사주 통합 풀이 — 2027년을 여는 세 가지", "카드와 사주를 겹친 통합 해석과 실천", "실천 3") +
-      aiBlockHTML("step") +
+      nyStageBlockHTML("step", reading, isOn("step")) +
     '</section>';
     html += closingHTML(reading);
     return html;
+  }
+
+  /* v92 — 타로 탭에서 눌러 펼친 ② 사주 풀이 / ③ 통합 풀이 한 단만 불러온다.
+     메인 ① 요청(aiSeq)을 건드리지 않아, 펼치는 중에도 ① 응답이 그대로 그려진다. */
+  var nyStageSeq = { weather:0, step:0 };
+  async function loadNyStage(stage, section){
+    var reading = state.lastReading;
+    if(!reading || !reading.nyModel || !section) return null;
+    if(stage !== "mirror" && stage !== "weather" && stage !== "step") return null;
+    /* 단마다 탭 전용 요청과 같은 열쇠를 쓴다 — 타로 탭에서 펼친 글이 종합 탭에서 재사용된다. */
+    var plan = (stage === "weather")
+      ? { stages: ["weather"], split: [["weather"]], deep: "", noCards: true }
+      : (stage === "step"
+        ? { stages: ["step"], split: [["step"]], deep: "all", noCards: false }
+        : { stages: ["mirror"], split: [["mirror"]], deep: "tarot", noCards: false });
+    var cacheKey = aiCacheKeyFor(reading, plan);
+    var teaser = section.querySelector("[data-ny-teaser]");
+    var box = section.querySelector('.tr-ai[data-ai="' + stage + '"]');
+    var note = section.querySelector("[data-ai-note]");
+    function reveal(){ if(teaser) teaser.hidden = true; section.removeAttribute("data-ny-idle"); }
+    var saved = aiStoreGet(cacheKey, plan.stages) || (cacheKey ? state.aiCache[cacheKey] : null);
+    if(saved && aiComplete(saved, plan.stages)){
+      if(box) box.hidden = false;
+      reveal();
+      fillAiBlocks(section, saved);
+      clearAiNote(section);
+      if(box) box.setAttribute("data-ny-loaded", "1");
+      return { ok: true, cached: true };
+    }
+    var run = (nyStageSeq[stage] || 0) + 1; nyStageSeq[stage] = run;
+    if(box){
+      box.hidden = false; box.classList.add("is-loading"); box.classList.remove("is-error");
+      var bd = box.querySelector("[data-ai-body]");
+      if(bd) bd.innerHTML = aiWaitHTML(stage === "weather" ? "사주 풀이를 쓰고 있어요..." : (stage === "step" ? "통합 풀이를 쓰고 있어요..." : "타로 풀이를 쓰고 있어요..."));
+    }
+    if(note){ note.hidden = true; note.innerHTML = ""; note.classList.remove("is-quota"); }
+    var payload = tarotAiPayload(reading);
+    payload.stages = plan.stages;
+    var mine = null, attempt, got;
+    for(attempt = 1; attempt <= 2; attempt++){
+      got = await aiCallOnce(payload);
+      if(nyStageSeq[stage] !== run) return null;
+      mine = mergeAiData(mine, got, plan.stages);
+      if(mine && !aiMissing(mine, plan.stages).length) break;
+      if(got && got.quota) break;
+      if(attempt < 2) await aiWait(AI_RETRY_DELAY);
+    }
+    if(nyStageSeq[stage] !== run) return null;
+    var missing = aiMissing(mine, plan.stages), hasAny = !!(mine && mine.sections && mine.sections.length);
+    if(!hasAny || missing.length){
+      if(box){ box.hidden = true; box.classList.remove("is-loading"); }
+      if(teaser) teaser.hidden = false;
+      var quota = !!(got && got.quota);
+      if(note){
+        note.hidden = false;
+        note.classList.toggle("is-quota", quota);
+        note.innerHTML = '<span class="tr-ai-note__ico" aria-hidden="true">' + (quota ? "🌙" : "✦") + '</span>' +
+          '<span class="tr-ai-note__txt">' + (quota
+            ? "오늘의 무료 AI 풀이가 잠시 쉬어 갑니다. 내일 다시 오시면 이 자리에 이어서 채워 드려요."
+            : "지금 AI가 잠시 붐비어 이 단을 받지 못했어요. 다시 한 번 눌러 보세요.") + '</span>' +
+          '<button type="button" class="tr-ai-note__btn" data-ny-stage-retry="' + stage + '">다시 불러오기</button>';
+      }
+      return { ok: false, quota: quota, missing: missing };
+    }
+    state.aiCache[cacheKey] = mine;
+    aiStorePut(cacheKey, mine, plan.stages);
+    reveal();
+    if(box) box.hidden = false;
+    fillAiBlocks(section, mine);
+    clearAiNote(section);
+    if(box) box.setAttribute("data-ny-loaded", "1");
+    return { ok: true };
+  }
+  function bindNyStageClick(e){
+    var b = (e.target && e.target.closest) ? e.target.closest("[data-ny-stage],[data-ny-stage-retry]") : null;
+    if(!b) return;
+    var stage = b.getAttribute("data-ny-stage") || b.getAttribute("data-ny-stage-retry") || "";
+    var sec = b.closest("section.rstage");
+    if(!sec || !stage) return;
+    e.preventDefault();
+    try{ loadNyStage(stage, sec); }catch(err){}
   }
 
   /* 「🔮 타로로 2027년 심층 풀이 보기」 — v72: 첫 화면과 똑같이 12장 카드판에서 멈춰
@@ -14199,6 +14493,7 @@ TOPIC_DEEP.relation = {
     }
     /* AI 풀이를 다 받지 못했을 때 — 바로 다시 부른다. */
     if(result){
+      result.addEventListener("click", bindNyStageClick);
       result.addEventListener("click", function(e){
         var b = (e.target && e.target.closest) ? e.target.closest("[data-ai-retry]") : null;
         if(!b || !state.lastReading) return;
