@@ -1203,21 +1203,39 @@ const SEASON_OF_BRANCH = (branch) => {
 };
 
 /* 조후(調候) — 『궁통보감』의 계절 한난조습을 월지로 정리했다.
-   겨울(亥·子·丑)은 火, 여름(巳·午·未)은 水를 먼저 쓴다. */
+   겨울(亥·子·丑)은 火, 여름(巳·午·未)은 水를 먼저 쓴다.
+   v89 — 문장을 intro(태어난 달) + head(1순위 기운) + tail(보조 기운)로 나눠 두고,
+   보조 기운이 기신이면 그 자리를 다른 기운으로 바꿔 말할 수 있게 한다(johuAdviceText). */
 export const JOHU_BY_MONTH = [
-  /* 子 */ { climate: '한랭', primary: '화', secondary: '토', text: '한겨울 찬 기운이 깃든 달(자월)에 태어난 사주예요. 몸과 마음이 차가워지기 쉬우니 불기운으로 데워 주고 흙기운으로 온기를 붙잡아 주면 좋아요.' },
-  /* 丑 */ { climate: '한랭', primary: '화', secondary: '목', text: '겨울 끝 얼어붙은 흙의 달(축월)에 태어난 사주예요. 불기운으로 얼음을 풀고 나무기운으로 새 기운을 틔워 주면 좋아요.' },
-  /* 寅 */ { climate: '온화', primary: '화', secondary: '수', text: '막 봄이 열리는 달(인월)에 태어난 사주예요. 불기운으로 따뜻하게 데우고 물기운으로 메마르지 않게 해 주면 좋아요.' },
-  /* 卯 */ { climate: '온화', primary: '금', secondary: '화', text: '봄기운이 한창 부푸는 달(묘월)에 태어난 사주예요. 금기운으로 넘치는 가지를 쳐 주고 불기운으로 따뜻함을 보태면 균형이 잡혀요.' },
-  /* 辰 */ { climate: '습윤', primary: '목', secondary: '금', text: '봄 끝 습한 흙의 달(진월)에 태어난 사주예요. 나무기운으로 막힌 흙을 풀고 금기운으로 가지를 다듬으면 좋아요.' },
-  /* 巳 */ { climate: '조열', primary: '수', secondary: '금', text: '여름이 막 시작되는 달(사월)에 태어난 사주예요. 물기운으로 열기를 식히고 금기운으로 메마름을 눅여 주면 좋아요.' },
-  /* 午 */ { climate: '조열', primary: '수', secondary: '금', text: '한여름 해가 가장 높은 달(오월)에 태어난 사주예요. 물기운으로 뜨거운 열을 식히고 금기운으로 기운이 흩어지지 않게 해 주면 좋아요.' },
-  /* 未 */ { climate: '조열', primary: '수', secondary: '목', text: '여름 끝 마른 흙의 달(미월)에 태어난 사주예요. 물기운으로 메마른 땅을 적시고 나무기운으로 막힌 기운을 틔워 주면 좋아요.' },
-  /* 申 */ { climate: '건조', primary: '수', secondary: '토', text: '가을이 시작되는 달(신월)에 태어난 사주예요. 물기운으로 마른 기운을 눅이고 흙기운으로 흩어지지 않게 붙잡아 주면 좋아요.' },
-  /* 酉 */ { climate: '건조', primary: '수', secondary: '화', text: '가을 한복판 서늘하고 마른 달(유월)에 태어난 사주예요. 물기운으로 마름을 달래고 불기운으로 온기를 보태면 좋아요.' },
-  /* 戌 */ { climate: '건조', primary: '수', secondary: '목', text: '가을 끝 마른 흙의 달(술월)에 태어난 사주예요. 물기운으로 메마름을 눅이고 나무기운으로 굳은 흙을 풀어 주면 좋아요.' },
-  /* 亥 */ { climate: '한랭', primary: '화', secondary: '토', text: '초겨울 찬물의 달(해월)에 태어난 사주예요. 불기운으로 얼어붙은 기운을 데우고 흙기운으로 온기를 지켜 주면 좋아요.' },
-];
+  /* 子 */ { climate: '한랭', primary: '화', secondary: '토', intro: '한겨울 찬 기운이 깃든 달(자월)에 태어난 사주예요.', head: '몸과 마음이 차가워지기 쉬우니 불기운으로 데워 주고', tail: '흙기운으로 온기를 붙잡아 주면 좋아요.' },
+  /* 丑 */ { climate: '한랭', primary: '화', secondary: '목', intro: '겨울 끝 얼어붙은 흙의 달(축월)에 태어난 사주예요.', head: '불기운으로 얼음을 풀고', tail: '나무기운으로 새 기운을 틔워 주면 좋아요.' },
+  /* 寅 */ { climate: '온화', primary: '화', secondary: '수', intro: '막 봄이 열리는 달(인월)에 태어난 사주예요.', head: '불기운으로 따뜻하게 데우고', tail: '물기운으로 메마르지 않게 해 주면 좋아요.' },
+  /* 卯 */ { climate: '온화', primary: '금', secondary: '화', intro: '봄기운이 한창 부푸는 달(묘월)에 태어난 사주예요.', head: '금기운으로 넘치는 가지를 쳐 주고', tail: '불기운으로 따뜻함을 보태면 균형이 잡혀요.' },
+  /* 辰 */ { climate: '습윤', primary: '목', secondary: '금', intro: '봄 끝 습한 흙의 달(진월)에 태어난 사주예요.', head: '나무기운으로 막힌 흙을 풀고', tail: '금기운으로 가지를 다듬으면 좋아요.' },
+  /* 巳 */ { climate: '조열', primary: '수', secondary: '금', intro: '여름이 막 시작되는 달(사월)에 태어난 사주예요.', head: '물기운으로 열기를 식히고', tail: '금기운으로 메마름을 눅여 주면 좋아요.' },
+  /* 午 */ { climate: '조열', primary: '수', secondary: '금', intro: '한여름 해가 가장 높은 달(오월)에 태어난 사주예요.', head: '물기운으로 뜨거운 열을 식히고', tail: '금기운으로 기운이 흩어지지 않게 해 주면 좋아요.' },
+  /* 未 */ { climate: '조열', primary: '수', secondary: '목', intro: '여름 끝 마른 흙의 달(미월)에 태어난 사주예요.', head: '물기운으로 메마른 땅을 적시고', tail: '나무기운으로 막힌 기운을 틔워 주면 좋아요.' },
+  /* 申 */ { climate: '건조', primary: '수', secondary: '토', intro: '가을이 시작되는 달(신월)에 태어난 사주예요.', head: '물기운으로 마른 기운을 눅이고', tail: '흙기운으로 흩어지지 않게 붙잡아 주면 좋아요.' },
+  /* 酉 */ { climate: '건조', primary: '수', secondary: '화', intro: '가을 한복판 서늘하고 마른 달(유월)에 태어난 사주예요.', head: '물기운으로 마름을 달래고', tail: '불기운으로 온기를 보태면 좋아요.' },
+  /* 戌 */ { climate: '건조', primary: '수', secondary: '목', intro: '가을 끝 마른 흙의 달(술월)에 태어난 사주예요.', head: '물기운으로 메마름을 눅이고', tail: '나무기운으로 굳은 흙을 풀어 주면 좋아요.' },
+  /* 亥 */ { climate: '한랭', primary: '화', secondary: '토', intro: '초겨울 찬물의 달(해월)에 태어난 사주예요.', head: '불기운으로 얼어붙은 기운을 데우고', tail: '흙기운으로 온기를 지켜 주면 좋아요.' },
+].map((x) => ({ ...x, text: `${x.intro} ${x.head} ${x.tail}` }));
+
+/* v89 — 조후 문장에 기신(조심할 기운)을 권하는 말이 섞이지 않게 기운별 맺음말 */
+const JOHU_HEAD_BY_EL = {
+  목: '나무기운으로 막힌 기운을 틔워 주고',
+  화: '불기운으로 몸과 마음을 따뜻하게 데워 주고',
+  토: '흙기운으로 중심을 든든히 잡아 주고',
+  금: '금기운으로 넘치는 가지를 쳐 주고',
+  수: '물기운으로 열기와 마름을 눅여 주고',
+};
+const JOHU_TAIL_BY_EL = {
+  목: '나무기운으로 막힌 기운을 틔워 주면 좋아요.',
+  화: '불기운으로 온기를 보태 주면 좋아요.',
+  토: '흙기운으로 중심을 잡아 주면 좋아요.',
+  금: '금기운으로 가지를 다듬어 주면 좋아요.',
+  수: '물기운으로 마른 기운을 눅여 주면 좋아요.',
+};
 
 /**
  * 자평진전 억부(扶抑) — 월지 득령 · 일지 득지 · 천간/지지 득세로 신강·신약·중화를 판정한다.
@@ -1324,10 +1342,10 @@ export function computeJohu(strength) {
     info = JOHU_BY_MONTH[branch];
   } else {
     const season = strength.season || '';
-    if (season === '겨울') info = { climate: '한랭', primary: '화', secondary: '토', text: JOHU_BY_MONTH[0].text };
-    else if (season === '여름') info = { climate: '조열', primary: '수', secondary: '금', text: JOHU_BY_MONTH[6].text };
-    else if (season === '봄') info = { climate: '온화', primary: '화', secondary: '수', text: JOHU_BY_MONTH[2].text };
-    else info = { climate: '건조', primary: '수', secondary: '화', text: JOHU_BY_MONTH[9].text };
+    if (season === '겨울') info = JOHU_BY_MONTH[0];
+    else if (season === '여름') info = JOHU_BY_MONTH[6];
+    else if (season === '봄') info = JOHU_BY_MONTH[2];
+    else info = JOHU_BY_MONTH[9];
   }
   return {
     monthBranch: branch,
@@ -1338,7 +1356,40 @@ export function computeJohu(strength) {
     primary: info.primary,
     secondary: info.secondary,
     text: info.text,
+    intro: info.intro || '',
+    head: info.head || '',
+    tail: info.tail || '',
   };
+}
+
+/**
+ * v89 — 조후 문장에 기신(조심할 기운)을 권하는 말이 섞이지 않게 다듬는다.
+ * 예: 辛 일간 卯월은 조후 표가 '금 먼저, 화 보조'라 불기운을 권하지만,
+ *     억부 기신이 화·목이면 화는 기신이다 → 용신·희신(금·토) 쪽으로 바꿔 말한다.
+ * 어느 기운이든 기신에 들면 그 기운을 권하는 말은 쓰지 않는다.
+ */
+function johuAdviceText(johu, yongsin, gisin, huisin) {
+  const blocked = new Set((gisin || []).filter(Boolean));
+  const p = johu.primary;
+  const s = johu.secondary;
+  const pOk = !!p && !blocked.has(p);
+  const sOk = !!s && !blocked.has(s);
+  if (pOk && sOk) return johu.text;
+  const intro = johu.intro || '';
+  if (!intro) return johu.text;
+  /* 기신이 아닌, 이 사주에 실제로 힘이 되는 기운 (용신 → 희신 순) */
+  const good = [...new Set([...(yongsin || []), ...(huisin || [])])].filter((e) => e && !blocked.has(e));
+  if (pOk) {
+    const alt = good.find((e) => e !== p) || p;
+    return `${intro} ${johu.head || JOHU_HEAD_BY_EL[p] || ''} ${JOHU_TAIL_BY_EL[alt] || ''}`.replace(/\s+/g, ' ').trim();
+  }
+  if (!good.length) return intro;
+  const first = good[0];
+  const second = good.find((e) => e !== first) || '';
+  const head = JOHU_HEAD_BY_EL[first] || '';
+  const tail = second ? JOHU_TAIL_BY_EL[second] : '';
+  const sentence = second ? `${intro} ${head} ${tail}` : `${intro} ${JOHU_TAIL_BY_EL[first] || ''}`;
+  return sentence.replace(/\s+/g, ' ').trim();
 }
 
 const ELEM_WORD = { 목: '성장·시작', 화: '온기·표현', 토: '안정·중심', 금: '정리·결단', 수: '지혜·유연' };
@@ -1445,9 +1496,12 @@ export function computeYongsin(strength, currentYear) {
   const huisinOut = [...new Set(huisin)].filter(Boolean).slice(0, 2);
 
   const yong0 = yongsin[0];
+  /* v89 — 조후 문장은 기신을 권하지 않도록 다듬은 문장(johuText)을 why·johu.text 양쪽에 쓴다 */
+  const johuText = johuAdviceText(johu, yongsin, gisin, huisinOut);
+  const johuOut = { ...johu, text: johuText };
   const why = `${johu.monthBranchKo ? johu.monthBranchKo + '월 ' : ''}${johu.season}생으로 ${CLIMATE_WORD[johu.climate] || '고른'} 사주예요. `
     + `${strength.verdict === '신약' ? '기운이 약한 편이라 나를 받쳐 주는' : strength.verdict === '신강' ? '기운이 넘치는 편이라 밖으로 써 내는' : '기운이 고른 편이라 모자란 쪽을 채워 주는'} `
-    + `${yong0}(${ELEM_WORD[yong0]}) 기운이 힘이 돼요. ${johu.text}`;
+    + `${yong0}(${ELEM_WORD[yong0]}) 기운이 힘이 돼요. ${johuText}`;
 
   let note = eokbuNote;
   if (priority === 'johu') note += ` 태어난 계절(${johu.season})의 기운을 고르는 조후(調候)를 먼저 보아 ${jp} 기운을 첫 용신으로 잡았습니다.`;
@@ -1471,7 +1525,7 @@ export function computeYongsin(strength, currentYear) {
       verdict: strength.verdict,
       factors: strength.factors || null,
     },
-    johu,
+    johu: johuOut,
     yearGuide: yearGuideOf(yongsin, gisin, currentYear),
   };
 }
@@ -2340,73 +2394,83 @@ export function analyzeCompanion(result, analysis) {
 /* 정통 명리 실전 통변 — 근묘화실 · 직업 적성 · 왕상휴수 · 육친궁 · 확장 신살*/
 /* ===================================================================== */
 
-/* ---------------- 1) 근묘화실(根苗花實) — 네 기둥을 때와 역할로 ---------------- */
+/* ---------- 1) 근묘화실(根苗花實) — 내 인생 네 시절 ----------
+   v89 — "네 기둥을 나무에 비유합니다…" 같은 교과서 설명을 겉어 내고,
+   어린 시절 → 청년기 → 중년기 → 말년기를 "내 사주로 이랬을 거예요"로 직접 이야기한다. */
 
 const AGE_PHASE_DEFS = [
   {
-    key: 'year', name: '뿌리', hanja: '根', period: '초년', ages: '대략 1~15세',
-    scope: '조상과 가문, 어린 시절의 환경',
+    key: 'year', name: '어린 시절', hanja: '', period: '초년', ages: '1~15세',
+    scope: '집안 어른과 어린 시절의 환경',
   },
   {
-    key: 'month', name: '줄기', hanja: '苗', period: '청년', ages: '대략 16~32세',
-    scope: '부모와 형제, 사회로 나가 일을 배우는 때',
+    key: 'month', name: '청년기', hanja: '', period: '청년', ages: '16~32세',
+    scope: '부모·형제와 사회에 나가 일을 배우던 때',
   },
   {
-    key: 'day', name: '꽃', hanja: '花', period: '중년', ages: '대략 33~48세',
-    scope: '나 자신과 배우자, 한창 피어나는 때',
+    key: 'day', name: '중년기', hanja: '', period: '중년', ages: '33~48세',
+    scope: '나와 배우자, 한창 삶을 펼치던 때',
   },
   {
-    key: 'time', name: '열매', hanja: '實', period: '말년', ages: '대략 49세 이후',
-    scope: '자녀와 손주, 노후에 맺는 결실',
+    key: 'time', name: '말년기', hanja: '', period: '말년', ages: '49세 이후',
+    scope: '자녀와 노후의 결실',
   },
 ];
 
-/* 기둥 지지의 십성(정기) 묶음 → 그 시절이 어떤 결로 펼쳐지는지 */
+/* 기둥 지지의 십성(정기) 묶음 → 그 시절에 내 사주는 이랬을 거라고 직접 말해 준다 */
 const AGE_PHASE_NOTE = {
   year: {
-    비겁: '형제·친척 사이에서 부대끼며 자립심을 일찍 배운 어린 시절',
-    식상: '재주와 말이 일찍 드러나 어른들 눈에 띈 어린 시절',
-    재성: '살림과 돈의 흐름을 가까이서 보고 자란 어린 시절',
-    관성: '집안의 기대와 규율 속에서 책임을 일찍 배운 어린 시절',
-    인성: '윗대의 돌봄과 배움을 넉넉히 받고 자란 어린 시절',
+    비겁: '형제·친척 사이에서 부대끼며 자립심을 일찍 배웠을 가능성이 커요.',
+    식상: '재주와 말이 일찍 드러나 어른들 눈에 띄었을 가능성이 커요.',
+    재성: '살림과 돈의 흐름을 가까이서 보고 자랐을 가능성이 커요.',
+    관성: '집안의 기대와 규율 속에서 책임을 일찍 배웠을 가능성이 커요.',
+    인성: '윗대의 돌봄과 배움을 넉넉히 받고 자랐을 가능성이 커요.',
   },
   month: {
-    비겁: '내 힘으로 부딪혀 길을 열어 간 청년기',
-    식상: '재주를 펼쳐 사람들 앞에 서기 시작한 청년기',
-    재성: '일과 돈이 일찍 붙어 성실함으로 인정받은 청년기',
-    관성: '부모와 사회의 기대가 청년기를 잡아 준 시기',
-    인성: '배움과 윗사람의 도움이 청년기의 바탕이 된 시기',
+    비겁: '내 힘으로 부딪혀 길을 열어 간 시기였을 거예요.',
+    식상: '재주를 펼쳐 사람들 앞에 서기 시작한 때였을 거예요.',
+    재성: '일과 돈이 일찍 붙어 성실함으로 인정받으며 지냈을 거예요.',
+    관성: '부모와 사회의 기대가 이 시절을 잡아 준 때였을 거예요.',
+    인성: '배움과 윗사람의 도움이 청년기의 바탕이 되었을 거예요.',
   },
   day: {
-    비겁: '내 뜻대로 판을 열어 가는 중년, 배우자와 대등하게 서는 사이',
-    식상: '표현과 재주로 이름을 얻는 중년',
-    재성: '살림과 재물이 함께 굵어지는 중년',
-    관성: '책임과 자리가 무거워지는 중년, 예의로 배우자를 대하는 사이',
-    인성: '배움과 돌봄이 삶의 중심이 되는 중년',
+    비겁: '내 뜻대로 판을 열어 가며 배우자와 대등하게 선 시기였을 거예요.',
+    식상: '표현과 재주로 이름을 얻으며 지낸 때였을 거예요.',
+    재성: '살림과 재물이 함께 굵어지는 시기였을 거예요.',
+    관성: '책임과 자리가 무거워지며 예의로 배우자를 대하던 시기였을 거예요.',
+    인성: '배움과 돌봄이 삶의 중심이 된 시기였을 거예요.',
   },
   time: {
-    비겁: '말년에도 내 힘으로 서서 자녀와 친구처럼 지내는 결실',
-    식상: '재주와 취미가 꽃피고 자녀와 말이 통하는 결실',
-    재성: '모아 둔 것이 결실로 드러나는 말년',
-    관성: '자녀의 자리와 책임이 또렷해지는 말년',
-    인성: '배움과 돌봄이 이어져 마음이 깊어지는 말년',
+    비겁: '말년에도 내 힘으로 서서 자녀와 친구처럼 지낼 결이에요.',
+    식상: '재주와 취미가 꽃피고 자녀와 말이 통할 결이에요.',
+    재성: '그동안 모아 둔 것이 결실로 드러날 결이에요.',
+    관성: '자녀의 자리와 책임이 또렷해질 결이에요.',
+    인성: '배움과 돌봄이 이어져 마음이 더 깊어질 결이에요.',
   },
 };
 
+/* 일지(배우자 자리)와 맺는 지지 관계 — 있으면 한 줄 덧붙인다 */
+const AGE_PHASE_REL = {
+  육합: (t) => `${t}으로 일지와 짝을 이뤄 기운이 서로 통했어요.`,
+  반합: (t) => `${t}으로 일지와 기운이 모여 서로를 도왔어요.`,
+  충: (t) => `${t}으로 일지와 부딪히며 서로 다른 길을 걸었을 거예요.`,
+};
+
 /**
- * 근묘화실(根苗花實) — 년주(뿌리)·월주(줄기)·일주(꽃)·시주(열매)를
- * 시기(초년·청년·중년·말년)와 역할(집안·부모·나와 배우자·자녀)로 풀어 낸다.
+ * 근묘화실(根苗花實) — 년주(어린 시절)·월주(청년기)·일주(중년기)·시주(말년기)를
+ * 시기와 역할로 풀어 낸다.
  */
 export function analyzeAgePhases(result, analysis) {
   const tenGods = (analysis && analysis.tenGods) || {};
   const dayStem = result.pillars.day.stem;
+  const dayBranch = result.pillars.day.branch;
   const phases = AGE_PHASE_DEFS.map((def) => {
     const p = result.pillars[def.key];
     if (!p) {
       return {
         ...def, empty: true, pillarText: '', stemChar: '', branchChar: '',
         stemTenGod: '', branchTenGod: '', group: '', stemGroup: '',
-        element: '', branchElement: '', animal: '', plain: '',
+        element: '', branchElement: '', animal: '', plain: '', rel: '',
       };
     }
     const ten = tenGods[def.key] || {
@@ -2414,6 +2478,11 @@ export function analyzeAgePhases(result, analysis) {
       branch: branchTenGod(dayStem, p.branch),
     };
     const group = tenGodGroup(ten.branch);
+    let rel = '';
+    if (def.key !== 'day') {
+      const pair = branchPairs(p.branch, dayBranch).find((r) => AGE_PHASE_REL[r.type]);
+      if (pair) rel = AGE_PHASE_REL[pair.type](pair.text);
+    }
     return {
       ...def,
       empty: false,
@@ -2430,6 +2499,7 @@ export function analyzeAgePhases(result, analysis) {
       branchElement: p.branchElement,
       animal: ZODIAC[p.branch],
       plain: (AGE_PHASE_NOTE[def.key] || {})[group] || '',
+      rel,
     };
   });
   const hasTime = !phases.some((ph) => ph.empty);
@@ -2437,8 +2507,8 @@ export function analyzeAgePhases(result, analysis) {
     phases,
     hasTime,
     note: hasTime
-      ? '네 기둥을 나무에 비유해, 뿌리(년주)에서 열매(시주)까지 때와 역할로 나누어 읽습니다.'
-      : '태어난 시각을 몰라 열매(시주) 한 칸이 비어 있습니다. 뿌리·줄기·꽃 세 기둥으로 읽고, 말년의 결실은 지금 지나는 큰 계절과 앞으로의 흐름으로 대신 봅니다.',
+      ? '어린 시절부터 말년까지, 내 기둥 넷을 때에 따라 읽습니다.'
+      : '태어난 시각을 몰라 말년기(시주)는 비워 두었습니다. 말년의 결실은 지금 지나는 큰 계절과 앞으로의 흐름으로 대신 봅니다.',
   };
 }
 

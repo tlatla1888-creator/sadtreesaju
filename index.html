@@ -1043,6 +1043,14 @@
   .fan-card:disabled{opacity:1;cursor:default}
   .fan-card.dim:disabled{opacity:.4}
   .fan-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  /* v89 — 카드 뒷면(태양·달) 그림이 카드 테두리 안을 가득 채운다.
+     뒷면 그림(400×571)은 카드(0.58 비율)보다 넓적해 예전에는 그림 아래에 크림 띠와 ✦ 가 남았다.
+     object-fit: cover 로 가운데 기준 꽉 채우고 ✦ 띠를 없앤다 (뒷면: 카드 더미 · 카드판 · 결과 카드). */
+  .stack-card,.fan-card .fan-back,.card-face.card-back{padding:4.4%}
+  .stack-card img,.fan-card .fan-back img,.card-face.card-back > img{
+    width:100%;height:100%;flex:1 1 auto;min-height:0;aspect-ratio:auto;object-fit:cover;object-position:center;
+  }
+  .stack-card::after,.fan-card .fan-back::after,.card-face.card-back::after{content:none}
   .spread-foot{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
   .spread-foot .btn{width:auto;min-height:42px}
   #autoDrawBtn{border-color:var(--gold-2);color:var(--gold);background:var(--gold-soft)}
@@ -1964,41 +1972,33 @@
   /* 2026-12-18 첫 화면 개편 — 첫인상 쇼케이스 · 3탭 · 큰 고민 카드 · 길일 달력 */
   /* ===================================================================== */
 
-  /* 상단 3탭 */
-  .mtabs{
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
-    margin:13px 0 0;padding:5px;border-radius:16px;
-    background:var(--surface-2);border:1px solid var(--line);
+  /* v89 — 상단 3버튼 탭바(오늘 사주·타로 | 2027년 운세 | 정통 사주) 폐지.
+     제목 바로 아래에 2027 정미년 배너 한 줄만 둔다(대문 .g-ny 와 같은 부품 .top-ny). */
+  .masthead__home{color:inherit;text-decoration:none;display:inline-block;border-radius:6px}
+  .masthead__home:hover{opacity:.86}
+  .masthead__home:focus-visible{outline:2px solid var(--gold-2);outline-offset:4px}
+  .masthead .top-ny{margin:10px 0 0;height:48px;padding:0 8px 0 15px;gap:10px;border-radius:16px}
+  .masthead .top-ny .g-ny__emoji{font-size:17px}
+  .masthead .top-ny .g-ny__t{font-size:14.5px}
+  .masthead .top-ny .g-ny__arrow{width:30px;height:30px}
+  @media (prefers-color-scheme: dark){
+    .masthead .top-ny{color:#f0e6d2;border-color:rgba(224,189,123,.4);
+      background:linear-gradient(115deg,#2a2433 0%,#332b2a 55%,#3b3024 100%);
+      box-shadow:0 5px 12px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06)}
+    .masthead .top-ny .g-ny__t b{color:#e8c88a}
+    .masthead .top-ny .g-ny__arrow{background:#e0bd7b;color:#2a2118}
   }
-  .mtab{
-    appearance:none;font:inherit;cursor:pointer;text-decoration:none;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    min-height:52px;padding:6px 3px;border-radius:12px;border:1px solid transparent;
-    background:transparent;color:var(--ink-2);font-size:12.5px;font-weight:700;line-height:1.25;letter-spacing:-.02em;
-    transition:background .18s ease,color .18s ease,box-shadow .18s ease;
-  }
-  .mtab__i{font-size:16px;line-height:1}
-  .mtab__t{display:inline-block;word-break:keep-all}
-  .mtab:hover{color:var(--ink)}
-  .mtab.is-active{
-    background:var(--surface);color:var(--ink);border-color:var(--line-2);
-    box-shadow:0 2px 8px rgba(58,43,24,.10);
-  }
-  .mtab--link{color:var(--gold)}
-  .mtab:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
-  .masthead__util{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 2px 0}
+  .masthead__util{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:4px 2px 0}
   .masthead__util .bgm-slot{margin:0}
   .hist-link{
     appearance:none;font:inherit;font-size:12px;font-weight:600;color:var(--ink-3);
-    background:none;border:0;padding:4px 6px;cursor:pointer;line-height:1.4;
+    background:none;border:0;padding:4px 6px;cursor:pointer;line-height:1.4;text-decoration:none;
   }
   .hist-link .count{font-weight:700;color:var(--gold)}
   .hist-link .count:empty{display:none}
   .hist-link:hover{color:var(--ink)}
-  @media (min-width:620px){
-    .mtab{flex-direction:row;gap:7px;font-size:14.5px;min-height:50px}
-    .mtab__i{font-size:17px}
-  }
+  .hist-link.hist-link--saju{color:var(--gold);font-weight:700}
+  .hist-link.hist-link--saju:hover{color:var(--ink)}
 
   /* 첫인상 쇼케이스 */
   .showcase{
@@ -2309,8 +2309,10 @@
     .masthead{padding-top:2px}
     .eyebrow{font-size:10px;line-height:1.4;letter-spacing:.24em}
     h1{font-size:22.5px;line-height:1.25;margin:4px 0 1px}
-    .mtabs{margin-top:5px;padding:3px}
-    .mtab{min-height:44px;padding:4px 3px;font-size:12px}
+    .masthead .top-ny{height:46px;margin-top:7px;padding:0 7px 0 12px;gap:8px}
+    .masthead .top-ny .g-ny__emoji{font-size:16px}
+    .masthead .top-ny .g-ny__t{font-size:13.5px}
+    .masthead .top-ny .g-ny__arrow{width:28px;height:28px}
     .masthead__util{justify-content:space-between;align-items:center;gap:8px;margin:1px 2px 0}
     .masthead .bgm-slot{justify-content:flex-start;margin:0}
     .masthead .bgm-btn{min-height:36px;padding:4px 12px;font-size:13px}
@@ -2595,18 +2597,25 @@
   .g-ny:active{transform:translateY(1px)}
   .g-ny:focus-visible{outline:3px solid #3c362d;outline-offset:2px}
   .g-ny__emoji{flex:0 0 auto;font-size:15px;line-height:1;filter:saturate(.6)}
-  .g-ny__t{flex:1 1 auto;min-width:0;font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .g-ny__t{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
   .g-ny__t b{font-weight:800;color:#6f5c3f}
   .g-ny__arrow{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     background:#5e503f;color:#ece4d3;box-shadow:0 3px 7px rgba(85,72,52,.24)}
   .g-ny__arrow svg{display:block;width:14px;height:14px}
+  .g-masthead .g-ny{margin-top:7px}
 
   .g-foot{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
   .g-foot__note{margin:0;font-size:12.5px;line-height:1.32;color:var(--g-ink-2);letter-spacing:.005em}
+  .g-foot__row{display:flex;align-items:center;justify-content:center;gap:7px}
   .g-donate{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;padding:0 15px;border-radius:999px;
     border:1.5px solid var(--g-gold-2);background:rgba(201,185,152,.16);color:#6b5a40;font-size:12.5px;font-weight:800;letter-spacing:-.005em;text-decoration:none}
   .g-donate:focus-visible{outline:3px solid #3c362d;outline-offset:2px}
   .g-donate .ico{font-size:12.5px;line-height:1;filter:saturate(.42)}
+  /* v89 — 대문에서 정통 사주(/saju)로 가는 입구 (탭바 폐지로 사라진 링크를 대문에 분명히 둔다) */
+  .g-saju{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;padding:0 13px;border-radius:999px;
+    border:1.5px solid #bfa982;background:rgba(253,252,249,.72);color:#4a3f2e;font-size:12.5px;font-weight:800;letter-spacing:-.005em;text-decoration:none}
+  .g-saju:focus-visible{outline:3px solid #3c362d;outline-offset:2px}
+  .g-saju .ico{font-size:12.5px;line-height:1;filter:saturate(.42)}
 
   .g-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);
     max-width:340px;width:calc(100% - 40px);padding:11px 14px;border-radius:13px;text-align:center;
@@ -2640,9 +2649,10 @@
     .g-card__ico svg{width:22px;height:22px}
     .g-card__go{width:31px;height:31px}
     .g-ny{height:44px}
-    .g-ny__t{font-size:14.5px}
+    .g-ny__t{font-size:14px}
     .g-foot__note{font-size:13px}
     .g-donate{height:34px;font-size:13px}
+    .g-saju{height:34px;font-size:13px}
   }
   @media (max-width:389px){
     .gate-screen{padding-left:12px;padding-right:12px}
@@ -2658,7 +2668,8 @@
     .g-card__go svg{width:14px;height:14px}
     .g-chip{font-size:12px}
     .g-ask__input{font-size:12.5px}
-    .g-ny__t{font-size:13.5px}
+    .g-ny__t{font-size:13px}
+    .masthead .top-ny .g-ny__t{font-size:12.5px}
     .g-askcard__hint{font-size:10px}
     .g-askcard__sub{font-size:10.5px}
   }
@@ -2688,7 +2699,9 @@
     .g-card__badge{top:4px;right:6px;font-size:9px;padding:0 6px}
     .g-ny{height:40px}
     .g-ny__t{font-size:12.5px}
+    .masthead .top-ny .g-ny__t{font-size:12.5px}
     .g-donate{height:30px;font-size:12px}
+    .g-saju{height:30px;font-size:12px}
   }
   @media (max-height:700px){
     .gate-screen{padding-top:calc(7px + env(safe-area-inset-top,0px));padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
@@ -2722,6 +2735,7 @@
     .g-foot{gap:4px}
     .g-foot__note{font-size:11.5px}
     .g-donate{height:29px;font-size:12px}
+    .g-saju{height:29px;font-size:12px}
   }
   @media (min-width:520px){
     body.is-gate{padding:24px 0 40px}
@@ -2892,6 +2906,9 @@
   html[data-init-view="saju"] #sajuPanel{display:block !important}
   html[data-init-view="tarot"] #tarotPanel{display:block !important}
   html[data-init-view="all"] #allPanel{display:block !important}
+  /* v89 — 이미 2027 영역(운세·달력)으로 들어오는 첫 주소에서는 상단 2027 배너를 첫 페인트부터 감춘다 */
+  html[data-init-view="newyear"] #topNyBanner,
+  html[data-init-view="calendar"] #topNyBanner{display:none !important}
 </style>
 <script>
   /* v80 — 첫 페인트(FOUC 0ms): 본문을 그리기 전에 주소를 읽어 data-init-view 를 박아 둔다.
@@ -2930,19 +2947,17 @@
 
   <header class="masthead">
     <p class="eyebrow">늘 슬픈 나무 · 사주타로</p>
-    <h1>마음을 읽는 사주타로</h1>
-    <nav class="mtabs" aria-label="화면 선택">
-      <button type="button" class="mtab is-active" data-view="tarot" aria-current="page">
-        <span class="mtab__i" aria-hidden="true">🔮</span><span class="mtab__t">오늘 사주·타로</span>
-      </button>
-      <button type="button" class="mtab" data-view="newyear">
-        <span class="mtab__i" aria-hidden="true">🐑</span><span class="mtab__t">2027년 운세</span>
-      </button>
-      <a class="mtab mtab--link" href="./saju">
-        <span class="mtab__i" aria-hidden="true">📜</span><span class="mtab__t">정통 사주</span>
-      </a>
-    </nav>
+    <h1><a class="masthead__home" id="headerHomeLink" href="./" aria-label="마음을 읽는 사주타로 — 첫 화면(대문)으로">마음을 읽는 사주타로</a></h1>
+    <!-- v89 — 상단 3버튼 탭바(오늘 사주·타로 | 2027년 운세 | 정통 사주) 삭제 → 2027 정미년 단일 배너 -->
+    <a class="g-ny top-ny" id="topNyBanner" href="?mode=2027">
+      <span class="g-ny__emoji" aria-hidden="true">🐑</span>
+      <span class="g-ny__t"><b>2027 정미년 신년운세</b> · 1년 전체 흐름 보기</span>
+      <span class="g-ny__arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12.4 6l6 6-6 6"/></svg>
+      </span>
+    </a>
     <div class="masthead__util">
+      <a class="hist-link hist-link--saju" href="./saju">📜 정통 사주</a>
       <button type="button" class="hist-link" id="headerGateBtn">🏠 대문</button>
       <button type="button" class="hist-link" data-view="history">🕘 지난 기록 <span class="count" id="historyCount"></span></button>
     </div>
@@ -2959,6 +2974,14 @@
           <div class="g-util">
             <button type="button" class="g-hist" id="gateHistBtn">🕘 지난 기록 <span class="count" id="gateHistoryCount"></span></button>
           </div>
+          <!-- v89 — 2027 정미년 단일 배너를 대문 맨 위(제목 바로 아래)로 올렸다 (아래쪽 중복 배너 삭제) -->
+          <a class="g-ny" id="gateNy" href="?mode=2027">
+            <span class="g-ny__emoji" aria-hidden="true">🐑</span>
+            <span class="g-ny__t"><b>2027 정미년 신년운세</b> · 1년 전체 흐름 보기</span>
+            <span class="g-ny__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12.4 6l6 6-6 6"/></svg>
+            </span>
+          </a>
         </header>
 
         <section class="g-hero" aria-label="마음을 읽는 사주타로 소개">
@@ -3072,19 +3095,14 @@
           </a>
         </nav>
 
-        <a class="g-ny" id="gateNy" href="?mode=2027">
-          <span class="g-ny__emoji" aria-hidden="true">🐑</span>
-          <span class="g-ny__t"><b>2027 정미년 신년운세</b> · 1년 전체 흐름</span>
-          <span class="g-ny__arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12.4 6l6 6-6 6"/></svg>
-          </span>
-        </a>
-
         <footer class="g-foot">
           <p class="g-foot__note">결과는 참고용이에요</p>
-          <a class="g-donate" href="https://litt.ly/sadtree/sale/DwG7WiV" target="_blank" rel="noopener noreferrer">
-            <span class="ico" aria-hidden="true">💛</span> 복채 1,000원 놓기
-          </a>
+          <div class="g-foot__row">
+            <a class="g-saju" href="./saju"><span class="ico" aria-hidden="true">📜</span> 정통 사주</a>
+            <a class="g-donate" href="https://litt.ly/sadtree/sale/DwG7WiV" target="_blank" rel="noopener noreferrer">
+              <span class="ico" aria-hidden="true">💛</span> 복채 1,000원 놓기
+            </a>
+          </div>
         </footer>
 
       </div>
@@ -3527,7 +3545,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v88</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v89</span></p>
 </div>
 
 <script>
@@ -7522,6 +7540,9 @@ TOPIC_DEEP.relation = {
   var gateCardTarot = el("gateCardTarot");
   var gateCardAll = el("gateCardAll");
   var gateNy = el("gateNy");
+  /* v89 — 상단 3탭바 대신 제목 아래 2027 단일 배너 · 제목을 누르면 대문으로 */
+  var topNyBanner = el("topNyBanner");
+  var headerHomeLink = el("headerHomeLink");
   var gateToastEl = el("gateToast");
   var allGuide = el("allGuide");
   var allSajuState = el("allSajuState");
@@ -12941,21 +12962,16 @@ TOPIC_DEEP.relation = {
     }
     if(inInner){ try{ fitQInputHeight(); }catch(e){} }
     if(headerGateBtn) headerGateBtn.hidden = inInner;
-    var tabs = document.querySelectorAll(".mtab[data-view], .hist-link[data-view]");
+    /* v89 — 상단 2027 배너는 2027 영역(운세·달력)에 들어와 있으면 감춘다 */
+    if(topNyBanner) topNyBanner.hidden = (v === "newyear" || v === "calendar");
+    var tabs = document.querySelectorAll(".hist-link[data-view]");
     var i, tv, on;
     for(i = 0; i < tabs.length; i++){
       tv = tabs[i].getAttribute("data-view");
-      if(tv === "tarot") on = (inInner || v === "history" || v === "detail");
-      else if(tv === "newyear") on = (v === "newyear" || v === "calendar");
-      else on = (v === tv);
+      on = (tv === "history") ? (v === "history" || v === "detail") : (v === tv);
       tabs[i].classList.toggle("is-active", !!on);
-      if(tabs[i].classList.contains("mtab")){
-        if(on) tabs[i].setAttribute("aria-current", "page");
-        else tabs[i].removeAttribute("aria-current");
-      }else if(tabs[i].classList.contains("hist-link")){
-        if(on) tabs[i].setAttribute("aria-current", "page");
-        else tabs[i].removeAttribute("aria-current");
-      }
+      if(on) tabs[i].setAttribute("aria-current", "page");
+      else tabs[i].removeAttribute("aria-current");
     }
     /* v79 — 생년월일시 입력 폼이 늘 위에 있으므로 접기/펄치기 상태는 그대로 둔다 */
     if(v === "saju"){ try{ setSajuOpen(true); }catch(e){} }
@@ -14103,6 +14119,13 @@ TOPIC_DEEP.relation = {
         }catch(e3){}
       }, 80);
     });
+    /* v89 — 제목 아래 2027 단일 배너 → 2027년 운세 화면 · 제목(마음을 읽는 사주타로) 누르면 대문 */
+    if(topNyBanner) topNyBanner.addEventListener("click", function(e){
+      e.preventDefault();
+      try{ history.replaceState(null, "", "?mode=2027"); }catch(e2){}
+      showView("newyear");
+    });
+    if(headerHomeLink) headerHomeLink.addEventListener("click", function(e){ e.preventDefault(); goTab("gate"); });
     if(allGoTarot) allGoTarot.addEventListener("click", function(){ goTab("tarot"); });
     if(allGoSaju) allGoSaju.addEventListener("click", function(){ goTab("saju"); setSajuOpen(true); });
   }
@@ -14302,12 +14325,11 @@ TOPIC_DEEP.relation = {
       });
     }
 
-    var tabs = document.querySelectorAll(".mtab[data-view], .hist-link[data-view]");
+    var tabs = document.querySelectorAll(".hist-link[data-view]");
     for(i = 0; i < tabs.length; i++){
       tabs[i].addEventListener("click", function(){
         var dv = this.getAttribute("data-view");
-        if(dv === "tarot") goTab("tarot");
-        else showView(dv);
+        showView(dv);
       });
     }
 
@@ -14534,7 +14556,7 @@ TOPIC_DEEP.relation = {
       agePhases: (analysis.agePhases ? analysis.agePhases.phases : []).map((p) => ({
         key: p.key, name: p.name, period: p.period, ages: p.ages, scope: p.scope,
         pillarText: p.pillarText, stemTenGod: p.stemTenGod, branchTenGod: p.branchTenGod,
-        group: p.group, plain: p.plain, empty: p.empty,
+        group: p.group, plain: p.plain, rel: p.rel || '', empty: p.empty,
       })),
       jobType: analysis.jobType ? {
         patterns: analysis.jobType.patterns.map((p) => ({ key: p.key, name: p.name, share: p.share })),

@@ -2,8 +2,8 @@
 """v88 검증 — 2027년 운세 독립(길일 달력 분리) · 정통사주 대운·상세 개편.
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v88' · index.html/saju.html 푸터 v88 · README v88 절
-  index.html — 상단 탭 data-view="newyear" 🐑 2027년 운세 · 대문 배너 '1년 전체 흐름'
+  sw.js CACHE_NAME = 'saju-web-v89' · index.html/saju.html 푸터 v88 · README v88 절
+  index.html — 2027년 운세 화면 #viewNewyear · 대문 배너 '1년 전체 흐름' (v89부터 상단 3탭바는 #topNyBanner 단일 배너로 바뀜)
                #viewNewyear 안에 nyPanel · .ny-banner/nyBanner 삭제
                맨 아래 nyCalendarOpen '📅 2027 길일 달력 보기' · nyCalImageBtn '🖼️ 2027년 1월 달력 이미지 내려받기'
                #viewCalendar 맨 위 gcalBackNy '← 2027년 운세로' · makeGcalCardImage 에 cardFontsThen 적용
@@ -69,20 +69,21 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 head_html = idx[:idx.find("</head>")]
 
 print("--- 0. 버전 표기 (v88) ---")
-check("sw.js CACHE_NAME = 'saju-web-v88'", "const CACHE_NAME = 'saju-web-v88';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v89'", "const CACHE_NAME = 'saju-web-v89';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v87) 없음", "saju-web-v87" not in sw, "")
-check("index.html 푸터에 v88 표기", re.search(r"site-foot.*?v88", idx) is not None, "")
-check("saju.html 푸터에 v88 표기", re.search(r'<footer class="footer">.*?v88', saju_html, re.S) is not None, "")
-check("README v88 절 추가", "v88 — 2027년 운세 독립(길일 달력 분리) · 정통사주 대운·상세 개편" in readme and "saju-web-v88" in readme, "")
+check("index.html 푸터에 v89 표기", re.search(r"site-foot.*?v89", idx) is not None, "")
+check("saju.html 푸터에 v89 표기", re.search(r'<footer class="footer">.*?v89', saju_html, re.S) is not None, "")
+check("README v88 절 추가", "v88 — 2027년 운세 독립(길일 달력 분리) · 정통사주 대운·상세 개편" in readme and "saju-web-v89" in readme, "")
 
 # ---------------------------------------------------------------------------
 # A. 정적 — index.html: 2027년 운세 독립 · 길일 달력 분리
 # ---------------------------------------------------------------------------
 print("--- A. index.html · 2027년 운세 독립·길일 달력 분리 ---")
-tab_m = re.search(r'<button[^>]*data-view="newyear"[^>]*>.*?</button>', idx, re.S)
-check("상단 탭 data-view=newyear · 🐑 2027년 운세 (이달의 길일 달력 탭 라벨 폐지)",
-      tab_m is not None and "🐑" in tab_m.group(0) and "2027년 운세" in tab_m.group(0)
-      and "이달의 길일 달력" not in tab_m.group(0), tab_m.group(0)[:120] if tab_m else None)
+# v89 — 상단 3탭바(.mtabs)는 제목 아래 2027 정미년 단일 배너(#topNyBanner)로 바뀌었다.
+topny_m = re.search(r'<a[^>]*id="topNyBanner"[^>]*>.*?</a>', idx, re.S)
+check("상단 2027 배너 #topNyBanner · 🐑 2027 정미년 신년운세 · 1년 전체 흐름 보기 (v89 탭바 폐지)",
+      topny_m is not None and "🐑" in topny_m.group(0) and "2027 정미년 신년운세" in topny_m.group(0)
+      and "1년 전체 흐름" in topny_m.group(0) and 'class="mtabs"' not in idx, topny_m.group(0)[:140] if topny_m else None)
 check("중복 배너 삭제: id=nyBanner 없음 · .ny-banner 없음 · '2027 정미년 신년운세 보기' 없음",
       'id="nyBanner"' not in idx and ".ny-banner" not in idx and "2027 정미년 신년운세 보기" not in idx, "")
 check("대문 2027 배너 문구 = '2027 정미년 신년운세 · 1년 전체 흐름'",
@@ -109,10 +110,10 @@ check("head data-init-view: newyear 규칙(script·CSS)",
 check("routeOnLoad: tab=newyear · mode=2027 · #2027 · ny=1 → showView(\"newyear\")",
       'if(tab === "newyear" || open2027OnLoad || hash === "#2027"' in idx
       and 'showView("newyear"); return;' in idx, "")
-check("showView: viewNewyear 표시 · newyear 진입 nyEnterView · 탭 활성은 newyear/calendar",
+check("showView: viewNewyear 표시 · newyear 진입 nyEnterView · 2027 영역(운세·달력)에서는 상단 2027 배너 숨김",
       'if(viewNewyear) viewNewyear.hidden = v !== "newyear";' in idx
       and 'if(v === "newyear"){ try{ nyEnterView(); }catch(e){} }' in idx
-      and 'else if(tv === "newyear") on = (v === "newyear" || v === "calendar");' in idx, "")
+      and 'if(topNyBanner) topNyBanner.hidden = (v === "newyear" || v === "calendar");' in idx, "")
 check("nyOpen2027Calendar: 2027-01 설정 → showView(\"calendar\") · 내려받기면 gcalSaveCard()",
       "function nyOpen2027Calendar(download)" in idx and "gcalState.y = 2027; gcalState.m = 1;" in idx
       and 'showView("calendar");' in idx and "gcalSaveCard();" in idx and 'if(gcalBackNy) gcalBackNy.addEventListener("click"' in idx, "")
@@ -186,22 +187,19 @@ check("style.css v88 층: 전체 사주 총평 · 3단 생애 card · 쉬운 대
                                   ".daewun__row--next", ".mtable-wrap", ".glance__term"]), "")
 
 
-def unchanged_vs(ref_path, local_path):
-    try:
-        out = subprocess.run(["git", "-C", str(ROOT), "show", ref_path], capture_output=True, text=True, timeout=20)
-        if out.returncode != 0:
-            return None
-        return out.stdout == (ROOT / local_path).read_text(encoding="utf-8")
-    except Exception:  # noqa: BLE001
-        return None
-
-
-for f in ("manseryeok.js", "api/saju.py", "contents.js"):
-    r = unchanged_vs(f"44eb8ab:{f}", f)
-    if r is None:
-        print(f"  (git 기준 비교 건너뜀: {f})")
-    else:
-        check(f"{f} — v87 기준 커밋(44eb8ab)과 내용 같음(계산 무변경)", r, "")
+# v89 — manseryeok.js · api/saju.py · contents.js 는 v89에서 조후 기신 가드(johuAdviceText) ·
+#   근묘화실 '내 인생 네 시절' 문장 · 프롬프트 한 줄(시주(말년기))만 바뀌었다(계산 로직 무변경).
+#   v88이 기댄 공개 함수·표기들이 그대로 있는지로 확인한다.
+man_s = (ROOT / "manseryeok.js").read_text(encoding="utf-8")
+api_s = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
+cont_s = (ROOT / "contents.js").read_text(encoding="utf-8")
+check("manseryeok.js — v88 계산 함수 그대로(computeSaju·analyzeChart·computeJohu·computeYongsin·analyzeAgePhases·JOHU_BY_MONTH)",
+      all(x in man_s for x in ["export function computeSaju", "export function analyzeChart", "export function computeJohu",
+                               "export function computeYongsin", "export function analyzeAgePhases", "export const JOHU_BY_MONTH"]), "")
+check("api/saju.py — v88 프롬프트 도우미 그대로(_johu_text · _yongsin_detail_lines · V83_STYLE_SYSTEM)",
+      all(x in api_s for x in ["def _johu_text", "def _yongsin_detail_lines", "V83_STYLE_SYSTEM"]), "")
+check("contents.js — v88 샘플 조립 그대로(buildSampleReading · buildAgePhaseFacts)",
+      all(x in cont_s for x in ["export function buildSampleReading", "export function buildAgePhaseFacts"]), "")
 
 # ---------------------------------------------------------------------------
 # 1. 브라우저 검증
@@ -272,7 +270,7 @@ NY_INFO = r"""() => {
   const out = document.getElementById('nyOut'), hero = document.getElementById('ny88Hero'), cta = document.getElementById('nyBottomCta');
   return {
     nyVis: vis('viewNewyear'), calVis: vis('viewCalendar'), panelVis: vis('nyPanel'), outVis: vis('nyOut'), gateVis: vis('viewGate'),
-    tabLabel: t('.mtab[data-view="newyear"]'), tabActive: !!document.querySelector('.mtab[data-view="newyear"].is-active'),
+    tabLabel: t('#topNyBanner'), tabHidden: (() => { const e = document.getElementById('topNyBanner'); return !e || e.hidden || e.offsetParent === null; })(),
     who: t('.ny88-hero__who'), badges: [...document.querySelectorAll('#ny88Badges .ny88-badge')].map(e=>e.textContent.trim()),
     one: t('.ny-hero__one'), expectOne: model ? model.oneLine : '', age: t('.ny-hero__age'), expectAge: model ? model.ageText : '',
     themes, months,
@@ -427,9 +425,9 @@ def main():
             page.goto(base + "/?mode=2027", wait_until="load")
             page.wait_for_timeout(1200)
             d = page.evaluate(NY_INFO)
-            check_b(f"{tag}: ?mode=2027 → 2027년 운세 화면 먼저(달력 아님) · nyPanel 열림 · 탭 활성",
-                    d["nyVis"] and not d["calVis"] and d["panelVis"] and d["outVis"] and d["tabActive"]
-                    and "🐑" in d["tabLabel"] and "2027년 운세" in d["tabLabel"], (d["nyVis"], d["calVis"], d["tabLabel"]))
+            check_b(f"{tag}: ?mode=2027 → 2027년 운세 화면 먼저(달력 아님) · nyPanel 열림 · 상단 2027 배너는 숨김",
+                    d["nyVis"] and not d["calVis"] and d["panelVis"] and d["outVis"] and d["tabHidden"]
+                    and "🐑" in d["tabLabel"] and "2027 정미년 신년운세" in d["tabLabel"], (d["nyVis"], d["calVis"], d["tabLabel"]))
             check_b(f"{tag}: 히어로 총평 — 일간 辛(금)·일주 辛未일 · 천을귀인/문창성·합충 배지 · 1년 핵심 한 줄 · 나이",
                     d["who"] == "일간 辛(금) · 일주 辛未일" and len(d["badges"]) >= 2
                     and any(("천을귀인" in b or "문창성" in b) for b in d["badges"])
@@ -468,9 +466,10 @@ def main():
         page.wait_for_timeout(1000)
         g0 = page.evaluate("""() => ({ gate: !document.getElementById('viewGate').hidden,
           ny: document.getElementById('gateNy').innerText.replace(/\\s+/g,' ').trim(),
-          hy: (document.querySelector('.mtab[data-view="newyear"]') || {}).textContent || '' })""")
-        check_b("대문: 2027 배너 '🐑 2027 정미년 신년운세 · 1년 전체 흐름' · 상단 탭은 '2027년 운세'",
-                g0["gate"] and "2027 정미년 신년운세" in g0["ny"] and "1년 전체 흐름" in g0["ny"] and "2027년 운세" in g0["hy"], g0)
+          hy: (document.getElementById('topNyBanner') || {}).innerText || '',
+          hyVis: (() => { const e = document.getElementById('topNyBanner'); return !!e && !e.hidden && e.offsetParent !== null; })() })""")
+        check_b("대문: 2027 배너 '🐑 2027 정미년 신년운세 · 1년 전체 흐름 보기' (대문에서는 안쪽 상단 배너 숨김)",
+                g0["gate"] and "2027 정미년 신년운세" in g0["ny"] and "1년 전체 흐름" in g0["ny"] and not g0["hyVis"], g0)
         shot(page, "v88_gate_390x844.png")
         page.locator("#gateNy").click()
         page.wait_for_timeout(900)
@@ -479,11 +478,11 @@ def main():
                 g1["nyVis"] and not g1["calVis"] and g1["outVis"] and "mode=2027" in page.url, (page.url, g1["nyVis"], g1["calVis"]))
         page.goto(base + "/?tab=tarot", wait_until="load")
         page.wait_for_timeout(800)
-        page.locator('.mtab[data-view="newyear"]').click()
+        page.locator('#topNyBanner').click()
         page.wait_for_timeout(700)
         g2 = page.evaluate(NY_INFO)
-        check_b("상단 '🐑 2027년 운세' 탭 클릭 → 2027년 운세 화면(달력 아님, 히어로 먼저)",
-                g2["nyVis"] and not g2["calVis"] and g2["heroFirst"] and g2["tabActive"], (g2["nyVis"], g2["calVis"]))
+        check_b("안쪽 상단 2027 배너 클릭 → 2027년 운세 화면(달력 아님, 히어로 먼저) · 배너는 숨김",
+                g2["nyVis"] and not g2["calVis"] and g2["heroFirst"] and g2["tabHidden"], (g2["nyVis"], g2["calVis"]))
         ctx.close()
 
         for path in ("/?mode=2027", "/#2027", "/?ny=1", "/?tab=newyear"):

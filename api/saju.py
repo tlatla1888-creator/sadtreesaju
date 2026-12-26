@@ -2179,7 +2179,7 @@ def build_prompt(payload: dict) -> str:
         for p in age_phases if not p.get("empty")
     ) or "- 태어난 시각을 몰라 일부 기둥만 있음"
     if any(p.get("empty") for p in age_phases):
-        age_text += "\n- 시주(열매·말년)는 태어난 시각을 몰라 비어 있음(추측하지 말 것)"
+        age_text += "\n- 시주(말년기)는 태어난 시각을 몰라 비어 있음(추측하지 말 것)"
 
     job = saju.get("jobType") or {}
     job_patterns = job.get("patterns") or []

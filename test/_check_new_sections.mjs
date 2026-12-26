@@ -37,7 +37,7 @@ ok(!!gm, '공망살이 신살 목록에 있음');
 ok(gm && gm.at.includes('월지'), '년주 공망이 월지(卯)를 비움', gm && gm.at);
 
 /* 근묘화실 */
-eq(a.agePhases.phases.map((p) => p.name), ['뿌리', '줄기', '꽃', '열매'], '근묘화실 네 기둥');
+eq(a.agePhases.phases.map((p) => p.name), ['어린 시절', '청년기', '중년기', '말년기'], '근묘화실 네 시절');
 eq(a.agePhases.phases.map((p) => p.pillarText), ['丁未', '癸卯', '辛未', '甲午'], '근묘화실 글자');
 eq(a.agePhases.phases[0].branchTenGod, '편인', '년지 未의 십성');
 eq(a.agePhases.phases[1].branchTenGod, '편재', '월지 卯의 십성');
@@ -77,7 +77,7 @@ const r3 = computeSaju({ year: 1955, month: 12, day: 25, hour: null, minute: 0, 
 const a3 = analyzeChart(r3, { gender: 'female', currentYear: 2026 });
 ok(a3.agePhases.phases[3].empty === true, '시주 없으면 열매가 비어 있음');
 ok(a3.familyPalaces.palaces[3].empty === true, '시주 없으면 자녀 자리가 비어 있음');
-ok(a3.agePhases.note.includes('비어'), '시각 모름 안내 문구');
+ok(a3.agePhases.note.includes('시각을 몰라'), '시각 모름 안내 문구');
 ok(a3.jobType.patterns.length === 3, '시각 없어도 세 형 계산');
 
 /* ---------- 4) 열두 달·아무 날짜나 돌려도 예외 없이 계산 ---------- */

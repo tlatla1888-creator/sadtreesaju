@@ -171,7 +171,9 @@ form.addEventListener('submit', (event) => {
     return;
   }
 
-  const analysis = analyzeChart(result, { gender, currentYear: NOW.getFullYear() });
+  /* v89 — 해 넘김: 12월에는 다음 해(2027 정미년)를 읽는 해로 본다. 예전에는 여기만 NOW.getFullYear()라
+     용신·기신 '올해의 결'이 2026년(丙午年)으로 남았다 (세운·readingYear·첫 화면 chartOf 는 이미 READING_YEAR). */
+  const analysis = analyzeChart(result, { gender, currentYear: READING_YEAR });
   const seun = computeSewun(result, READING_YEAR);
   const months = rollingMonths(result);
   const love = analyzeLove(result, analysis, { gender, currentYear: NOW.getFullYear() });
@@ -805,23 +807,26 @@ function renderAgePhases(agePhases) {
   const el = $('age-phases');
   if (!el || !agePhases) return;
   el.innerHTML = '';
+  /* v89 — "뿌리·줄기·꽃·열매" 교과서 설명을 걷어 내고, 내 사주로 내 인생 네 시절을 직접 이야기한다.
+     시각을 모를 때는 말년기(시주) 칸 안 한 줄로 끝낸다 — 아래 중복 안내 문단 없음. */
   agePhases.phases.forEach((p) => {
     const div = document.createElement('div');
     div.className = `phase${p.empty ? ' phase--empty' : ''}`;
+    const label = `${p.name}(${p.ages})`;
     const head = p.empty
-      ? `${PHASE_POS_KO[p.key]} · ${p.period} · ${p.ages} — 시각 모름`
-      : `${p.pillarText} <em>${p.stemTenGod}·${p.branchTenGod}</em> — ${PHASE_POS_KO[p.key]} · ${p.period} · ${p.ages}`;
+      ? `${PHASE_POS_KO[p.key]} · 시각 모름`
+      : `${p.pillarText} <em>${p.stemTenGod}·${p.branchTenGod}</em> · ${PHASE_POS_KO[p.key]}`;
+    const text = p.empty
+      ? `${label}: 태어난 시각을 몰라 이 시절은 비워 두었어요. 말년의 결실은 지금 지나는 큰 계절과 앞으로의 흐름으로 대신 봅니다.`
+      : `${label}: ${p.plain}${p.rel ? ` ${p.rel}` : ''}`;
     div.innerHTML = `
-      <span class="phase__badge">${escapeHtml(p.name)}<em>${escapeHtml(p.hanja)}</em></span>
+      <span class="phase__badge">${escapeHtml(p.name)}<em>${escapeHtml(p.ages)}</em></span>
       <div class="phase__body">
         <p class="phase__head">${head}</p>
-        <p class="phase__text">${escapeHtml(p.empty
-          ? '태어난 시각을 몰라 이 칸은 비어 있습니다. 말년의 결실은 지금 지나는 큰 계절과 앞으로의 흐름으로 대신 봅니다.'
-          : `${p.plain}. ${p.scope}까지 함께 읽는 자리예요.`)}</p>
+        <p class="phase__text">${escapeHtml(text)}</p>
       </div>`;
     el.appendChild(div);
   });
-  $('age-phases-note').textContent = agePhases.note;
 }
 
 function renderJobType(jobType) {
@@ -1310,7 +1315,7 @@ function sajuPayload(result, analysis) {
     agePhases: analysis.agePhases.phases.map((p) => ({
       key: p.key, name: p.name, hanja: p.hanja, period: p.period, ages: p.ages, scope: p.scope,
       pillarText: p.pillarText, stemTenGod: p.stemTenGod, branchTenGod: p.branchTenGod,
-      group: p.group, animal: p.animal, plain: p.plain, empty: p.empty,
+      group: p.group, animal: p.animal, plain: p.plain, rel: p.rel || '', empty: p.empty,
     })),
     jobType: {
       patterns: analysis.jobType.patterns.map((p) => ({
@@ -1928,7 +1933,7 @@ function readGunghapPerson(prefix, label) {
   } catch (error) {
     throw new Error(`${label}: ${error.message}`);
   }
-  const analysis = analyzeChart(result, { gender: gender || 'male', currentYear: NOW.getFullYear() });
+  const analysis = analyzeChart(result, { gender: gender || 'male', currentYear: READING_YEAR });
   return { result, analysis, name: $(`${prefix}-name`).value.trim(), gender };
 }
 

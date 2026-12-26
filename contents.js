@@ -144,22 +144,6 @@ const SAMPLE = {
       + '60대에 들어서는 오히려 베풀수록 더 채워지는 흐름이니, 가진 것을 나누는 자리를 하나쯤 만들어 두시면 좋습니다. '
       + '크게 치솟는 운보다는 한 걸음씩 쌓여 가는 운이기에, 서두르지 않는 편이 결국 빠릅니다.';
   },
-  year2026: ({ stem, counts }) => {
-    const strongEl = strongest(counts);
-    const yearText = {
-      목: '새로 시작하는 일에 힘이 붙는 해',
-      화: '사람을 만나고 마음을 드러내는 일이 잘 풀리는 해',
-      토: '자리를 다지고 살림을 정리하기에 좋은 해',
-      금: '미뤄 둔 일을 정리하고 결단을 내리기 좋은 해',
-      수: '생각을 가다듬고 다음 흐름을 준비하기 좋은 해',
-    }[strongEl];
-    return `2026년은 병오년(丙午年), 붉은 말의 해입니다. 해의 기운이 불처럼 밝게 타오르는 때라 `
-      + `선생님 사주에는 ${yearText}입니다. `
-      + '특히 봄에서 여름으로 넘어가는 시기(4~7월)에 사람을 통한 좋은 소식이 들어오니, '
-      + '모처럼 연락이 닿은 옛 인연을 그냥 흘려보내지 않으시는 게 좋아요. '
-      + '다만 불의 기운이 강한 해에는 말이 앞서기 쉬우니, 화가 나는 순간에 한 박자 쉬고 말하는 것만으로도 '
-      + '한 해의 흐름이 부드러워집니다.';
-  },
   wealthHealth: ({ stem, counts }) => {
     const strongEl = strongest(counts);
     const money = {
@@ -450,21 +434,21 @@ export function buildHealthFacts({ result, analysis }) {
 
 const POS_KO = { year: '년주', month: '월주', day: '일주', time: '시주' };
 
-/** 근묘화실 — 네 기둥을 뿌리·줄기·꽃·열매로 나누어 때와 역할로 읽는다 */
+/** 근묘화실 — 어린 시절부터 말년까지 네 시절을 내 사주로 직접 이야기한다 (v89) */
 export function buildAgePhaseFacts({ agePhases }) {
   const facts = [];
   if (!agePhases) return facts;
   agePhases.phases.forEach((p) => {
     if (p.empty) {
       facts.push({
-        label: `${p.name}(${p.hanja}) · ${p.period}`,
-        value: `${p.ages} — 태어난 시각을 몰라 이 칸은 비어 있습니다. ${p.scope}는 지금 지나는 큰 계절과 앞으로의 흐름으로 대신 봅니다.`,
+        label: `${p.name} · ${p.period} · ${POS_KO[p.key]}`,
+        value: `${p.ages} — 태어난 시각을 몰라 이 시절은 비워 두었어요. 말년의 결실은 지금 지나는 큰 계절과 앞으로의 흐름으로 대신 봅니다.`,
       });
       return;
     }
     facts.push({
-      label: `${p.name}(${p.hanja}) · ${p.period} · ${POS_KO[p.key]}`,
-      value: `${p.ages} — ${p.pillarText}(${p.stemTenGod}·${p.branchTenGod})가 앉았습니다. ${p.plain}. ${p.scope}까지 함께 읽는 자리예요.`,
+      label: `${p.name} · ${p.period} · ${POS_KO[p.key]}`,
+      value: `${p.ages} — ${p.pillarText}(${p.stemTenGod}·${p.branchTenGod})가 앉았습니다. ${p.plain}${p.rel ? ` ${p.rel}` : ''}`,
     });
   });
   return facts;

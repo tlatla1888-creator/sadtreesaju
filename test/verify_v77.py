@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. 정적 — sw.js CACHE_NAME = 'saju-web-v88'(v76 없음) · index.html/saju.html 푸터 v77
+  1. 정적 — sw.js CACHE_NAME = 'saju-web-v89'(v76 없음) · index.html/saju.html 푸터 v77
      · 월 이동(‹ 이전 달 · 다음 달 › · 오늘) 유지 + 2027년 1월 바로 보기 버튼 + ?tab=calendar&ym=YYYY-MM
      · 대길 TOP 3 / 조심 TOP 2 요약 렌더 · 무생년월일 안내 문구와 연결 버튼
      · 카톡용 한 장 카드(1080×1920 canvas) · 실명 미사용 · 계산은 기존 엔진(analyzeDay·v75TopicScore·computeMonthly) 재사용
@@ -59,10 +59,10 @@ sw = (ROOT / "sw.js").read_text(encoding="utf-8")
 idx = (ROOT / "index.html").read_text(encoding="utf-8")
 saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v88'", "const CACHE_NAME = 'saju-web-v88';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v89'", "const CACHE_NAME = 'saju-web-v89';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v76) 없음", "saju-web-v76" not in sw, "")
-check("index.html 푸터에 v88 표기", re.search(r"site-foot.*?v88", idx) is not None, "")
-check("saju.html 푸터에 v88 표기", re.search(r'<footer class="footer">.*?v88', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v89 표기", re.search(r"site-foot.*?v89", idx) is not None, "")
+check("saju.html 푸터에 v89 표기", re.search(r'<footer class="footer">.*?v89', saju_html, re.S) is not None, "")
 
 for needle in [
     'id="gcalPrev"', 'id="gcalToday"', 'id="gcalNext"',
@@ -126,7 +126,7 @@ check("요약 카드: 날짜 버튼 누르면 그 날 상세로(이벤트 위임
       'gcalHighlights.addEventListener("click"' in idx and 'closest("[data-gcal-day]")' in idx, "")
 check("v76 유지: 첫 화면(대문) · ?preset= 랜딩 · READ_YEAR 관련 요소",
       all(x in idx for x in ['id="presetLanding"', "var previewPreset = null;", 'id="gateNy"',
-                             'id="gateCardTarot"', 'data-view="tarot"', 'data-view="newyear"', 'id="viewNewyear"',
+                             'id="gateCardTarot"', 'id="topNyBanner"', 'id="viewNewyear"',
                              'id="nyCalendarOpen"', 'id="nyCalImageBtn"', 'id="gcalBackNy"', 'href="./saju"']), "")
 
 # ---------------------------------------------------------------------------
@@ -526,21 +526,21 @@ def main():
           readHidden: document.getElementById('viewRead').hidden,
           calHidden: document.getElementById('viewCalendar').hidden,
           tabs: document.querySelectorAll('.mtabs .mtab').length,
-          tabCal: (document.querySelector('.mtab[data-view="newyear"]') || {}).textContent || '',
+          tabCal: (document.getElementById('topNyBanner') || {}).textContent || '',
           banner: !!document.getElementById('gateNy'),
           cards: document.querySelectorAll('#viewGate .g-card').length,
           sub: (document.querySelector('#viewGate .g-askcard__sub') || {}).textContent || '',
           presetHidden: document.getElementById('presetLanding').hidden,
         })""")
-        check_b("v78 첫 화면: 3카드 대문 열림 · 그림 버튼 3개 · 2027 배너 · 타로와 사주 문구",
+        check_b("v78 첫 화면: 3카드 대문 열림 · 그림 버튼 3개 · 2027 배너(단일) · 타로와 사주 문구 (v89 탭바 폐지)",
                 home["gateHidden"] is False and home["readHidden"] is True and home["calHidden"] is True
-                and home["tabs"] == 3 and "2027년 운세" in home["tabCal"] and home["banner"]
+                and home["tabs"] == 0 and "2027 정미년 신년운세" in home["tabCal"] and home["banner"]
                 and home["cards"] == 3 and "타로와 사주를 함께" in home["sub"] and home["presetHidden"] is True, home)
         shot(page, "v77_390_home.png")
         text_ok(page, "첫 화면 390", 390)
         page.locator('#gateCardTarot').click()
         page.wait_for_timeout(400)
-        page.locator('.mtab[data-view="newyear"]').click()
+        page.locator('#topNyBanner').click()
         page.wait_for_timeout(500)
         nyv = page.evaluate("""() => ({
           nyHidden: document.getElementById('viewNewyear').hidden,
