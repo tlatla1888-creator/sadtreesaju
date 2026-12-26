@@ -71,6 +71,30 @@ check('screenshot 문장: 괄호 짝 유지', balanced(C), C);
 check('screenshot 문장: 완결 문장(마침표 끝)', FINAL.test(C) && !C.includes('…'), C);
 check('screenshot 문장: 원문 어절을 그대로 이어 붙인 부분', SCREENSHOT.includes(C), C);
 check('screenshot 문장: 58자 안팎', C.length <= 58, [C.length, C]);
+// v92 — 수식어 조각('가진 ')으로 시작하지 않고 깨끗한 명사구('신약한 기운…')부터
+const ORPHAN_START = /^(?:가진|있는|없는|된|한|만든|뽑힌)\s/;
+check('screenshot 문장: 수식어 조각 "가진 "으로 시작하지 않는다 — 명사구로 시작', !C.startsWith('가진 ') && !ORPHAN_START.test(C)
+  && C === '신약한 기운(금 12%, 토 50%)과 뽑힌 타로 카드의 흐름을 함께 짚어보면 분명해져요.', C);
+
+// v92 — 수식어(관형사형)가 주어를 잃고 꼬리 맨 앞에 홀로 남는 7가지 — 모두 명사구부터 시작해야 한다
+const ORPHAN_NP = '신약한 기운(금 12%, 토 50%)과 뽑힌 타로 카드 세 장의 흐름을 함께 짚어보면 분명해져요.';
+const ORPHAN_PRE = '지금 이 일을 계속할지 이직이나 사업으로 나아갈지는 ';
+const ORPHAN_CASES = [
+  { w: '가진', s: ORPHAN_PRE + '현재 내 사주가 가진 ' + ORPHAN_NP },
+  { w: '있는', s: ORPHAN_PRE + '현재 내 사주에 있는 ' + ORPHAN_NP },
+  { w: '없는', s: ORPHAN_PRE + '현재 내 사주에 없는 ' + ORPHAN_NP },
+  { w: '된', s: ORPHAN_PRE + '현재 내 사주가 힘으로 된 ' + ORPHAN_NP },
+  { w: '한', s: ORPHAN_PRE + '현재 내 사주가 크게 한 ' + ORPHAN_NP },
+  { w: '만든', s: ORPHAN_PRE + '현재 내가 만든 ' + ORPHAN_NP },
+  { w: '뽑힌', s: ORPHAN_PRE + '현재 내 사주에 뽑힌 ' + ORPHAN_NP },
+];
+const ORPHAN_OUT = {};
+for (const { w, s } of ORPHAN_CASES) {
+  const r = api.compactVerdictLine(s);
+  ORPHAN_OUT[w] = r;
+  check(`수식어 조각("${w} ")으로 시작하지 않음 — 명사구부터 시작 · 완결 문장`, !r.startsWith(w + ' ') && !ORPHAN_START.test(r)
+    && r === ORPHAN_NP && FINAL.test(r) && balanced(r), r);
+}
 
 const D = api.compactVerdictLine(DECIMAL);
 check('소수점(12.5%) 케이스: 괄호 안 소수점에서 끊지 않음 · 괄호 짝 유지 · 조각 시작 아님', balanced(D) && !badFragment(D) && !/(^|\s)5%\)/.test(D) && FINAL.test(D), D);
@@ -89,6 +113,7 @@ check('firstSentence: 괄호 안 소수점에서 끊지 않고 완결 문장 반
 
 const AV = api.aiVerdictLine(V83_BODY);
 check('aiVerdictLine(v83 본문): 조각 시작 아님 · 괄호 짝 · 완결 문장', !badFragment(AV) && balanced(AV) && FINAL.test(AV) && SCREENSHOT.includes(AV), AV);
+check('aiVerdictLine: 수식어 조각 "가진 "으로 시작하지 않는다', !AV.startsWith('가진 ') && !ORPHAN_START.test(AV) && AV === C, AV);
 const AVD = api.aiVerdictLine(V83_BODY_DECIMAL);
 check('aiVerdictLine: 소수점 괄호 문장을 완결 문장으로 꺼낸다(괄호 안 12.5% 에서 끊지 않음)', AVD === '지금 하는 일을 계속하기보다 새 방향을 잡는 편이 좋아요.' && !AVD.includes('5%') && FINAL.test(AVD), AVD);
 
@@ -97,12 +122,12 @@ const out = {
   passed, failed, failures: results,
   cases: {
     screenshot: SCREENSHOT, decimal: DECIMAL, live145: LIVE145, short_paren: SHORT_PAREN,
-    short_sent: SHORT_SENT, paren_dot_body: PAREN_DOT_BODY,
+    short_sent: SHORT_SENT, paren_dot_body: PAREN_DOT_BODY, orphan_np: ORPHAN_NP, orphan_pre: ORPHAN_PRE,
   },
   js: {
     screenshot: C, decimal: D, live145: L, short_paren: api.compactVerdictLine(SHORT_PAREN),
     short_sent: api.compactVerdictLine(SHORT_SENT), ai_screenshot: AV, ai_decimal: AVD,
-    first_sentence_paren_dot: api.firstSentence(PAREN_DOT_BODY),
+    first_sentence_paren_dot: api.firstSentence(PAREN_DOT_BODY), orphan: ORPHAN_OUT,
   },
 };
 console.log(JSON.stringify(out, null, 2));

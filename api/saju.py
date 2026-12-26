@@ -645,6 +645,19 @@ def _v92_clause_cut(toks: list[str], i: int) -> bool:
         return False
     return bool(_V92_CLAUSE_END_RE.search(str(toks[i - 1] or "")))
 
+# v92 — 주어를 잃고 꼬리 맨 앞에 홀로 남으면 어색한 관형사형(수식어).
+# '가진 신약한 기운…' 처럼 한 줄 결론이 수식어로 시작하지 않게 그 꼬리는 건너뛰고,
+# 수식어 뒤의 명사구('신약한 기운…')부터 다시 꼬리를 잡는다.
+_V92_ORPHAN_MODS = ("가진", "있는", "없는", "된", "한", "만든", "뽑힌", "나온", "들어온", "받은",
+                    "지닌", "갖춘", "이룬", "남긴", "품은")
+
+def _v92_orphan_lead_start(t: str) -> bool:
+    s = str(t or "").strip()
+    if not s:
+        return False
+    first = re.split(r"\s+", s, maxsplit=1)[0]
+    return first in _V92_ORPHAN_MODS
+
 
 def _v83_headline_from_body(body: str) -> str:
     """v83 — 본문 첫 문단의 첫 문장(한 줄 직언)을 꺼낸다. '한눈에 보기' 박스는 건너뛴다.
@@ -862,7 +875,7 @@ def _v84_compact_verdict(text: str) -> str:
         cands = []
         for c in _v84_boundaries(b):
             tail = b[c:].strip()
-            if tail and len(tail) >= 12 and not _v92_bad_tail_start(tail) and _v84_sentence_final(tail) and len(tail) <= V84_VERDICT_MAX:
+            if tail and len(tail) >= 12 and not _v92_bad_tail_start(tail) and not _v92_orphan_lead_start(tail) and _v84_sentence_final(tail) and len(tail) <= V84_VERDICT_MAX:
                 cands.append(tail)
         if cands:
             best = max(cands, key=len)
@@ -879,10 +892,13 @@ def _v84_compact_verdict(text: str) -> str:
     for i in range(1, len(toks)):
         if toff[i] >= len(tdepth) or tdepth[toff[i]] != 0:
             continue
-        if toks[i] in _V84_PARTICLES or not _v92_clause_cut(toks, i):
+        if toks[i] in _V84_PARTICLES:
+            continue
+        # v92 — 절 경계이거나, 앞 낱말이 수식어(관형사형)라 그 낱말을 떼고 명사구부터 시작하는 자리.
+        if not _v92_clause_cut(toks, i) and toks[i - 1] not in _V92_ORPHAN_MODS:
             continue
         tail = " ".join(toks[i:]).strip()
-        if _v92_bad_tail_start(tail):
+        if _v92_bad_tail_start(tail) or _v92_orphan_lead_start(tail):
             continue
         if 12 <= len(tail) <= V84_VERDICT_MAX and _v84_sentence_final(tail):
             return _v84_shave_lead(_fit(tail))
