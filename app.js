@@ -14,6 +14,9 @@ import {
   buildSampleReading, buildGunghapFacts, buildGunghapSample, gunghapVerdict, RELATION_LABEL,
   buildTodaySample,
 } from './contents.js';
+/* v91 — 2027 신년운세(newyear2027.js)와 같은 계산 raw 를 만들고 같은 문장 모델을 쓴다.
+   요약 카드 데이터(summary2027CardOf)도 newyear2027-raw.js 의 같은 함수를 그대로 쓴다. */
+import { buildNewYear2027Raw, summary2027CardOf } from './newyear2027-raw.js';
 
 const $ = (id) => document.getElementById(id);
 const JIJIN = ['자시', '축시', '인시', '묘시', '진시', '사시', '오시', '미시', '신시', '유시', '술시', '해시'];
@@ -324,7 +327,7 @@ function render(ctx) {
       <span class="el-row__count"><b>${elCount}개</b> · ${pct}%</span>`;
     elementsEl.appendChild(row);
   });
-  $('elements-summary').textContent = describeElements(counts);
+  $('elements-summary').textContent = describeElements(counts, dist);
 
   // 용신·조후를 쉬운 말로 — 왜 이 기운이 필요한지 / 올해의 결
   const yongBox = $('elements-yongsin');
@@ -386,40 +389,81 @@ function renderSoloHero(result) {
   if (subEl) subEl.textContent = `${profile.title} — ${profile.subtitle}`;
 }
 
-/** 해 넘김 한눈에 — 세운 간지·십성, 올해의 결, 좋은 달·조심할 달 */
+/** 해 넘김 한눈에 — v91: newyear2027.js(2027 신년운세)의 같은 문장 모델을 그대로 보여 준다.
+   한 줄 총평 · 4대 영역(재물·일·자리·인연·컨디션) · 올해의 결(만 나이) · 좋은 달/조심할 달(이유) · CTA */
+
+/** /saju 의 2027 모델 — ?mode=2027 전체 운세와 같은 raw · 같은 build(window.NY2027) */
+function ny2027ModelOf(ctx) {
+  if (ctx && ctx._ny2027 !== undefined) return ctx._ny2027;
+  let model = null;
+  try {
+    if (window.NY2027 && typeof window.NY2027.build === 'function') {
+      const raw = buildNewYear2027Raw({ result: ctx.result, analysis: ctx.analysis });
+      model = raw ? window.NY2027.build(raw) : null;
+    }
+  } catch (error) {
+    model = null;
+  }
+  if (ctx) ctx._ny2027 = model;
+  return model;
+}
+
 function renderSoloGlance(ctx) {
   const box = $('solo-glance');
   if (!box) return;
-  const { seun, months } = ctx;
+  const { seun } = ctx;
   const eyebrow = $('glance-eyebrow');
   const title = $('glance-title');
   if (eyebrow) eyebrow.textContent = `${seun.year}년 세운`;
   if (title) title.textContent = `${seun.year} ${seun.pillar.text}년 한눈에`;
 
-  const yearMonths = months.filter((m) => m.year === seun.year);
-  const ranked = yearMonths.slice().sort((a, b) => (b.score - a.score) || (a.month - b.month));
-  const best = ranked.filter((m) => m.grade === '상');
-  const good = (best.length ? best : ranked.slice(0, 2)).slice(0, 3);
-  const caution = yearMonths.filter((m) => m.grade === '주의');
-  const monthChip = (m, tone) => `<span class="glance__month glance__month--${tone}">${m.month}월<em>${m.pillar.text}</em></span>`;
-
+  const model = ny2027ModelOf(ctx);
+  const plainGod = (g) => TEN_GOD_PLAIN[g] || g;
   const tags = [];
   if (seun.isBenmyeong) tags.push('<em class="glance__tag">본명년</em>');
   if (seun.isBogeum) tags.push('<em class="glance__tag">복음</em>');
 
-  const plainGod = (g) => TEN_GOD_PLAIN[g] || g;
-  const rows = [];
-  rows.push(`<div class="glance__row"><span class="glance__label">올해의 세운</span>`
-    + `<span class="glance__value"><b>${seun.pillar.text}년</b> — ${plainGod(seun.stemTenGod)} · ${plainGod(seun.branchTenGod)}<span class="glance__term">(${seun.stemTenGod}·${seun.branchTenGod})</span>${tags.join('')}</span></div>`);
-  rows.push(`<div class="glance__row"><span class="glance__label">올해의 결</span>`
-    + `<span class="glance__value"><span class="grade grade--${seun.grade}">${seun.grade}</span> ${seun.age}세의 해</span></div>`);
-  rows.push(`<div class="glance__row"><span class="glance__label">좋은 달</span>`
-    + `<span class="glance__value glance__months">${good.map((m) => monthChip(m, 'good')).join('') || '<em class="glance__none">올해는 크게 기울지 않아요</em>'}</span></div>`);
-  rows.push(`<div class="glance__row"><span class="glance__label">조심할 달</span>`
-    + `<span class="glance__value glance__months">${caution.map((m) => monthChip(m, 'bad')).join('') || '<em class="glance__none">크게 조심할 달은 없어요</em>'}</span></div>`);
-  if (seun.isBenmyeong) {
-    rows.push('<p class="glance__foot">태어난 해와 같은 간지가 다시 돌아오는 본명년(本命年)이라, 이제껏 쌓아 온 것이 그대로 드러나는 해예요.</p>');
+  /* 2027 모델을 못 읽으면(이론상 없음) 예전의 최소 카드로 떨어진다. */
+  if (!model) {
+    box.innerHTML = `<div class="glance__row"><span class="glance__label">올해의 세운</span><span class="glance__value"><b>${seun.pillar.text}년</b> — ${plainGod(seun.stemTenGod)} · ${plainGod(seun.branchTenGod)}<span class="glance__term">(${seun.stemTenGod}·${seun.branchTenGod})</span>${tags.join('')}</span></div>`
+      + `<div class="glance__row"><span class="glance__label">올해의 결</span><span class="glance__value"><span class="grade grade--${seun.grade}">${seun.grade}</span> 만 ${seun.age}세의 해${seun.age === 60 ? ' · 환갑' : ''}${seun.isBenmyeong ? ' · 본명년' : ''}</span></div>`;
+    return;
   }
+
+  const card = summary2027CardOf(model);
+  const rows = [];
+  /* ① 한 줄 총평 — newyear2027.js 의 model.oneLine 그대로 + 핵심 키워드 4개 */
+  rows.push(`<p class="glance__verdict" data-ny="oneLine">${escapeHtml(card.oneLine)}</p>`);
+  const kws = (card.keywords || []).map((k) => `<span class="glance__kw">${escapeHtml(k)}</span>`).join('');
+  if (kws) rows.push(`<div class="glance__kws" data-ny="keywords">${kws}</div>`);
+
+  /* ② 4대 영역 2×2 — newyear2027.js 의 4대 흐름 문장에서 첫 문장만 그대로 뽑는다 */
+  rows.push('<div class="glance__grid" data-ny="domains">' + card.domains.map((d) => `<article class="glance__dom glance__dom--${d.key}" data-domain="${d.key}"`
+    + `${d.sig ? ` data-signal="${d.sig.signal}"` : ''}>`
+    + `<p class="glance__dom-head"><span class="glance__dom-k"><i aria-hidden="true">${d.icon}</i>${d.label}</span>`
+    + `${d.sig ? `<span class="glance__sig glance__sig--${d.sig.signal}">${escapeHtml(`${d.sig.icon} ${d.sig.label}`)}</span>` : ''}</p>`
+    + `<p class="glance__dom-t">${escapeHtml(d.text)}</p></article>`).join('') + '</div>');
+
+  /* ③ 올해의 세운 · 올해의 결 — 만 나이 기준 · 60세 환갑 · 본명년 */
+  rows.push(`<div class="glance__row glance__row--first"><span class="glance__label">올해의 세운</span><span class="glance__value"><b>${seun.pillar.text}년</b> — ${plainGod(seun.stemTenGod)} · ${plainGod(seun.branchTenGod)}<span class="glance__term">(${seun.stemTenGod}·${seun.branchTenGod})</span></span></div>`);
+  const ageTags = [];
+  if (seun.age === 60) ageTags.push('<em class="glance__tag glance__tag--age">환갑</em>');
+  if (seun.isBenmyeong) ageTags.push('<em class="glance__tag">본명년</em>');
+  if (seun.isBogeum) ageTags.push('<em class="glance__tag">복음</em>');
+  rows.push(`<div class="glance__row"><span class="glance__label">올해의 결</span><span class="glance__value"><span class="grade grade--${seun.grade}">${seun.grade}</span> 만 ${seun.age}세의 해${ageTags.join('')}</span></div>`);
+
+  /* ④ 좋은 달 · 조심할 달 — newyear2027.js 의 best/caution 그대로, 이유는 그 달 월운 행에서 */
+  const monthChip = (m, kind) => `<span class="glance__month glance__month--${kind === 'good' ? 'good' : 'bad'}" data-month="${m.month}" data-pillar="${escapeHtml(m.pillar)}" data-reason="${escapeHtml(m.reason)}">`
+    + `${m.month}월 <em>${escapeHtml(m.pillar)}</em>${m.reason ? `<b>· ${escapeHtml(m.reason)}</b>` : ''}</span>`;
+  rows.push(`<div class="glance__row"><span class="glance__label">좋은 달</span><span class="glance__value glance__months">${(card.best || []).map((m) => monthChip(m, 'good')).join('') || '<em class="glance__none">올해는 크게 기울지 않아요</em>'}</span></div>`);
+  rows.push(`<div class="glance__row"><span class="glance__label">조심할 달</span><span class="glance__value glance__months">${(card.caution || []).map((m) => monthChip(m, 'bad')).join('') || '<em class="glance__none">크게 조심할 달은 없어요</em>'}</span></div>`);
+
+  /* ⑤ 본명년 등 특별 안내 — newyear2027.js 의 special 문장 그대로 */
+  if (card.special) rows.push(`<p class="glance__foot">${escapeHtml(card.special)}</p>`);
+
+  /* ⑥ 아래 CTA — 2027 전체 운세(?mode=2027)로 */
+  rows.push('<a class="glance__cta" id="glance-cta" href="./?mode=2027">🐑 2027년 1년 전체 운세 보기 →</a>');
+
   box.innerHTML = rows.join('');
 }
 

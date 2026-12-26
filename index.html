@@ -3547,7 +3547,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v90</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v91</span></p>
 </div>
 
 <script>
@@ -14478,6 +14478,8 @@ TOPIC_DEEP.relation = {
     computeSewun, computeMonthly, computeAuspiciousDays, STEM_ELEMENT, BRANCH_ELEMENT, landingPillars,
     elementPercentages, STEMS, ZODIAC, getSolarTerms,
   } from './manseryeok.js';
+  /* v91 — 단일 계산 원천: /saju 요약의 '2027 丁未년 한눈에'와 여기(?mode=2027)가 같은 raw 함수를 쓴다. */
+  import { buildNewYear2027Raw } from './newyear2027-raw.js';
 
   const POS_KO = { year: '년', month: '월', day: '일', time: '시' };
   const KEYS = ['year', 'month', 'day', 'time'];
@@ -14961,64 +14963,12 @@ TOPIC_DEEP.relation = {
   };
 
   /* 2027 정미년 신년운세 — 만세력만으로 계산한 2027 세운·월운·길일 (AI 호출 없음)
-     문장과 화면은 newyear2027.js(window.NY2027)가 만든다. */
+     문장과 화면은 newyear2027.js(window.NY2027)가 만든다.
+     v91 — raw 만드는 일은 newyear2027-raw.js 로 옮겼다(/saju 요약 카드와 같은 함수를 쓴다). */
   window.NewYear2027Raw = function (birth) {
     try {
       const { result, analysis } = chartOf(birth);
-      const year = 2027;
-      const seun = computeSewun(result, year);
-      const months = computeMonthly(result, year);
-      const days = computeAuspiciousDays(result, { year, month: 1, day: 1 }, 365);
-      const cur = analysis.daewun && analysis.daewun.current;
-      const dayRow = (d) => ({
-        date: { year: d.date.year, month: d.date.month, day: d.date.day },
-        ganji: d.ganji, ganjiKo: d.ganjiKo, score: d.score, grade: d.grade,
-        good: (d.good || []).slice(0, 3), avoid: (d.avoid || []).slice(0, 3),
-        reasons: (d.reasons || []).slice(0, 4),
-      });
-      return {
-        year,
-        age: seun.age,
-        pillarsText: KEYS.filter((k) => result.pillars[k])
-          .map((k) => `${POS_KO[k]} ${result.pillars[k].text}`).join(' / '),
-        dayMaster: result.dayMaster,
-        dayMasterElement: result.dayMasterElement,
-        yongsin: (analysis.yongsin && analysis.yongsin.yongsin) || [],
-        gisin: (analysis.yongsin && analysis.yongsin.gisin) || [],
-        daewun: cur ? `${cur.pillar.text} 대운 (${cur.yearFrom}~${cur.yearTo})` : '',
-        strength: {
-          verdict: analysis.strength && analysis.strength.verdict,
-          supportPct: analysis.strength && analysis.strength.supportPct,
-        },
-        sewun: {
-          pillarText: seun.pillar.text,
-          stemChar: seun.pillar.stemChar,
-          branchChar: seun.pillar.branchChar,
-          stemElement: STEM_ELEMENT[seun.pillar.stem],
-          branchElement: BRANCH_ELEMENT[seun.pillar.branch],
-          stemTenGod: seun.stemTenGod,
-          branchTenGod: seun.branchTenGod,
-          grade: seun.grade,
-          score: seun.score,
-          isBenmyeong: seun.isBenmyeong,
-          isBogeum: seun.isBogeum,
-          relations: seun.relations || [],
-        },
-        monthly: months.map((m) => ({
-          month: m.month,
-          pillarText: m.pillar.text,
-          stemElement: STEM_ELEMENT[m.pillar.stem],
-          branchElement: BRANCH_ELEMENT[m.pillar.branch],
-          stemTenGod: m.stemTenGod,
-          branchTenGod: m.branchTenGod,
-          score: m.score,
-          grade: m.grade,
-          period: m.period,
-          relations: m.relations || [],
-        })),
-        good: days.good.map(dayRow),
-        caution: days.caution.map(dayRow),
-      };
+      return buildNewYear2027Raw({ result, analysis });
     } catch (error) {
       return null;
     }

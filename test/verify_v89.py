@@ -3,7 +3,7 @@
 근묘화실 '내 인생 네 시절' · 카드 뒷면 가득 채우기.
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v90' · index.html/saju.html 푸터 v90 · README v90 절
+  sw.js CACHE_NAME = 'saju-web-v91' · index.html/saju.html 푸터 v90 · README v90 절
   index.html — `.mtabs`/`.mtab` 3버튼 탭바 없음(오늘 사주·타로 | 2027년 운세 | 정통 사주)
                제목 <h1> 안 #headerHomeLink(마음을 읽는 사주타로) → 대문(#viewGate)
                제목 바로 아래 #topNyBanner ('🐑 2027 정미년 신년운세 · 1년 전체 흐름 보기')
@@ -72,11 +72,11 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 head_html = idx[:idx.find("</head>")]
 
 print("--- 0. 버전 표기 (v90) ---")
-check("sw.js CACHE_NAME = 'saju-web-v90'", "const CACHE_NAME = 'saju-web-v90';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v91'", "const CACHE_NAME = 'saju-web-v91';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v88) 없음", "saju-web-v88" not in sw, "")
-check("index.html 푸터에 v90 표기", re.search(r"site-foot.*?v90", idx) is not None, "")
-check("saju.html 푸터에 v90 표기", re.search(r'<footer class="footer">.*?v90', saju_html, re.S) is not None, "")
-check("README v90 절 추가", "v90 — 네 기둥 직언 유추" in readme and "saju-web-v90" in readme and "v89 — 상단 3탭바 폐지 → 2027 정미년 단일 배너" in readme, "")
+check("index.html 푸터에 v91 표기", re.search(r"site-foot.*?v91", idx) is not None, "")
+check("saju.html 푸터에 v91 표기", re.search(r'<footer class="footer">.*?v91', saju_html, re.S) is not None, "")
+check("README v90 절 추가", "v90 — 네 기둥 직언 유추" in readme and "saju-web-v91" in readme and "v89 — 상단 3탭바 폐지 → 2027 정미년 단일 배너" in readme, "")
 
 # ---------------------------------------------------------------------------
 # A. 정적 — index.html: 3탭바 폐지 · 2027 단일 배너 · 대문/제목 동선 · /saju 링크

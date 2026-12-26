@@ -3158,3 +3158,113 @@ body.has-install { padding-bottom: 5.2rem; }
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+
+/* ===================================================================== */
+/* v91 — /saju 요약 '2027 丁未년 한눈에' (newyear2027.js 와 같은 문장 모델)   */
+/* ===================================================================== */
+.glance__verdict {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.glance__kws {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0 10px;
+}
+.glance__kw {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1px solid #dcc68f;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-deep);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.glance__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 2px 0 12px;
+}
+.glance__dom {
+  min-width: 0;
+  padding: 8px 9px 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffdf8;
+}
+.glance__dom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  margin: 0 0 4px;
+}
+.glance__dom-k {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-deep);
+  line-height: 1.4;
+}
+.glance__dom-k i {
+  margin-right: 3px;
+  font-style: normal;
+}
+.glance__sig {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.65;
+  white-space: nowrap;
+}
+.glance__sig--green { border-color: #b8cfa7; background: #eaf2e2; color: #35562a; }
+.glance__sig--yellow { border-color: #d9bf82; background: var(--gold-soft); color: var(--gold-deep); }
+.glance__sig--red { border-color: #e0b5a7; background: #fbeee9; color: #82301f; }
+.glance__dom-t {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.glance__row--first { border-top: 0; padding-top: 0; }
+.glance__month b {
+  margin-left: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: inherit;
+  opacity: 0.88;
+  white-space: nowrap;
+}
+.glance__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #a47d33 0%, #8a6520 100%);
+  color: #fff9ea;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  text-decoration: none;
+  word-break: keep-all;
+}
+.glance__cta:active { transform: translateY(1px); }

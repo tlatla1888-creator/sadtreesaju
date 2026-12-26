@@ -2,7 +2,7 @@
 """v88 검증 — 2027년 운세 독립(길일 달력 분리) · 정통사주 대운·상세 개편.
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v90' · index.html/saju.html 푸터 v88 · README v88 절
+  sw.js CACHE_NAME = 'saju-web-v91' · index.html/saju.html 푸터 v88 · README v88 절
   index.html — 2027년 운세 화면 #viewNewyear · 대문 배너 '1년 전체 흐름' (v90부터 상단 3탭바는 #topNyBanner 단일 배너로 바뀜)
                #viewNewyear 안에 nyPanel · .ny-banner/nyBanner 삭제
                맨 아래 nyCalendarOpen '📅 2027 길일 달력 보기' · nyCalImageBtn '🖼️ 2027년 1월 달력 이미지 내려받기'
@@ -69,11 +69,11 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 head_html = idx[:idx.find("</head>")]
 
 print("--- 0. 버전 표기 (v88) ---")
-check("sw.js CACHE_NAME = 'saju-web-v90'", "const CACHE_NAME = 'saju-web-v90';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v91'", "const CACHE_NAME = 'saju-web-v91';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v87) 없음", "saju-web-v87" not in sw, "")
-check("index.html 푸터에 v90 표기", re.search(r"site-foot.*?v90", idx) is not None, "")
-check("saju.html 푸터에 v90 표기", re.search(r'<footer class="footer">.*?v90', saju_html, re.S) is not None, "")
-check("README v88 절 추가", "v88 — 2027년 운세 독립(길일 달력 분리) · 정통사주 대운·상세 개편" in readme and "saju-web-v90" in readme, "")
+check("index.html 푸터에 v91 표기", re.search(r"site-foot.*?v91", idx) is not None, "")
+check("saju.html 푸터에 v91 표기", re.search(r'<footer class="footer">.*?v91', saju_html, re.S) is not None, "")
+check("README v88 절 추가", "v88 — 2027년 운세 독립(길일 달력 분리) · 정통사주 대운·상세 개편" in readme and "saju-web-v91" in readme, "")
 
 # ---------------------------------------------------------------------------
 # A. 정적 — index.html: 2027년 운세 독립 · 길일 달력 분리

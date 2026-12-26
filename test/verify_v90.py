@@ -2,7 +2,7 @@
 """v90 검증 — deploy 전 프리뷰 (네 기둥 직언 유추 · 뽀송이 3건 · 귀인 띠 3단 재분류).
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v90' · index.html/saju.html 푸터 v90 · README v90 절
+  sw.js CACHE_NAME = 'saju-web-v91' · index.html/saju.html 푸터 v90 · README v90 절
   manseryeok.js — AGE_YEAR_STEM / AGE_MONTH_STEM / AGE_DAY_STEM / AGE_TIME_STEM 표 · AGE_PHASE_COMBO · 시기별 AGE_PHASE_REL
                · AGE_PHASE_EMPTY_TIME ('대운(큰 계절)') · AGE_PHASE_NOTE 없음
   app.js — renderAgePhases: (천간·지지 십성) 괄호 + theme + plain/rel
@@ -97,10 +97,10 @@ style_css = (ROOT / "style.css").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v90) ---")
-check("sw.js CACHE_NAME = 'saju-web-v90'", "const CACHE_NAME = 'saju-web-v90';" in sw, sw[:120])
-check("index.html 푸터에 v90 표기", re.search(r"site-foot.*?v90", idx) is not None, "")
-check("saju.html 푸터에 v90 표기", re.search(r'<footer class="footer">.*?v90', saju_html, re.S) is not None, "")
-check("README v90 절 추가", "v90 — 네 기둥 직언 유추" in readme and "saju-web-v90" in readme, "")
+check("sw.js CACHE_NAME = 'saju-web-v91'", "const CACHE_NAME = 'saju-web-v91';" in sw, sw[:120])
+check("index.html 푸터에 v91 표기", re.search(r"site-foot.*?v91", idx) is not None, "")
+check("saju.html 푸터에 v91 표기", re.search(r'<footer class="footer">.*?v91', saju_html, re.S) is not None, "")
+check("README v90 절 추가", "v90 — 네 기둥 직언 유추" in readme and "saju-web-v91" in readme, "")
 
 # ---------------------------------------------------------------------------
 # A. 정적 — 네 기둥 직언 유추

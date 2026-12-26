@@ -60,11 +60,11 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v88) ---")
-check("sw.js CACHE_NAME = 'saju-web-v90'", "const CACHE_NAME = 'saju-web-v90';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v91'", "const CACHE_NAME = 'saju-web-v91';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v87) 없음", "saju-web-v87" not in sw, "")
-check("index.html 푸터에 v90 표기", re.search(r"site-foot.*?v90", idx) is not None, "")
-check("saju.html 푸터에 v90 표기", re.search(r'<footer class="footer">.*?v90', saju_html, re.S) is not None, "")
-check("README v87 절·v88 절 추가", "v87 — 정통사주(/saju) 5탭 · 차분한 한지 톤 개편" in readme and "saju-web-v90" in readme, "")
+check("index.html 푸터에 v91 표기", re.search(r"site-foot.*?v91", idx) is not None, "")
+check("saju.html 푸터에 v91 표기", re.search(r'<footer class="footer">.*?v91', saju_html, re.S) is not None, "")
+check("README v87 절·v88 절 추가", "v87 — 정통사주(/saju) 5탭 · 차분한 한지 톤 개편" in readme and "saju-web-v91" in readme, "")
 
 # ---------------------------------------------------------------------------
 # A. 정적 — saju.html 5탭 구조

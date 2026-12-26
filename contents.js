@@ -103,9 +103,16 @@ const ELEMENT_EFFECT = {
   수: '흐름을 읽고 유연하게 빠져나가는 지혜의 기운',
 };
 
-/** 오행 분포를 쉬운 말로 요약 */
-export function describeElements(counts) {
-  const entries = Object.entries(counts);
+const ELEMENT_ORDER = ['목', '화', '토', '금', '수'];
+
+/** 오행 분포를 쉬운 말로 요약.
+ *  v91 — 겉(여덟 글자)에서 적어 보이는 기운과, 지장간(숨은 천간)까지 펴서 정말 비어 있거나
+ *  가장 얇은 기운을 갈라 쓴다. 예) 겉 목1·화1·토4·금1·수1 / 지장간 목4·화3·토3·금1·수0
+ *  → 목·화는 속에 숨은 기운, 금은 얇은 기운, 수는 아예 비어 있는 기운.
+ *  @param {object} counts 여덟 글자 오행 개수
+ *  @param {object} [dist] elementDistribution(result) 결과 — hiddenCounts(지장간 분포)를 쓴다 */
+export function describeElements(counts, dist) {
+  const entries = ELEMENT_ORDER.filter((el) => el in counts).map((el) => [el, counts[el]]);
   const total = entries.reduce((s, [, v]) => s + v, 0) || 1;
   const max = Math.max(...entries.map(([, v]) => v));
   const min = Math.min(...entries.map(([, v]) => v));
@@ -114,20 +121,60 @@ export function describeElements(counts) {
 
   const strongText = strong.map((k) => `${ELEMENT_PROFILES[k].name}`).join('·');
   const weakText = weak.map((k) => `${ELEMENT_PROFILES[k].name}`).join('·');
+  const label = (el) => ELEMENT_PROFILES[el].name;
+  /* 받침이 있는 '목·금'만 은/이, 나머지 '화·토·수'는 는/가 */
+  const josaEl = (el, withB, noB) => ((el === '목' || el === '금') ? withB : noB);
+  const hidden = dist && dist.hiddenCounts ? dist.hiddenCounts : null;
 
   let body = `여덟 글자 가운데 ${strongText}의 기운이 가장 넉넉합니다. `
     + `그래서 ${ELEMENT_EFFECT[strong[0]]}이 삶의 바탕에 깔려 있습니다. `;
 
   if (weak.length && weak[0] !== strong[0]) {
     if (counts[weak[0]] === 0) {
-      body += `${weakText}의 기운은 여덟 글자에 아예 없습니다. `
+      const emptyBoth = hidden ? weak.every((el) => (hidden[el] || 0) === 0) : false;
+      body += `${weakText}의 기운은 ${emptyBoth ? '여덟 글자에도, 지장간에도' : '여덟 글자에'} 아예 없습니다. `
         + '타고난 기운이 비어 있다는 뜻이 아니라, 그 부분을 스스로 채워 가며 살아가는 사주라는 뜻입니다. ';
     } else {
-      body += `${weakText}의 기운은 조금 아쉬운 편입니다. `;
+      body += `겉으로 드러난 여덟 글자에서는 ${weakText}의 기운이 ${min}개씩으로 적어 보입니다. `;
     }
   }
 
-  if (total === 8) body += '여덟 글자가 모두 채워진 사주로, 사방이 비교적 고르게 열려 있습니다.';
+  /* v91 — 지장간(숨은 천간)까지 펴서 '겉에 적은 기운'과 '정말 비어 있거나 가장 얇은 기운'을 가른다. */
+  if (hidden) {
+    const rich = [];   /* 겉엔 적어 보이지만 숨은 천간에 2개 이상 숨은 기운 */
+    const thin = [];   /* 겉도 적고 숨은 천간에도 1개뿐인 기운 */
+    const zeroG = [];  /* 겉엔 있는데 숨은 천간엔 0개인 기운 */
+    ELEMENT_ORDER.forEach((el) => {
+      if (!(el in counts)) return;
+      const c = counts[el] || 0;
+      const h = hidden[el] || 0;
+      if (c <= min && h >= 2) rich.push(el);
+      else if (c <= min && h === 1) thin.push(el);
+      else if (h === 0 && c > 0) zeroG.push(el);
+    });
+    if (rich.length) {
+      const detail = rich.map((el) => `${label(el)} ${hidden[el]}개`).join('·');
+      body += `지장간(숨은 천간)까지 펴 보면 ${detail}가 숨어 있어, 겉의 ${min}개보다 속이 든든한 기운입니다. `;
+    }
+    if (thin.length) {
+      const thinPos = thin.filter((el) => counts[el] > 0);
+      const thinZero = thin.filter((el) => counts[el] === 0);
+      if (thinPos.length) {
+        const names = thinPos.map(label).join('·');
+        body += `${names}${josaEl(thinPos[thinPos.length - 1], '은', '는')} 숨은 천간에도 1개뿐이라 가장 얇은 기운입니다. `;
+      }
+      if (thinZero.length) {
+        const names = thinZero.map(label).join('·');
+        body += `${names}${josaEl(thinZero[thinZero.length - 1], '은', '는')} 겉에는 없고 숨은 천간에 1개만 있어 가장 얇은 기운입니다. `;
+      }
+    }
+    if (zeroG.length) {
+      const names = zeroG.map(label).join('·');
+      body += `${names}${josaEl(zeroG[zeroG.length - 1], '은', '는')} 겉으로는 ${counts[zeroG[0]]}개 있지만 숨은 천간에는 0개라 기댈 뿌리가 얇은 기운입니다. `;
+    }
+  }
+
+  if (total === 8) body += '여덟 글자가 모두 채워진 사주예요.';
   else body += '태어난 시각을 몰라 시주(時柱) 두 글자가 비어 있어, 여섯 글자로 본 분포입니다.';
 
   return body;
