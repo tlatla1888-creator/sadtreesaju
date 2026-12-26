@@ -534,7 +534,7 @@ check("thinkingBudget: 0 유지(2.5 계열)", (body.get("generationConfig") or {
       (body.get("generationConfig") or {}).get("thinkingConfig"))
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v87'", "const CACHE_NAME = 'saju-web-v87';" in sw, sw.splitlines()[0:10])
+check("sw.js CACHE_NAME = 'saju-web-v88'", "const CACHE_NAME = 'saju-web-v88';" in sw, sw.splitlines()[0:10])
 
 # 프론트(index.html)가 타로 '오늘의 운세'에도 점수·방위·하면 좋은 일을 싣는다
 idx = (ROOT / "index.html").read_text(encoding="utf-8")

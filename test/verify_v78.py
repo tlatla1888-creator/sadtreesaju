@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. 정적 — sw.js CACHE_NAME = 'saju-web-v87' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
+  1. 정적 — sw.js CACHE_NAME = 'saju-web-v88' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
      vercel.json /tarot·/tarot.html → /?tab=tarot · saaskr 인증 메타 태그 유지 · 푸터 v78
      · 폰트(Gowun Dodum·Noto Sans KR 500) · 대문 v5 문구('타로와 사주를 함께 풀어 드려요.') ·
        자주 찾는 고민 3칩 + 다른 고민 8칩 + 2인 궁합 · 그림 버튼 3개(★ 인기) · 2027 배너 · 복채 1,000원
@@ -60,12 +60,12 @@ saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 bgm = (ROOT / "bgm.js").read_text(encoding="utf-8")
 vercel = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
 
-check("sw.js CACHE_NAME = 'saju-web-v87'", "const CACHE_NAME = 'saju-web-v87';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v88'", "const CACHE_NAME = 'saju-web-v88';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v77) 없음", "saju-web-v77" not in sw, "")
 check("sw.js 프리캐시: bg-v5-saju/tarot/all.webp + hero-card.jpg",
       all(x in sw for x in ["./img/bg-v5-saju.webp", "./img/bg-v5-tarot.webp", "./img/bg-v5-all.webp", "./img/hero-card.jpg"]), "")
-check("index.html 푸터에 v87 표기", re.search(r"site-foot.*?v87", idx) is not None, "")
-check("saju.html 푸터에 v87 표기", re.search(r'<footer class="footer">.*?v87', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v88 표기", re.search(r"site-foot.*?v88", idx) is not None, "")
+check("saju.html 푸터에 v88 표기", re.search(r'<footer class="footer">.*?v88', saju_html, re.S) is not None, "")
 
 # 배경 이미지 3장 — WebP, 80~150KB 수준
 for nm in ("saju", "tarot", "all"):
@@ -101,7 +101,7 @@ for needle in [
     'id="gateMoreBtn"', 'id="gateMore"', 'data-gate-topic="health"', 'data-gate-topic="person"', 'data-gate-topic="family"',
     'id="gateGhBtn"', 'id="gateCardSaju"', 'id="gateCardTarot"', 'id="gateCardAll"',
     "사주 보기", "타로 보기", "사주+타로 종합", "타고난 성향과 운의 흐름", "바로 카드 뽑기로 답 찾기", "사주와 카드로 함께 심층 해석",
-    "★</span> 인기", 'id="gateNy"', "2027 정미년 신년운세", "1월 달력", "결과는 참고용이에요",
+    "★</span> 인기", 'id="gateNy"', "2027 정미년 신년운세", "1년 전체 흐름", "결과는 참고용이에요",
     "https://litt.ly/sadtree/sale/DwG7WiV", "복채 1,000원 놓기",
     "광고·가입 없이", "오늘의 기운, 차분하게 읽고 움직이는 날", "광고 없음", "가입 없음", "무료",
     'id="gateHistBtn"', 'id="gateToast"',
@@ -542,7 +542,7 @@ def main():
           const vis = id => { const e = el(id); return !!e && !e.hidden; };
           return { url: location.pathname + location.search + location.hash,
             gate: vis('viewGate'), read: vis('viewRead'), sajuPanel: vis('sajuPanel'), tarotPanel: vis('tarotPanel'), allPanel: vis('allPanel'),
-            calendar: vis('viewCalendar'), preset: vis('presetLanding'), nyPanel: vis('nyPanel'),
+            calendar: vis('viewCalendar'), newyear: vis('viewNewyear'), preset: vis('presetLanding'), nyPanel: vis('nyPanel'),
             gcalTitle: (el('gcalTitle') || {}).textContent || '', gcalDays: document.querySelectorAll('#gcalGrid .gcal-day').length,
             panels: ['panel-solo', 'panel-gunghap', 'panel-today'].filter(id => el(id) && !el(id).hidden) };
         }"""
@@ -569,9 +569,9 @@ def main():
         ok_case("preset_goat", results["preset_goat"].get("preset") and results["preset_goat"].get("tarotPanel") and not results["preset_goat"].get("gate"))
         ok_case("preset_money", results["preset_money"].get("preset") and results["preset_money"].get("tarotPanel"))
         ok_case("year_param", results["year_param"].get("preset") and results["year_param"].get("tarotPanel"))
-        ok_case("mode_2027", results["mode_2027"].get("calendar") and results["mode_2027"].get("nyPanel"))
-        ok_case("ny_hash", results["ny_hash"].get("calendar") and results["ny_hash"].get("nyPanel"))
-        ok_case("ny_param", results["ny_param"].get("calendar") and results["ny_param"].get("nyPanel"))
+        ok_case("mode_2027", results["mode_2027"].get("newyear") and results["mode_2027"].get("nyPanel") and not results["mode_2027"].get("calendar"))
+        ok_case("ny_hash", results["ny_hash"].get("newyear") and results["ny_hash"].get("nyPanel") and not results["ny_hash"].get("calendar"))
+        ok_case("ny_param", results["ny_param"].get("newyear") and results["ny_param"].get("nyPanel") and not results["ny_param"].get("calendar"))
         ok_case("saju", results["saju"].get("panels") == ["panel-solo"])
         ok_case("saju_gunghap", results["saju_gunghap"].get("panels") == ["panel-gunghap"])
         ok_case("saju_today", results["saju_today"].get("panels") == ["panel-today"])

@@ -2249,7 +2249,7 @@ body.has-install { padding-bottom: 6.2rem; }
 /* v87 — 정통사주(/saju) 차분한 5탭 개편                                   */
 /*  · index.html(v86)과 같은 한지·오트밀 팔레트, 1px 헤어라인, 그림자 최소   */
 /*  · 본문 14.5px · 소제목 11px · 카드 제목 15.5px · 여백은 넉넉하게        */
-/*  · 결과: 요약 | 성향·재능 | 돈·일·건강 | 월별·길일 | 심화 뼈대 (고정 칩 탭) */
+/*  · 결과: 요약 | 성향·재능 | 돈·일·건강 | 월별·길일 | 대운·상세 (고정 칩 탭) */
 /* ===================================================================== */
 :root {
   --paper: #f5f0e5;
@@ -2630,7 +2630,7 @@ body.has-result .hero { display: none; }
 .elements { display: none; }
 .elements__summary { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--ink-soft); }
 
-/* 용신·기신 (심화 뼈대) */
+/* 용신·기신 (대운·상세) */
 .elements__yongsin {
   margin: 0;
   padding: 10px 12px;
@@ -2935,4 +2935,212 @@ body.has-install { padding-bottom: 5.2rem; }
   .page { max-width: 34rem; }
   .hero__title { font-size: 24px; }
   .pillar__hanja { font-size: 28px; }
+}
+
+/* ===================================================================== */
+/* v88 — 대운·상세: 전체 사주 총평 · 3단 생애 대운 · 쉬운 십성 풀이        */
+/*  · 십성 이름은 작은 괄호로만 곁들이고, 쉬운 말을 앞에 둔다              */
+/* ===================================================================== */
+
+.glance__term {
+  margin-left: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+/* 전체 사주 총평 */
+.card--total {
+  border: 1px solid var(--line-2);
+  background: linear-gradient(170deg, var(--paper-light) 0%, var(--gold-soft) 100%);
+}
+.total__head { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.total__ilju { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+.total__title { font-size: 13px; font-weight: 600; line-height: 1.55; color: var(--gold-deep); }
+.total__list { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.total__list li {
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-light);
+}
+.total__list li b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+}
+.total__list li p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.total__final {
+  margin: 12px 0 0;
+  padding: 12px 13px;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  background: var(--paper-light);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.68;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 대운 3단 생애 card — 지나온 때 · 지금 · 앞으로 오는 때 */
+.lifecard { display: grid; gap: 8px; margin-top: 10px; }
+.lifechap {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-light);
+}
+.lifechap--now {
+  border: 1.5px solid var(--gold);
+  background: linear-gradient(170deg, var(--gold-soft) 0%, var(--paper-light) 100%);
+}
+.lifechap--edge { background: var(--paper); }
+.lifechap__tag {
+  margin: 0 0 5px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.lifechap__tag span {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.lifechap--now .lifechap__tag span { border-color: var(--gold); background: var(--gold); color: #fff; }
+.lifechap__tag b { font-size: 13px; font-weight: 700; color: var(--ink); }
+.lifechap__tag em { font-style: normal; font-size: 10.5px; color: var(--ink-faint); }
+.lifechap__head {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.lifechap--now .lifechap__head { color: var(--gold-deep); }
+.lifechap__body {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.66;
+  color: var(--ink-soft);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.lifechap__tip {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-top: 1px dashed var(--line-2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.lifechap__tip b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--gold);
+}
+
+/* 대운 9줄 목록 — 丁酉 · 만 51~60세 + 지금/다음 배지 + 쉬운 한 줄 + 작은 괄호 십성 */
+.daewun__row {
+  display: block;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--paper-light);
+  font-size: 12.5px;
+}
+.daewun__row--next { border-color: var(--line-2); background: #fbf7ee; }
+.daewun__top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.daewun__pillar { font-size: 14.5px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink); }
+.daewun__ages { font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+.daewun__pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: var(--paper-light);
+  color: var(--gold-deep);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.daewun__pill--now { background: var(--gold); color: #fff; }
+.daewun__gods { margin-left: auto; font-size: 10.5px; font-weight: 500; color: var(--ink-faint); white-space: nowrap; }
+.daewun__plain {
+  margin: 5px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 359px) {
+  .daewun__gods { margin-left: 0; flex-basis: 100%; }
+}
+
+/* 자세한 만세력 표 — 접힘(details) */
+.mtable-wrap {
+  margin: 0 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-light);
+  overflow: hidden;
+}
+.mtable-wrap > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.mtable-wrap > summary::-webkit-details-marker { display: none; }
+.mtable-wrap > summary::before { content: "📋"; font-size: 14px; }
+.mtable-wrap > summary::after {
+  content: "▾";
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--gold);
+  transition: transform 0.2s ease;
+}
+.mtable-wrap[open] > summary::after { transform: rotate(180deg); }
+.mtable-wrap[open] > summary { border-bottom: 1px solid var(--line); }
+.mtable-body { padding: 12px 14px 14px; }
+.mtable-note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink-faint);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }

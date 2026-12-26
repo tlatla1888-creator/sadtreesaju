@@ -73,19 +73,19 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 ny_js = (ROOT / "newyear2027.js").read_text(encoding="utf-8")
 api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v87'", "const CACHE_NAME = 'saju-web-v87';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v88'", "const CACHE_NAME = 'saju-web-v88';" in sw, sw[:120])
 check("sw.js 예전 캐시 이름(saju-web-v75) 없음", "saju-web-v76" not in sw, "")
 
 # index.html — 헤드/푸터/면책/배너/접근성
 check("index.html: viewport-fit=cover 유지 · apple-mobile-web-app-status-bar-style default 추가",
       'content="width=device-width, initial-scale=1, viewport-fit=cover"' in idx
       and '<meta name="apple-mobile-web-app-status-bar-style" content="default">' in idx, "")
-check("index.html 푸터에 v87 표기", re.search(r'site-foot.*?v87', idx) is not None, "")
-check("saju.html 푸터에 v87 표기", re.search(r'<footer class="footer">.*?v87', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v88 표기", re.search(r'site-foot.*?v88', idx) is not None, "")
+check("saju.html 푸터에 v88 표기", re.search(r'<footer class="footer">.*?v88', saju_html, re.S) is not None, "")
 check("index.html: 면책 한 줄(달력·2027 포함) 2곳 이상", idx.count(DISCLAIMER) >= 2, idx.count(DISCLAIMER))
 check("saju.html: 3개 면책 모두에 건강·재물 면책 한 줄", saju_html.count(DISCLAIMER) >= 3, saju_html.count(DISCLAIMER))
-check("index.html: v78 대문 2027 배너(gateNy) · 달력 탭 배너(nyBanner) 유지 · nySyncBannerWording 보존",
-      idx.count('id="gateNy"') == 1 and idx.count('id="nyBanner"') == 1 and "function nySyncBannerWording" in idx, "")
+check("index.html: v78 대문 2027 배너(gateNy) 유지 · v88 달력 탭 배너(nyBanner) 삭제 · nySyncBannerWording 보존",
+      idx.count('id="gateNy"') == 1 and 'id="nyBanner"' not in idx and 'id="viewNewyear"' in idx and "function nySyncBannerWording" in idx, "")
 check("index.html: 신년운세 2027 칸에 절기 안내·성별 참고용·저장 안내 요소",
       'id="nyGenderNote"' in idx and 'id="nyPrivacyNote"' in idx and "NY_TERM_NOTE" in ny_js, "")
 
@@ -616,8 +616,8 @@ def main():
               gateHidden: document.getElementById('viewGate').hidden,
               cards: document.querySelectorAll('#viewGate .g-card').length,
             })""")
-            check_b("v78 대문: 2027 신년운세·1월 달력 배너 · 그림 버튼 3개 · 참고용 안내",
-                    d["gateHidden"] is False and "2027 정미년 신년운세" in d["nyTxt"] and "1월 달력" in d["nyTxt"]
+            check_b("v78 대문: 2027 신년운세·1년 전체 흐름 배너 · 그림 버튼 3개 · 참고용 안내",
+                    d["gateHidden"] is False and "2027 정미년 신년운세" in d["nyTxt"] and "1년 전체 흐름" in d["nyTxt"]
                     and d["cards"] == 3 and "결과는 참고용이에요" in d["gateFoot"], d)
             page.goto(base + "/index.html?tab=saju", wait_until="load")
             page.wait_for_timeout(650)
@@ -779,6 +779,7 @@ def main():
           const grid = model ? model.months.map(x => x.range || '') : [];
           return {
             calHidden: document.getElementById('viewCalendar').hidden,
+            nyHidden: document.getElementById('viewNewyear').hidden,
             panelHidden: document.getElementById('nyPanel').hidden,
             outHidden: out.hidden,
             outText: out.innerText.slice(0, 200),
@@ -792,8 +793,8 @@ def main():
             isThisYear: window.NY2027 ? !!window.NY2027.isThisYear(ts) : null,
           };
         }""", DEC20_0900)
-        check_b("?mode=2027&caution=true: 달력 탭·2027 패널 열림 · 조심할 달 안내 표시",
-                d["calHidden"] is False and d["panelHidden"] is False and d["outHidden"] is False
+        check_b("?mode=2027&caution=true: 2027년 운세 화면·2027 패널 열림(길일 달력과 분리) · 조심할 달 안내 표시",
+                d["nyHidden"] is False and d["calHidden"] is True and d["panelHidden"] is False and d["outHidden"] is False
                 and "2027 정미년" in d["outText"] and d["hasCaution"], d)
         check_b("newyear2027.js: 절기월 안내가 요약·그리드에 한 줄 · 달마다 기간(range)",
                 d["termInGrid"] is True and d["sumTerm"] is True

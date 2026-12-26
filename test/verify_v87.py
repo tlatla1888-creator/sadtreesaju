@@ -3,9 +3,9 @@
 
 정적:
   sw.js · index.html · saju.html — v87 버전 표기 · README v87 절
-  saju.html — 5개 칩 탭(요약 | 성향·재능 | 돈·일·건강 | 월별·길일 | 심화 뼈대) · rtab-* 패널 5개
-              카드가 제 탭 안에 있는지(성향·재능 / 돈·일·건강 / 월별·길일 / 심화 뼈대 / 요약)
-              원국·오행·2027 한눈에·전문 만세력 표 · ← 대문으로 · 타로 보기/달력 링크 그대로
+  saju.html — 5개 칩 탭(요약 | 성향·재능 | 돈·일·건강 | 월별·길일 | 대운·상세) · rtab-* 패널 5개
+              카드가 제 탭 안에 있는지(성향·재능 / 돈·일·건강 / 월별·길일 / 대운·상세 / 요약)
+              원국·오행·2027 한눈에·전체 사주 총평·접힌 자세한 만세력 표 · ← 대문으로 · 타로 보기/달력 링크 그대로
               면책 3개 · 개인정보 안내 3개 · 성별 모름 안내 3개 그대로
   style.css — v87 한지·오트밀 토큰 · 본문 14.5px · 카드 제목 15.5px · 고정 탭 바 · 그림자 제거
   app.js — SOLO_TABS · selectSoloTab · renderSoloHero · renderSoloGlance · renderManseryeok · --topbar-h
@@ -13,7 +13,7 @@
   탭 5개 이름 · 기본은 요약 · 탭 클릭 → 그 패널만 보임 · aria-selected · 주소 ?tab=
   가로 넘침 0 · 카드끼리 겹침 0 · 카드가 패널 밖으로 안 나감 · 위에 붙은 상단바·탭 바·본문 겹침 0
   글자 크기(본문 14.5px · 카드 제목 15.5px · 탭 12.5px · 원국 한자 26px 안팎)
-  결과가 나오면 대문 머리글 숨김 · 2027 한눈에(좋은 달·조심할 달·본명년) · 전문 만세력 표 10줄
+  결과가 나오면 대문 머리글 숨김 · 2027 한눈에(좋은 달·조심할 달·본명년) · 자세한 만세력 표 10줄(접힌 details)
   ?tab=deep · ?tab=money 딥링크 · 좌우 화살표 키 이동 · 첫 방문(저장값 없음)은 머리글+입력 폼 보임
   콘솔 오류 0 · 페이지 오류 0
 
@@ -59,12 +59,12 @@ style = (ROOT / "style.css").read_text(encoding="utf-8")
 app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
-print("--- 0. 버전 표기 (v87) ---")
-check("sw.js CACHE_NAME = 'saju-web-v87'", "const CACHE_NAME = 'saju-web-v87';" in sw, sw[:120])
-check("sw.js 예전 이름(saju-web-v86) 없음", "saju-web-v86" not in sw, "")
-check("index.html 푸터에 v87 표기", re.search(r"site-foot.*?v87", idx) is not None, "")
-check("saju.html 푸터에 v87 표기", re.search(r'<footer class="footer">.*?v87', saju_html, re.S) is not None, "")
-check("README v87 절 추가", "v87 — 정통사주(/saju) 5탭 · 차분한 한지 톤 개편" in readme and "saju-web-v87" in readme, "")
+print("--- 0. 버전 표기 (v88) ---")
+check("sw.js CACHE_NAME = 'saju-web-v88'", "const CACHE_NAME = 'saju-web-v88';" in sw, sw[:120])
+check("sw.js 예전 이름(saju-web-v87) 없음", "saju-web-v87" not in sw, "")
+check("index.html 푸터에 v88 표기", re.search(r"site-foot.*?v88", idx) is not None, "")
+check("saju.html 푸터에 v88 표기", re.search(r'<footer class="footer">.*?v88', saju_html, re.S) is not None, "")
+check("README v87 절·v88 절 추가", "v87 — 정통사주(/saju) 5탭 · 차분한 한지 톤 개편" in readme and "saju-web-v88" in readme, "")
 
 # ---------------------------------------------------------------------------
 # A. 정적 — saju.html 5탭 구조
@@ -75,7 +75,7 @@ solo_end = saju_html.find('<div class="panel" id="panel-gunghap"')
 solo = saju_html[solo_start:solo_end]
 check("saju.html 에 #result · #panel-gunghap 경계 찾음", solo_start > 0 and solo_end > solo_start, (solo_start, solo_end))
 
-TABS = [("summary", "요약"), ("talent", "성향·재능"), ("money", "돈·일·건강"), ("months", "월별·길일"), ("deep", "심화 뼈대")]
+TABS = [("summary", "요약"), ("talent", "성향·재능"), ("money", "돈·일·건강"), ("months", "월별·길일"), ("deep", "대운·상세")]
 for key, label in TABS:
     check(f"탭 버튼 data-rtab={key} · 글자 '{label}'",
           f'data-rtab="{key}"' in solo and f'aria-controls="rtab-{key}"' in solo and f"{label}</button>" in solo, "")
@@ -112,10 +112,15 @@ check("돈·일·건강 패널: 재물 → 직업 → 연애 → 귀인 → 건�
       < P["money"].find('id="card-companion"') < P["money"].find('id="card-health"'))
 check("월별·길일 패널: 월별 운세(#card-months) · 날마다의 길흉(#card-days)",
       'id="card-months"' in P["months"] and 'id="card-days"' in P["months"] and 'id="months"' in P["months"] and 'id="calendar-wrap"' in P["months"])
-check("심화 뼈대 패널: 대운 · 신살 · 용신/기신 · 합충 · 십성 · 전문 만세력 표",
-      all(x in P["deep"] for x in ['id="card-daewun"', 'id="daewun"', 'id="card-shensha"', 'id="shensha"', 'id="card-yongsin"',
+check("대운·상세 패널: 전체 사주 총평 · 대운(3단 생애) · 신살 · 용신/기신 · 합충 · 십성 · 접힌 자세한 만세력 표",
+      all(x in P["deep"] for x in ['id="card-solo-total"', 'id="solo-total-head"', 'id="solo-total-list"', 'id="solo-total-final"',
+                                   'id="card-daewun"', 'id="daewun-life"', 'id="daewun"', 'id="card-shensha"', 'id="shensha"', 'id="card-yongsin"',
                                    'id="elements-yongsin"', 'id="card-relations"', 'id="relations"', 'id="card-tengod"',
                                    'id="ten-god-chips"', 'id="card-manseryeok"', 'id="solo-manseryeok"']))
+check("전체 사주 총평 카드가 대운·상세 맨 앞 · 전문 만세력 표는 접힌 details(자세한 만세력 표 보기) · 계산 근거 문구 없음",
+      P["deep"].find('id="card-solo-total"') < P["deep"].find('id="card-daewun"')
+      and '<details class="mtable-wrap" id="card-manseryeok">' in P["deep"] and '자세한 만세력 표 보기' in P["deep"]
+      and '계산 근거' not in saju_html, "")
 check("십성 용어 풀이는 접힘(details.glossary-wrap)", 'class="glossary-wrap"' in P["deep"] and "<details" in P["deep"])
 check("카드가 제 탭 밖으로 새지 않음 (성향 카드가 돈 패널에 없음)",
       'id="card-master"' not in P["money"] and 'id="card-wealth"' not in P["talent"] and 'id="card-months"' not in P["deep"])
@@ -169,9 +174,9 @@ check("app.js: SOLO_TABS 5개 · selectSoloTab · initSoloTabs",
       and "function selectSoloTab(" in app_js and "function initSoloTabs(" in app_js, "")
 check("app.js: ?tab= 딥링크 읽기 · 탭 클릭 시 주소 갱신",
       "new URLSearchParams(window.location.search).get('tab')" in app_js and "url.searchParams.set('tab', want)" in app_js, "")
-check("app.js: renderSoloHero · renderSoloGlance · renderManseryeok 정의 + render()에서 호출",
-      all(x in app_js for x in ["function renderSoloHero(", "function renderSoloGlance(", "function renderManseryeok(",
-                                "renderSoloHero(result);", "renderSoloGlance(ctx);", "renderManseryeok(ctx);"]), "")
+check("app.js: renderSoloHero · renderSoloGlance · renderSoloTotal · renderManseryeok 정의 + render()에서 호출",
+      all(x in app_js for x in ["function renderSoloHero(", "function renderSoloGlance(", "function renderSoloTotal(", "function renderManseryeok(",
+                                "renderSoloHero(result);", "renderSoloGlance(ctx);", "renderSoloTotal(ctx);", "renderManseryeok(ctx);"]), "")
 check("app.js: 결과 그릴 때 body.has-result · 상단바 높이 --topbar-h 측정",
       "document.body.classList.add('has-result');" in app_js and "setProperty('--topbar-h'" in app_js, "")
 check("app.js: 성향 한 줄·한눈에·표 문구 — 좋은 달/조심할 달/본명년 · 전문 만세력 행 이름",
@@ -390,8 +395,8 @@ def main():
             page.wait_for_timeout(1200)
 
             t0 = page.evaluate(TAB_INFO)
-            check_b(f"{tag}: 탭 5개 이름 = 요약·성향·재능·돈·일·건강·월별·길일·심화 뼈대",
-                    t0["labels"] == ["요약", "성향·재능", "돈·일·건강", "월별·길일", "심화 뼈대"], t0["labels"])
+            check_b(f"{tag}: 탭 5개 이름 = 요약·성향·재능·돈·일·건강·월별·길일·대운·상세",
+                    t0["labels"] == ["요약", "성향·재능", "돈·일·건강", "월별·길일", "대운·상세"], t0["labels"])
             check_b(f"{tag}: role=tab 5개 · 기본은 요약 하나만 보임",
                     t0["roles"] == ["tab"] * 5 and t0["visible"] == ["summary"] and t0["active"] == ["summary"] and t0["selected"] == ["summary"], t0)
             check_b(f"{tag}: 탭 글자 잘림 없음 · 탭 줄 가로 넘침 0 · 페이지 가로 넘침 0",
@@ -470,43 +475,84 @@ def main():
         shot(page, "v87_summary_top_390x844.png")
         shot(page, "v87_summary_full_390x844.png", full=True)
 
-        # 심화 뼈대 — 전문 만세력 표 · 용신 · 신살 · 대운
+        # 대운·상세 — 전체 사주 총평 · 3단 생애 대운 · 쉬운 대운 9줄 · 접힌 자세한 만세력 표 · 용신 · 신살
         page.evaluate("() => document.querySelector('#solo-tabs [data-rtab=\"deep\"]').click()")
         page.wait_for_timeout(350)
         dd = page.evaluate("""() => {
-          const rows = [...document.querySelectorAll('#solo-manseryeok .facts__row')].map(r => ({
-            l: r.querySelector('.facts__label').textContent.trim(), v: r.querySelector('.facts__value').textContent.trim(),
-            lh: Math.round(r.querySelector('.facts__label').getBoundingClientRect().height),
-            vw: Math.round(r.querySelector('.facts__value').getBoundingClientRect().width) }));
           const q = s => document.querySelector(s);
-          return { rows, yong: (q('#elements-yongsin') || {}).textContent || '', shensha: document.querySelectorAll('#shensha li').length,
-                   daewun: document.querySelectorAll('#daewun .daewun__row').length, rel: document.querySelectorAll('#relations li').length,
+          const det = q('#card-manseryeok');
+          const life = [...document.querySelectorAll('#daewun-life .lifechap')].map(e => ({
+            kind: e.dataset.kind, tag: e.querySelector('.lifechap__tag').innerText.replace(/\\s+/g, ' ').trim(),
+            head: (e.querySelector('.lifechap__head') || {}).innerText || '', body: (e.querySelector('.lifechap__body') || {}).innerText || '',
+            tip: (e.querySelector('.lifechap__tip') || {}).innerText || '' }));
+          const drows = [...document.querySelectorAll('#daewun .daewun__row')].map(e => ({
+            cls: e.className, top: e.querySelector('.daewun__top').innerText.replace(/\\s+/g, ' ').trim(),
+            plain: e.querySelector('.daewun__plain').innerText.trim(), gods: e.querySelector('.daewun__gods').textContent.trim() }));
+          return { yong: (q('#elements-yongsin') || {}).textContent || '', shensha: document.querySelectorAll('#shensha li').length,
+                   daewun: drows.length, rel: document.querySelectorAll('#relations li').length,
                    chips: document.querySelectorAll('#ten-god-chips .chip').length,
                    glossaryOpen: (q('.glossary-wrap') || {}).open === true,
-                   gloss: q('.glossary-wrap summary') ? q('.glossary-wrap summary').textContent.trim() : '' };
+                   gloss: q('.glossary-wrap summary') ? q('.glossary-wrap summary').textContent.trim() : '',
+                   detOpen: det ? det.open : null, detTag: det ? det.tagName : '', detSum: det ? det.querySelector('summary').textContent.trim() : '',
+                   detInDeep: !!(det && det.closest('#rtab-deep')),
+                   totalVisible: !!q('#card-solo-total') && q('#card-solo-total').offsetParent !== null && q('#card-solo-total').getBoundingClientRect().height > 150,
+                   totalHead: (q('#solo-total-head') || {}).innerText || '',
+                   totalItems: [...document.querySelectorAll('#solo-total-list li')].map(e => e.innerText.replace(/\\s+/g, ' ').trim()),
+                   totalFinal: (q('#solo-total-final') || {}).innerText || '',
+                   firstCard: q('#rtab-deep').firstElementChild ? q('#rtab-deep').firstElementChild.id : '',
+                   life, drows };
         }""")
-        labels = [r["l"] for r in dd["rows"]]
-        check_b("심화: 전문 만세력 표 10줄 — 양력·음력 생일 · 절기 기준 · 자시 기준 · 일간 · 월령 · 신강·신약 · 대운 · 용신·희신·기신 · 세운",
+        check_b("대운·상세: 맨 위 '전체 사주 총평' 카드 — 일주·기질 · 신강·신약·용신 · 지금 대운 · 2027 정미년 · 평생 한 줄",
+                dd["totalVisible"] and dd["firstCard"] == "card-solo-total" and "辛未일" in dd["totalHead"] and len(dd["totalItems"]) >= 4
+                and any("내 일주·기질" in x for x in dd["totalItems"]) and any("신강·신약·용신" in x for x in dd["totalItems"])
+                and any("지금 대운" in x for x in dd["totalItems"]) and any("2027 정미년" in x for x in dd["totalItems"])
+                and "섬세하지만" in dd["totalFinal"] and "평생의 버팀목" in dd["totalFinal"],
+                (dd["totalHead"], dd["totalItems"], dd["totalFinal"]))
+        check_b("대운·상세: 3단 생애 card — 지나온 때 · 지금 · 앞으로 오는 때 · 지금 당장 챙길 한 줄",
+                [x["kind"] for x in dd["life"]] == ["past", "now", "next"]
+                and "戊戌" in dd["life"][0]["tag"] and dd["life"][0]["head"] and dd["life"][0]["body"]
+                and "지금" in dd["life"][1]["tag"] and "丁酉" in dd["life"][1]["tag"]
+                and dd["life"][1]["head"] == "밖의 압박이 세지만 내 힘으로 버티며 다지는 10년"
+                and "지금 당장 챙길 한 줄" in dd["life"][1]["tip"] and len(dd["life"][1]["body"]) > 10
+                and "2028년부터" in dd["life"][2]["tag"] and "丙申" in dd["life"][2]["tag"]
+                and dd["life"][2]["head"] == "공식 자리와 안정이 서되, 경쟁·지출은 조심할 10년", dd["life"])
+        check_b("대운 9줄: 쉬운 한 줄(십성 용어 없이) + 작은 괄호 십성 + 지금·다음 배지",
+                dd["daewun"] == 9 and all(len(r["plain"]) >= 10 for r in dd["drows"])
+                and all(("(" in r["gods"] and ")" in r["gods"]) for r in dd["drows"])
+                and "지금" in dd["drows"][5]["top"] and "daewun__row--now" in dd["drows"][5]["cls"]
+                and "다음" in dd["drows"][6]["top"] and dd["drows"][5]["plain"] == "밖의 압박이 세지만 내 힘으로 버티며 다지는 10년"
+                and "편관" not in dd["drows"][5]["plain"] and "비견" not in dd["drows"][5]["plain"], dd["drows"])
+        check_b("자세한 만세력 표: 접힌 details(자세한 만세력 표 보기) — 열기 전에는 닫힘 · 계산 근거 문구 없음",
+                dd["detTag"] == "DETAILS" and dd["detOpen"] is False and dd["detInDeep"] and dd["detSum"] == "자세한 만세력 표 보기"
+                and "계산 근거" not in saju_html, (dd["detTag"], dd["detOpen"], dd["detSum"]))
+        page.evaluate("() => { const d = document.getElementById('card-manseryeok'); if (d) d.open = true; }")
+        page.wait_for_timeout(250)
+        dd2 = page.evaluate("""() => [...document.querySelectorAll('#solo-manseryeok .facts__row')].map(r => ({
+            l: r.querySelector('.facts__label').textContent.trim(), v: r.querySelector('.facts__value').textContent.trim(),
+            lh: Math.round(r.querySelector('.facts__label').getBoundingClientRect().height),
+            vw: Math.round(r.querySelector('.facts__value').getBoundingClientRect().width) }))""")
+        labels = [r["l"] for r in dd2]
+        check_b("대운·상세: 자세한 만세력 표를 펼치면 10줄 — 양력·음력 생일 · 절기 기준 · 자시 기준 · 일간 · 월령 · 신강·신약 · 대운 · 용신·희신·기신 · 세운",
                 labels == ["양력 생일", "음력 생일", "절기 기준", "자시 기준", "일간", "월령", "신강 · 신약", "대운", "용신 · 희신 · 기신", "세운"], labels)
-        vals = {r["l"]: r["v"] for r in dd["rows"]}
-        check_b("심화: 만세력 값 — 1967년 3월 8일 11시 00분 · 음력 1967년 1월 28일 · 조자시 · 입춘 2월 4일 · 경칩 3월 6일",
+        vals = {r["l"]: r["v"] for r in dd2}
+        check_b("대운·상세: 만세력 값 — 1967년 3월 8일 11시 00분 · 음력 1967년 1월 28일 · 조자시 · 입춘 2월 4일 · 경칩 3월 6일",
                 vals.get("양력 생일") == "1967년 3월 8일 · 11시 00분" and vals.get("음력 생일") == "1967년 1월 28일"
                 and vals.get("자시 기준", "").startswith("조자시") and "입춘 2월 4일" in vals.get("절기 기준", "")
                 and "경칩 3월 6일" in vals.get("절기 기준", ""), vals)
-        check_b("심화: 만세력 값 — 일간 辛·금 · 신약 30% · 역행 1세 시작 · 용신 금·토 · 세운 2027 丁未",
+        check_b("대운·상세: 만세력 값 — 일간 辛·금 · 신약 30% · 역행 1세 시작 · 용신 금·토 · 세운 2027 丁未",
                 vals.get("일간", "").startswith("辛신") and "쇠(金)" in vals.get("일간", "")
                 and "신약" in vals.get("신강 · 신약", "") and "30%" in vals.get("신강 · 신약", "")
                 and "역행" in vals.get("대운", "") and "1세 시작" in vals.get("대운", "")
                 and "용신 금·토" in vals.get("용신 · 희신 · 기신", "") and "2027 丁未년" in vals.get("세운", ""), vals)
-        check_b("심화: 만세력 표 — 라벨·값 두 칸이 나란히(라벨 한 줄, 값 폭 150px 이상) · 표가 패널 밖으로 안 넘침",
-                all(r["vw"] >= 150 and r["lh"] <= 44 for r in dd["rows"]), dd["rows"])
-        check_b("심화: 용신·기신 박스 내용(용신·희신·기신 + 까닭) · 신살 · 대운 행 · 합충 · 십성 5칸",
+        check_b("대운·상세: 만세력 표 — 라벨·값 두 칸이 나란히(라벨 한 줄, 값 폭 150px 이상) · 표가 패널 밖으로 안 넘침",
+                all(r["vw"] >= 150 and r["lh"] <= 44 for r in dd2), dd2)
+        check_b("대운·상세: 용신·기신 박스 내용(용신·희신·기신 + 까닭) · 신살 · 대운 행 · 합충 · 십성 5칸",
                 "용신" in dd["yong"] and "기신" in dd["yong"] and dd["shensha"] >= 1 and dd["daewun"] >= 6
                 and dd["rel"] >= 1 and dd["chips"] == 5, (dd["yong"][:80], dd["shensha"], dd["daewun"], dd["rel"], dd["chips"]))
-        check_b("심화: 십성 용어 풀이는 접힌 채(details) — 눌러야 펼쳐짐", dd["glossaryOpen"] is False and "십성" in dd["gloss"], (dd["glossaryOpen"], dd["gloss"]))
+        check_b("대운·상세: 십성 용어 풀이는 접힌 채(details) — 눌러야 펼쳐짐", dd["glossaryOpen"] is False and "십성" in dd["gloss"], (dd["glossaryOpen"], dd["gloss"]))
         page.locator(".glossary-wrap summary").click()
         page.wait_for_timeout(200)
-        check_b("심화: '십성 다섯 이름 풀어 보기' 누르면 5줄 펼쳐짐", page.evaluate("() => document.querySelector('.glossary-wrap').open && document.querySelectorAll('.glossary li').length === 5"), "")
+        check_b("대운·상세: '십성 다섯 이름 풀어 보기' 누르면 5줄 펼쳐짐", page.evaluate("() => document.querySelector('.glossary-wrap').open && document.querySelectorAll('.glossary li').length === 5"), "")
         page.locator(".glossary-wrap summary").click()
         page.wait_for_timeout(150)
         shot(page, "v87_deep_top_390x844.png")
@@ -516,7 +562,7 @@ def main():
         page.goto(base + "/saju?tab=deep", wait_until="load")
         page.wait_for_timeout(1100)
         tdeep = page.evaluate(TAB_INFO)
-        check_b("딥링크 /saju?tab=deep → 심화 뼈대 패널 하나만 보임 · aria-selected · 주소 유지",
+        check_b("딥링크 /saju?tab=deep → 대운·상세 패널 하나만 보임 · aria-selected · 주소 유지",
                 tdeep["visible"] == ["deep"] and tdeep["selected"] == ["deep"] and "tab=deep" in tdeep["search"], tdeep)
         page.goto(base + "/saju?tab=money", wait_until="load")
         page.wait_for_timeout(1100)
@@ -538,7 +584,7 @@ def main():
         page.keyboard.press("End")
         page.wait_for_timeout(250)
         ke = page.evaluate(TAB_INFO)
-        check_b("키보드 End: 심화 뼈대로 이동", ke["active"] == ["deep"] and ke["visible"] == ["deep"], ke["active"])
+        check_b("키보드 End: 대운·상세로 이동", ke["active"] == ["deep"] and ke["visible"] == ["deep"], ke["active"])
         page.keyboard.press("Home")
         page.wait_for_timeout(250)
         kh = page.evaluate(TAB_INFO)

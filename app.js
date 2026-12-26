@@ -362,13 +362,13 @@ function render(ctx) {
   renderMonths(ctx);
   renderDays(ctx);
   renderSoloGlance(ctx);
+  renderSoloTotal(ctx);
   renderManseryeok(ctx);
 
   if (!suppressResultScroll) resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /* ---------------- v87 — 요약 탭: 일주·일간 머리 + 한 해 한눈에 + 전문 만세력 표 ---------------- */
-
 /** 요약 맨 위 — 일주(두 글자)를 오행 색으로 크게, 옆에 일간과 성향 한 줄 */
 function renderSoloHero(result) {
   const day = result.pillars.day;
@@ -405,9 +405,10 @@ function renderSoloGlance(ctx) {
   if (seun.isBenmyeong) tags.push('<em class="glance__tag">본명년</em>');
   if (seun.isBogeum) tags.push('<em class="glance__tag">복음</em>');
 
+  const plainGod = (g) => TEN_GOD_PLAIN[g] || g;
   const rows = [];
   rows.push(`<div class="glance__row"><span class="glance__label">올해의 세운</span>`
-    + `<span class="glance__value"><b>${seun.pillar.text}년</b> — ${seun.stemTenGod}·${seun.branchTenGod}${tags.join('')}</span></div>`);
+    + `<span class="glance__value"><b>${seun.pillar.text}년</b> — ${plainGod(seun.stemTenGod)} · ${plainGod(seun.branchTenGod)}<span class="glance__term">(${seun.stemTenGod}·${seun.branchTenGod})</span>${tags.join('')}</span></div>`);
   rows.push(`<div class="glance__row"><span class="glance__label">올해의 결</span>`
     + `<span class="glance__value"><span class="grade grade--${seun.grade}">${seun.grade}</span> ${seun.age}세의 해</span></div>`);
   rows.push(`<div class="glance__row"><span class="glance__label">좋은 달</span>`
@@ -420,7 +421,7 @@ function renderSoloGlance(ctx) {
   box.innerHTML = rows.join('');
 }
 
-/** 심화 뼈대 — 전문 만세력 표 (계산에 쓴 값 그대로: 절기·시주·자시 기준·신강약·대운·용신) */
+/** 대운·상세 — 자세한 만세력 표 (계산에 쓴 값 그대로: 절기·시주·자시 기준·신강약·대운·용신) */
 function renderManseryeok(ctx) {
   const box = $('solo-manseryeok');
   if (!box) return;
@@ -447,6 +448,204 @@ function renderManseryeok(ctx) {
     ['세운', `${seun.year} ${seun.pillar.text}년 · ${seun.stemTenGod}·${seun.branchTenGod}`],
   ];
   renderFacts(box, rows.map(([label, value]) => ({ label, value })));
+}
+
+/* ===================================================================== */
+/* v88 — 십성 열 가지를 일반인 말로 · 대운 3단 생애 풀이 · 전체 사주 총평   */
+/*  · 대운 목록과 2027 한눈에 요약은 항상 쉬운 말을 앞에 두고,             */
+/*    전통 십성 이름은 작은 괄호로만 곁들인다.                            */
+/* ===================================================================== */
+
+const TEN_GOD_PLAIN = {
+  비견: '자립심', 겁재: '경쟁·지출', 식신: '재주·표현', 상관: '말·표현력', 편재: '큰돈 기회',
+  정재: '알뜰한 수입', 편관: '책임·압박', 정관: '공식 자리·안정', 편인: '남다른 생각', 정인: '배움·도움',
+};
+/* 대운 문장 조각 — 앞에 올 때(…고/…지만)과 뒤에 올 때(…는/…으로) */
+const TEN_GOD_WORD = {
+  비견: { noun: '자립심', rise: '서되', stem: '내 힘으로 서고', end: '내 힘으로 서는', inst: '내 힘으로' },
+  겁재: { noun: '경쟁·지출', but: '경쟁과 지출이 따르지만' },
+  식신: { noun: '재주·표현', rise: '살아나되', stem: '재주를 펼치고', end: '재주를 펼치는', inst: '재주로' },
+  상관: { noun: '말·표현력', but: '말과 표현이 앞서지만' },
+  편재: { noun: '큰돈 기회', rise: '열리되', stem: '큰돈 기회가 열리고', end: '큰돈 기회가 열리는', inst: '큰돈 기회로' },
+  정재: { noun: '알뜰한 수입', rise: '쌓이되', stem: '알뜰한 수입이 쌓이고', end: '알뜰한 수입이 쌓이는', inst: '알뜰한 수입으로' },
+  편관: { noun: '책임·압박', but: '밖의 압박이 세지만' },
+  정관: { noun: '공식 자리와 안정', rise: '서되', stem: '공식 자리와 안정이 서고', end: '공식 자리와 안정이 서는', inst: '공식 자리와 안정으로' },
+  편인: { noun: '남다른 생각', but: '남다른 생각이 겹치지만' },
+  정인: { noun: '배움과 도움', rise: '붙되', stem: '배움과 도움이 붙고', end: '배움과 도움이 붙는', inst: '배움과 도움으로' },
+};
+const TEN_GOD_TONE = {
+  비견: 'good', 겁재: 'watch', 식신: 'good', 상관: 'watch', 편재: 'good', 정재: 'good',
+  편관: 'watch', 정관: 'good', 편인: 'watch', 정인: 'good',
+};
+const TEN_GOD_CHAPTER = {
+  비견: '내 힘으로 판을 새로 짜는 10년',
+  겁재: '경쟁과 지출을 조심하며 힘을 합치는 10년',
+  식신: '재주를 펼쳐 먹거리를 넓히는 10년',
+  상관: '말과 표현으로 판을 여는 10년',
+  편재: '큰돈 기회를 넓히되 지출을 다스리는 10년',
+  정재: '알뜰한 수입을 꾸준히 쌓는 10년',
+  편관: '책임과 압박을 견디며 단단해지는 10년',
+  정관: '공식 자리와 안정을 세우는 10년',
+  편인: '남다른 생각으로 길을 찾는 10년',
+  정인: '배움과 도움을 받아 채우는 10년',
+};
+const TEN_GOD_TIP = {
+  비견: '내 뜻을 세우되, 고집인지 소신인지 한 번 되묻고 움직이세요.',
+  겁재: '보증·동업·큰 지출은 조건을 서면으로 남기고 결정하세요.',
+  식신: '재주를 하나 골라 꾸준히 내보이면 먹거리가 따라와요.',
+  상관: '말을 아끼고 말보다 글로 남기면 다툼을 막아요.',
+  편재: '들어오는 돈은 장부에 남기고, 큰 지출은 하루 두고 보세요.',
+  정재: '수입과 지출을 꾸준히 적으면 알뜰한 재물이 쌓여요.',
+  편관: '책임은 나누고, 큰 결정과 계약은 하루 두고 서면으로 확인하세요.',
+  정관: '서류와 공식 절차를 깔끔히 챙기면 자리가 단단해져요.',
+  편인: '생각만 쌓지 말고 배운 것을 하나씩 손으로 옮겨 보세요.',
+  정인: '도움을 주는 사람의 조언을 적어 두고 하나씩 실천하세요.',
+};
+
+/** 받침에 맞춰 조사 붙이기 — '이/가', '은/는', '을/를', '과/와', '으로/로' */
+function josaOf(word, pair) {
+  const [a, b] = pair.split('/');
+  const s = String(word || '');
+  if (!s) return s + b;
+  const code = s.charCodeAt(s.length - 1) - 0xac00;
+  if (code < 0 || code > 11171) return s + b;
+  const jong = code % 28;
+  if (pair === '으로/로') return s + (jong && jong !== 8 ? a : b);
+  return s + (jong ? a : b);
+}
+
+/** 대운 두 십성 → 쉬운 한 줄 (예: 편관·비견 → 밖의 압박이 세지만 내 힘으로 버티며 다지는 10년) */
+function daewunPlain(g1, g2) {
+  if (!g1 && !g2) return '';
+  if (g1 && g1 === g2) return TEN_GOD_CHAPTER[g1] || '한 기운이 두 겹으로 오는 10년';
+  const A = TEN_GOD_WORD[g1], B = TEN_GOD_WORD[g2];
+  if (!A || !B) return '새 계절을 여는 10년';
+  const t1 = TEN_GOD_TONE[g1] || 'good', t2 = TEN_GOD_TONE[g2] || 'good';
+  if (t1 === 'good' && t2 === 'good') return `${A.stem}, ${B.end} 10년`;
+  if (t1 === 'good' && t2 === 'watch') return `${josaOf(A.noun, '이/가')} ${A.rise}, ${josaOf(B.noun, '은/는')} 조심할 10년`;
+  if (t1 === 'watch' && t2 === 'good') return `${A.but} ${B.inst} 버티며 다지는 10년`;
+  return `${josaOf(A.noun, '과/와')} ${josaOf(B.noun, '이/가')} 겹치니, 한 박자 늦추고 다지는 10년`;
+}
+
+/** 대운 기둥과 원국(년·월·일·시) 사이의 합·충을 찾아 쉬운 한 줄로 */
+function daewunRelationNote(dwRow, result) {
+  const POS_B = { year: '년지', month: '월지', day: '일지', time: '시지' };
+  const POS_S = { year: '년간', month: '월간', day: '일간', time: '시간' };
+  const goodTypes = ['육합', '반합', '천간합'];
+  const badTypes = ['충', '형', '파', '해', '천간충'];
+  const good = [], bad = [];
+  ['day', 'month', 'year', 'time'].forEach((k) => {
+    const p = result.pillars[k];
+    if (!p) return;
+    (branchPairs(dwRow.pillar.branch, p.branch) || []).forEach((x) => {
+      (badTypes.includes(x.type) ? bad : good).push(`${x.text}(${POS_B[k]})`);
+    });
+    (stemPairs(dwRow.pillar.stem, p.stem) || []).forEach((x) => {
+      (badTypes.includes(x.type) ? bad : good).push(`${x.text}(${POS_S[k]})`);
+    });
+  });
+  const g = [...new Set(good)], b = [...new Set(bad)];
+  if (b.length && g.length) return `원국과 ${b.slice(0, 1).join(' · ')} — 부딪히는 자리, ${g.slice(0, 1).join(' · ')} — 이어지는 자리가 함께 있어요. 흔들리는 만큼 기회를 가려 받는 때예요.`;
+  if (b.length) return `원국과 ${b.slice(0, 2).join(' · ')} — 부딪히는 자리가 있어 자리·관계가 흔들리기 쉬워요. 크게 벌이기보다 다지는 쪽이 편해요.`;
+  if (g.length) return `원국과 ${g.slice(0, 2).join(' · ')} — 이어지는 자리가 있어 사람과 일이 부드럽게 풀려요.`;
+  return '원국과 크게 부딪히는 자리가 없어 잔잔하게 흘러가는 때예요.';
+}
+
+/** 대운 위 3단 생애 card — 지나온 때 · 지금(강조) · 앞으로 오는 때 */
+function renderDaewunLife(analysis, result) {
+  const box = $('daewun-life');
+  if (!box) return;
+  const list = (analysis.daewun && analysis.daewun.list) || [];
+  const idx = list.findIndex((d) => d.current);
+  if (idx < 0) { box.innerHTML = ''; box.hidden = true; return; }
+  box.hidden = false;
+  const cur = list[idx];
+  const prev = idx > 0 ? list[idx - 1] : null;
+  const next = idx < list.length - 1 ? list[idx + 1] : null;
+  const span = (r) => `${r.pillar.text} · 만 ${r.ageFrom}~${r.ageTo}세`;
+  const plain = (r) => daewunPlain(r.stemTenGod, r.branchTenGod);
+  const rel = (r) => daewunRelationNote(r, result);
+  const watchGod = (r) => (TEN_GOD_TONE[r.stemTenGod] === 'watch' ? r.stemTenGod
+    : (TEN_GOD_TONE[r.branchTenGod] === 'watch' ? r.branchTenGod : r.stemTenGod));
+  let html = '';
+  if (prev) {
+    html += `<article class="lifechap lifechap--past" data-kind="past">
+      <p class="lifechap__tag"><span>지나온 때</span><b>${escapeHtml(span(prev))}</b><em>${prev.yearFrom}~${prev.yearTo}년</em></p>
+      <p class="lifechap__head">${escapeHtml(plain(prev))}</p>
+      <p class="lifechap__body">${escapeHtml(rel(prev))}</p>
+    </article>`;
+  } else {
+    html += `<article class="lifechap lifechap--past lifechap--edge" data-kind="past">
+      <p class="lifechap__tag"><span>지나온 때</span><b>첫 번째 큰 계절</b></p>
+      <p class="lifechap__body">이 대운이 태어나서 처음 지나는 큰 계절이라 그 앞의 대운은 없어요. 지금 이 첫 계절을 지나고 있어요.</p>
+    </article>`;
+  }
+  html += `<article class="lifechap lifechap--now" data-kind="now">
+    <p class="lifechap__tag"><span>지금</span><b>${escapeHtml(span(cur))}</b><em>${cur.yearFrom}~${cur.yearTo}년</em></p>
+    <p class="lifechap__head">${escapeHtml(plain(cur))}</p>
+    <p class="lifechap__body">${escapeHtml(rel(cur))}</p>
+    <p class="lifechap__tip"><b>지금 당장 챙길 한 줄</b> ${escapeHtml(TEN_GOD_TIP[watchGod(cur)] || TEN_GOD_TIP[cur.stemTenGod] || '')}</p>
+  </article>`;
+  if (next) {
+    html += `<article class="lifechap lifechap--next" data-kind="next">
+      <p class="lifechap__tag"><span>앞으로 오는 때</span><b>${escapeHtml(span(next))}</b><em>${next.yearFrom}년부터</em></p>
+      <p class="lifechap__head">${escapeHtml(plain(next))}</p>
+      <p class="lifechap__body">${escapeHtml(rel(next))}</p>
+    </article>`;
+  } else {
+    html += `<article class="lifechap lifechap--next lifechap--edge" data-kind="next">
+      <p class="lifechap__tag"><span>앞으로 오는 때</span><b>표의 마지막 큰 계절</b></p>
+      <p class="lifechap__body">지금 계절이 이 표의 마지막 대운이라, 다음 계절은 여기서 더 보여 드리지 않아요. 지금의 흐름을 차분히 이어 가세요.</p>
+    </article>`;
+  }
+  box.innerHTML = html;
+}
+
+/** v88 — 대운·상세 맨 위 '전체 사주 총평' 카드: 일주·기질 → 신강약·용신 → 지금 대운 → 2027 → 평생 한 줄 */
+function renderSoloTotal(ctx) {
+  const headEl = $('solo-total-head');
+  const listEl = $('solo-total-list');
+  const finalEl = $('solo-total-final');
+  if (!headEl || !listEl) return;
+  const { result, analysis, seun, months } = ctx;
+  const day = result.pillars.day;
+  const profile = STEM_PROFILES[day.stem];
+  const st = analysis.strength || {};
+  const y = analysis.yongsin || {};
+  const dw = analysis.daewun || {};
+  const now = dw.current;
+  const elName = (e) => ELEMENT_NAME[e] || e;
+  const yongTxt = (y.yongsin || []).map(elName).join('·') || '—';
+  const giTxt = (y.gisin || []).map(elName).join('·') || '없음';
+  const ilju = `${STEMS[day.stem]}${day.branchChar}일 · ${STEM_KO[day.stem]}${BRANCH_KO[day.branch]}일`;
+  headEl.innerHTML = `<span class="total__ilju">${escapeHtml(ilju)}</span>`
+    + `<span class="total__title">${escapeHtml(profile.title)} — ${escapeHtml(profile.subtitle)}</span>`;
+  const items = [];
+  items.push({ k: '내 일주·기질', t: `${profile.text.split('. ')[0]}.` });
+  items.push({ k: '신강·신약·용신',
+    t: `${STRENGTH_PLAIN[st.verdict] || st.verdict || ''} ${st.supportPct}% — 힘이 되는 기운은 ${yongTxt}, 조심할 기운은 ${giTxt}이에요. ${y.why || ''}`.trim() });
+  if (now) {
+    items.push({ k: '지금 대운',
+      t: `${now.pillar.text} 대운(만 ${now.ageFrom}~${now.ageTo}세, ${now.yearFrom}~${now.yearTo}년) — ${daewunPlain(now.stemTenGod, now.branchTenGod)}. (${now.stemTenGod}·${now.branchTenGod})` });
+  }
+  const ym = (months || []).filter((m) => m.year === seun.year);
+  const ranked = ym.slice().sort((a, b) => (b.score - a.score) || (a.month - b.month));
+  const best = ranked.filter((m) => m.grade === '상');
+  const good = (best.length ? best : ranked.slice(0, 2)).slice(0, 3);
+  const caution = ym.filter((m) => m.grade === '주의');
+  let y2027 = `${seun.year} ${seun.pillar.text}년 — ${TEN_GOD_PLAIN[seun.stemTenGod] || seun.stemTenGod} · ${TEN_GOD_PLAIN[seun.branchTenGod] || seun.branchTenGod} (${seun.stemTenGod}·${seun.branchTenGod})의 해`;
+  if (seun.isBenmyeong) y2027 += ' · 태어난 해와 같은 간지가 돌아오는 본명년';
+  if (good.length) y2027 += `. 좋은 달은 ${good.map((m) => `${m.month}월`).join('·')}`;
+  if (caution.length) y2027 += `, 조심할 달은 ${caution.map((m) => `${m.month}월`).join('·')}`;
+  y2027 += '.';
+  items.push({ k: '2027 정미년', t: y2027 });
+  listEl.innerHTML = items.map((it) => `<li><b>${escapeHtml(it.k)}</b><p>${escapeHtml(it.t)}</p></li>`).join('');
+  if (finalEl) {
+    const dir = dw.forward ? '순행' : '역행';
+    const verdictPhrase = st.verdict === '신약' ? '섬세하지만 끝맺음이 야무진'
+      : (st.verdict === '신강' ? '힘이 넘쳐 밖으로 펼칠수록 빛나는' : '기운이 고르게 잡혀 균형을 지키는');
+    finalEl.textContent = `${STEM_KO[day.stem]}${BRANCH_KO[day.branch]}일은 ${verdictPhrase} 사람이에요. ${yongTxt} 기운을 평생의 버팀목으로 두고, ${dw.startAge}세부터 ${dir}으로 흐르는 큰 계절을 따라가면 돼요.`;
+  }
 }
 
 /* ---------------- 재물운 · 건강운 · 연애 · 직업 · 귀인 카드 ---------------- */
@@ -554,16 +753,29 @@ function renderStructure(ctx) {
   $('daewun-note').textContent = (now
     ? `인생의 큰 계절(대운)은 ${dir}이라 ${analysis.daewun.startAge}세에 첫 계절이 들어와 10년마다 바뀝니다. `
       + `지금은 ${now.pillar.text} 대운(만 ${now.ageFrom}~${now.ageTo}세, ${now.yearFrom}~${now.yearTo}년) — `
-      + `${now.stemTenGod}·${now.branchTenGod}의 때입니다.`
+      + `${TEN_GOD_PLAIN[now.stemTenGod] || now.stemTenGod} · ${TEN_GOD_PLAIN[now.branchTenGod] || now.branchTenGod}의 때입니다`
+      + ` (${now.stemTenGod}·${now.branchTenGod}).`
     : `인생의 큰 계절(대운)은 ${dir}으로 흐릅니다.`) + genderNote;
+  renderDaewunLife(analysis, result);
   const daewunEl = $('daewun');
   daewunEl.innerHTML = '';
-  rows.forEach((r) => {
+  const dwList = (analysis.daewun && analysis.daewun.list) || [];
+  const curIdx = dwList.findIndex((d) => d.current);
+  rows.forEach((r, idx) => {
+    const isNow = !!r.current;
+    const isNext = curIdx >= 0 && idx === curIdx + 1;
+    const src = dwList[idx];
+    const plain = src ? daewunPlain(src.stemTenGod, src.branchTenGod) : '';
     const div = document.createElement('div');
-    div.className = `daewun__row${r.current ? ' daewun__row--now' : ''}`;
-    div.innerHTML = `<span class="daewun__pillar">${escapeHtml(r.pillar)}</span>
-      <span class="daewun__ages">${escapeHtml(r.ages)}</span>
-      <span class="daewun__gods">${escapeHtml(r.gods)}</span>`;
+    div.className = `daewun__row${isNow ? ' daewun__row--now' : ''}${isNext ? ' daewun__row--next' : ''}`;
+    if (src) { div.dataset.stemGod = src.stemTenGod; div.dataset.branchGod = src.branchTenGod; }
+    div.innerHTML = `<div class="daewun__top">
+        <span class="daewun__pillar">${escapeHtml(r.pillar)}</span>
+        <span class="daewun__ages">· ${escapeHtml(r.ages)}</span>
+        ${isNow ? '<span class="daewun__pill daewun__pill--now">지금</span>' : (isNext ? '<span class="daewun__pill">다음</span>' : '')}
+        <span class="daewun__gods">(${escapeHtml(src ? `${src.stemTenGod}·${src.branchTenGod}` : r.gods)})</span>
+      </div>
+      <p class="daewun__plain">${escapeHtml(plain)}</p>`;
     daewunEl.appendChild(div);
   });
 
@@ -1447,7 +1659,7 @@ const initialPanel = (() => {
 selectPanel(initialPanel);
 
 /* ===================================================================== */
-/* v87 — 정통사주(/saju) 결과 5탭: 요약 · 성향·재능 · 돈·일·건강 · 월별·길일 · 심화 뼈대 */
+/* v87 — 정통사주(/saju) 결과 5탭: 요약 · 성향·재능 · 돈·일·건강 · 월별·길일 · 대운·상세 */
 /*  · 주소 ?tab=summary|talent|money|months|deep 로 바로 열 수 있다            */
 /*  · 탭 바는 상단 고정, 상단 topbar 높이를 --topbar-h에 담아 겹치지 않게 한다 */
 /* ===================================================================== */

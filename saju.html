@@ -160,7 +160,7 @@
         <button type="button" class="rtab" role="tab" id="rtabbtn-talent" data-rtab="talent" aria-controls="rtab-talent" aria-selected="false" tabindex="-1">성향·재능</button>
         <button type="button" class="rtab" role="tab" id="rtabbtn-money" data-rtab="money" aria-controls="rtab-money" aria-selected="false" tabindex="-1">돈·일·건강</button>
         <button type="button" class="rtab" role="tab" id="rtabbtn-months" data-rtab="months" aria-controls="rtab-months" aria-selected="false" tabindex="-1">월별·길일</button>
-        <button type="button" class="rtab" role="tab" id="rtabbtn-deep" data-rtab="deep" aria-controls="rtab-deep" aria-selected="false" tabindex="-1">심화 뼈대</button>
+        <button type="button" class="rtab" role="tab" id="rtabbtn-deep" data-rtab="deep" aria-controls="rtab-deep" aria-selected="false" tabindex="-1">대운·상세</button>
       </div>
     </nav>
 
@@ -326,13 +326,22 @@
 
     </div>
 
-    <!-- ⑤ 심화 뼈대 -->
+    <!-- ⑤ 대운·상세 -->
     <div class="rtab-panel" id="rtab-deep" data-rtab-panel="deep" role="tabpanel" aria-labelledby="rtabbtn-deep" hidden>
+
+      <div class="card card--total" id="card-solo-total">
+        <p class="card__eyebrow">전체 사주 총평</p>
+        <h2 class="card__title">한 장으로 읽는 내 사주</h2>
+        <p class="total__head" id="solo-total-head"></p>
+        <ul class="total__list" id="solo-total-list"></ul>
+        <p class="total__final" id="solo-total-final"></p>
+      </div>
 
       <div class="card" id="card-daewun">
         <p class="card__eyebrow">10년마다 바뀌는 큰 계절</p>
-        <h2 class="card__title">대운(大運) — 인생의 큰 계절</h2>
+        <h2 class="card__title">대운(大運) — 지나온 때 · 지금 · 앞으로</h2>
         <p class="struct__note" id="daewun-note"></p>
+        <div class="lifecard" id="daewun-life"></div>
         <div class="daewun" id="daewun"></div>
       </div>
 
@@ -372,11 +381,13 @@
         </details>
       </div>
 
-      <div class="card" id="card-manseryeok">
-        <p class="card__eyebrow">계산 근거</p>
-        <h2 class="card__title">전문 만세력 표</h2>
-        <dl class="facts mtable" id="solo-manseryeok"></dl>
-      </div>
+      <details class="mtable-wrap" id="card-manseryeok">
+        <summary>자세한 만세력 표 보기</summary>
+        <div class="mtable-body">
+          <p class="mtable-note">계산에 쓴 값을 그대로 적어 둔 표예요. 절기·시주·자시 기준과 신강약·대운·용신을 직접 확인하고 싶으실 때 펼쳐 보세요.</p>
+          <dl class="facts mtable" id="solo-manseryeok"></dl>
+        </div>
+      </details>
 
     </div>
 
@@ -692,7 +703,7 @@
   </div>
 
   <footer class="footer">
-    <p>© 늘 슬픈 나무 · 마음을 읽는 사주타로 <span class="site-ver" style="font-size:11px;opacity:.55">v87</span></p>
+    <p>© 늘 슬픈 나무 · 마음을 읽는 사주타로 <span class="site-ver" style="font-size:11px;opacity:.55">v88</span></p>
   </footer>
 </main>
 

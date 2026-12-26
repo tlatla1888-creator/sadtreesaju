@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. 정적 — sw.js CACHE_NAME = 'saju-web-v87'(v76 없음) · index.html/saju.html 푸터 v77
+  1. 정적 — sw.js CACHE_NAME = 'saju-web-v88'(v76 없음) · index.html/saju.html 푸터 v77
      · 월 이동(‹ 이전 달 · 다음 달 › · 오늘) 유지 + 2027년 1월 바로 보기 버튼 + ?tab=calendar&ym=YYYY-MM
      · 대길 TOP 3 / 조심 TOP 2 요약 렌더 · 무생년월일 안내 문구와 연결 버튼
      · 카톡용 한 장 카드(1080×1920 canvas) · 실명 미사용 · 계산은 기존 엔진(analyzeDay·v75TopicScore·computeMonthly) 재사용
@@ -59,10 +59,10 @@ sw = (ROOT / "sw.js").read_text(encoding="utf-8")
 idx = (ROOT / "index.html").read_text(encoding="utf-8")
 saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v87'", "const CACHE_NAME = 'saju-web-v87';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v88'", "const CACHE_NAME = 'saju-web-v88';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v76) 없음", "saju-web-v76" not in sw, "")
-check("index.html 푸터에 v87 표기", re.search(r"site-foot.*?v87", idx) is not None, "")
-check("saju.html 푸터에 v87 표기", re.search(r'<footer class="footer">.*?v87', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v88 표기", re.search(r"site-foot.*?v88", idx) is not None, "")
+check("saju.html 푸터에 v88 표기", re.search(r'<footer class="footer">.*?v88', saju_html, re.S) is not None, "")
 
 for needle in [
     'id="gcalPrev"', 'id="gcalToday"', 'id="gcalNext"',
@@ -126,7 +126,8 @@ check("요약 카드: 날짜 버튼 누르면 그 날 상세로(이벤트 위임
       'gcalHighlights.addEventListener("click"' in idx and 'closest("[data-gcal-day]")' in idx, "")
 check("v76 유지: 첫 화면(대문) · ?preset= 랜딩 · READ_YEAR 관련 요소",
       all(x in idx for x in ['id="presetLanding"', "var previewPreset = null;", 'id="gateNy"',
-                             'id="gateCardTarot"', 'id="nyBanner"', 'data-view="tarot"', 'data-view="calendar"', 'href="./saju"']), "")
+                             'id="gateCardTarot"', 'data-view="tarot"', 'data-view="newyear"', 'id="viewNewyear"',
+                             'id="nyCalendarOpen"', 'id="nyCalImageBtn"', 'id="gcalBackNy"', 'href="./saju"']), "")
 
 # ---------------------------------------------------------------------------
 # 2. 브라우저 검증
@@ -525,7 +526,7 @@ def main():
           readHidden: document.getElementById('viewRead').hidden,
           calHidden: document.getElementById('viewCalendar').hidden,
           tabs: document.querySelectorAll('.mtabs .mtab').length,
-          tabCal: (document.querySelector('.mtab[data-view="calendar"]') || {}).textContent || '',
+          tabCal: (document.querySelector('.mtab[data-view="newyear"]') || {}).textContent || '',
           banner: !!document.getElementById('gateNy'),
           cards: document.querySelectorAll('#viewGate .g-card').length,
           sub: (document.querySelector('#viewGate .g-askcard__sub') || {}).textContent || '',
@@ -533,27 +534,49 @@ def main():
         })""")
         check_b("v78 첫 화면: 3카드 대문 열림 · 그림 버튼 3개 · 2027 배너 · 타로와 사주 문구",
                 home["gateHidden"] is False and home["readHidden"] is True and home["calHidden"] is True
-                and home["tabs"] == 3 and "이달의 길일 달력" in home["tabCal"] and home["banner"]
+                and home["tabs"] == 3 and "2027년 운세" in home["tabCal"] and home["banner"]
                 and home["cards"] == 3 and "타로와 사주를 함께" in home["sub"] and home["presetHidden"] is True, home)
         shot(page, "v77_390_home.png")
         text_ok(page, "첫 화면 390", 390)
         page.locator('#gateCardTarot').click()
         page.wait_for_timeout(400)
-        page.locator('.mtab[data-view="calendar"]').click()
+        page.locator('.mtab[data-view="newyear"]').click()
         page.wait_for_timeout(500)
+        nyv = page.evaluate("""() => ({
+          nyHidden: document.getElementById('viewNewyear').hidden,
+          calHidden: document.getElementById('viewCalendar').hidden,
+          who: (document.getElementById('ny88Hero') || {}).innerText || '',
+          hasBanner: !!document.querySelector('.ny-banner'),
+        })""")
+        check_b("2027년 운세 탭 클릭 → 2027년 운세 화면(1년 전체 운세 먼저) · 길일 달력은 따로",
+                nyv["nyHidden"] is False and nyv["calHidden"] is True and "2027 정미년" in nyv["who"]
+                and not nyv["hasBanner"], nyv)
+        text_ok(page, "2027년 운세 탭 390", 390)
+        page.locator("#nyCalendarOpen").scroll_into_view_if_needed()
+        page.locator("#nyCalendarOpen").click()
+        page.wait_for_timeout(600)
         cal = page.evaluate("""() => ({
           calHidden: document.getElementById('viewCalendar').hidden,
           title: (document.getElementById('gcalTitle').textContent || '').trim(),
           jump: (document.getElementById('gcalJumpJan').textContent || '').trim(),
+          back: (document.getElementById('gcalBackNy') || {}).textContent || '',
         })""")
-        check_b("달력 탭 클릭 → 이번 달(2026년 12월) · 2027년 1월 바로 보기 버튼 노출",
-                cal["calHidden"] is False and cal["title"] == "2026년 12월" and "2027년 1월 바로 보기" in cal["jump"], cal)
-        text_ok(page, "달력 탭(이번 달) 390", 390)
+        check_b("맨 아래 '2027 길일 달력 보기' → 2027년 1월 · 2027년 1월 바로 보기 · ← 2027년 운세로",
+                cal["calHidden"] is False and cal["title"] == "2027년 1월" and "2027년 1월 바로 보기" in cal["jump"]
+                and "2027년 운세로" in cal["back"], cal)
+        text_ok(page, "길일 달력(2027년 1월) 390", 390)
+        page.locator("#gcalToday").click()
+        page.wait_for_timeout(400)
+        check_b("길일 달력에서 오늘 클릭 → 이번 달(2026년 12월)", page.locator("#gcalTitle").inner_text().strip() == "2026년 12월", "")
         page.locator("#gcalJumpJan").click()
         page.wait_for_timeout(400)
-        check_b("달력 탭에서 바로 보기 → 2027년 1월 요약 표시",
+        check_b("달력 화면에서 바로 보기 → 2027년 1월 요약 표시",
                 page.locator("#gcalTitle").inner_text().strip() == "2027년 1월"
                 and "대길 · 움직이기 좋은 날 TOP 3" in page.locator("#gcalHighlights").inner_text(), "")
+        page.locator("#gcalBackNy").click()
+        page.wait_for_timeout(400)
+        check_b("← 2027년 운세로 → 2027년 운세 화면으로 돌아옴",
+                page.evaluate("() => !document.getElementById('viewNewyear').hidden && document.getElementById('viewCalendar').hidden"), "")
         ctx.close()
 
         ctx = make_context(browser, 390, 844, FIXED_MS, SEED_1967)

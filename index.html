@@ -486,19 +486,95 @@
   }
 
   /* ---------- 2027 정미년 신년운세 ---------- */
-  .ny-banner{display:flex;align-items:center;gap:11px;width:100%;margin:0 0 12px;padding:13px 15px;
-    border:1px solid var(--gold-2);border-radius:16px;
-    background:linear-gradient(120deg,#2b2338 0%,#3a2f4c 55%,#5a4632 100%);
-    color:#f8eed8;box-shadow:var(--shadow);cursor:pointer;text-align:left;font:inherit;
-    transition:box-shadow .2s ease,transform .16s ease;}
-  .ny-banner:hover{box-shadow:0 10px 26px rgba(35,27,49,.22)}
-  .ny-banner:active{transform:translateY(1px)}
-  .ny-banner__ico{flex:0 0 auto;font-size:23px;line-height:1}
-  .ny-banner__txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
-  .ny-banner__title{font-family:"Hahmlet",Georgia,serif;font-size:16.5px;font-weight:600;letter-spacing:-.01em}
-  .ny-banner__sub{font-size:11.5px;line-height:1.5;color:rgba(248,238,216,.78)}
-  .ny-banner__arrow{flex:0 0 auto;font-size:16px;color:var(--gold-2);transition:transform .2s ease}
-  .ny-banner[aria-expanded="true"] .ny-banner__arrow{transform:rotate(90deg)}
+  /* v88 — 2027년 운세 독립 화면: 히어로 총평 · 4대 흐름 · 1~12월 흐름 · 아래 길일 달력 버튼 */
+  .ny-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;margin:0 0 12px;padding:8px 15px;
+    border:1px solid var(--gold-2);border-radius:999px;background:var(--surface);color:var(--ink);
+    font:inherit;font-size:13px;font-weight:700;line-height:1.25;cursor:pointer;letter-spacing:-.01em}
+  .ny-back:hover{background:var(--gold-soft)}
+  .ny-back:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+  .ny88-hero__who{margin:7px 0 0;font-family:"Hahmlet",Georgia,serif;font-size:14.5px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+  .ny88-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .ny88-badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;line-height:1.25;
+    padding:4px 9px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);white-space:nowrap}
+  .ny88-badge--guiin{border-color:rgba(61,122,79,.42);background:rgba(61,122,79,.11);color:#2b6141}
+  .ny88-badge--munchang{border-color:var(--gold-2);background:var(--gold-soft);color:var(--gold)}
+  .ny88-badge--rel{border-color:rgba(150,112,42,.34);background:var(--surface-2);color:var(--ink-2)}
+  .ny88-badge--special{border-color:rgba(150,65,58,.35);background:rgba(150,65,58,.07);color:var(--danger)}
+  .ny88-block{margin-top:16px}
+  .ny88-block__t{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;
+    margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+  .ny88-block__t span::before{content:"";display:inline-block;width:3px;height:13px;border-radius:2px;background:var(--gold-2);margin-right:7px;vertical-align:-1px}
+  .ny88-block__t em{font-style:normal;font-size:11px;font-weight:600;color:var(--ink-3)}
+  .ny88-themes{display:grid;grid-template-columns:1fr;gap:8px}
+  .ny88-theme{padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  .ny88-theme__top{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+  .ny88-theme__ico{font-size:16px;line-height:1}
+  .ny88-theme__k{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+  .ny88-theme__sig{margin-left:auto;font-size:10.5px;font-weight:700;line-height:1.25;padding:2px 8px;border-radius:999px;
+    border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+  .ny88-sig--green{border-color:rgba(61,122,79,.4);background:rgba(61,122,79,.11);color:#2b6141}
+  .ny88-sig--yellow{border-color:var(--gold-2);background:var(--gold-soft);color:var(--gold)}
+  .ny88-sig--red{border-color:rgba(150,65,58,.36);background:rgba(150,65,58,.07);color:var(--danger)}
+  .ny88-theme__t{margin:0;font-size:14px;line-height:1.68;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+  .ny88-month-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .ny88-msum{flex:1 1 140px;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:10px;
+    border:1px solid var(--line);background:var(--surface);font-size:11.5px;font-weight:600;color:var(--ink-2);line-height:1.35}
+  .ny88-msum b{font-size:12.5px;font-weight:800}
+  .ny88-msum--good{border-color:rgba(61,122,79,.35);background:rgba(61,122,79,.08);color:#2b6141}
+  .ny88-msum--good b{color:#256b3c}
+  .ny88-msum--bad{border-color:rgba(150,65,58,.32);background:rgba(150,65,58,.06);color:#8a3227}
+  .ny88-msum--bad b{color:#8a3227}
+  .ny88-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .ny88-m{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 3px 6px;border-radius:10px;
+    border:1px solid var(--line);background:var(--surface);text-align:center;min-width:0}
+  .ny88-m__no{font-size:13px;font-weight:800;line-height:1.15;color:var(--ink)}
+  .ny88-m__p{font-size:10.5px;line-height:1.2;color:var(--ink-3)}
+  .ny88-m__fit{margin-top:2px;padding:1px 4px;border-radius:999px;font-size:10.5px;font-weight:700;line-height:1.25;white-space:nowrap}
+  .ny88-m--great{border-color:rgba(37,107,60,.5);background:rgba(37,107,60,.13)}
+  .ny88-m--great .ny88-m__fit{background:#256b3c;color:#fff}
+  .ny88-m--good{border-color:rgba(61,122,79,.35);background:rgba(61,122,79,.07)}
+  .ny88-m--good .ny88-m__fit{background:rgba(61,122,79,.13);color:#2f6b45}
+  .ny88-m--mid .ny88-m__fit{background:var(--surface-2);color:var(--ink-3)}
+  .ny88-m--warn{border-color:rgba(185,120,79,.36);background:rgba(185,120,79,.07)}
+  .ny88-m--warn .ny88-m__fit{background:rgba(185,120,79,.14);color:#9a5a2e}
+  .ny88-m--bad{border-color:rgba(150,65,58,.4);background:rgba(150,65,58,.08)}
+  .ny88-m--bad .ny88-m__fit{background:rgba(150,65,58,.13);color:var(--danger)}
+  .ny88-m--best{box-shadow:inset 0 0 0 1.5px #2f6547}
+  .ny88-m--can{box-shadow:inset 0 0 0 1.5px #98382c}
+  .ny88-months__legend{margin:8px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;color:var(--ink-3)}
+  .ny88-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:7px}
+  .ny88-dot:first-child{margin-left:0}
+  .ny88-dot--good{background:#3d7a4f}
+  .ny88-dot--mid{background:#a79a86}
+  .ny88-dot--bad{background:#98382c}
+  .ny88-cta{margin-top:18px;padding:16px 14px 14px;border:1px solid var(--gold-2);border-radius:18px;
+    background:linear-gradient(165deg,var(--gold-soft) 0%,var(--surface) 72%);text-align:center}
+  .ny88-cta__eyebrow{margin:0;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--gold)}
+  .ny88-cta__title{margin:5px 0 0;font-family:"Hahmlet",Georgia,serif;font-size:17px;font-weight:600;line-height:1.4;letter-spacing:-.01em;color:var(--ink)}
+  .ny88-cta__sub{margin:6px 0 0;font-size:12.5px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
+  .ny88-cta__btns{display:grid;gap:8px;margin-top:12px}
+  .ny88-cta__btn{width:100%;min-height:50px;font-size:14.5px;font-weight:800;border-radius:13px;white-space:normal;line-height:1.3}
+  .ny88-cta__note{margin:8px 0 0;font-size:11px;line-height:1.55;color:var(--ink-3)}
+  @media (max-width:359px){
+    .ny88-months{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (min-width:620px){
+    .ny88-themes{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ny88-months{grid-template-columns:repeat(6,minmax(0,1fr))}
+  }
+  @media (prefers-color-scheme: dark){
+    .ny88-badge--guiin,.ny88-theme__sig.ny88-sig--green,.ny88-msum--good{color:#a9d8b8;border-color:rgba(142,201,161,.4);background:rgba(142,201,161,.1)}
+    .ny88-msum--good b{color:#a9d8b8}
+    .ny88-badge--special,.ny88-theme__sig.ny88-sig--red,.ny88-msum--bad{color:#f0b3a2}
+    .ny88-msum--bad b{color:#f0b3a2}
+    .ny88-m--great{background:rgba(142,201,161,.16)}
+    .ny88-m--great .ny88-m__fit{background:#8ec9a1;color:#143322}
+    .ny88-m--good .ny88-m__fit{background:rgba(142,201,161,.16);color:#a9d8b8}
+    .ny88-m--warn .ny88-m__fit{background:rgba(232,181,143,.16);color:#e8b58f}
+    .ny88-m--bad .ny88-m__fit{background:rgba(237,167,146,.15);color:#f0b3a2}
+    .ny88-m--best{box-shadow:inset 0 0 0 1.5px #8ec9a1}
+    .ny88-m--can{box-shadow:inset 0 0 0 1.5px #eda792}
+  }
 
   .ny-panel{margin:0 0 14px;padding:16px 15px 18px;border:1px solid var(--gold-2);border-radius:18px;
     background:linear-gradient(168deg,var(--surface) 0%,var(--surface) 55%,var(--gold-soft) 100%);
@@ -2800,9 +2876,12 @@
   /* ===================================================================== */
   html[data-init-view] #viewGate,
   html[data-init-view] #viewRead,
+  html[data-init-view] #viewNewyear,
   html[data-init-view] #viewCalendar,
   html[data-init-view] #innerBar{display:none !important}
   html[data-init-view="gate"] #viewGate{display:block !important}
+  html[data-init-view="newyear"] #viewNewyear{display:block !important}
+  html[data-init-view="newyear"] #nyPanel{display:block !important}
   html[data-init-view="calendar"] #viewCalendar{display:block !important}
   html[data-init-view="saju"] #viewRead,
   html[data-init-view="tarot"] #viewRead,
@@ -2824,7 +2903,8 @@
       var tab = sp ? (sp.get("tab") || sp.get("view") || "").toLowerCase() : "";
       var mode = sp ? (sp.get("mode") || "").toLowerCase() : "";
       var v;
-      if(tab === "calendar" || mode === "2027" || h === "#2027" || (sp && sp.get("ny") === "1")) v = "calendar";
+      if(tab === "calendar") v = "calendar";
+      else if(tab === "newyear" || mode === "2027" || h === "#2027" || (sp && sp.get("ny") === "1")) v = "newyear";
       else if(tab === "saju") v = "saju";
       else if(tab === "all") v = "all";
       else if(tab === "tarot") v = "tarot";
@@ -2855,8 +2935,8 @@
       <button type="button" class="mtab is-active" data-view="tarot" aria-current="page">
         <span class="mtab__i" aria-hidden="true">🔮</span><span class="mtab__t">오늘 사주·타로</span>
       </button>
-      <button type="button" class="mtab" data-view="calendar">
-        <span class="mtab__i" aria-hidden="true">📅</span><span class="mtab__t">이달의 길일 달력</span>
+      <button type="button" class="mtab" data-view="newyear">
+        <span class="mtab__i" aria-hidden="true">🐑</span><span class="mtab__t">2027년 운세</span>
       </button>
       <a class="mtab mtab--link" href="./saju">
         <span class="mtab__i" aria-hidden="true">📜</span><span class="mtab__t">정통 사주</span>
@@ -2994,7 +3074,7 @@
 
         <a class="g-ny" id="gateNy" href="?mode=2027">
           <span class="g-ny__emoji" aria-hidden="true">🐑</span>
-          <span class="g-ny__t"><b>2027 정미년 신년운세</b> · 1월 달력</span>
+          <span class="g-ny__t"><b>2027 정미년 신년운세</b> · 1년 전체 흐름</span>
           <span class="g-ny__arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12.4 6l6 6-6 6"/></svg>
           </span>
@@ -3332,48 +3412,12 @@
       <p class="foot-note"><span class="foot-note__mark" aria-hidden="true">ⓘ</span> <span id="footNoteMain">타로는 앞일을 정해 주기보다, 지금 마음을 비추는 거울이에요. 편안한 마음으로 읽어 주세요.</span><br> 건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.</p>
     </section>
 
-    <section class="view" id="viewCalendar" hidden>
-      <section class="gcal" aria-labelledby="gcalTitle">
-        <p class="gcal-eyebrow">이달의 길일 달력</p>
-        <h2 class="gcal-title" id="gcalTitle">2026년 12월</h2>
-        <div class="gcal-nav">
-          <button type="button" class="gcal-navbtn" id="gcalPrev">‹ 이전 달</button>
-          <button type="button" class="gcal-navbtn gcal-navbtn--today" id="gcalToday">오늘</button>
-          <button type="button" class="gcal-navbtn" id="gcalNext">다음 달 ›</button>
-        </div>
-        <div class="gcal-jump">
-          <button type="button" class="gcal-jumpbtn" id="gcalJumpJan" aria-pressed="false">📅 2027년 1월 바로 보기</button>
-        </div>
-        <p class="gcal-personal" id="gcalPersonal"></p>
-        <div class="gcal-hls" id="gcalHighlights" aria-live="polite"></div>
-        <div class="gcal-legend" aria-label="색 표시 안내">
-          <span class="gcal-legend__item gcal-legend__item--good"><i aria-hidden="true"></i>좋은 날(길일)</span>
-          <span class="gcal-legend__item gcal-legend__item--calm"><i aria-hidden="true"></i>무난한 날</span>
-          <span class="gcal-legend__item gcal-legend__item--caution"><i aria-hidden="true"></i>조심할 날</span>
-        </div>
-        <div class="gcal-grid" id="gcalGrid" role="group" aria-labelledby="gcalTitle"></div>
-        <div class="gcal-detail" id="gcalDetail" aria-live="polite"></div>
-        <div class="gcal-cardbar" id="gcalCardBar" hidden>
-          <button type="button" class="btn btn-primary gcal-cardbtn" id="gcalCardBtn">🖼️ 카톡용 한 장 카드 저장 (PNG)</button>
-          <p class="gcal-cardnote">1080×1920 세로 카드 · 카톡 ‘나에게 보내기’로 저장해 두면 편해요</p>
-        </div>
-        <div class="gcal-cardmsg" id="gcalCardMsg" hidden></div>
-        <p class="gcal-foot">날짜를 누르면 그날의 일진(간지)과 추천 활동을 아래에 보여 드려요. 좋은 날·조심할 날은 만세력의 일진과 내 사주를 겹쳐 계산한 결이에요.<br> 건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.</p>
-      </section>
-
-      <button type="button" class="ny-banner" id="nyBanner" aria-expanded="false" aria-controls="nyPanel">
-        <span class="ny-banner__ico" aria-hidden="true">🐑</span>
-        <span class="ny-banner__txt">
-          <span class="ny-banner__title">2027 정미년 신년운세 보기</span>
-          <span class="ny-banner__sub">내 사주로 보는 한 해 흐름 · 좋은 달·조심할 달 · 좋은 날까지 바로</span>
-        </span>
-        <span class="ny-banner__arrow" aria-hidden="true">→</span>
-      </button>
-
+    <!-- v88 — 2027년 운세 (1년 전체 운세가 먼저, 길일 달력은 맨 아래 버튼으로 분리) -->
+    <section class="view" id="viewNewyear" hidden>
       <section class="ny-panel" id="nyPanel" hidden aria-labelledby="nyPanelTitle">
         <p class="ny-panel__eyebrow">2027 정미년 · 양(羊)의 해</p>
         <h2 class="ny-panel__title" id="nyPanelTitle">🐑 2027 정미년 신년운세</h2>
-        <p class="ny-panel__sub">내 사주에 2027년이 어떻게 들어오는지 만세력으로 먼저 계산해 드려요. AI를 부르지 않고 바로 나와서 화면이 비지 않아요. 카드와 함께 더 깊이 보시려면 맨 아래 버튼을 눌러 주세요.</p>
+        <p class="ny-panel__sub">내 사주에 2027년이 어떻게 들어오는지 만세력으로 먼저 계산해 드려요. AI를 부르지 않고 바로 나와서 화면이 비지 않아요. 1년 전체 흐름을 차분히 읽고, 맨 아래에서 2027 길일 달력으로 이어 보세요.</p>
         <div class="ny-form" id="nyForm" hidden>
           <p class="ny-form__mode" id="nyFormMode" hidden>👨‍👩‍👧 가족(배우자·자식) 2027년 보기 — 넣은 생년월일시는 저장하지 않아요. 내 생년월일은 그대로 남아요.</p>
           <div class="cal-row">
@@ -3418,7 +3462,48 @@
         <button type="button" class="link-clear" id="nyEdit" hidden>내 생년월일 바꾸기</button>
         <div class="ny-out-wrap" id="nyOut" hidden></div>
       </section>
+      <section class="ny88-cta" id="nyBottomCta" aria-labelledby="ny88CtaTitle">
+        <p class="ny88-cta__eyebrow">2027 길일 달력</p>
+        <h3 class="ny88-cta__title" id="ny88CtaTitle">좋은 날·조심할 날을 달력으로 이어 보세요</h3>
+        <p class="ny88-cta__sub">2027년 1월 달력과 한 해의 좋은 날을 달력 화면에서 한눈에 보고, 1월 달력 한 장 이미지로 내려받아 둘 수 있어요.</p>
+        <div class="ny88-cta__btns">
+          <button type="button" class="btn btn-primary ny88-cta__btn" id="nyCalendarOpen">📅 2027 길일 달력 보기</button>
+          <button type="button" class="btn btn-ghost ny88-cta__btn" id="nyCalImageBtn">🖼️ 2027년 1월 달력 이미지 내려받기</button>
+        </div>
+        <p class="ny88-cta__note">이미지 저장은 1080×1920 세로 카드예요 · 카톡 ‘나에게 보내기’로 보관해 두면 편해요</p>
+      </section>
+    </section>
 
+    <!-- v88 — 이달의 길일 달력 (2027년 운세와 분리된 달력 화면) -->
+    <section class="view" id="viewCalendar" hidden>
+      <button type="button" class="ny-back" id="gcalBackNy">← 2027년 운세로</button>
+      <section class="gcal" aria-labelledby="gcalTitle">
+        <p class="gcal-eyebrow">이달의 길일 달력</p>
+        <h2 class="gcal-title" id="gcalTitle">2026년 12월</h2>
+        <div class="gcal-nav">
+          <button type="button" class="gcal-navbtn" id="gcalPrev">‹ 이전 달</button>
+          <button type="button" class="gcal-navbtn gcal-navbtn--today" id="gcalToday">오늘</button>
+          <button type="button" class="gcal-navbtn" id="gcalNext">다음 달 ›</button>
+        </div>
+        <div class="gcal-jump">
+          <button type="button" class="gcal-jumpbtn" id="gcalJumpJan" aria-pressed="false">📅 2027년 1월 바로 보기</button>
+        </div>
+        <p class="gcal-personal" id="gcalPersonal"></p>
+        <div class="gcal-hls" id="gcalHighlights" aria-live="polite"></div>
+        <div class="gcal-legend" aria-label="색 표시 안내">
+          <span class="gcal-legend__item gcal-legend__item--good"><i aria-hidden="true"></i>좋은 날(길일)</span>
+          <span class="gcal-legend__item gcal-legend__item--calm"><i aria-hidden="true"></i>무난한 날</span>
+          <span class="gcal-legend__item gcal-legend__item--caution"><i aria-hidden="true"></i>조심할 날</span>
+        </div>
+        <div class="gcal-grid" id="gcalGrid" role="group" aria-labelledby="gcalTitle"></div>
+        <div class="gcal-detail" id="gcalDetail" aria-live="polite"></div>
+        <div class="gcal-cardbar" id="gcalCardBar" hidden>
+          <button type="button" class="btn btn-primary gcal-cardbtn" id="gcalCardBtn">🖼️ 카톡용 한 장 카드 저장 (PNG)</button>
+          <p class="gcal-cardnote">1080×1920 세로 카드 · 카톡 ‘나에게 보내기’로 저장해 두면 편해요</p>
+        </div>
+        <div class="gcal-cardmsg" id="gcalCardMsg" hidden></div>
+        <p class="gcal-foot">날짜를 누르면 그날의 일진(간지)과 추천 활동을 아래에 보여 드려요. 좋은 날·조심할 날은 만세력의 일진과 내 사주를 겹쳐 계산한 결이에요.<br> 건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.</p>
+      </section>
     </section>
 
     <section class="view" id="viewHistory" hidden>
@@ -3442,7 +3527,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v87</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v88</span></p>
 </div>
 
 <script>
@@ -7410,6 +7495,7 @@ TOPIC_DEEP.relation = {
   var viewHistory = el("viewHistory");
   var viewDetail = el("viewDetail");
   var viewCalendar = el("viewCalendar");
+  var viewNewyear = el("viewNewyear");
   /* v78 — 3카드 대문 · 안쪽(사주 보기 / 타로 보기 / 사주+타로 종합) */
   var viewGate = el("viewGate");
   var sajuPanel = el("sajuPanel");
@@ -7504,8 +7590,10 @@ TOPIC_DEEP.relation = {
   var askNextDefault = askNext ? askNext.innerHTML : "";
   /* 2027 정미년 신년운세 — 첫 화면 배너와 칸 */
   var nyHomeBanner = el("nyHomeBanner");
-  var nyBanner = el("nyBanner");
   var nyPanel = el("nyPanel");
+  var nyCalendarOpen = el("nyCalendarOpen");
+  var nyCalImageBtn = el("nyCalImageBtn");
+  var gcalBackNy = el("gcalBackNy");
   var nyForm = el("nyForm");
   var nyOut = el("nyOut");
   var nySaved = el("nySaved");
@@ -12292,6 +12380,25 @@ TOPIC_DEEP.relation = {
       red:"#98382C", redSoft:"#FBEAE6", redLine:"#E0BBB4", redTxt:"#8A3227"
     };
 
+    /* v88 — Canvas 글자 조각을 먼저 받는다: Hahmlet 800 제목(…달력)과 Noto Sans KR 본문이 모두 같은 글꼴로 그려지게 */
+    var titleText = data.year + "년 " + data.month + "월 사주 달력";
+    var serifText = ["마음을 읽는 사주타로", titleText, "늘"].join(" ");
+    var sansParts = ["마음을 읽는 사주타로 · 나만의 핵심 카드", hl.profileLine || "", "이달 한 줄 총평", hl.monthLabel || "",
+      hl.monthLine || "", "대길 · 움직이기 좋은 날 TOP ", "조심 · 속도 늦추는 날 TOP ", "카톡에 저장해 두고 보세요", "큰 결정은 하루 미루기",
+      hl.termsLine || "", hl.luckyLine || "", "더 자세한 사주·타로 풀이는 언제든", "sadtreesaju.vercel.app · 마음을 읽는 사주타로",
+      "건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다", "이달 1위", "조심 1위", "추천", "피하기", "참고", "월", "년", "일"];
+    var lists = [hl.good || [], hl.caution || []];
+    for(var li = 0; li < lists.length; li++){
+      for(var lj = 0; lj < lists[li].length; lj++){
+        var it = lists[li][lj];
+        if(!it) continue;
+        sansParts.push(it.month + "/" + it.day, it.weekdayKo || "", it.ganji || "", String(it.score), (it.keyTags || []).join(" · "),
+          (it.topicBadges || []).join(" · "), (it.good || []).join(" · "), (it.avoid || []).join(" · "), it.tip || "");
+      }
+    }
+    var sansText = sansParts.join(" ");
+    cardFontsThen(serifText, sansText, function(){ drawGcalCard(); });
+    function drawGcalCard(){
     var bg = g.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, C.bg1); bg.addColorStop(1, C.bg2);
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
@@ -12376,6 +12483,7 @@ TOPIC_DEEP.relation = {
       }catch(e3){}
     }
     cb(dataUrl, name, null);
+    }
   }
 
   function gcalSaveCard(){
@@ -12806,6 +12914,7 @@ TOPIC_DEEP.relation = {
     var inInner = !!INNER_VIEWS[v];
     if(viewGate) viewGate.hidden = !isGate;
     viewRead.hidden = !inInner;
+    if(viewNewyear) viewNewyear.hidden = v !== "newyear";
     if(viewCalendar) viewCalendar.hidden = v !== "calendar";
     viewHistory.hidden = v !== "history";
     viewDetail.hidden = v !== "detail";
@@ -12837,6 +12946,7 @@ TOPIC_DEEP.relation = {
     for(i = 0; i < tabs.length; i++){
       tv = tabs[i].getAttribute("data-view");
       if(tv === "tarot") on = (inInner || v === "history" || v === "detail");
+      else if(tv === "newyear") on = (v === "newyear" || v === "calendar");
       else on = (v === tv);
       tabs[i].classList.toggle("is-active", !!on);
       if(tabs[i].classList.contains("mtab")){
@@ -12855,6 +12965,7 @@ TOPIC_DEEP.relation = {
     if(v === "all") enterAllView();
     syncResultZone();
     try{ window.scrollTo({ top:0 }); }catch(e){}
+    if(v === "newyear"){ try{ nyEnterView(); }catch(e){} }
     if(v === "calendar") renderCalendar();
     if(v === "history") renderHistory();
     /* v80 — 첫 페인트용 data-init-view 는 화면을 다 맞춘 뒤 지운다(이후는 기존 hidden 토글이 그대로 맡는다) */
@@ -12869,7 +12980,7 @@ TOPIC_DEEP.relation = {
     var tab = sp ? (sp.get("tab") || sp.get("view") || "").toLowerCase() : "";
     var hash = String(location.hash || "").toLowerCase();
     if(calendarOpenFromQuery()){ showView("calendar"); return; }
-    if(open2027OnLoad || hash === "#2027" || (sp && sp.get("ny") === "1")){ showView("calendar"); return; }
+    if(tab === "newyear" || open2027OnLoad || hash === "#2027" || (sp && sp.get("ny") === "1")){ showView("newyear"); return; }
     if(tab === "saju"){ try{ restorePendingQ(); }catch(e){} showView("saju"); return; }
     if(tab === "all"){ try{ restorePendingQ(); }catch(e){} showView("all"); return; }
     if(tab === "tarot"){ try{ restorePendingQ(); }catch(e){} showView("tarot"); return; }
@@ -13631,9 +13742,8 @@ TOPIC_DEEP.relation = {
   }
 
   function setNyOpen(open){
-    if(!nyBanner || !nyPanel) return;
+    if(!nyPanel) return;
     nyPanel.hidden = !open;
-    nyBanner.setAttribute("aria-expanded", open ? "true" : "false");
     if(!open) return;
     var p = loadBirth();
     if(p){
@@ -13654,35 +13764,39 @@ TOPIC_DEEP.relation = {
     }
   }
 
-  /* 첫 화면 맨 위 강조 배너 → 달력 탭의 2027 신년운세 칸으로 바로 (nyOpenFromHash와 같은 흐름) */
-  if(nyHomeBanner){
-    nyHomeBanner.addEventListener("click", function(){
-      if(viewCalendar && viewCalendar.hidden) showView("calendar");
+  /* v88 — 2027년 운세 화면에 들어올 때: 칸을 열고(생년월일 있으면 바로 계산) 스크롤은 showView가 맨 위로 맡는다. */
+  function nyEnterView(){
+    if(!nyPanel) return;
+    if(nyPanel.hidden){
       setNyOpen(true);
-      var target = nyPanel || nyBanner;
-      if(!target) return;
-      window.setTimeout(function(){
-        try{
-          var y = target.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
-          window.scrollTo({ top:y, behavior:"smooth" });
-        }catch(e){}
-      }, 80);
-    });
+      return;
+    }
+    var p = null;
+    try{ p = loadBirth(); }catch(e){ p = null; }
+    if(p){
+      if(nyOut && nyOut.hidden) nyRender();
+    }else if(nyForm){
+      nyForm.hidden = false;
+      if(nyEdit) nyEdit.hidden = true;
+    }
   }
 
-  /* 첫 화면 배너 → 2027 칸 */
-  if(nyBanner){
-    nyBanner.addEventListener("click", function(){
-      var open = nyPanel ? nyPanel.hidden : false;
-      setNyOpen(open);
-      if(open && nyPanel){
-        try{
-          var y = nyPanel.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
-          window.scrollTo({ top:y, behavior:"smooth" });
-        }catch(e){}
-      }
-    });
+  /* v88 — 맨 아래 버튼: 2027년 1월 길일 달력으로 이동 · 내려받기면 그 달 한 장 카드(1080×1920)도 바로 만든다. */
+  function nyOpen2027Calendar(download){
+    gcalState.y = 2027; gcalState.m = 1;
+    gcalState.sel = 0; gcalState.data = null; gcalState.key = ""; gcalState.hl = null;
+    if(gcalCardMsg){ gcalCardMsg.hidden = true; gcalCardMsg.innerHTML = ""; }
+    showView("calendar");
+    if(download){
+      window.setTimeout(function(){
+        try{ gcalSaveCard(); }catch(e){}
+      }, 80);
+    }
   }
+  if(nyCalendarOpen) nyCalendarOpen.addEventListener("click", function(){ nyOpen2027Calendar(false); });
+  if(nyCalImageBtn) nyCalImageBtn.addEventListener("click", function(){ nyOpen2027Calendar(true); });
+  if(gcalBackNy) gcalBackNy.addEventListener("click", function(){ showView("newyear"); });
+
   /* #2027(또는 ?ny=1)로 들어오면 2027 칸을 바로 열고 그 자리로 부드럽게 내려간다.
      대박띠 페이지의 「🔮 내 사주·타로 자세히 보기」가 이 주소로 들어온다.
      생년월일을 아직 저장하지 않았으면 setNyOpen이 입력칸에 커서를 둔다. */
@@ -13690,10 +13804,10 @@ TOPIC_DEEP.relation = {
     var hash = String(location.hash || "").toLowerCase();
     var query = String(location.search || "").toLowerCase();
     if(hash !== "#2027" && query.indexOf("ny=1") < 0) return false;
-    /* 2027 신년운세 칸은 이달의 길일 달력 탭 안에 있다. */
-    if(viewCalendar && viewCalendar.hidden) showView("calendar");
+    /* v88 — 2027 신년운세는 이달의 길일 달력과 분리된 ‘2027년 운세’ 화면이다. */
+    if(viewNewyear && viewNewyear.hidden) showView("newyear");
     setNyOpen(true);
-    var target = nyPanel || nyBanner;
+    var target = nyPanel;
     if(!target) return false;
     window.setTimeout(function(){
       try{
@@ -13978,12 +14092,11 @@ TOPIC_DEEP.relation = {
     if(gateGhBtn) gateGhBtn.addEventListener("click", function(){ location.href = "./saju?mode=gunghap"; });
     if(gateNy) gateNy.addEventListener("click", function(e){
       e.preventDefault();
-      setNyOpen(true);
-      showView("calendar");
       try{ history.replaceState(null, "", "?mode=2027"); }catch(e2){}
+      showView("newyear");
       window.setTimeout(function(){
         try{
-          var t = nyPanel || nyBanner;
+          var t = nyPanel;
           if(!t) return;
           var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
           window.scrollTo({ top:y, behavior:"smooth" });
@@ -14293,18 +14406,21 @@ TOPIC_DEEP.relation = {
     routeOnLoad();
     /* #2027·?ny=1로 들어왔으면 첫 화면을 깐 뒤 2027 신년운세 칸을 열어 준다. */
     nyOpenFromHash();
-    /* v76 — ?mode=2027&caution=true : 2027 신년운세 칸을 바로 열고 조심할 달 카드로 이동 */
+    /* v76 — ?mode=2027&caution=true : 2027년 운세 화면을 바로 열고 조심할 달 카드로 이동 (v88 분리 화면)
+       v88 — caution=true 가 없으면 맨 위(1년 전체 운세)부터 보여 준다. */
     if(open2027OnLoad){
-      if(viewCalendar && viewCalendar.hidden) showView("calendar");
+      if(viewNewyear && viewNewyear.hidden) showView("newyear");
       setNyOpen(true);
-      window.setTimeout(function(){
-        try{
-          var t = el("nyPick") || el("nyPanel");
-          if(!t) return;
-          var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
-          window.scrollTo({ top:y, behavior:"smooth" });
-        }catch(e){}
-      }, 180);
+      if(/(?:^|[?&])caution=true(?:&|$)/i.test(String(location.search || ""))){
+        window.setTimeout(function(){
+          try{
+            var t = el("nyPick") || el("nyPanel");
+            if(!t) return;
+            var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyTopOffset();
+            window.scrollTo({ top:y, behavior:"smooth" });
+          }catch(e){}
+        }, 180);
+      }
     }
   }
 

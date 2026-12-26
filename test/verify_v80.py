@@ -48,10 +48,10 @@ sw = (ROOT / "sw.js").read_text(encoding="utf-8")
 idx = (ROOT / "index.html").read_text(encoding="utf-8")
 saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v87'", "const CACHE_NAME = 'saju-web-v87';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v88'", "const CACHE_NAME = 'saju-web-v88';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v79·v80·v81) 없음", "saju-web-v79" not in sw and "saju-web-v80" not in sw and "saju-web-v81" not in sw, "")
-check("index.html 푸터에 v87 표기", re.search(r"site-foot.*?v87", idx) is not None, "")
-check("saju.html 푸터에 v87 표기", re.search(r'<footer class="footer">.*?v87', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v88 표기", re.search(r"site-foot.*?v88", idx) is not None, "")
+check("saju.html 푸터에 v88 표기", re.search(r'<footer class="footer">.*?v88', saju_html, re.S) is not None, "")
 
 # 1) FOUC — 첫 페인트 상태
 check("기본 hidden: viewGate · viewRead · tarotPanel · resultZone",
@@ -63,13 +63,15 @@ head_end = idx.find("</head>")
 head_html = idx[:head_end]
 m = re.search(r"<script>(?:(?!</script>).)*data-init-view(?:(?!</script>).)*</script>", head_html, re.S)
 check("<head> 동기 스크립트가 data-init-view 를 박는다", m is not None and "setAttribute(\"data-init-view\"" in m.group(0), "")
-check("data-init-view 규칙: routeOnLoad 와 같은 5갈래(gate|saju|tarot|all|calendar)",
-      all(x in head_html for x in ['v = "calendar"', 'v = "saju"', 'v = "all"', 'v = "tarot"', 'v = "gate"',
-                                   'tab === "calendar"', 'mode === "2027"', 'h === "#2027"', 'get("ny") === "1"',
+check("data-init-view 규칙: routeOnLoad 와 같은 갈래(gate|saju|tarot|all|newyear|calendar)",
+      all(x in head_html for x in ['v = "calendar"', 'v = "newyear"', 'v = "saju"', 'v = "all"', 'v = "tarot"', 'v = "gate"',
+                                   'tab === "calendar"', 'tab === "newyear"', 'mode === "2027"', 'h === "#2027"', 'get("ny") === "1"',
                                    'get("preset") || sp.get("year")']), "")
-check("data-init-view CSS 5화면 규칙", all(x in idx for x in [
+check("data-init-view CSS 6화면 규칙", all(x in idx for x in [
     'html[data-init-view] #viewGate',
+    'html[data-init-view] #viewNewyear',
     'html[data-init-view="gate"] #viewGate{display:block !important}',
+    'html[data-init-view="newyear"] #viewNewyear{display:block !important}',
     'html[data-init-view="calendar"] #viewCalendar{display:block !important}',
     'html[data-init-view="saju"] #viewRead',
     'html[data-init-view="saju"] #innerBar',
@@ -166,7 +168,7 @@ STATE_JS = """() => {
     return !!(e.offsetParent !== null || (getComputedStyle(e).position === 'fixed' && e.getClientRects().length)); };
   const disp = id => { const e = document.getElementById(id); return e ? getComputedStyle(e).display : null; };
   return { attr: document.documentElement.getAttribute('data-init-view'),
-    gate: vis('viewGate'), read: vis('viewRead'), cal: vis('viewCalendar'),
+    gate: vis('viewGate'), read: vis('viewRead'), cal: vis('viewCalendar'), ny: vis('viewNewyear'),
     sajuP: vis('sajuPanel'), tarotP: vis('tarotPanel'), allP: vis('allPanel'),
     bar: vis('innerBar'), mast: (() => { const m = document.querySelector('.masthead'); return m ? getComputedStyle(m).display : null; })(), isGate: document.body.classList.contains('is-gate'),
     hScroll: document.documentElement.scrollWidth - document.documentElement.clientWidth };
@@ -245,6 +247,7 @@ def main():
             "/?tab=tarot": dict(attr="tarot", gate=False, read=True, cal=False, sajuP=False, tarotP=True, allP=False, bar=True, mast="block", isGate=False),
             "/?tab=all": dict(attr="all", gate=False, read=True, cal=False, sajuP=False, tarotP=False, allP=True, bar=True, mast="block", isGate=False),
             "/?tab=calendar": dict(attr="calendar", gate=False, read=False, cal=True, sajuP=False, tarotP=False, allP=False, bar=False, mast="block", isGate=False),
+            "/?mode=2027": dict(attr="newyear", gate=False, read=False, cal=False, ny=True, sajuP=False, tarotP=False, allP=False, bar=False, mast="block", isGate=False),
         }
         FP_INIT = """(() => { document.addEventListener('DOMContentLoaded', () => {
           try {
@@ -252,7 +255,7 @@ def main():
               return !!(e.offsetParent !== null || (getComputedStyle(e).position === 'fixed' && e.getClientRects().length)); };
             const disp = id => { const e = document.getElementById(id); return e ? getComputedStyle(e).display : null; };
             window.__firstPaint = { attr: document.documentElement.getAttribute('data-init-view'),
-              gate: vis('viewGate'), read: vis('viewRead'), cal: vis('viewCalendar'),
+              gate: vis('viewGate'), read: vis('viewRead'), cal: vis('viewCalendar'), ny: vis('viewNewyear'),
               sajuP: vis('sajuPanel'), tarotP: vis('tarotPanel'), allP: vis('allPanel'), bar: vis('innerBar'),
               mast: (() => { const m = document.querySelector('.masthead'); return m ? getComputedStyle(m).display : null; })(), isGate: document.body.classList.contains('is-gate'),
               hScroll: document.documentElement.scrollWidth - document.documentElement.clientWidth };
@@ -283,6 +286,7 @@ def main():
             "/?tab=tarot": dict(attr=None, gate=False, read=True, cal=False, bar=True, isGate=False),
             "/?tab=all": dict(attr=None, gate=False, read=True, cal=False, bar=True, isGate=False),
             "/?tab=calendar": dict(attr=None, gate=False, read=False, cal=True, bar=False, isGate=False),
+            "/?mode=2027": dict(attr=None, gate=False, read=False, cal=False, ny=True, bar=False, isGate=False),
         }
         for url, exp in expect_load.items():
             ctx = make_ctx(browser, 390, 844, SEED_1967)

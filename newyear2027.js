@@ -1028,6 +1028,13 @@
       why += (d.good && d.good.length) ? d.good.slice(0, 2).join(' · ') : '부탁과 약속에 좋은 날';
       return { text: dayText(d), why: why };
     });
+    /* v88 — 한 해의 좋은 날 가운데 천을귀인·문창성이 드는 날 수 (히어로 배지용) */
+    var guiinCounts = { cheoneul: 0, munchang: 0 };
+    for (i = 0; i < (raw.good || []).length; i++) {
+      var rsGood = (raw.good[i].reasons || []).join(' ');
+      if (rsGood.indexOf('천을귀인') >= 0) guiinCounts.cheoneul++;
+      if (rsGood.indexOf('문창성') >= 0) guiinCounts.munchang++;
+    }
     var cautionDays = badPick.map(function (d) {
       var why = (d.ganjiKo ? d.ganjiKo + '일 · ' : '');
       why += reasonShort(d.reasons, ['충', '형', '파', '해'])
@@ -1112,6 +1119,7 @@
       relation: relationText(seun, yong, gisin, best, caution),
       tips: tipsText(yong, gisin, best, caution),
       report: report,
+      guiinCounts: guiinCounts,
       twoMonths: twoMonths,
       pick: pick,
       guiinDays: guiinDays,
@@ -1544,16 +1552,118 @@
       '</div></section>';
   }
 
+  /* ---------------- v88 — 2027 1년 전체 운세 한눈에 (히어로 배지 · 4대 테마 · 1~12월 흐름) ---------------- */
+
+  /* 일주 두 글자 (`일 辛未` 에서 뽑는다) */
+  function iljuOf(model) {
+    var m = /일\s+([^\s\/]+)/.exec(model.pillarsText || '');
+    return (m && m[1]) ? m[1] : '';
+  }
+
+  /* 히어로 배지 — 계산된 값만: 천을귀인·문창성 날 수, 세운 합충, 본명년/복음 */
+  function heroBadgesHTML(model) {
+    var out = [], i;
+    var gc = model.guiinCounts || null;
+    var gui = gc ? gc.cheoneul : 0, mun = gc ? gc.munchang : 0, gd = model.guiinDays || [];
+    if (!gc) {
+      for (i = 0; i < gd.length; i++) {
+        if (gd[i].tag === '귀인일') gui++;
+        else if (gd[i].tag === '문창일') mun++;
+      }
+    }
+    if (gui) out.push('<span class="ny88-badge ny88-badge--guiin">🍀 천을귀인 ' + gui + '일</span>');
+    if (mun) out.push('<span class="ny88-badge ny88-badge--munchang">✒️ 문창성 ' + mun + '일</span>');
+    if (!gui && !mun) out.push('<span class="ny88-badge">🍀 좋은 날 ' + (model.goodDays || []).length + '일</span>');
+    var rels = (model.sewun && model.sewun.relations) || [], shown = 0;
+    for (i = 0; i < rels.length && shown < 3; i++) {
+      var t = String((rels[i] && rels[i].text) || rels[i] || '').replace(/^.*와\s*/, '');
+      if (!t) continue;
+      out.push('<span class="ny88-badge ny88-badge--rel">' + esc(t) + '</span>');
+      shown++;
+    }
+    if (!rels.length) out.push('<span class="ny88-badge ny88-badge--rel">합충 없음</span>');
+    if (model.sewun && model.sewun.isBenmyeong) out.push('<span class="ny88-badge ny88-badge--special">🎂 본명년</span>');
+    else if (model.sewun && model.sewun.isBogeum) out.push('<span class="ny88-badge ny88-badge--special">복음</span>');
+    return '<div class="ny88-badges" id="ny88Badges">' + out.join('') + '</div>';
+  }
+
+  /* 4대 테마 — 재물 · 일 · 인연 · 건강 (계산된 문장 그대로 · 14px~14.5px 한지 카드) */
+  function themesHTML(model) {
+    var items = (model.report && model.report.items) || [];
+    function sigOf(domain) {
+      for (var k = 0; k < items.length; k++) if (items[k].domain === domain) return items[k];
+      return null;
+    }
+    var cards = [
+      { key: 'money', ico: '💰', label: '재물', sig: sigOf('money'), text: model.money },
+      { key: 'work', ico: '💼', label: '일', sig: sigOf('work'), text: (sigOf('work') || {}).comment || '' },
+      { key: 'relation', ico: '💞', label: '인연', sig: sigOf('family'), text: model.relation },
+      { key: 'health', ico: '🌿', label: '건강', sig: sigOf('health'), text: model.health }
+    ];
+    var html = '<section class="ny88-block ny88-themes-block" id="ny88Themes">' +
+      '<p class="ny88-block__t"><span>2027 4대 흐름</span><em>재물 · 일 · 인연 · 건강</em></p>' +
+      '<div class="ny88-themes">';
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i], sg = c.sig;
+      html += '<article class="ny88-theme ny88-theme--' + c.key + '" data-domain="' + c.key + '">' +
+        '<div class="ny88-theme__top"><span class="ny88-theme__ico" aria-hidden="true">' + c.ico + '</span>' +
+          '<h3 class="ny88-theme__k">' + c.label + '</h3>' +
+          (sg ? '<span class="ny88-theme__sig ny88-sig--' + sg.signal + '" data-signal="' + sg.signal + '">' + esc(sg.icon + ' ' + sg.label) + '</span>' : '') +
+        '</div>' +
+        '<p class="ny88-theme__t">' + esc(c.text || '') + '</p>' +
+      '</article>';
+    }
+    return html + '</div></section>';
+  }
+
+  /* 1~12월 월별 흐름 — 달마다 좋음/무난/조심을 한눈에, 좋은 달·조심할 달 표시 */
+  function months88HTML(model) {
+    var rows = model.months || [];
+    var best = (model.best || []).map(function (b) { return b.month + '월'; });
+    var can = (model.caution || []).map(function (c) { return c.month + '월'; });
+    var html = '<section class="ny88-block ny88-months-block" id="ny88Months">' +
+      '<p class="ny88-block__t"><span>1~12월 월별 흐름</span><em>좋은 달과 조심할 달을 한눈에</em></p>' +
+      '<div class="ny88-month-sum">' +
+        '<span class="ny88-msum ny88-msum--good">🍀 좋은 달 <b>' + esc(best.join(' · ')) + '</b></span>' +
+        '<span class="ny88-msum ny88-msum--bad">⚠️ 조심할 달 <b>' + esc(can.join(' · ')) + '</b></span>' +
+      '</div>' +
+      '<div class="ny88-months" role="list">';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var tone = (r.tone === 'good') ? (r.fit >= 2 ? 'great' : 'good') : (r.tone === 'bad' ? (r.fit <= -2 ? 'bad' : 'warn') : 'mid');
+      var isBest = best.indexOf(r.month + '월') >= 0;
+      var isCan = can.indexOf(r.month + '월') >= 0;
+      html += '<div class="ny88-m ny88-m--' + tone + (isBest ? ' ny88-m--best' : '') + (isCan ? ' ny88-m--can' : '') + '" role="listitem" data-month="' + r.month + '" data-tone="' + tone + '">' +
+        '<span class="ny88-m__no">' + r.month + '월</span>' +
+        '<span class="ny88-m__p">' + esc(r.pillar) + '</span>' +
+        '<span class="ny88-m__fit">' + esc(r.fitLabel) + '</span>' +
+      '</div>';
+    }
+    html += '</div>' +
+      '<p class="ny88-months__legend"><i class="ny88-dot ny88-dot--good"></i>좋아요<i class="ny88-dot ny88-dot--mid"></i>무난해요<i class="ny88-dot ny88-dot--bad"></i>조심할 달</p>' +
+      '</section>';
+    return html;
+  }
+
   function panelHTML(model) {
     if (!model) return '';
     var html = '<div class="ny-out">';
 
-    html += '<div class="ny-hero">' +
+    /* v88 — 히어로 총평 카드: 일간·일주 · 2027 정미년(丁未) 총평 + 천을귀인/문창성/합충 배지 + 1년 핵심 한 줄 */
+    var ilju = iljuOf(model);
+    html += '<div class="ny-hero ny88-hero" id="ny88Hero">' +
       '<p class="ny-hero__eyebrow">만세력으로 바로 계산 · AI 없이</p>' +
       '<p class="ny-hero__title">' + esc(model.yearTitle) + ' · ' + esc(model.animal) + '의 해</p>' +
       (model.ageText ? '<p class="ny-hero__age">' + esc(model.ageText) + '</p>' : '') +
+      '<p class="ny88-hero__who">일간 ' + esc(model.dayMaster) + (model.dayMasterElement ? '(' + esc(model.dayMasterElement) + ')' : '')
+        + (ilju ? ' · 일주 ' + esc(ilju) + '일' : '') + '</p>' +
+      heroBadgesHTML(model) +
       '<p class="ny-hero__one">' + esc(model.oneLine) + '</p>' +
       '</div>';
+
+    /* v88 — 1년 전체 운세 한눈에: 4대 테마(재물·일·인연·건강) → 1~12월 월별 흐름 */
+    html += themesHTML(model);
+    html += months88HTML(model);
 
     /* ── 무료 전면 (v74 다이어트 — 강렬하게 딱 이것만) ──
        ① 2027 한 장 요약 성적표: 키워드 + 재물·건강·가족·일 신호등 4칸 + 정미년 궁합 한 줄
