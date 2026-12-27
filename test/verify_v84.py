@@ -69,9 +69,9 @@ os.environ.pop("OPENAI_API_KEY", None)
 import saju as api  # noqa: E402
 
 S = api.V83_STYLE_SYSTEM
-check("V83_STYLE_SYSTEM: 한 줄 직언 30~55자(공백 포함, 58자 넘기지 않음)", "30~55자(공백 포함, 58자를 넘기지 않습니다)" in S, "")
+check("V83_STYLE_SYSTEM: 한 줄 직언 45~65자 이내(공백 포함, 65자 넘기지 않음 — v93 보완)", "45~65자 이내(공백 포함, 65자를 넘기지 않습니다)" in S, "")
 check("V83_STYLE_SYSTEM: 핵심 근거 괄호 1개 이하 + 괄호 겹침 금지", "핵심 근거 괄호는 1개 이하로만 달고" in S and "괄호 안에 괄호를 겹쳐 넣지 않습니다" in S, "")
-check("V83_STYLE_SYSTEM: 쉼표 2개 이상 나열 금지 + 55자 안에서 끝맺기", "쉼표를 두 번 이상 써서 조건을 길게 늘어놓지 않습니다" in S and "55자 안에서 한 번에 끝맺습니다" in S, "")
+check("V83_STYLE_SYSTEM: 쉼표 2개 이상 나열 금지 + 45~65자 안에서 끝맺기", "쉼표를 두 번 이상 써서 조건을 길게 늘어놓지 않습니다" in S and "45~65자 안에서 한 번에 끝맺습니다" in S, "")
 
 FIX = ROOT / "test" / "fixtures"
 p_all = json.loads((FIX / "v81_s1_all_payload.json").read_text(encoding="utf-8"))
@@ -81,9 +81,10 @@ pr_all = api.build_tarot_prompt(p_all, ["step"])
 pr_saju = api.build_tarot_prompt(p_saju, ["weather"])
 pr_tarot = api.build_tarot_prompt(p_tarot, ["mirror"])
 for nm, pr in (("종합", pr_all), ("사주", pr_saju), ("타로", pr_tarot)):
-    check(f"{nm} 프롬프트: 한 줄 직언 58자 초과 금지 · 괄호 1개 이하 · 쉼표 2개 이상 금지",
-          "58자 초과 금지" in pr and "핵심 근거 괄호는 1개 이하" in pr and "쉼표를 두 번 이상" in pr, "")
-check("프롬프트 headline 힌트에도 30~55자(58자 초과 금지) 명시", "공백 포함 30~55자(58자 초과 금지)" in pr_all, "")
+    # v93 보완 — 한 줄 직언 길이 지침을 45~65자 이내로 바꿨다(첫 문장을 통째로 두므로 65자 이내 한 문장·8~10줄 블록 금지).
+    check(f"{nm} 프롬프트: 한 줄 직언 65자 초과 금지 · 괄호 1개 이하 · 쉼표 2개 이상 금지",
+          "65자 초과 금지" in pr and "핵심 근거 괄호는 1개 이하" in pr and "쉼표를 두 번 이상" in pr, "")
+check("프롬프트 headline 힌트에도 45~65자 이내(65자 초과 금지) 명시", "공백 포함 45~65자 이내(65자 초과 금지)" in pr_all, "")
 check("_v84_compact_verdict · V84_VERDICT_TARGET=55 · V84_VERDICT_MAX=58",
       "def _v84_compact_verdict(" in api_src and api.V84_VERDICT_TARGET == 55 and api.V84_VERDICT_MAX == 58, "")
 check("generate_tarot: 가드(_v83_guard_text) 뒤 _v84_compact_verdict 적용 + verdict 필드",

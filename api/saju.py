@@ -549,7 +549,7 @@ V83_STYLE_SYSTEM = (
     "'마음을 챙기세요'·'주변을 정리하세요'·'기분 전환해 보세요'처럼 누구에게나 할 수 있는 말은 쓰지 않습니다. "
     "② 화살표(▸)로 시작하는 다섯 칸 소제목 방식은 전면 폐지합니다. 본문에 '▸' 글자를 한 번도 쓰지 않습니다. "
     "③ 단마다 형식은 셋입니다 — "
-    "(가) 맨 위 한 줄 직언: body 첫 문단의 첫 문장이 그대로 맨 위 '한 줄 결론'에 올라갑니다. '[이 사람의 일간·합충·십성·용신·월운 또는 뽑은 카드] 때문에 [지금/몇 월]엔 [무슨 일]이 먼저 흔들려요/열려요' 공식의 30~55자(공백 포함, 58자를 넘기지 않습니다) 한 문장으로 씁니다. 핵심 근거 괄호는 1개 이하로만 달고(괄호 안에 괄호를 겹쳐 넣지 않습니다), 쉼표를 두 번 이상 써서 조건을 길게 늘어놓지 않습니다. 첫 문장은 55자 안에서 한 번에 끝맺습니다(뒤에 설명을 이어 붙이지 않습니다). "
+    "(가) 맨 위 한 줄 직언: body 첫 문단의 첫 문장이 그대로 맨 위 '한 줄 결론'에 올라갑니다. '[이 사람의 일간·합충·십성·용신·월운 또는 뽑은 카드] 때문에 [지금/몇 월]엔 [무슨 일]이 먼저 흔들려요/열려요' 공식의 45~65자 이내(공백 포함, 65자를 넘기지 않습니다) 한 문장으로 씁니다. 핵심 근거 괄호는 1개 이하로만 달고(괄호 안에 괄호를 겹쳐 넣지 않습니다), 쉼표를 두 번 이상 써서 조건을 길게 늘어놓지 않습니다. 첫 문장은 45~65자 안에서 한 번에 끝맺습니다(뒤에 설명을 이어 붙이지 않습니다). 한 줄 결론(headline·verdict)은 어디까지나 한 문장입니다 — 여러 문장을 이어 붙여 8~10줄짜리 긴 블록으로 만들지 않습니다. "
     "(나) 본문: 소제목 없이 쉬운 이야기체 2~3문단. 내 사주 글자·합충·십성·용신·월운(또는 카드 이름·방향·그림 장면)을 근거로 왜 그런지, 왜 그 달인지 명쾌하게 번역합니다. "
     "(다) 맨 마지막 '한눈에 보기' 박스: 첫 줄 '한눈에 보기', 다음 세 줄 '시기 · ...' / '피할 것 · ...' / '잡을 것 · ...' — 각 1줄, 질문에 직접 닿게 씁니다. "
     "④ 보험 문장 전면 금지 — '다만 ~ 조건이면 그때 다시 보세요'·'~라면 다시 보세요'·'다시 생각해 보세요'·'조건이 맞으면 그때' 같은 보험 문장은 한 줄 결론(body 첫 문장)과 본문 어디에도 쓰지 않습니다. 판정은 딱 잘라 말하고 끝냅니다. "
@@ -577,27 +577,73 @@ _V83_GLANCE_RE = re.compile(r"(?m)^\s*한\s*눈에\s*보[기가]\s*[:：]?\s*$")
 _V83_SENT_END_RE = re.compile(r"^(.+?[.!?…])(?:\s+|$)")
 
 # v93 — 첫 문장 끝 도우미. '(금 12%, 토 50%)' 같은 괄호 안 쉼표, '12.5%' 소수점,
-# 괄호 안 문장부호에서 첫 문장을 끊지 않는다. v92 의 꼬리 추출(절 경계·어절 토큰 절단)은 모두 걷어 냈다.
+# 'Mr.'·'vs.'·'No.' 영문 약어, 'v1.0'·'12.27' 버전/날짜, 괄호 안 문장부호에서 첫 문장을 끊지 않는다.
+# v92 의 꼬리 추출(절 경계·어절 토큰 절단)은 모두 걷어 냈다.
 _V92_OPEN = "(（[【"
 _V92_CLOSE = ")）]】"
+_V93_ABBREV = {"mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "vs", "no", "fig", "vol", "inc", "ltd", "co",
+               "etc", "cf", "al", "eg", "ie", "u.s", "e.g", "i.e", "a.m", "p.m"}
+_V93_JOSA = "이가은는을를의과와도만로에야아여"
+_V93_EV_RE = re.compile(r"^[（(]([^()（）]{1,60})[)）]$")
+V93_FALLBACK_MAX = 120
+V93_HARD_MAX = 200
+
+
+def _v93_abbrev_dot(text: str, i: int) -> bool:
+    """i 위치의 '.' 이 영문 약어·이니셜 뒤 마침표인지(Mr. · vs. · No. · U.S. · J.)."""
+    j = i - 1
+    while j >= 0 and text[j].isascii() and (text[j].isalpha() or text[j] == "."):
+        j -= 1
+    w = text[j + 1:i].lower()
+    if not w:
+        return False
+    if w in _V93_ABBREV:
+        return True
+    if len(w) == 1 and w.isalpha():
+        return True
+    return bool(re.match(r"^(?:[a-z]\.){2,}[a-z]?$", w))
+
+
+def _v93_matched_brackets(text: str) -> set[int]:
+    """짝이 맞는 괄호 위치만 표시한다 — 짝 없는 여는 괄호 '(' 는 깊이에 세지 않는다."""
+    stack: list[int] = []
+    matched: set[int] = set()
+    for i, ch in enumerate(text):
+        if ch in _V92_OPEN:
+            stack.append(i)
+        elif ch in _V92_CLOSE and stack:
+            o = stack.pop()
+            matched.add(o)
+            matched.add(i)
+    return matched
+
 
 def _v92_first_sentence_cut(s: str) -> int:
-    """괄호 밖에서 끝나는 첫 문장의 끝 위치(그 문장까지의 길이). 없으면 -1. 소수점(12.5)은 문장 끝이 아니다."""
+    """괄호 밖에서 끝나는 첫 문장의 끝 위치(그 문장까지의 길이). 없으면 -1.
+
+    소수점(12.5)·날짜(12.27)·버전(v1.0)·영문 약어(Mr. vs. No.) 뒤 마침표와 괄호 안 문장부호는 문장 끝이 아니다.
+    짝이 없는 여는 괄호는 깊이를 막지 않는다(짝 있는 괄호만 깊이에 센다) → 미닫힌 괄호 때문에 문단 전체가 흘러나오지 않는다.
+    """
     text = str(s or "")
     d = 0
     n = len(text)
+    matched = _v93_matched_brackets(text)
     for i, ch in enumerate(text):
         if ch in _V92_OPEN:
-            d += 1
+            if i in matched:
+                d += 1
             continue
         if ch in _V92_CLOSE:
-            if d > 0:
+            if i in matched and d > 0:
                 d -= 1
             continue
         if d != 0:
             continue
-        if ch == "." and 0 < i < n - 1 and text[i - 1].isdigit() and text[i + 1].isdigit():
-            continue
+        if ch == ".":
+            if 0 < i < n - 1 and text[i - 1].isdigit() and text[i + 1].isdigit():
+                continue
+            if _v93_abbrev_dot(text, i):
+                continue
         if ch in ".!?…":
             k = i + 1
             while k < n and text[k] in "\"'”’」』":
@@ -605,6 +651,62 @@ def _v92_first_sentence_cut(s: str) -> int:
             if k >= n or text[k].isspace() or text[k] in "(（":
                 return k
     return -1
+
+
+def _v93_fallback_line(t: str) -> str:
+    """문장 끝이 전혀 없거나(cut = -1) 첫 문장이 200자를 넘을 때의 안전 상한.
+
+    120자 안팎에서 문장 경계 우선 → 쉼표 → 공백 순으로 멈추고, 문장 끝이 아니면 '…' 를 붙인다.
+    """
+    text = str(t or "")
+    max_n = V93_FALLBACK_MAX
+    if len(text) <= max_n:
+        return text
+    matched = _v93_matched_brackets(text)
+    d = 0
+    best_p = best_c = best_s = -1
+    for i in range(min(max_n, len(text))):
+        ch = text[i]
+        if ch in _V92_OPEN:
+            if i in matched:
+                d += 1
+            continue
+        if ch in _V92_CLOSE:
+            if i in matched and d > 0:
+                d -= 1
+            continue
+        if d != 0:
+            continue
+        if ch in ".!?…":
+            if ch == ".":
+                if 0 < i < len(text) - 1 and text[i - 1].isdigit() and text[i + 1].isdigit():
+                    continue
+                if _v93_abbrev_dot(text, i):
+                    continue
+            k = i + 1
+            while k < len(text) and text[k] in "\"'”’」』":
+                k += 1
+            if k >= len(text) or text[k].isspace() or text[k] in "(（":
+                best_p = k
+        elif ch in ",，、·":
+            best_c = i + 1
+        elif ch == " ":
+            best_s = i
+    if best_p >= 30:
+        cut = best_p
+    elif best_c >= 30:
+        cut = best_c
+    elif best_s >= 30:
+        cut = best_s
+    else:
+        cut = max_n
+    head = text[:cut].rstrip()
+    head = re.sub(r"[,，、·]+$", "", head).rstrip()
+    if not head:
+        head = text[:max_n].rstrip()
+    if _v84_sentence_final(head):
+        return head
+    return head + "…"
 
 
 def _v93_parens_balanced(s: str) -> bool:
@@ -647,7 +749,11 @@ def _v83_headline_from_body(body: str) -> str:
             pm = re.match(r"^[（(][^)）]{1,60}[)）]", rest)
             if pm:
                 head = (head + " " + pm.group(0)).strip()
+        if len(head) > V93_HARD_MAX:
+            return _v93_fallback_line(head)
         return head
+    if len(first) > V93_FALLBACK_MAX:
+        return _v93_fallback_line(first)
     return first
 
 
@@ -735,8 +841,41 @@ def _v84_sentence_final(s: str) -> bool:
     return bool(re.search(r"[.!?…][\"'”’」』)）]?$", str(s or "").strip()))
 
 
+def _v93_token_in_outside(tok: str, outside: str) -> bool:
+    """토큰이 바깥 문장에 '낱말 경계'로 있는지 — '금' 이 '지금'에, '토' 가 '토요일'에 걸리지 않는다."""
+    cands = [tok]
+    core = tok.rstrip("%")
+    if core and core != tok:
+        cands.append(core)
+    for c in cands:
+        if not c:
+            continue
+        start = 0
+        while True:
+            idx = outside.find(c, start)
+            if idx < 0:
+                break
+            before = outside[idx - 1] if idx > 0 else ""
+            after = outside[idx + len(c)] if idx + len(c) < len(outside) else ""
+            if not (before and re.match(r"[가-힣A-Za-z0-9]", before)):
+                # 한 글자 토큰('금'·'토'·'수' 등)은 뒤 글자까지 낱말 경계를 본다 — '토요일'·'수요일'에 걸리지 않게.
+                # 두 글자 이상 토큰('2개인'·'재성이')은 조사·어미가 붙어도 낱말로 본다.
+                if len(c) != 1 or not (after and re.match(r"[가-힣A-Za-z0-9]", after)):
+                    return True
+                if after in _V93_JOSA:
+                    after2 = outside[idx + len(c) + 1] if idx + len(c) + 1 < len(outside) else ""
+                    if not (after2 and re.match(r"[가-힣]", after2)):
+                        return True
+            start = idx + 1
+    return False
+
+
 def _v84_drop_dup_parens(s: str) -> str:
-    """앞 문장에 이미 있는 내용을 그대로 되풀이한 괄호만 걷어 낸다(다른 근거 괄호는 남긴다)."""
+    """앞 문장에 이미 있는 내용을 그대로 되풀이한 괄호만 걷어 낸다(다른 근거 괄호는 남긴다).
+
+    v93 보완 — 부분 문자열 검사 대신 낱말 경계 검사: '금'·'토'·'수' 한 글자가 '지금'·'토요일'·'수요일'에 걸려
+    핵심 근거 괄호가 지워지지 않는다.
+    """
     def _is_dup(m):
         inner = m.group(1).strip()
         if len(inner) < 6 or _v84_sentence_final(inner):
@@ -746,8 +885,7 @@ def _v84_drop_dup_parens(s: str) -> str:
         if len(toks) < 2:
             return False
         for tok in toks:
-            core = tok.rstrip("%")
-            if tok not in outside and (not core or core not in outside):
+            if not _v93_token_in_outside(tok, outside):
                 return False
         return True
     out = _V84_PAREN_RE.sub(lambda m: "" if _is_dup(m) else m.group(0), s)
@@ -756,33 +894,59 @@ def _v84_drop_dup_parens(s: str) -> str:
     return out.strip()
 
 
-def _v84_compact_verdict(text: str) -> str:
-    """v93 — 한 줄 결론(한 줄 직언)이 58자를 넘어도 문장을 중간에서 자르지 않는다.
+def _v93_verdict_parts(text: str) -> tuple[str, str]:
+    """v93 보완 — 한 줄 결론을 (본문 한 줄, 근거 보조 줄)로 나눈다.
 
-    - 괄호 밖에서 끝나는 '첫 번째 완전한 문장'을 통째로 그대로 둔다(괄호 짝 유지 · 명리 수치·용신·기신 글자 무변경).
-    - 꼬리 문장을 골라 내던 절 경계·어절 토큰 절단은 v93 에서 제거했다(문장 조각 시작 0).
-    - 58자 이하인 한 줄 결론은 한 글자도 건드리지 않는다.
+    - 58자 이하: 한 글자도 바꾸지 않는다.
+    - 괄호 밖 첫 문장이 58자를 넘어도 문장 중간을 자르지 않고 통째로 둔다(첫 문장이 200자를 넘을 때만 안전 상한).
+    - 첫 문장 뒤에 붙은 근거 괄호(ev)는 58자 안에 함께 들어가면 한 줄에 붙이고,
+      길어서 안 들어가면 버리지 않고 두 번째 값(근거 보조 줄)으로 돌려준다.
+    - 문장 끝이 없으면(cut = -1) 120자 안팎 폴백 상한.
     """
     t = re.sub(r"\s+", " ", str(text or "")).strip()
     if not t:
-        return ""
+        return "", ""
     if len(t) <= V84_VERDICT_MAX:
-        return t
+        return t, ""
     ev = ""
     base = t
     cut = _v92_first_sentence_cut(t)
     if cut > 0:
         base = t[:cut].strip()
         rest_t = t[cut:].strip()
-        if re.match(r"^[（(][^()（）]{1,60}[)）]$", rest_t):
-            ev = rest_t
+        em = _V93_EV_RE.match(rest_t)
+        if em:
+            ev = em.group(1).strip()
+    elif len(t) > V93_FALLBACK_MAX:
+        base = _v93_fallback_line(t)
+    if len(base) > V93_HARD_MAX:
+        base = _v93_fallback_line(base)
+        ev = ""
     # 앞 문장에 이미 있는 말을 되풀이한 괄호만 걷어 낸다(카드 이름·근거 괄호는 그대로 · 괄호 짝 온전).
     base2 = _v84_drop_dup_parens(base)
     if base2 and len(base2) < len(base) and _v93_parens_balanced(base2):
         base = base2
-    if ev and _v84_sentence_final(base) and len(base) + 1 + len(ev) <= V84_VERDICT_MAX:
-        return base + " " + ev
-    return base
+    if ev:
+        if _v84_sentence_final(base) and len(base) + 3 + len(ev) <= V84_VERDICT_MAX:
+            return base + " (" + ev + ")", ""
+        return base, ev
+    return base, ""
+
+
+def _v84_compact_verdict(text: str) -> str:
+    """v93 — 한 줄 결론(한 줄 직언)이 58자를 넘어도 문장을 중간에서 자르지 않는다.
+
+    - 괄호 밖에서 끝나는 '첫 번째 완전한 문장'을 통째로 그대로 둔다(괄호 짝 유지 · 명리 수치·용신·기신 글자 무변경).
+    - 꼬리 문장을 골라 내던 절 경계·어절 토큰 절단은 v93 에서 제거했다(문장 조각 시작 0).
+    - 58자 이하인 한 줄 결론은 한 글자도 건드리지 않는다.
+    - 근거 괄호(ev)는 버리지 않고 _v93_verdict_evidence 가 보조 줄로 돌려준다.
+    """
+    return _v93_verdict_parts(text)[0]
+
+
+def _v93_verdict_evidence(text: str) -> str:
+    """v93 보완 — 한 줄 결론에 딸린 근거 괄호(괄호 안 글자) 중 보조 줄로 내려 보낼 것. 없으면 ''."""
+    return _v93_verdict_parts(text)[1]
 
 
 def _v83_ask_block(wanted: list, deep: str) -> str:
@@ -796,7 +960,7 @@ def _v83_ask_block(wanted: list, deep: str) -> str:
     common = (
         "- ▸ 소제목을 쓰지 않습니다. '▸' 글자를 본문에 한 번도 쓰지 않습니다.\n"
         "- body는 소제목 없는 이야기체 2~3문단입니다. 첫 문단의 첫 문장이 이 단의 '한 줄 직언'이며 화면 맨 위 한 줄 결론에 그대로 올라갑니다. "
-        "'[이 사람의 일간·합충·십성·용신·월운 또는 카드] 때문에 [지금/몇 월]엔 [무슨 일]이 먼저 흔들려요/열려요' 공식의 30~55자(공백 포함·58자 초과 금지) 한 문장으로 씁니다. 핵심 근거 괄호는 1개 이하로만 달고, 쉼표를 두 번 이상 써서 조건을 늘어놓지 않습니다. 첫 문장은 55자 안에서 끝맺습니다.\n"
+        "'[이 사람의 일간·합충·십성·용신·월운 또는 카드] 때문에 [지금/몇 월]엔 [무슨 일]이 먼저 흔들려요/열려요' 공식의 45~65자 이내(공백 포함·65자 초과 금지) 한 문장으로 씁니다. 핵심 근거 괄호는 1개 이하로만 달고, 쉼표를 두 번 이상 써서 조건을 늘어놓지 않습니다. 첫 문장은 45~65자 이내에서 한 문장으로 끝맺고, 여러 문장을 이어 붙여 8~10줄짜리 긴 블록으로 만들지 않습니다.\n"
         "- 문단마다 왜 그런지, 왜 그 달인지를 내 사주 글자·합충·십성·용신·월운(카드 단은 카드 이름·방향·그림 장면)으로 번역합니다. 뻔한 심리학·일상 위로 문장은 금지합니다.\n"
         "- '다만 ~ 조건이면 그때 다시 보세요'·'다시 생각해 보세요' 같은 보험 문장은 첫 문장과 본문 어디에도 쓰지 않습니다.\n"
         "- 따뜻한 한마디는 맨 끝에 꼭 어울릴 때만 1줄 이하로 짧게 넣습니다(없어도 됩니다).\n"
@@ -858,7 +1022,7 @@ def _v83_final_block(wanted: list) -> str:
         "[마지막 확인 — v83]\n"
         f"sections에는 이번에 요청한 단({', '.join(wanted)})만 넣습니다. 다른 단은 넣지 않습니다.\n"
         "각 body는 '▸' 소제목 없이 이야기체 2~3문단으로 시작하고, 맨 아래에 '한눈에 보기' 네 줄(한눈에 보기 / 시기 · ... / 피할 것 · ... / 잡을 것 · ...)을 붙입니다.\n"
-        "body 첫 문단의 첫 문장이 화면 맨 위 '한 줄 결론'에 그대로 올라갑니다 — [근거] 때문에 [지금/몇 월]엔 [무슨 일]이 먼저 흔들려요/열려요 공식의 30~55자(공백 포함·58자 초과 금지, 핵심 근거 괄호 1개 이하, 쉼표 2개 이상 나열 금지) 한 문장으로 씁니다.\n"
+        "body 첫 문단의 첫 문장이 화면 맨 위 '한 줄 결론'에 그대로 올라갑니다 — [근거] 때문에 [지금/몇 월]엔 [무슨 일]이 먼저 흔들려요/열려요 공식의 45~65자 이내(공백 포함·65자 초과 금지, 핵심 근거 괄호 1개 이하, 쉼표 2개 이상 나열 금지) 한 문장으로 씁니다. 여러 문장을 이어 붙이지 말고 한 문장으로 끝냅니다.\n"
         "- '다만 ~ 조건이면 그때 다시 보세요'·'다시 생각해 보세요' 같은 보험 문장을 쓰지 않았는지(썼으면 지우고 판정으로 끝냅니다).\n"
         "- 본문·한눈에 보기 모두 질문 속 대상·금액·사람·시점에 직접 닿았는지. 어느 질문에나 붙는 만능 문장을 쓰지 않았는지.\n"
         "- '오늘'은 위 [오늘]에 적힌 날짜 하나뿐입니다. 이번 주 일진의 앞날 날짜를 '오늘 ○월 ○일'이라고 부르지 않았는지.\n"
@@ -880,7 +1044,7 @@ def _v83_deep_block(deep: str, wanted: list) -> str:
         f"\n\n[추가 지시 — {_t} 한 장 전용 · v83 이야기체를 더 자세히]\n"
         f"- 이 요청은 {_t} 단 하나만 따로 보여 주는 화면입니다. 위의 분량(400~520자)보다 이 지시가 우선합니다.\n"
         f"- body는 띄어쓰기를 뺀 {_len}자, 이야기체 2~3문단 + '한눈에 보기' 네 줄로 씁니다.\n"
-        "- 첫 문단 첫 문장(한 줄 직언)은 가장 또렷하고 짧게 씁니다(공백 포함 30~55자, 58자 초과 금지, 핵심 근거 괄호 1개 이하). 이 문장이 화면 맨 위 '한 줄 결론'에 그대로 올라갑니다.\n"
+        "- 첫 문단 첫 문장(한 줄 직언)은 가장 또렷하고 짧게 씁니다(공백 포함 45~65자 이내, 65자 초과 금지, 핵심 근거 괄호 1개 이하). 이 문장이 화면 맨 위 '한 줄 결론'에 그대로 올라갑니다.\n"
         "- 새 사실·날짜·수치를 지어내지 말고, 위 자료에 있는 값만 더 자세히 씁니다. 같은 말을 되풀이하지 않습니다.\n"
     )
     if deep == "saju":
@@ -3531,7 +3695,7 @@ def build_tarot_prompt(payload: dict, stages: list | None = None) -> str:
     if is_newyear:
         ask_block = NEWYEAR_ASK_BLOCK
     headline_hint = ("2027년을 한 줄로 (30자 안팎, 어려운 말 없이)" if is_newyear
-                     else ("[내 일간·합충·월운 또는 뽑은 카드] 때문에 [지금/몇 월]엔 [무슨 일]이 먼저 흔들려요/열려요 — 공백 포함 30~55자(58자 초과 금지) 한 줄 직언(핵심 근거 괄호 1개 이하·쉼표 2개 이상 나열 금지·보험 문장 금지)" if v81_on
+                     else ("[내 일간·합충·월운 또는 뽑은 카드] 때문에 [지금/몇 월]엔 [무슨 일]이 먼저 흔들려요/열려요 — 공백 포함 45~65자 이내(65자 초과 금지) 한 줄 직언(핵심 근거 괄호 1개 이하·쉼표 2개 이상 나열 금지·보험 문장 금지)" if v81_on
                            else "오늘의 카드와 사주를 한 줄로 (30자 안팎, 어려운 말 없이)"))
 
     # 요청한 단만 쓰는 병렬 호출인지 — 분량·형식 지시를 그에 맞춰 줄인다.
@@ -4567,6 +4731,7 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
         if data.get("headline") and not state["headline"]:
             head = _strip_awkward_period(_fix_typos(_clean_text(_v83_guard_text(data.get("headline") or "", payload))))
             if head:
+                state["headline_raw"] = head
                 state["headline"] = _v84_compact_verdict(head)
         for raw in secs:
             sec = dict(raw)
@@ -4585,8 +4750,11 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
                 _v = _v83_headline_from_body(sec["body"])
             if _v:
                 # v84 — 한 줄 결론이 58자를 넘으면 문장/구절 경계에서 55자 안팎으로 다듬어 싣는다(가드 통과 후).
+                # v93 보완 — 다듬기 전 원문(첫 문장 + 근거 괄호)을 함께 남겨 근거 괄호(ev)를 버리지 않는다.
+                _v_raw = _v
                 _v = _v84_compact_verdict(_v)
                 state.setdefault("verdicts", {})[sec["key"]] = _v
+                state.setdefault("verdicts_raw", {})[sec["key"]] = _v_raw
             if not sec["body"]:
                 continue
             before = got.get(sec["key"])
@@ -4605,11 +4773,15 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
     # v81/v83 — 화면 맨 위 '한 줄 결론'은 AI가 쓴 첫 문장을 그대로 쓴다(모순 0).
     #   v83은 ▸ 한 줄 판정이 아니라 body 첫 문단 첫 문장(_v83_headline_from_body)이다.
     _verdicts = state.get("verdicts") or {}
-    _vhead = _verdicts.get("step") or _verdicts.get("mirror") or _verdicts.get("weather") or ""
-    if _vhead:
-        state["headline"] = _strip_awkward_period(_fix_typos(_clean_text(_vhead)))
-    # v84 — headline(한 줄 결론)과 verdict(간결 한 줄 직언)를 같은 55자 안팎 문장으로 맞춘다.
-    state["headline"] = _v84_compact_verdict(state["headline"])
+    _raws = state.get("verdicts_raw") or {}
+    _vhead_raw = _raws.get("step") or _raws.get("mirror") or _raws.get("weather") or ""
+    # v93 보완 — 근거 괄호(ev)를 버리지 않도록 다듬기 전 원문(첫 문장 + 근거 괄호)에서 headline · verdictEvidence 를 함께 뽑는다.
+    _vhead = (_vhead_raw or state.get("headline_raw") or _verdicts.get("step") or _verdicts.get("mirror")
+              or _verdicts.get("weather") or "")
+    _vhead = _strip_awkward_period(_fix_typos(_clean_text(_vhead))) if _vhead else ""
+    _vline, _vev = _v93_verdict_parts(_vhead)
+    state["headline"] = _vline
+    state["verdict_evidence"] = _vev
     out = {
         "source": "gemini" if sections else "error",
         "model": state["model"] or GEMINI_MODEL,
@@ -4618,6 +4790,7 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
         "months": [],
         "headline": state["headline"],  # v93 — 140자 중간 잘림 제거(headline == verdict, 온전한 첫 문장)
         "verdict": state["headline"],
+        "verdictEvidence": state.get("verdict_evidence") or "",
         "lengths": {s.get("key"): _body_len(s) for s in sections},
         "singleCall": len(stages) == len(TAROT_SECTION_KEYS),
         "stages": stages,

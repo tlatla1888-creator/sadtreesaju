@@ -121,8 +121,9 @@ check("index.html: 프롬프트 3단 제목·문구 유지(빈 카드 0 회귀 �
       and 'stageHead("①", "타로 풀이 — 타로가 보는 2027년"' in idx, "")
 
 # 2) 가로 넘침
-check("index.html CSS: html/body -webkit-text-size-adjust:100% · text-size-adjust:100%",
-      "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}" in idx and "text-size-adjust:100%" in idx, "")
+# v93 보완 — Samsung Internet 등 글자 자동 확대(font inflation)를 확실히 끄도록 100% → none 으로 강화.
+check("index.html CSS: html/body -webkit-text-size-adjust:none · text-size-adjust:none (v93 보완)",
+      "html{-webkit-text-size-adjust:none;text-size-adjust:none}" in idx and "text-size-adjust:none" in idx, "")
 check("index.html CSS: .app{max-width:880px;width:100%;min-width:0;margin:0 auto}",
       ".app{max-width:880px;width:100%;min-width:0;margin:0 auto}" in idx, "")
 check("index.html CSS: .inner-top__row{flex-wrap:wrap;min-width:0} · .qbar .q-input{flex:1 1 0%;width:0;min-width:0}",

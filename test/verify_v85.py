@@ -94,8 +94,9 @@ mri = idx[a:b]
 check("makeResultImage: 미로딩 'Pretendard' 글꼴 이름 제거됨", "Pretendard" not in mri, "")
 fonts_in_mri = re.findall(r"g\.font = ([^;]+);", mri)
 bad_fonts = [f for f in fonts_in_mri if "CARD_FONT_SERIF" not in f and "CARD_FONT_SANS" not in f]
-check("makeResultImage: 모든 g.font가 CARD_FONT_SERIF / CARD_FONT_SANS만 사용(19곳)",
-      len(fonts_in_mri) == 19 and not bad_fonts, (len(fonts_in_mri), bad_fonts[:3]))
+# v93 보완 — 근거 보조 줄('근거 · …') 글꼴 지정 3곳이 늘어 19 → 22곳. 전부 CARD_FONT_SERIF / CARD_FONT_SANS 만 사용.
+check("makeResultImage: 모든 g.font가 CARD_FONT_SERIF / CARD_FONT_SANS만 사용(22곳 — v93 보완 근거 보조 줄 3곳 포함)",
+      len(fonts_in_mri) == 22 and not bad_fonts, (len(fonts_in_mri), bad_fonts[:3]))
 check("makeResultImage: 글꼴별로 그릴 글자 모음(serifText · sansText) — 일주 별명·한 줄 직언·질문·날짜·달·카드 이름",
       'var serifText = ["마음을 읽는 사주타로"' in mri and 'var sansText = ["S A J U  ·  T A R O T", dateLine' in mri
       and "iljuLabel, conclusion" in mri and "cards[i].c.ko" in mri and "cards[i].c.numeral" in mri, "")

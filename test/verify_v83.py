@@ -250,9 +250,9 @@ check("공유 카드: 한지·오트밀 톤 · 일주 별명 · 합충 · 좋은
 
 # ---------------------------------------------------------------------------
 # v83 추가(추가 지시 4건 + P1 2건) — 정적
-check("verdictHTML(reading, tab): 타로 단독 보기 캡션 'AI가 뽑은 카드로 짚은 한 줄이에요'",
-      "AI가 뽑은 카드로 짚은 한 줄이에요" in idx and 'verdictHTML(reading, tabView)' in idx
-      and 'AI가 카드와 사주를 함께 엮은 한 줄이에요' in idx, "")
+check("verdictHTML(reading, tab): 타로 단독 보기 캡션 'AI가 뽑은 카드로 짚은 핵심 한마디예요' (v93 보완 — 여러 줄에도 어색하지 않게)",
+      "AI가 뽑은 카드로 짚은 핵심 한마디예요" in idx and 'verdictHTML(reading, tabView)' in idx
+      and 'AI가 카드와 사주를 함께 엮은 핵심 한마디예요' in idx, "")
 check("통합(종합 탭) 정적 템플릿: 행동 단정·'오늘의 판단' 박스 빼고 계산 근거만 (opts.tab === \"all\" 분기)",
       'opts && opts.tab === "all"' in idx and 'aiBlockHTML("step") +\n        \'<div class="tr-ai-note" data-ai-note hidden></div>\'' in idx
       and '<p class="fuse-cap">계산 근거</p>' in idx, "")
@@ -519,8 +519,8 @@ def main():
               "계산 근거" in a["fuse"] and "오늘의 판단" not in a["fuse"] and "먼저 할 일" not in a["fuse"]
               and "일정을 하나 비우고" not in a["fuse"] and "가장 작은 것 하나를" not in a["fuse"], a["fuse"][:160])
         check("?tab=all 결과 상단에 자시·지역시 기준 한 줄", "조자시 기본 · 서울 지역시(-32분) 미보정 기준" in a["cal"], a["cal"])
-        check("?tab=all 타로+사주 캡션은 '함께 엮은 한 줄' 유지",
-              "AI가 카드와 사주를 함께 엮은 한 줄이에요" in pg.evaluate("() => (document.querySelector('#result [data-verdict-from]') || {}).textContent || ''"), "")
+        check("?tab=all 타로+사주 캡션은 '함께 엮은 핵심 한마디' (v93 보완)",
+              "AI가 카드와 사주를 함께 엮은 핵심 한마디예요" in pg.evaluate("() => (document.querySelector('#result [data-verdict-from]') || {}).textContent || ''"), "")
         check("?tab=all 면책 문구는 기본(타로) 문구 유지", "타로는 앞일을" in a["foot"], a["foot"][:60])
         check("?tab=all 가로 넘침 0", a["scroll"] <= 0, a["scroll"])
         if shots:
@@ -578,8 +578,8 @@ def main():
                    verdict: (r.querySelector('[data-verdict-line]') || {}).textContent || '',
                    cal: cal ? cal.textContent : '',
                    hasSajuStage: !!r.querySelector('.rstage--saju, .rstage--fuse') }; }""")
-        check("타로 단독 보기 캡션: 'AI가 뽑은 카드로 짚은 한 줄이에요' (사주 함께 엮은 아님)",
-              tar0["from"] == "AI가 뽑은 카드로 짚은 한 줄이에요" and not tar0["hidden"] and "함께 엮은" not in tar0["from"]
+        check("타로 단독 보기 캡션: 'AI가 뽑은 카드로 짚은 핵심 한마디예요' (사주 함께 엮은 아님)",
+              tar0["from"] == "AI가 뽑은 카드로 짚은 핵심 한마디예요" and not tar0["hidden"] and "함께 엮은" not in tar0["from"]
               and tar0["hasSajuStage"] is False, tar0)
         check("타로 단독 보기 한 줄 결론도 AI 첫 문장", tar0["verdict"].startswith("일간 辛에 丁癸 충이"), tar0["verdict"])
         check("타로 단독 보기 결과 상단에도 자시·지역시 한 줄", "조자시 기본 · 서울 지역시(-32분) 미보정 기준" in tar0["cal"], tar0["cal"])

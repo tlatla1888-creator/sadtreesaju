@@ -37,7 +37,7 @@ const partFirstSentence = slice('  function firstSentence(text){', '  /* 통합 
 const src = [
   '"use strict";',
   partCore, partIsV83, partAiVerdict, partFirstSentence,
-  'return { compactVerdictLine, aiVerdictLine, firstSentence, v92FirstSentenceCut, v93ParensBalanced, v84DropDupParens };',
+  'return { compactVerdictLine, aiVerdictLine, aiVerdictRaw, firstSentence, v92FirstSentenceCut, v93ParensBalanced, v84DropDupParens, v93VerdictParts, verdictEvidenceOf };',
 ].join('\n');
 const api = new Function(src)();
 
@@ -78,6 +78,29 @@ const TWO_SENT_FIRST = TWO_SENT_LONG.slice(0, TWO_SENT_LONG.indexOf('. ') + 1);
 const LIVE145_DUP = LIVE145.replace('(일간 辛·신약 30%·재성 2개)', '');
 const DUP2_OUT = '일간 辛이 신약(30%)하고 재성 2개인 사주에서 2027년 2월엔 큰 지출을 조심하세요.';
 const PAREN_DOT_FIRST = '현재 사주 기운(금 12.5%, 토 50.5%)이 신약해서 지금 하는 일을 계속하기보다 새 방향을 잡는 편이 좋아요.';
+
+/* ---- v93 보완(통합 프리뷰) 표본: 근거 괄호 보존 · 영문 약어 · 미닫힌 괄호 · 금/토 오탐 · 120자 폴백 ---- */
+const A_EV = A + ' (丁癸 충·용신 金)';
+const EV_SMALL = '일간 辛이 신약해서 지금은 머물러요. (용신 金)';
+const ABBR_LONG = '이번 생일은 Mr. Kim과 vs. 비교했을 때 No. 1이고 v1.0 기준 12.27 날짜로 보는 사주가 아주 길게 이어지고 있어요. 둘째 문장입니다.';
+const UNCLOSED = '사주에 (금 12%가 부족한데 ' + '아주 긴 문장이 계속 이어지고 '.repeat(15) + '끝이 없어요.';
+const UNCLOSED_SENT = '사주에 (금 12%가 부족한데 ' + '아주 긴 문장이 계속 이어지고 '.repeat(15) + '여기서 끝. 둘째 문장입니다.';
+const NOPERIOD = '가'.repeat(140);
+const FALSEPOS = '지금 하는 일은 토요일과 수요일에도 바쁜데, 사주 기운(금·토·수 기운)이 크게 들어와서 일정을 정리하고 마음을 가다듬는 편이 좋아요.';
+const TOKEN_KEEP = '지금 하는 일은 토요일과 수요일에도 바쁘고, 사주 기운(금 12%·토 50%·수 20%)이 크게 들어와서 일정을 아주 길게 정리하고 마음을 가다듬는 편이 좋아요.';
+const A_EV_BODY = A_EV + '\n\n둘째 문단입니다. 카드 그림과 합충을 풀어 씁니다.\n\n한눈에 보기\n시기 · 2027년 1월\n피할 것 · 충동적인 계약\n잡을 것 · 숫자 세 개 확인';
+const partsAEV = api.v93VerdictParts(A_EV);
+const partsWITH = api.v93VerdictParts(WITH_EV);
+const partsSmall = api.v93VerdictParts(EV_SMALL);
+const outABBR = api.compactVerdictLine(ABBR_LONG);
+const outUNCLOSED = api.compactVerdictLine(UNCLOSED);
+const outUNCLOSED2 = api.compactVerdictLine(UNCLOSED_SENT);
+const outNOPERIOD = api.compactVerdictLine(NOPERIOD);
+const outFALSEPOS = api.compactVerdictLine(FALSEPOS);
+const outTOKENKEEP = api.compactVerdictLine(TOKEN_KEEP);
+const rawAEV = api.aiVerdictRaw(A_EV_BODY);
+const aiLineAEV = api.aiVerdictLine(A_EV_BODY);
+const evFromRaw = api.verdictEvidenceOf(rawAEV);
 
 const out = {};
 for (const [k, v] of Object.entries({ a: A, b: B, c: C, d: D, e: E, short: SHORT, decimal: DECIMAL,
@@ -144,6 +167,18 @@ check('제거 확인: index.html 에 v92ClauseCut·v92BadTailStart·V92_ORPHAN_M
   && !/var\s+V92_ORPHAN_MODS\b/.test(html) && !/function\s+v84Boundaries\b/.test(html)
   && !/function\s+v84ShaveLead\b/.test(html) && !/slice\(0, 300\)/.test(html), 'residual helper');
 
+/* ---- v93 보완 — 근거 괄호(ev) 보존 · 문장 절단 안전장치 ---- */
+check('ev 보존: 82자 첫 문장 + 근거 괄호 → 본문은 82자 문장 그대로, 근거는 보조 줄(丁癸 충·용신 金)로 분리', partsAEV.line === A && partsAEV.ev === '丁癸 충·용신 金', partsAEV);
+check('ev 보존: compactVerdictLine 은 본문 한 줄만(근거 괄호를 버리지 않고 verdictEvidenceOf 가 돌려줌)', out.a === A && api.verdictEvidenceOf(A_EV) === '丁癸 충·용신 金', api.verdictEvidenceOf(A_EV));
+check('ev 보존: 58자 안에 함께 들어가면 한 줄에 붙이고 보조 줄 없음', partsSmall.line === EV_SMALL && partsSmall.ev === '', partsSmall);
+check('ev 보존: WITH_EV(44자 + 근거 21자 = 68자) → 문장 그대로 + 근거 보조 줄', partsWITH.line === WITH_EV.split(' (')[0] && partsWITH.ev === '일간 辛·신약 30%·용신 金土', partsWITH);
+check('영문 약어: Mr. · vs. · No. · v1.0 · 12.27 뒤 마침표에서 끊지 않고 첫 문장 통째 유지', outABBR === ABBR_LONG.slice(0, ABBR_LONG.indexOf('. ')) || (outABBR.startsWith('이번 생일은 Mr. Kim과 vs. 비교했을 때 No. 1이고 v1.0 기준 12.27 날짜로 보는 사주가') && outABBR.endsWith('이어지고 있어요.')), outABBR);
+check('미닫힌 여는 괄호: 문단 전체(250자+)가 흘러나오지 않고 120자 안팎 안전 상한(문장/쉼표 경계 + …)', outUNCLOSED.length <= 121 && outUNCLOSED.endsWith('…') && outUNCLOSED.startsWith('사주에 (금 12%가 부족한데'), [outUNCLOSED.length, outUNCLOSED.slice(-20)]);
+check('미닫힌 괄호라도 뒤 문장 끝(200자 초과)이면 폴백 상한으로 멈춘다', outUNCLOSED2.length <= 121 && outUNCLOSED2.endsWith('…'), [outUNCLOSED2.length, outUNCLOSED2.slice(-20)]);
+check('문장 끝이 전혀 없는 140자(cut = -1): 120자 폴백 상한 + …', outNOPERIOD.length === 121 && outNOPERIOD.endsWith('…'), [outNOPERIOD.length, outNOPERIOD.slice(-5)]);
+check('"금"·"토"·"수" 오탐 방지: "지금"·"토요일"·"수요일"이 있어도 근거 괄호를 지우지 않는다', outFALSEPOS.includes('(금·토·수 기운)') && outTOKENKEEP.includes('(금 12%·토 50%·수 20%)'), [outFALSEPOS, outTOKENKEEP]);
+check('aiVerdictRaw · aiVerdictLine(v83 본문 + 뒤 근거 괄호): 줄은 82자 문장, 근거는 丁癸 충·용신 金', rawAEV.endsWith('(丁癸 충·용신 金)') && aiLineAEV === A && evFromRaw === '丁癸 충·용신 金', [rawAEV.slice(-20), aiLineAEV.length, evFromRaw]);
+
 const payload = {
   ok: failed === 0,
   passed, failed, failures: results,
@@ -155,6 +190,14 @@ const payload = {
     a: out.a, b: out.b, c: out.c, d: out.d, e: out.e, short: out.short, decimal: out.decimal,
     paren_dot: out.paren_dot, live145: out.live145, with_ev: out.with_ev, dup: out.dup, dup2: out.dup2,
     two_sent_long: out.two_sent_long, ai_a: aiA, first_sentence_paren_dot: FS,
+    parts_aev_line: partsAEV.line, parts_aev_ev: partsAEV.ev, parts_with_line: partsWITH.line, parts_with_ev: partsWITH.ev,
+    parts_small_line: partsSmall.line, parts_small_ev: partsSmall.ev,
+    abbr: outABBR, unclosed: outUNCLOSED, unclosed_sent: outUNCLOSED2, noperiod: outNOPERIOD,
+    falsepos: outFALSEPOS, token_keep: outTOKENKEEP, ai_raw_aev: rawAEV, ai_line_aev: aiLineAEV, ev_from_raw: evFromRaw,
+  },
+  extra_cases: {
+    a_ev: A_EV, ev_small: EV_SMALL, abbr_long: ABBR_LONG, unclosed: UNCLOSED, unclosed_sent: UNCLOSED_SENT,
+    noperiod: NOPERIOD, falsepos: FALSEPOS, token_keep: TOKEN_KEEP, a_ev_body: A_EV_BODY,
   },
 };
 console.log(JSON.stringify(payload, null, 2));

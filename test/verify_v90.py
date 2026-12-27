@@ -771,8 +771,11 @@ def main():
         page.wait_for_function("() => !document.getElementById('result').classList.contains('is-fresh-pending')", timeout=12000)
         page.wait_for_timeout(300)
         st2 = page.evaluate(LOADING_INFO)
-        check_b("종합 AI 도착 후: is-fresh-pending 해제 · 새 종합 풀이 본문('새로 물은 종합 풀이가 도착했어요') 보임 · 이전 질문 복귀",
-                (not st2["pend"]) and "새로 물은 종합 풀이가 도착했어요" in st2["zoneText"] and "옛 질문" in st2["zoneText"]
+        # v93 보완 — 상단 '물음' 헤더(라벨·큰 제목·질문 인용 박스)를 화면에서 제거했다(입력창에 이미 보임).
+        # 도착 후에는 한 줄 결론 카드와 결론 아래 작은 기준 한 줄(일진·조자시·지역시)이 보이고 질문 인용은 안 보인다.
+        check_b("종합 AI 도착 후: is-fresh-pending 해제 · 새 종합 풀이 본문('새로 물은 종합 풀이가 도착했어요') 보임 · 기준 한 줄 복귀",
+                (not st2["pend"]) and "새로 물은 종합 풀이가 도착했어요" in st2["zoneText"] and "일진" in st2["zoneText"]
+                and "조자시 기본" in st2["zoneText"] and "옛 질문" not in st2["zoneText"]
                 and st2["overflow"] <= 0, (st2["pend"], st2["zoneText"][:160]))
         if shots:
             scroll_to_el(page, "#result")

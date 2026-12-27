@@ -38,7 +38,7 @@
   *,*::before,*::after{box-sizing:border-box}
   /* 가로 넘침을 잘라 문서가 옆으로 밀려 내용이 잘리지 않게 한다(clip은 스크롤 상자를 만들지 않아 sticky를 해치지 않는다).
      scroll-padding-top — 목차 등으로 스크롤해 왔을 때 위에 붙은 ‘돌아가기’ 줄 아래로 제목이 보이게. */
-  html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:calc(68px + env(safe-area-inset-top,0px))}
+  html{-webkit-text-size-adjust:none;text-size-adjust:none;overflow-x:clip;scroll-padding-top:calc(68px + env(safe-area-inset-top,0px))}
   :root{
     --bg:#f5f0e5;
     --bg-glow:#fdf9f1;
@@ -86,7 +86,7 @@
   html,body{height:100%}
   /* v92 — 삼성 인터넷·안드로이드 크롬의 글자 자동 확대(font boosting)가 레이아웃 폭을 넘겨
      고정 질문 바·AI 풀이가 오른쪽에서 잘리는 것을 막는다. 접근성 핀치 확대는 그대로 된다. */
-  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html{-webkit-text-size-adjust:none;text-size-adjust:none}
   body{
     margin:0;
     color:var(--ink);
@@ -101,7 +101,7 @@
     word-break:keep-all;
     overflow-wrap:anywhere;
     -webkit-font-smoothing:antialiased;
-    -webkit-text-size-adjust:100%;text-size-adjust:100%;
+    -webkit-text-size-adjust:none;text-size-adjust:none;
     padding:calc(22px + env(safe-area-inset-top,0px)) 18px 26px;
     padding-bottom:calc(30px + var(--safe));
     overflow-x:clip;
@@ -1149,9 +1149,21 @@
   }
   .result-date{margin:0;font-size:12px;color:var(--ink-3);letter-spacing:.04em}
   .result-q{
-    margin:15px auto 0;max-width:34em;font-size:13px;line-height:1.7;color:var(--ink-2);
+    margin:15px auto 0;max-width:100%;font-size:13px;line-height:1.7;color:var(--ink-2);
     padding:10px 14px;border-radius:12px;background:var(--surface-2);
+    white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
   }
+  /* v93 보완 — 큰 '물음' 헤더(라벨·제목·중복 질문 박스) 제거, 결론 카드 아래 아주 작은 기준 한 줄만 */
+  .result-head--slim{
+    display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 5px;
+    max-width:100%;margin:0 0 16px;text-align:center;
+  }
+  .result-head--slim .result-date,.result-head--slim .result-calnote{
+    margin:0;font-size:10.5px;line-height:1.6;color:var(--ink-3);letter-spacing:.01em;
+    word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .result-head--slim .result-calnote::before{content:"·";margin-right:5px;color:var(--ink-3)}
+  .result-head--slim .result-switch-note{flex:1 1 100%;margin:6px 0 0}
   .result-q b{color:var(--ink);font-weight:600}
   .result-sep{
     display:flex;align-items:center;justify-content:center;gap:9px;
@@ -1218,9 +1230,12 @@
   .verdict__line{
     margin:0;font-family:"Hahmlet",Georgia,serif;
     font-size:21px;font-weight:600;line-height:1.55;letter-spacing:-.01em;
-    color:var(--ink);word-break:keep-all;
+    color:var(--ink);word-break:keep-all;text-wrap:balance;
   }
   .verdict__line.is-ai{font-weight:700}
+  /* v93 보완 — 첫 문장 뒤 근거 괄호가 58자 안에 안 들어갈 때 결론 아래 작은 '근거 · …' 보조 줄 */
+  .verdict__ev{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2);letter-spacing:.005em;word-break:keep-all;text-wrap:pretty}
+  .verdict__ev[hidden]{display:none}
   .verdict__from{margin:7px 0 0;font-size:11px;line-height:1.5;color:var(--ink-3);letter-spacing:.01em}
   .verdict__from[hidden]{display:none}
   .verdict__keys{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0 0;padding:0;list-style:none}
@@ -1230,12 +1245,12 @@
     font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:.01em;
   }
   .verdict__key--topic{color:var(--gold);border-color:var(--gold-2);background:var(--gold-soft)}
-  .verdict__actions{display:flex;gap:8px;margin:14px 0 0}
+  .verdict__actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;max-width:100%}
   .verdict__btn{
-    flex:1 1 0;min-width:0;min-height:46px;padding:9px 8px;border-radius:12px;
+    flex:1 1 140px;min-width:0;max-width:100%;min-height:46px;padding:9px 8px;border-radius:12px;
     border:1px solid var(--line);background:var(--surface);color:var(--ink);
-    font:inherit;font-size:13px;font-weight:700;letter-spacing:-.02em;
-    white-space:nowrap;word-break:keep-all;gap:4px;
+    font:inherit;font-size:13px;font-weight:700;letter-spacing:-.02em;line-height:1.3;
+    white-space:normal;word-break:keep-all;overflow-wrap:anywhere;gap:4px;
   }
   .verdict__btn--share{
     background:linear-gradient(165deg,#382a4c 0%,#231b31 72%);color:#f8eed8;
@@ -1256,6 +1271,18 @@
     font-size:13px;font-weight:700;text-decoration:none;
   }
   .verdict__msg .am-warn{display:block;color:var(--danger)}
+  /* v93 보완 — 모바일 390×844: 결론 카드가 첫 화면을 다 덮지 않게 상하 여백·글씨·칩·버튼을 압축해 본문이 바로 보이게 한다 */
+  @media (max-width:520px){
+    .verdict{margin:0 0 12px;padding:12px 12px 11px;border-radius:16px;box-shadow:0 8px 20px rgba(58,43,24,.09)}
+    .verdict__eyebrow{margin:0 0 5px;font-size:10px;letter-spacing:.14em}
+    .verdict__line{font-size:18px;line-height:1.45;letter-spacing:-.015em}
+    .verdict__ev{margin:5px 0 0;font-size:11.5px;line-height:1.45}
+    .verdict__from{margin:4px 0 0;font-size:10.5px;line-height:1.4}
+    .verdict__keys{margin:7px 0 0;gap:4px}
+    .verdict__key{padding:2px 8px;font-size:10.5px}
+    .verdict__actions{margin:9px 0 0;gap:6px}
+    .verdict__btn{min-height:40px;padding:6px 5px;border-radius:10px;font-size:12.5px}
+  }
   @media (prefers-color-scheme: dark){
     .verdict{
       background:
@@ -2845,7 +2872,6 @@
   #sajuPanel .connect__text{flex:1 1 auto;min-width:0}
   #sajuPanel .connect__title{font-size:13.5px}
   #sajuPanel .connect__sub{display:none}
-  #sajuPanel .connect__gender{display:none}
   #sajuPanel .connect__ico{width:26px;height:26px;font-size:13px}
   .saju-result{margin:10px 0 0}
   .saju-result .saju-badge{padding:0}
@@ -2948,6 +2974,17 @@
   .ny-more__btn:active{transform:translateY(1px)}
   .ny-more__btn:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
   .ny-more__btn span{color:var(--gold);font-size:13px;flex:0 0 auto}
+
+  /* ===================================================================== */
+  /* v93 보완 — 접이식·태블릿 인앱 브라우저(Samsung Internet 글자 확대 포함) 가로 잘림 근본 가드 */
+  /* ===================================================================== */
+  #viewRead,#resultZone,#result,.result,.result-head,.result-head--slim,.verdict,.rstage,.tr-ai{width:100%;max-width:100%;min-width:0}
+  .verdict *{max-width:100%}
+  .verdict__line,.verdict__ev,.verdict__from,.verdict__keys,.verdict__actions,.verdict__btn,
+  .result-head--slim,.result-date,.result-calnote,.result-q,.result-subject,.result-mode{
+    white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .verdict__line{width:auto;margin-left:auto;margin-right:auto}
 </style>
 <script>
   /* v80 — 첫 페인트(FOUC 0ms): 본문을 그리기 전에 주소를 읽어 data-init-view 를 박아 둔다.
@@ -3240,7 +3277,6 @@
                 <option value="male">남성</option>
                 <option value="female">여성</option>
               </select>
-              <span class="field-note">성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</span>
             </label>
           </div>
           <div class="saju-actions" hidden>
@@ -3501,11 +3537,10 @@
           <label class="field field-wide"><span class="field-label">태어난 시각</span><select id="nyHour" aria-label="태어난 시각"></select></label>
           <label class="field field-wide"><span class="field-label">성별 <span class="field-hint">(대운의 방향을 정할 때 써요)</span></span>
             <select id="nyGender" aria-label="성별">
-              <option value="">모름 — 성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</option>
+              <option value="">모름</option>
               <option value="male">남성</option>
               <option value="female">여성</option>
             </select>
-            <span class="field-note">성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.</span>
           </label>
           <div class="ny-actions">
             <button type="button" class="btn btn-primary" id="nyGo">2027 신년운세 보기</button>
@@ -9469,12 +9504,15 @@ TOPIC_DEEP.relation = {
     } else if(reading.q){
       qBlock = '<p class="result-q">물음 · <b>“' + esc(reading.q) + '”</b></p>';
     }
-    return '<div class="result-head">' +
-        '<p class="result-mode">' + mode.label + '</p>' +
-        '<p class="result-subject">' + mode.line + '</p>' +
+    /* v93 보완 — '물음' 라벨·큰 제목('카드 세 장이 물음에 답하는 자리')·중복 질문 인용 박스는 화면에서 감춘다.
+       (바로 위 입력창/질문에 이미 보이고, 공유 이미지 등 다른 경로는 그대로)
+       결과 맨 위에는 한 줄 결론 카드가 바로 오고, 꼭 필요한 기준 정보만 결론 아래 아주 작은 한 줄로 남긴다. */
+    return '<div class="result-head result-head--slim">' +
+        '<p class="result-mode" hidden>' + mode.label + '</p>' +
+        '<p class="result-subject" hidden>' + mode.line + '</p>' +
         '<p class="result-date">' + dateLine + '</p>' +
-        (reading.birth ? '<p class="result-calnote">사주 계산 · ' + (reading.birth.jasi === "yaja" ? "야자시" : "조자시 기본") + ' · 서울 지역시(-32분) 미보정 기준</p>' : '') +
-        qBlock +
+        (reading.birth ? '<p class="result-calnote">' + (reading.birth.jasi === "yaja" ? "야자시" : "조자시 기본") + ' · 서울 지역시(-32분) 미보정 기준</p>' : '') +
+        (qBlock ? qBlock.replace('<p class="result-q">', '<p class="result-q" hidden>') : '') +
       '</div>';
   }
 
@@ -9891,31 +9929,98 @@ TOPIC_DEEP.relation = {
      58자를 넘어도 괄호 밖에서 끝나는 '첫 번째 완전한 문장'을 통째로 그대로 둔다.
      v92 까지의 절 경계 꼬리 추출(v84Boundaries)과 조사·어절 토큰 절단(v92ClauseCut·v92OrphanLeadStart)은
      '나와 지금…'·'있어 눈앞에…'·'가진 신약한…' 같은 문장 조각을 만든 원인이어서 v93 에서 모두 걷어 냈다.
-     문장 중간 잘림·'…' 말줄임 없음 · 58자 이하면 한 글자도 건드리지 않는다. (서버 _v84_compact_verdict 와 같은 규칙) */
+     v93 보완 —
+       ① 첫 문장 뒤에 붙은 근거 괄호(ev)는 58자 안에 함께 들어가면 한 줄에 붙이고, 길어서 안 들어가면
+          버리지 않고 '근거 · …' 보조 줄(verdictEvidenceOf)로 따로 내려 보낸다.
+       ② 미닫힌 여는 괄호 '(' 는 깊이에 세지 않고(짝 있는 괄호만), Mr.·vs.·No.·v1.0·12.27 뒤 마침표는 문장 끝이 아니다.
+       ③ 문장 끝이 전혀 없거나 첫 문장이 200자를 넘으면 120자 안팎(문장 경계 → 쉼표 → 공백)에서 안전하게 멈춘다.
+     문장 중간 잘림 없음 · 58자 이하면 한 글자도 건드리지 않는다. (서버 _v93_verdict_parts 와 같은 규칙) */
   var V84_VERDICT_TARGET = 55, V84_VERDICT_MAX = 58;
+  var V93_FALLBACK_MAX = 120, V93_HARD_MAX = 200;
+  var V93_ABBREV = { "mr":1, "mrs":1, "ms":1, "dr":1, "prof":1, "sr":1, "jr":1, "st":1, "vs":1, "no":1,
+    "fig":1, "vol":1, "inc":1, "ltd":1, "co":1, "etc":1, "cf":1, "al":1, "eg":1, "ie":1, "u.s":1, "e.g":1, "i.e":1, "a.m":1, "p.m":1 };
+  var V93_JOSA = "이가은는을를의과와도만로에야아여";
+  function v93IsOpen(ch){ return ch === "(" || ch === "（" || ch === "[" || ch === "【"; }
+  function v93IsClose(ch){ return ch === ")" || ch === "）" || ch === "]" || ch === "】"; }
   function v84SentenceFinal(s){
     return /[.!?…]["'”’」』)）]?\s*$/.test(String(s || "").trim());
   }
-  /* 괄호 밖에서 끝나는 첫 문장의 끝 위치(그 문장까지의 길이). 없으면 -1. 소수점(12.5)·괄호 안 문장부호는 문장 끝이 아니다. */
-  function v92FirstSentenceCut(s){
-    var str = String(s || ""), d = 0, i, ch, prev, next, k, nc;
+  /* 영문 약어·이니셜 뒤 마침표인지(Mr. · vs. · No. · U.S. · J.) */
+  function v93AbbrevDot(str, i){
+    var j = i - 1, w;
+    while(j >= 0 && /[A-Za-z.]/.test(str.charAt(j))) j--;
+    w = str.slice(j + 1, i).toLowerCase();
+    if(!w) return false;
+    if(V93_ABBREV[w]) return true;
+    if(w.length === 1 && /[a-z]/.test(w)) return true;
+    if(/^(?:[a-z]\.){2,}[a-z]?$/.test(w)) return true;
+    return false;
+  }
+  /* 짝이 맞는 괄호 위치만 표시 — 짝 없는 여는 괄호 '(' 는 깊이에 세지 않는다. */
+  function v93MatchedBrackets(str){
+    var stack = [], matched = {}, i, ch;
     for(i = 0; i < str.length; i++){
       ch = str.charAt(i);
-      if(ch === "(" || ch === "（" || ch === "[" || ch === "【"){ d++; continue; }
-      if(ch === ")" || ch === "）" || ch === "]" || ch === "】"){ if(d > 0) d--; continue; }
+      if(v93IsOpen(ch)) stack.push(i);
+      else if(v93IsClose(ch)){ if(stack.length){ matched[stack.pop()] = 1; matched[i] = 1; } }
+    }
+    return matched;
+  }
+  /* 괄호 밖에서 끝나는 첫 문장의 끝 위치(그 문장까지의 길이). 없으면 -1.
+     소수점(12.5)·날짜(12.27)·버전(v1.0)·영문 약어(Mr. vs. No.) 뒤 마침표와 괄호 안 문장부호는 문장 끝이 아니다.
+     짝이 없는 여는 괄호는 깊이를 막지 않는다(짝 있는 괄호만 깊이에 센다) → 미닫힌 괄호 때문에 문단 전체가 흘러나오지 않는다. */
+  function v92FirstSentenceCut(s){
+    var str = String(s || ""), n = str.length, i, ch, prev, next, k, nc, d = 0, matched = v93MatchedBrackets(str);
+    for(i = 0; i < n; i++){
+      ch = str.charAt(i);
+      if(v93IsOpen(ch)){ if(matched[i]) d++; continue; }
+      if(v93IsClose(ch)){ if(matched[i] && d > 0) d--; continue; }
       if(d !== 0) continue;
       if(ch === "."){
         prev = i > 0 ? str.charAt(i - 1) : ""; next = str.charAt(i + 1) || "";
         if(/\d/.test(prev) && /\d/.test(next)) continue;
+        if(v93AbbrevDot(str, i)) continue;
       }
       if(ch === "." || ch === "!" || ch === "?" || ch === "…"){
         k = i + 1;
-        while(k < str.length && /["'”’」』]/.test(str.charAt(k))) k++;
+        while(k < n && /["'”’」』]/.test(str.charAt(k))) k++;
         nc = str.charAt(k);
-        if(k >= str.length || /\s/.test(nc) || nc === "(" || nc === "（") return k;
+        if(k >= n || /\s/.test(nc) || nc === "(" || nc === "（") return k;
       }
     }
     return -1;
+  }
+  /* 문장 끝이 전혀 없거나(cut = -1) 첫 문장이 200자를 넘을 때의 안전 상한 — 120자 안팎, 문장 경계 우선 → 쉼표 → 공백 순. */
+  function v93FallbackLine(t){
+    var str = String(t || ""), max = V93_FALLBACK_MAX, i, ch, prev, next, k, nc, d = 0, matched, bestP = -1, bestC = -1, bestS = -1, cut, head;
+    if(str.length <= max) return str;
+    matched = v93MatchedBrackets(str);
+    for(i = 0; i < max && i < str.length; i++){
+      ch = str.charAt(i);
+      if(v93IsOpen(ch)){ if(matched[i]) d++; continue; }
+      if(v93IsClose(ch)){ if(matched[i] && d > 0) d--; continue; }
+      if(d !== 0) continue;
+      if(ch === "." || ch === "!" || ch === "?" || ch === "…"){
+        if(ch === "."){
+          prev = i > 0 ? str.charAt(i - 1) : ""; next = str.charAt(i + 1) || "";
+          if(/\d/.test(prev) && /\d/.test(next)) continue;
+          if(v93AbbrevDot(str, i)) continue;
+        }
+        k = i + 1;
+        while(k < str.length && /["'”’」』]/.test(str.charAt(k))) k++;
+        nc = str.charAt(k);
+        if(k >= str.length || /\s/.test(nc) || nc === "(" || nc === "（") bestP = k;
+      } else if(ch === "," || ch === "，" || ch === "、" || ch === "·") bestC = i + 1;
+      else if(ch === " ") bestS = i;
+    }
+    if(bestP >= 30) cut = bestP;
+    else if(bestC >= 30) cut = bestC;
+    else if(bestS >= 30) cut = bestS;
+    else cut = max;
+    head = str.slice(0, cut).replace(/\s+$/, "").replace(/[,，、·]+$/, "").replace(/\s+$/, "");
+    if(!head) head = str.slice(0, max).replace(/\s+$/, "");
+    if(v84SentenceFinal(head)) return head;
+    return head + "…";
   }
   /* 괄호 짝이 맞는지 — v93 부터는 잘라 낸 조각이 아니라 괄호 짝이 맞는 온전한 문장만 내보낸다. */
   function v93ParensBalanced(s){
@@ -9927,6 +10032,29 @@ TOPIC_DEEP.relation = {
     }
     return d === 0;
   }
+  /* 토큰이 바깥 문장에 '낱말 경계'로 있는지 — '금' 이 '지금'에, '토' 가 '토요일'에 걸리지 않는다.
+     한 글자 토큰('금'·'토'·'수' 등)은 뒤 글자까지 보고, 두 글자 이상 토큰('2개인'·'재성이')은 조사·어미가 붙어도 낱말로 본다. */
+  function v93TokenInOutside(tok, outside){
+    var cands = [tok], core = tok.replace(/%$/, ""), ci, c, from, idx, before, after, after2;
+    if(core && core !== tok) cands.push(core);
+    for(ci = 0; ci < cands.length; ci++){
+      c = cands[ci]; if(!c) continue;
+      from = 0;
+      while((idx = outside.indexOf(c, from)) !== -1){
+        before = idx > 0 ? outside.charAt(idx - 1) : "";
+        after = outside.charAt(idx + c.length) || "";
+        if(!(before && /[가-힣A-Za-z0-9]/.test(before))){
+          if(c.length !== 1 || !(after && /[가-힣A-Za-z0-9]/.test(after))) return true;
+          if(V93_JOSA.indexOf(after) !== -1){
+            after2 = outside.charAt(idx + c.length + 1) || "";
+            if(!(after2 && /[가-힣]/.test(after2))) return true;
+          }
+        }
+        from = idx + 1;
+      }
+    }
+    return false;
+  }
   /* 앞 문장에 이미 있는 말을 되풀이한 괄호만 걷어 낸다(카드 이름·근거 괄호는 그대로). 문장은 자르지 않는다. */
   function v84DropDupParens(s){
     return String(s || "").replace(/[（(]([^()（）]{1,60})[)）]/g, function(whole, inner, off, str){
@@ -9936,29 +10064,43 @@ TOPIC_DEEP.relation = {
       var toks = t.split(/[·\s,\/]+/).filter(function(x){ return x.trim(); }), i;
       if(toks.length < 2) return whole;
       for(i = 0; i < toks.length; i++){
-        var tk = toks[i].trim(), core = tk.replace(/%$/, "");
-        if(outside.indexOf(tk) === -1 && (!core || outside.indexOf(core) === -1)) return whole;
+        if(!v93TokenInOutside(toks[i].trim(), outside)) return whole;
       }
       return "";
     }).replace(/\s{2,}/g, " ").replace(/\s+([,.，])/g, "$1").trim();
   }
-  function compactVerdictLine(text){
-    var t = String(text || "").replace(/\s+/g, " ").trim(), ev = "", base, cut, base2, rest;
-    if(!t) return "";
-    if(t.length <= V84_VERDICT_MAX) return t;
+  /* v93 보완 — 한 줄 결론을 { line: 본문 한 줄, ev: 근거 보조 줄 } 로 나눈다.
+     58자 안에 근거 괄호까지 들어가면 line 에 붙이고 ev 는 "", 넘치면 line 에서 괄호를 떼어 ev 로 돌려준다. */
+  function v93VerdictParts(text){
+    var t = String(text || "").replace(/\s+/g, " ").trim(), ev = "", base, cut, base2, rest, em;
+    if(!t) return { line: "", ev: "" };
+    if(t.length <= V84_VERDICT_MAX) return { line: t, ev: "" };
     /* v93 — 괄호 밖에서 끝나는 첫 번째 완전한 문장을 통째로 둔다(문장 중간 절단 0). */
     cut = v92FirstSentenceCut(t);
     base = t;
     if(cut > 0){
       base = t.slice(0, cut).trim();
       rest = t.slice(cut).trim();
-      if(/^[（(][^()（）]{1,60}[)）]$/.test(rest)) ev = rest;
+      em = rest.match(/^[（(]([^()（）]{1,60})[)）]$/);
+      if(em) ev = em[1].trim();
+    } else if(t.length > V93_FALLBACK_MAX){
+      base = v93FallbackLine(t);
     }
+    if(base.length > V93_HARD_MAX){ base = v93FallbackLine(base); ev = ""; }
     /* 앞 문장에 이미 있는 말을 되풀이한 괄호만 걷어 낸다(카드 이름·근거 괄호는 그대로 · 괄호 짝 온전). */
     base2 = v84DropDupParens(base);
     if(base2 && base2.length < base.length && v93ParensBalanced(base2)) base = base2;
-    if(ev && v84SentenceFinal(base) && base.length + 1 + ev.length <= V84_VERDICT_MAX) return base + " " + ev;
-    return base;
+    if(ev){
+      if(v84SentenceFinal(base) && base.length + 3 + ev.length <= V84_VERDICT_MAX) return { line: base + " (" + ev + ")", ev: "" };
+      return { line: base, ev: ev };
+    }
+    return { line: base, ev: "" };
+  }
+  function compactVerdictLine(text){
+    return v93VerdictParts(text).line;
+  }
+  function verdictEvidenceOf(text){
+    return v93VerdictParts(text).ev;
   }
 
   /* v81/v83 — AI 본문의 첫 문장(맨 위 한 줄 결론과 같은 문장)을 꺼낸다.
@@ -9997,6 +10139,38 @@ TOPIC_DEEP.relation = {
     }
     return "";
   }
+  /* v93 보완 — aiVerdictLine 이 다듬기 전 원문(첫 문장 + 뒤따르는 근거 괄호). 근거 괄호(ev) 추출용. */
+  function aiVerdictRaw(body){
+    var lines = String(body || "").split(/\n+/), i, s, grab = false;
+    for(i = 0; i < lines.length; i++){
+      s = lines[i].replace(/^\s+|\s+$/g, "");
+      if(!grab){
+        var m = s.match(/^▸\s*한\s*줄\s*판정\s*[:：—–\-]?\s*(.*)$/);
+        if(m){ grab = true; if(m[1] && m[1].replace(/\s+/g, "")) return m[1].replace(/\s+/g, " ").trim(); }
+        continue;
+      }
+      if(!s) continue;
+      if(s.charAt(0) === "▸") break;
+      return s.replace(/\s+/g, " ").trim();
+    }
+    if(!isV83Body(body)) return "";
+    for(i = 0; i < lines.length; i++){
+      s = lines[i].replace(/^\s+|\s+$/g, "");
+      if(!s) continue;
+      if(s.replace(/[*#`_~\s]/g, "").replace(/[:：]$/, "") === "한눈에보기") break;
+      var first = s.replace(/\s+/g, " ");
+      var fc = v92FirstSentenceCut(first);
+      if(fc < 1) return first;
+      var head = first.slice(0, fc).trim();
+      var rest = first.slice(fc).replace(/^\s+/, "");
+      if(rest.charAt(0) === "(" || rest.charAt(0) === "（"){
+        var pm = rest.match(/^[（(][^)）]{1,60}[)）]/);
+        if(pm) head += " " + pm[0];
+      }
+      return head.trim();
+    }
+    return "";
+  }
 
   /* v81 — 새 AI 호출 시작 시 이전 AI 본문과 이전 한 줄 결론을 즉시 비운다. */
   function beginAiRefresh(scope, text){
@@ -10018,6 +10192,8 @@ TOPIC_DEEP.relation = {
     if(line){ line.textContent = text || VERDICT_LOADING_TEXT; line.classList.remove("is-ai"); }
     var from = root.querySelector ? root.querySelector("[data-verdict-from]") : null;
     if(from) from.hidden = true;
+    var evEl = root.querySelector ? root.querySelector("[data-verdict-ev]") : null;
+    if(evEl){ evEl.hidden = true; evEl.textContent = ""; }
     var card = root.querySelector ? root.querySelector(".verdict") : null;
     if(card) card.classList.remove("is-ai");
   }
@@ -10056,6 +10232,17 @@ TOPIC_DEEP.relation = {
       || (byKey.step ? aiVerdictLine(byKey.step.body) : "") || (byKey.mirror ? aiVerdictLine(byKey.mirror.body) : "")
       || (byKey.weather ? aiVerdictLine(byKey.weather.body) : "") || ((data && data.headline) || "");
     if(hv) fillVerdictHeadline(scope, compactVerdictLine(hv));
+    /* v93 보완 — 근거 괄호(ev)는 버리지 않고 결론 아래 '근거 · …' 보조 줄로. 서버 verdictEvidence 우선. */
+    var hev = "";
+    if(data && data.verdictEvidence) hev = String(data.verdictEvidence);
+    else if(data && data.verdict) hev = verdictEvidenceOf(data.verdict);
+    if(!hev && !(data && data.verdict)){
+      if(byKey.step) hev = verdictEvidenceOf(aiVerdictRaw(byKey.step.body));
+      if(!hev && byKey.mirror) hev = verdictEvidenceOf(aiVerdictRaw(byKey.mirror.body));
+      if(!hev && byKey.weather) hev = verdictEvidenceOf(aiVerdictRaw(byKey.weather.body));
+      if(!hev && data && data.headline) hev = verdictEvidenceOf(data.headline);
+    }
+    setVerdictEvidence(scope, hev);
     if(data && scope && scope.classList) scope.classList.remove("is-fresh-pending");
     for(i = 0; i < boxes.length; i++){
       box = boxes[i];
@@ -10586,7 +10773,7 @@ TOPIC_DEEP.relation = {
     var items = reading.items || [];
     for(i = 0; i < items.length && i < 3; i++){
       c = BY_N[items[i].n]; if(!c) continue;
-      add(c.ko + (items[i].rev ? " ↺" : ""));
+      add(c.ko + (items[i].rev ? "(역)" : ""));
     }
     return keys;
   }
@@ -10600,13 +10787,14 @@ TOPIC_DEEP.relation = {
     var line = (reading && reading.newyear) ? verdictStaticLine(reading) : VERDICT_LOADING_TEXT;
     /* v83 — 타로 단독 보기에서는 '카드와 사주를 함께 엮은'이 아니라 카드만 짚은 한 줄이라고 정확히 밝힌다. */
     var fromText = (tab === "tarot")
-      ? "AI가 뽑은 카드로 짚은 한 줄이에요"
-      : "AI가 카드와 사주를 함께 엮은 한 줄이에요";
+      ? "AI가 뽑은 카드로 짚은 핵심 한마디예요"
+      : "AI가 카드와 사주를 함께 엮은 핵심 한마디예요";
     var keys = verdictKeys(reading), i, kh = "";
     for(i = 0; i < keys.length; i++) kh += '<li class="verdict__key' + (keys[i].cls ? " " + keys[i].cls : "") + '">' + esc(keys[i].t) + '</li>';
     return '<section class="verdict" id="verdictCard" aria-label="한 줄 결론">' +
       '<p class="verdict__eyebrow"><span aria-hidden="true">✦</span> 한 줄 결론</p>' +
       '<p class="verdict__line" data-verdict-line>' + esc(line || "카드와 오늘의 기운을 한 줄로 정리하고 있어요…") + '</p>' +
+      '<p class="verdict__ev" data-verdict-ev hidden></p>' +
       '<p class="verdict__from" data-verdict-from hidden>' + fromText + '</p>' +
       (kh ? '<ul class="verdict__keys">' + kh + '</ul>' : '') +
       '<div class="verdict__actions">' +
@@ -10630,6 +10818,19 @@ TOPIC_DEEP.relation = {
     }
     var from = root.querySelector("[data-verdict-from]");
     if(from) from.hidden = true;
+    var evEl = root.querySelector("[data-verdict-ev]");
+    if(evEl){ evEl.hidden = true; evEl.textContent = ""; }
+  }
+
+  /* v93 보완 — 한 줄 결론 아래 '근거 · …' 보조 줄(근거 괄호가 58자 안에 안 들어갈 때만 보인다). */
+  function setVerdictEvidence(scope, ev){
+    var root = scope || result;
+    var e = root && root.querySelector ? root.querySelector("[data-verdict-ev]") : null;
+    if(!e) return;
+    var txt = String(ev || "").replace(/\s+/g, " ").trim();
+    if(!txt){ e.hidden = true; e.textContent = ""; return; }
+    e.textContent = "근거 · " + txt;
+    e.hidden = false;
   }
 
   /* AI 답의 headline이 오면 맨 위 한 줄을 그 문장으로 바꾼다. */
@@ -10689,24 +10890,23 @@ TOPIC_DEEP.relation = {
     opts.optB = optLabel(reading, "B");
     /* v79 — 탭별 한 장 전용: "tarot"(타로 풀이만) · "all"(종합 풀이만) · "full"(지난 기록 상세, 세 단 모두) */
     var tabView = opts.tab || "full";
-    var html = readingHeadHTML(reading, mode, opts) +
-      '<div class="result-sep" aria-hidden="true">✦</div>' +
-      verdictHTML(reading, tabView);
+    /* v93 보완 — 결과 진입 시 '한 줄 결론' 카드가 맨 위에 바로 오고, 기준 한 줄(result-head--slim)은 그 아래에 붙는다. */
+    var html = verdictHTML(reading, tabView) + readingHeadHTML(reading, mode, opts);
     if(tabView === "tarot"){
-      html += '<p class="ai-howto"><b>✦ AI 풀이</b> — 뽑은 카드 세 장의 그림과 뜻을 AI가 새로 풀어 쓴 타로 풀이예요.</p>';
+      html += '<p class="ai-howto"><b>풀이 안내</b> — 아래 상자의 글은 뽑은 카드 세 장의 그림과 뜻을 AI가 새로 풀어 쓴 타로 풀이예요.</p>';
       html += tarotStageHTML(reading, mode, opts);
       html += tabMoreHTML("tarot");
       html += closingHTML(reading);
       return html;
     }
     if(tabView === "all"){
-      html += '<p class="ai-howto"><b>✦ AI 풀이</b> — 사주 계산값과 뽑은 카드 세 장을 함께 엮어 AI가 새로 쓴 종합 풀이예요.</p>';
+      html += '<p class="ai-howto"><b>풀이 안내</b> — 아래 상자의 글은 사주 계산값과 뽑은 카드 세 장을 함께 엮어 AI가 새로 쓴 종합 풀이예요.</p>';
       html += fusionStageHTML(reading.birth || null, reading, opts);
       html += tabMoreHTML("all");
       html += closingHTML(reading);
       return html;
     }
-    html += '<p class="ai-howto"><b>✦ AI 풀이</b>라고 표시된 부분만 AI가 새로 쓴 글이에요. ①~③은 뽑은 카드와 사주 계산으로 바로 엮은 기본 풀이입니다.</p>';
+    html += '<p class="ai-howto"><b>풀이 안내</b> — 금빛 <b>✦ AI 풀이</b> 배지가 붙은 상자 안 글만 AI가 새로 쓴 글이에요. ①~③은 뽑은 카드와 사주 계산으로 바로 엮은 기본 풀이입니다.</p>';
     html += resultTocHTML(reading);
     html += tarotStageHTML(reading, mode, opts);
     html += sajuStageHTML(reading.birth || null, reading);
@@ -11352,6 +11552,13 @@ TOPIC_DEEP.relation = {
     if(!conclusion) conclusion = verdictStaticLine(reading);
     /* v84 — 공유 카드 한 줄 직언은 항상 55자 안팎의 완결된 문장으로(중간 잘림·말뜀임 없음). */
     conclusion = compactVerdictLine(conclusion);
+    /* v93 보완 — 58자 안에 안 들어가 보조 줄로 내려간 근거 괄호(ev)도 카드에 작게 함께 싣는다. */
+    var evText = "";
+    if(scope && scope.querySelector){
+      var ee = scope.querySelector("[data-verdict-ev]");
+      if(ee && !ee.hidden) evText = String(ee.textContent || "").replace(/^\s*근거\s*[·:：]?\s*/, "").replace(/\s+/g, " ").trim();
+    }
+    var evLabel = evText ? "근거 · " + evText : "";
 
     /* v83 — 내 일주 별명 · 핵심 합충 라벨 */
     var b = reading.birth || null;
@@ -11463,7 +11670,20 @@ TOPIC_DEEP.relation = {
       var cw = cards.length === 1 ? 128 : (cards.length === 2 ? 118 : 104);
       var chh = Math.round(cw * 1498 / 1050);
       cardsH = chh + 44;
-      var roomForHead = footerY - 26 - monthH - (monthH ? 22 : 0) - cardsH - (cardsH ? 22 : 0) - (y + 30);
+      /* v93 보완 — 근거 보조 줄(있을 때만): 작은 글씨 1~2줄, 높이 계산에 함께 넣어 아래 블록과 겹침 0 */
+      var evFs = 23, evLh = 32, evLines = [], evH = 0;
+      if(evLabel){
+        g.font = "600 " + evFs + "px " + CARD_FONT_SANS;
+        evLines = wrapCanvasWords(g, evLabel, 880);
+        while(evFs > 17 && evLines.length > 2){
+          evFs -= 1;
+          g.font = "600 " + evFs + "px " + CARD_FONT_SANS;
+          evLines = wrapCanvasWords(g, evLabel, 880);
+        }
+        if(evLines.length > 2) evLines = evLines.slice(0, 2);
+        evH = 34 + (evLines.length - 1) * evLh + 6;
+      }
+      var roomForHead = footerY - 26 - monthH - (monthH ? 22 : 0) - cardsH - (cardsH ? 22 : 0) - (y + 30) - evH;
       var useCards = roomForHead >= 220;
       if(!useCards) cardsH = 0;
 
@@ -11475,13 +11695,13 @@ TOPIC_DEEP.relation = {
       g.fillText("한 줄 직언", W / 2, y);
       y += 22;
       var fs = 54, maxW = 890, minFs = 26, maxLines = 4;
-      var headLimitY = footerY - 26 - monthH - (monthH ? 22 : 0) - cardsH - (cardsH ? 22 : 0);
+      var headLimitY = footerY - 26 - monthH - (monthH ? 22 : 0) - cardsH - (cardsH ? 22 : 0) - evH;
       var maxHeadH = Math.max(200, headLimitY - y);
       /* 공백을 뺀 글자가 55자를 넘으면 글씨를 한 단계 더 작게 시작해 3~4줄에 여유 있게 앉힌다 */
       if(conclusion.replace(/\s/g, "").length > 55) fs = 46;
       g.font = "800 " + fs + "px " + CARD_FONT_SERIF;
       var lines = wrapCanvasWords(g, conclusion, maxW);
-      while(fs > minFs && (lines.length > maxLines || lines.length * Math.round(fs * 1.36) > maxHeadH)){
+      while(fs > minFs && (lines.length > maxLines || lines.length * Math.round(fs * 1.36) + evH > maxHeadH)){
         fs -= 2;
         g.font = "800 " + fs + "px " + CARD_FONT_SERIF;
         lines = wrapCanvasWords(g, conclusion, maxW);
@@ -11504,13 +11724,24 @@ TOPIC_DEEP.relation = {
       /* v84 검증용 배치 기록 — 잘림 0(모든 줄 그대로 그림) · 어절 단위 줄바꿈 · 글씨 크기 */
       var _widest = 0;
       for(i = 0; i < lines.length; i++){ var _w = g.measureText(lines[i]).width; if(_w > _widest) _widest = _w; }
+      var _headBottom = y + 34 + (lines.length - 1) * lh + Math.round(fs * 0.28);
+      var _evTop = 0, _evBottom = 0;
+      if(evLines.length){
+        _evTop = y + 34 + (lines.length - 1) * lh + 36;
+        g.fillStyle = GOLD;
+        g.font = "600 " + evFs + "px " + CARD_FONT_SANS;
+        for(i = 0; i < evLines.length; i++) g.fillText(evLines[i], W / 2, _evTop + i * evLh);
+        _evBottom = _evTop + (evLines.length - 1) * evLh + Math.round(evFs * 0.28);
+      }
       window.__v84ShareCard = {
         text: conclusion, textLen: conclusion.length, fs: fs, lh: lh, lines: lines.slice(),
         lineCount: lines.length, maxLines: maxLines, maxW: maxW, widest: Math.round(_widest),
-        headTop: y + 34 - fs, headBottom: y + 34 + (lines.length - 1) * lh + Math.round(fs * 0.28),
-        headLimitY: headLimitY, maxHeadH: maxHeadH, cut: false, ellipsis: lines.join(" ").indexOf("…") !== -1 && conclusion.indexOf("…") === -1
+        headTop: y + 34 - fs, headBottom: _headBottom,
+        headLimitY: headLimitY, maxHeadH: maxHeadH, cut: false, ellipsis: lines.join(" ").indexOf("…") !== -1 && conclusion.indexOf("…") === -1,
+        evText: evText, evLines: evLines.slice(), evFs: evFs, evTop: _evTop, evBottom: _evBottom, evH: evH
       };
       y += 34 + (lines.length - 1) * lh;
+      if(evLines.length) y = _evTop + (evLines.length - 1) * evLh;
 
       /* 좋은 달 / 조심할 달 */
       if(picks){
@@ -11572,7 +11803,7 @@ TOPIC_DEEP.relation = {
           g.strokeRect(cx - 1, y - 1, cw + 2, chh + 2);
           g.fillStyle = INK2;
           g.font = "600 16px " + CARD_FONT_SANS;
-          g.fillText(cd.c.ko + (cd.rev ? " ↺" : ""), cx + cw / 2, y + chh + 26);
+          g.fillText(cd.c.ko + (cd.rev ? "(역)" : ""), cx + cw / 2, y + chh + 26);
         }
         y += chh + 44;
       }
@@ -11602,10 +11833,10 @@ TOPIC_DEEP.relation = {
     var serifText = ["마음을 읽는 사주타로", question ? ("“" + question + "”") : "", iljuLabel, conclusion, "늘"].join(" ");
     if(picks) serifText += " " + picks.best.join(" ") + " " + picks.caution.join(" ") + " 월";
     var sansText = ["S A J U  ·  T A R O T", dateLine, topic, "내 일주", combos.join(" · "), "한 줄 직언", "좋은 달", "조심할 달",
-                    "마음을 읽는 사주타로 · sadtreesaju.vercel.app", "결과는 참고용이에요 · 늘 슬픈 나무"].join(" ");
+                    "마음을 읽는 사주타로 · sadtreesaju.vercel.app", "결과는 참고용이에요 · 늘 슬픈 나무", evLabel].join(" ");
     if(picks) sansText += " " + picks.year + "년 · 좋은 달 / 조심할 달";
     for(i = 0; i < cards.length; i++){
-      sansText += " " + cards[i].c.ko + (cards[i].rev ? " ↺" : "");
+      sansText += " " + cards[i].c.ko + (cards[i].rev ? "(역)" : "");
       serifText += " " + cards[i].c.numeral;
     }
 
