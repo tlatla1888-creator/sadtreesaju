@@ -2,25 +2,23 @@
 """v92 검증 — 셋톡 버그 4건 수정 (로컬 프리뷰 브랜치 feat/v92-settok-bugs-and-polish).
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v92' · index.html/saju.html 푸터 v92 · README v92 절
-  index.html — 괄호 깊이 도우미(v92ParenDepth·v92FirstSentenceCut·v92BadTailStart·v92ClauseCut·
-               v92OrphanLeadStart/V92_ORPHAN_MODS) ·
-               compactVerdictLine·aiVerdictLine·firstSentence 가 같은 도우미 사용 ·
+  sw.js CACHE_NAME = 'saju-web-v93' · index.html/saju.html 푸터 v93 · README v92 절
+  index.html — v93 갱신: 한 줄 결론 도우미는 절 경계·어절 토큰 꼬리 추출(v84Boundaries·v92ClauseCut·V92_ORPHAN_MODS)
+               을 걷어 내고 v92FirstSentenceCut·v93ParensBalanced 로 괄호 밖 첫 문장을 통째로 둔다 ·
                2027 심층 풀이 탭별 활성 단(nyStageActiveKeys) · 펼쳐 보기 버튼(nyTeaserHTML/nyStageBlockHTML) ·
                loadNyStage(weather/step/mirror) · showAiLoading/markFreshPending only 인자 ·
                가로 넘침 가드(text-size-adjust:100% · .app width:100% · .qbar .q-input flex 1 1 0% ·
                .inner-top__row flex-wrap · overflow-wrap:anywhere) · .ny-more 스타일 ·
                생년월일 변경 무효화(birthSnapKey·purgeAiStoreByBase·adoptBirthForReading·
                invalidateBirthDependentResults · saveBirth/onSajuClear/enterAllView/enterTarotView 연결)
-  api/saju.py — _v92_paren_depth · _v92_first_sentence_cut · _v92_bad_tail_start · _v92_clause_cut ·
-                _v92_orphan_lead_start/_V92_ORPHAN_MODS ·
-                _v84_boundaries·_v84_compact_verdict·_v83_headline_from_body 가 도우미 사용
-  test/v92_verdict_unit.mjs — 프론트 한 줄 결론 추출 단위 테스트
+  api/saju.py — v93 갱신: _v92_first_sentence_cut · _v93_parens_balanced · _v84_compact_verdict · _v83_headline_from_body
+                (v92 의 _v92_paren_depth·_v92_clause_cut·_v92_bad_tail_start·_V92_ORPHAN_MODS·_v84_boundaries 는 v93 에서 제거)
+  test/v93_verdict_unit.mjs — 프론트 한 줄 결론 단위 테스트(v93 · v92_verdict_unit.mjs 를 대체)
 
-단위:
-  test/v92_verdict_unit.mjs (node) 23건 — '(금 12%, 토 50%)' · '(금 12.5%, 토 50.5%)' · 괄호 안 소수점 ·
-    조각 시작(%) )과) 금지 · 괄호 짝 · 완결 문장 · 58자 이하 그대로 ·
-    수식어 조각('가진 '·'있는 '·'없는 '·'된 '·'한 '·'만든 '·'뽑힌 ') 시작 금지(7종)
+단위(v93 갱신 — 꼬리 절단 제거로 기대 문장이 '첫 문장 통째'로 바뀜):
+  test/v93_verdict_unit.mjs (node) 20건 — brief 다섯 문장 a~e · '(금 12.5%, 토 50.5%)' 괄호 안 소수점 ·
+    조각 시작(%) )과 · 나와 / 있어 / 떠 있어 / 가진) 금지 · 괄호 짝 · 완결 문장 · 58자 이하 그대로 ·
+    수식어(가진·있는·없는·된·한·만든·뽑힌)가 앞에 있어도 절단 없이 첫 문장 통째
   api._v84_compact_verdict · _v83_headline_from_body — 같은 케이스 + JS 출력과 100% 일치(서버·프론트 같은 규칙)
 
 브라우저(Playwright, stub API, 고정 시계 2026-12-27):
@@ -89,10 +87,10 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v92) · 정적 확인 ---")
-check("sw.js CACHE_NAME = 'saju-web-v92'", "const CACHE_NAME = 'saju-web-v92';" in sw, sw[:120])
-check("index.html 푸터에 v92 표기", re.search(r"site-foot.*?v92", idx) is not None, "")
-check("saju.html 푸터에 v92 표기", re.search(r'<footer class="footer">.*?v92', saju_html, re.S) is not None, "")
-check("README v92 절 추가", "v92 — 셋톡 버그 4건 수정" in readme and "saju-web-v92" in readme, "")
+check("sw.js CACHE_NAME = 'saju-web-v93'", "const CACHE_NAME = 'saju-web-v93';" in sw, sw[:120])
+check("index.html 푸터에 v93 표기", re.search(r"site-foot.*?v93", idx) is not None, "")
+check("saju.html 푸터에 v93 표기", re.search(r'<footer class="footer">.*?v93', saju_html, re.S) is not None, "")
+check("README v92 절 추가", "v92 — 셋톡 버그 4건 수정" in readme and "saju-web-v93" in readme, "")
 
 # 1) 2027 심층 풀이 빈 카드
 check("index.html: 2027 단별 활성 키 nyStageActiveKeys (tarot=mirror · all=step · full=셋 다)",
@@ -133,34 +131,31 @@ check("index.html CSS: .inner-top__row{flex-wrap:wrap;min-width:0} · .qbar .q-i
 check("index.html CSS: AI 풀이·한 줄 결론 overflow-wrap:anywhere 가드",
       "overflow-wrap:anywhere;word-break:keep-all;min-width:0" in idx and ".tr-ai,.tr-ai__body{overflow-wrap:anywhere}" in idx, "")
 
-# 3) 한 줄 결론 괄호
-for fn in ("function v92ParenDepth(s){", "function v92FirstSentenceCut(s){", "function v92BadTailStart(t){",
-           "function v92ClauseCut(toks, i){"):
-    check(f"index.html: {fn}", fn in idx, "")
-check("index.html: v84Boundaries — 괄호 밖(depth 0) 쉼표·연결어에서만 끊는다",
-      "depth[m.index] === 0 && depth[m.index + m[0].length] === 0" in idx and "depth[p] === 0 && depth[j] === 0" in idx, "")
-check("index.html: compactVerdictLine — 괄호 밖 첫 문장(v92FirstSentenceCut) · 조각 시작 금지(v92BadTailStart) · 절 경계(v92ClauseCut)",
-      "var cut = v92FirstSentenceCut(t);" in idx and "v92BadTailStart(tail)" in idx and "v92ClauseCut(toks, i)" in idx
-      and "v92ParenDepth(base2)" in idx, "")
-check("index.html: 한 줄 결론 수식어 조각 시작 금지 — V92_ORPHAN_MODS · v92OrphanLeadStart · 수식어 뒤 명사구부터 꼬리 재개",
-      "var V92_ORPHAN_MODS = {\"가진\":1,\"있는\":1,\"없는\":1,\"된\":1,\"한\":1,\"만든\":1,\"뽑힌\":1" in idx
-      and "function v92OrphanLeadStart(t){" in idx and "!v92OrphanLeadStart(tail)" in idx
-      and "!V92_ORPHAN_MODS[toks[i - 1]]" in idx, "")
-check("index.html: aiVerdictLine·firstSentence 도 괄호 밖 첫 문장 사용(소수점·괄호 안 마침표 무시)",
+# 3) 한 줄 결론 괄호 — v93 갱신: 절 경계·어절 토큰 꼬리 추출(v84Boundaries·v92ClauseCut·V92_ORPHAN_MODS)은
+#    '나와 지금…'·'있어 눈앞에…' 처럼 문장 중간을 잘라 조각을 만들던 원인이라 v93 에서 모두 걷어 냈다.
+#    지금은 괄호 밖에서 끝나는 첫 문장(v92FirstSentenceCut)을 통째로 두고, 괄호 짝은 v93ParensBalanced 로 확인한다.
+check("index.html: v92FirstSentenceCut · v93ParensBalanced 정의(괄호 밖 첫 문장 · 괄호 짝)",
+      "function v92FirstSentenceCut(s){" in idx and "function v93ParensBalanced(s){" in idx, "")
+check("index.html: 문장 중간 절단 도우미 제거 — v92ParenDepth · v92BadTailStart · v92ClauseCut · V92_ORPHAN_MODS · v84Boundaries · v84ShaveLead",
+      not any(x in idx for x in ("function v92ParenDepth(", "function v92BadTailStart(", "function v92ClauseCut(",
+                                 "var V92_ORPHAN_MODS", "function v92OrphanLeadStart(", "function v84Boundaries(",
+                                 "function v84ShaveLead(", "v92ParenDepth(")), "")
+check("index.html: compactVerdictLine — 괄호 밖 첫 문장(v92FirstSentenceCut) 통째 유지 · 괄호 짝(v93ParensBalanced) · 절단 도우미 없음",
+      "cut = v92FirstSentenceCut(t);" in idx and "v93ParensBalanced(base2)" in idx
+      and "toks.slice(i)" not in idx[idx.find("function compactVerdictLine(text){"):idx.find("function aiVerdictLine(body){")], "")
+check("index.html: aiVerdictLine·firstSentence 도 괄호 밖 첫 문장 사용(소수점·괄호 안 마침표 무시 · 300자 slice 없음)",
       "var fc = v92FirstSentenceCut(first);" in idx
       and "var cut = v92FirstSentenceCut(s);" in idx
+      and "slice(0, 300)" not in idx
       and "return s.length > 56 ? compactVerdictLine(s) : s;" in idx, "")
-check("api/saju.py: _v92_paren_depth · _v92_first_sentence_cut · _v92_bad_tail_start · _v92_clause_cut",
-      all(x in api_src for x in ("def _v92_paren_depth(", "def _v92_first_sentence_cut(",
-                                  "def _v92_bad_tail_start(", "def _v92_clause_cut(")), "")
-check("api/saju.py: 한 줄 결론 수식어 조각 시작 금지 — _V92_ORPHAN_MODS · _v92_orphan_lead_start(프론트와 같은 목록·같은 규칙)",
-      "_V92_ORPHAN_MODS = (\"가진\", \"있는\", \"없는\", \"된\", \"한\", \"만든\", \"뽑힌\"" in api_src
-      and "def _v92_orphan_lead_start(t: str) -> bool:" in api_src
-      and "not _v92_orphan_lead_start(tail)" in api_src
-      and "toks[i - 1] not in _V92_ORPHAN_MODS" in api_src, "")
-check("api/saju.py: _v84_boundaries — depth 0 에서만 · _v84_compact_verdict — 도우미 사용 · _v83_headline_from_body — 괄호 밖 첫 문장",
-      "depth[m.start()] == 0 and depth[m.end()] == 0" in api_src
-      and "cut = _v92_first_sentence_cut(t)" in api_src and "_v92_clause_cut(toks, i)" in api_src
+check("api/saju.py: _v92_first_sentence_cut · _v93_parens_balanced 정의",
+      "def _v92_first_sentence_cut(" in api_src and "def _v93_parens_balanced(" in api_src, "")
+check("api/saju.py: 문장 중간 절단 도우미 제거 — _v92_paren_depth · _v92_bad_tail_start · _v92_clause_cut · _V92_ORPHAN_MODS · _v84_boundaries · _v84_shave_lead",
+      not any(x in api_src for x in ("def _v92_paren_depth(", "def _v92_bad_tail_start(", "def _v92_clause_cut(",
+                                      "_V92_ORPHAN_MODS =", "def _v92_orphan_lead_start(", "def _v84_boundaries(",
+                                      "def _v84_shave_lead(", "_V84_CONNECTIVES =")), "")
+check("api/saju.py: _v84_compact_verdict — 괄호 밖 첫 문장 통째 · 괄호 짝 · _v83_headline_from_body — 괄호 밖 첫 문장",
+      "cut = _v92_first_sentence_cut(t)" in api_src and "_v93_parens_balanced(base2)" in api_src
       and "cut = _v92_first_sentence_cut(first)" in api_src, "")
 
 # 4) 생년월일 변경 무효화
@@ -175,79 +170,75 @@ check("index.html: enterAllView·enterTarotView 에서 지금 저장된 생년�
 
 # ---------------------------------------------------------------------------
 # 1. 단위 — 프론트(node) · 서버(python) 한 줄 결론
+#    v93 갱신: 한 줄 결론 규칙이 v93(문장 중간 절단 근본 제거 · 괄호 밖 첫 문장 통째 유지)으로 바뀌어
+#    단위 테스트를 test/v93_verdict_unit.mjs 로 옮겼다(v92_verdict_unit.mjs 삭제).
+#    v92 의 꼬리 문장 단정('신약한 기운…' 50자 · 수식어 건너뛰기 7종)은 v93 기준(첫 문장 통째)으로 바꿨다.
 # ---------------------------------------------------------------------------
-print("--- 1. 한 줄 결론 단위 테스트 (node + python · 서버/프론트 같은 규칙) ---")
+print("--- 1. 한 줄 결론 단위 테스트 (node + python · 서버/프론트 같은 규칙 · v93) ---")
 node = find_node()
 unit = None
 if node:
-    proc = subprocess.run([node, str(ROOT / "test" / "v92_verdict_unit.mjs")], cwd=str(ROOT),
+    proc = subprocess.run([node, str(ROOT / "test" / "v93_verdict_unit.mjs")], cwd=str(ROOT),
                           capture_output=True, text=True, timeout=120)
     try:
         unit = json.loads(proc.stdout)
     except Exception:  # noqa: BLE001
         unit = None
-    check("node test/v92_verdict_unit.mjs 실행", proc.returncode == 0 and unit is not None, (proc.stderr or proc.stdout)[-300:])
+    check("node test/v93_verdict_unit.mjs 실행", proc.returncode == 0 and unit is not None, (proc.stderr or proc.stdout)[-400:])
 else:
     check("node 실행 파일 찾기", False, "node 없음")
 if unit:
     check(f"프론트 한 줄 결론 단위 테스트 {unit['passed']}건 통과", unit["ok"] and unit["failed"] == 0, unit["failures"])
     cases = unit["cases"]
     js = unit["js"]
-    check("프론트: '(금 12%, 토 50%)' 문장 — '토 50%)과' 조각 시작 아님 · 괄호 그대로 · 완결 문장",
-          "(금 12%, 토 50%)" in js["screenshot"] and not js["screenshot"].startswith("토 ")
-          and not js["screenshot"].startswith("50%)") and js["screenshot"].endswith("분명해져요."), js["screenshot"])
-    check("프론트: 한 줄 결론이 수식어 조각 '가진 '으로 시작하지 않는다 — '신약한 기운…' 명사구로 시작",
-          not js["screenshot"].startswith("가진 ")
-          and js["screenshot"] == "신약한 기운(금 12%, 토 50%)과 뽑힌 타로 카드의 흐름을 함께 짚어보면 분명해져요.", js["screenshot"])
-    check("프론트: '(금 12.5%, 토 50.5%)' 소수점 케이스 — 괄호 안에서 끊지 않음 · 괄호 짝 유지 · '뽑힌 ' 조각 시작 아님",
+    check("프론트: '(금 12%, 토 50%)' 문장 — '토 50%)과' 조각 시작 아님 · 괄호 그대로 · 첫 문장 통째(92자)",
+          "(금 12%, 토 50%)" in js["c"] and not js["c"].startswith("토 ") and not js["c"].startswith("50%)")
+          and js["c"] == cases["c"] and js["c"].endswith("분명해져요."), js["c"])
+    check("프론트: 한 줄 결론이 수식어 조각 '가진 '으로 시작하지 않는다 — 첫 문장 첫머리부터 통째 유지",
+          not js["c"].startswith("가진 ") and js["c"].startswith("지금 하는 일을 계속할지"), js["c"])
+    check("프론트: '(금 12.5%, 토 50.5%)' 소수점 케이스 — 괄호 안에서 끊지 않음 · 괄호 짝 유지 · 첫 문장 통째",
           js["decimal"].count("(") == js["decimal"].count(")") and "(올해 12.5% 상승)" in js["decimal"]
-          and not js["decimal"].startswith("뽑힌 ") and js["decimal"].startswith("기운(금 12.5%")
-          and js["decimal"].endswith("분명해져요."), js["decimal"])
-    check("프론트: aiVerdictLine — '(금 12%, 토 50%)' 괄호 안 쉼표에서 끊지 않음 · '가진 ' 시작 아님",
-          "(금 12%, 토 50%)" in js["ai_screenshot"] and not js["ai_screenshot"].startswith("토 ")
-          and not js["ai_screenshot"].startswith("가진 ") and js["ai_screenshot"] == js["screenshot"]
-          and js["ai_screenshot"].endswith("분명해져요."), js["ai_screenshot"])
-    orphan_np = cases.get("orphan_np", "")
-    orphan_pre = cases.get("orphan_pre", "")
+          and js["decimal"] == cases["decimal"] and js["decimal"].endswith("분명해져요."), js["decimal"])
+    check("프론트 aiVerdictLine(v83 본문) — 완드 2 첫 문장 통째 · '나와 ' 조각 시작 아님",
+          js["ai_a"] == cases["a"] and js["ai_a"].startswith("완드 2(Two of Wands) 정방향이 나와"),
+          js["ai_a"])
+    orphan_np = "신약한 기운(금 12%, 토 50%)과 뽑힌 타로 카드의 흐름을 함께 짚어보면 분명해져요."
+    orphan_pre = "지금 이 일을 계속할지 이직이나 사업으로 나아갈지는 "
     orphan_defs = [("가진", "현재 내 사주가 가진 "), ("있는", "현재 내 사주에 있는 "), ("없는", "현재 내 사주에 없는 "),
                    ("된", "현재 내 사주가 힘으로 된 "), ("한", "현재 내 사주가 크게 한 "),
                    ("만든", "현재 내가 만든 "), ("뽑힌", "현재 내 사주에 뽑힌 ")]
     orphan_bad = []
     for w, mid in orphan_defs:
         full = orphan_pre + mid + orphan_np
-        jr = (js.get("orphan") or {}).get(w, "")
         pr = api._v84_compact_verdict(full)
-        if not jr or jr != pr or jr != orphan_np or jr.startswith(w + " ") or not jr.endswith("."):
-            orphan_bad.append((w, jr, pr))
-    check("프론트·서버 같은 규칙: 수식어 조각(가진·있는·없는·된·한·만든·뽑힌)으로 한 줄 결론이 시작하지 않는다 — 7종 모두 명사구로 시작",
-          bool(orphan_np) and not orphan_bad, orphan_bad)
+        if pr != full or pr.startswith(w + " ") or not pr.endswith("."):
+            orphan_bad.append((w, pr))
+    check("프론트·서버 같은 규칙: 수식어(가진·있는·없는·된·한·만든·뽑힌)가 문장 앞에 있어도 절단 없이 첫 문장 통째 — 7종 모두 '가진 '·'뽑힌 ' 조각 시작 0",
+          not orphan_bad, orphan_bad)
     check("프론트: 58자 이하 문장(괄호 퍼센트 포함)은 한 글자도 바꾸지 않음",
-          js["short_paren"] == cases["short_paren"] and js["short_sent"] == cases["short_sent"], js["short_paren"])
-    # 서버 같은 규칙 + JS 와 동등
-    py = {k: api._v84_compact_verdict(cases[k]) for k in ("screenshot", "decimal", "live145", "short_paren", "short_sent")}
-    for k, name in (("screenshot", "스크린샷 문장"), ("decimal", "소수점 문장"), ("live145", "145자 문장"),
-                    ("short_paren", "짧은 괄호 퍼센트"), ("short_sent", "짧은 괄호 근거")):
+          js["short"] == cases["short"], js["short"])
+    # 서버 같은 규칙 + JS 와 100% 동등
+    keys = ("a", "b", "c", "d", "e", "short", "decimal", "paren_dot", "live145", "with_ev", "dup", "dup2", "two_sent_long")
+    py = {k: api._v84_compact_verdict(cases[k]) for k in keys}
+    for k, name in (("a", "완드 2 괄호 문장"), ("b", "완드 2 문장"), ("c", "스크린샷 괄호 문장"), ("d", "컵 4 문장"),
+                    ("e", "완드 4 문장"), ("decimal", "소수점 문장"), ("live145", "145자 문장"),
+                    ("short", "짧은 문장"), ("two_sent_long", "두 문장")):
         check(f"서버 _v84_compact_verdict == 프론트 ({name})", py[k] == js[k], (py[k], js[k]))
-    S = cases["screenshot"]
-    check("서버: '(금 12%, 토 50%)' 문장 — 괄호 통째 유지 · 조각 시작 아님 · 완결 문장",
-          "(금 12%, 토 50%)" in py["screenshot"] and not py["screenshot"].startswith("토 ")
-          and py["screenshot"].endswith(".") and S.endswith(py["screenshot"].split(" ")[-1]), py["screenshot"])
-    check("서버: 한 줄 결론이 수식어 조각 '가진 '으로 시작하지 않는다 — '신약한 기운…' 명사구로 시작",
-          not py["screenshot"].startswith("가진 ")
-          and py["screenshot"] == "신약한 기운(금 12%, 토 50%)과 뽑힌 타로 카드의 흐름을 함께 짚어보면 분명해져요.", py["screenshot"])
-    check("서버: 145자 문장 → 30~55자 완결 문장 · 판단 유지",
-          30 <= len(py["live145"]) <= 55 and py["live145"].endswith(".") and "가진 것을 지키는 쪽" in py["live145"], py["live145"])
-    check("서버: 58자 이하 문장은 그대로",
-          api._v84_compact_verdict(cases["short_sent"]) == cases["short_sent"]
-          and api._v84_compact_verdict(cases["short_paren"]) == cases["short_paren"], "")
+    check("서버: '(금 12%, 토 50%)' 문장 — 괄호 통째 유지 · 조각 시작 아님 · 첫 문장 통째",
+          "(금 12%, 토 50%)" in py["c"] and py["c"] == cases["c"] and not py["c"].startswith("토 "), py["c"])
+    check("서버: 145자 문장 → 문장 중간 절단 0 · 첫 문장 통째 유지 · 판단 유지",
+          py["live145"] == js["live145"] and py["live145"].startswith("일간 辛(금)이 신약(30%)하고")
+          and py["live145"].endswith("뜻이에요.") and "가진 것을 지키는 쪽" in py["live145"], py["live145"])
+    check("서버: 58자 이하 문장은 그대로", api._v84_compact_verdict(cases["short"]) == cases["short"], "")
     # 첫 문장 추출(서버) — 괄호 안 소수점·문장부호에서 끊지 않는다
-    body = cases["paren_dot_body"] + "\n\n둘째 문단입니다."
+    body = cases["paren_dot"] + "\n\n둘째 문단입니다."
     h = api._v83_headline_from_body(body)
-    check("서버 _v83_headline_from_body: 괄호 안 소수점(12.5%)에서 첫 문장을 끊지 않는다",
+    check("서버 _v83_headline_from_body: 괄호 안 소수점(12.5%)에서 첫 문장을 끊지 않고 첫 문장 통째",
           h == "현재 사주 기운(금 12.5%, 토 50.5%)이 신약해서 지금 하는 일을 계속하기보다 새 방향을 잡는 편이 좋아요."
           and "12.5%" in h and "50.5%" in h and h.endswith("좋아요."), h)
-    check("서버: 소수점 문장 다듬기 == 프론트 aiVerdictLine", api._v84_compact_verdict(h) == js["ai_decimal"],
-          (api._v84_compact_verdict(h), js["ai_decimal"]))
+    check("서버: 소수점 문장 다듬기 == 프론트 firstSentence",
+          api._v84_compact_verdict(h) == js["first_sentence_paren_dot"] == js["paren_dot"],
+          (api._v84_compact_verdict(h), js["first_sentence_paren_dot"]))
     # 그 밖의 괄호 퍼센트·소수 조합
     extra = [
         "오늘은 재물운(토 60%, 금 20%)이 들어오는 날이지만 결정은 천천히 하세요.",
@@ -723,18 +714,19 @@ def main():
             info_ = p.evaluate(ZONE_INFO)
             return c, p, info_
 
-        expect_front = "신약한 기운(금 12%, 토 50%)과 뽑힌 타로 카드의 흐름을 함께 짚어보면 분명해져요."
+        # v93 갱신 — 꼬리 절단을 없앴으므로 한 줄 결론은 '신약한 기운…'(50자) 꼬리가 아니라 첫 문장 통째(92자)다.
+        expect_front = SCREENSHOT_SENT
         ctx, page, ci = open_all_headline("front_headline")
         v = ci["verdict"]
         check_b("종합 탭(프론트 aiVerdictLine): '(금 12%, 토 50%)' 괄호 안 쉼표에서 끊기지 않음 — '토 50%)과' 조각으로 시작 0",
                 "(금 12%, 토 50%)" in v and not v.startswith("토 ") and not bad_fragment(v),
                 v)
-        check_b("종합 탭(프론트): 한 줄 결론이 수식어 조각 '가진 '으로 시작하지 않는다 — '신약한 기운…' 명사구로 시작",
-                not v.startswith("가진 ") and v == expect_front, v)
-        check_b("종합 탭(프론트): 한 줄 결론이 완결된 한국어 문장(마침표 끝 · 괄호 짝 · 말줄임 0)",
-                v.endswith("분명해져요.") and balanced(v) and "…" not in v and len(v) <= 58, (len(v), v))
-        check_b("종합 탭(프론트): 단위 테스트·js 기대 문장과 일치", unit is not None and v == unit["js"]["ai_screenshot"],
-                (v, unit["js"]["ai_screenshot"] if unit else None))
+        check_b("종합 탭(프론트): 한 줄 결론이 수식어 조각 '가진 '으로 시작하지 않는다 — 첫 문장 첫머리부터 통째 유지",
+                not v.startswith("가진 ") and v == expect_front and v.startswith("지금 하는 일을 계속할지"), v)
+        check_b("종합 탭(프론트): 한 줄 결론이 완결된 한국어 문장(마침표 끝 · 괄호 짝 · 말줄임 0 · 같은 문장 통째)",
+                v.endswith("분명해져요.") and balanced(v) and "…" not in v and v == expect_front, (len(v), v))
+        check_b("종합 탭(프론트): 단위 테스트·js 기대 문장과 일치", unit is not None and v == unit["js"]["c"],
+                (v, unit["js"]["c"] if unit else None))
         scroll_to(page, "#verdictCard", 150)
         shot(page, "preview_v92_combined_headline.png")
         ctx.close()
@@ -744,13 +736,13 @@ def main():
         py_v = api._v84_compact_verdict(SCREENSHOT_SENT)
         check_b("종합 탭(서버 verdict): 표시 문장 == 서버 _v84_compact_verdict — 조각 시작 0 · 괄호 통째 · 완결 문장",
                 v2 == py_v and "(금 12%, 토 50%)" in v2 and not v2.startswith("토 ") and v2.endswith(".") and balanced(v2), (v2, py_v))
-        check_b("종합 탭(서버 verdict): 수식어 조각 '가진 '으로 시작하지 않는다 — '신약한 기운…' 명사구로 시작",
-                not v2.startswith("가진 ") and v2 == expect_front, v2)
+        check_b("종합 탭(서버 verdict): 수식어 조각 '가진 '으로 시작하지 않는다 — 첫 문장 통째 유지",
+                not v2.startswith("가진 ") and v2 == expect_front and v2.startswith("지금 하는 일을 계속할지"), v2)
         ctx.close()
 
         ctx, page, ci3 = open_all_headline("front_decimal")
         v3 = ci3["verdict"]
-        exp_dec = unit["js"]["decimal"] if unit else "뽑힌 카드의 흐름을 함께 보면(올해 12.5% 상승) 분명해져요."
+        exp_dec = unit["js"]["decimal"] if unit else DECIMAL_SENT
         check_b("종합 탭(소수점 케이스): 괄호 안 12.5% 에서 끊지 않고 완결 문장 · 괄호 통째 유지 · js 기대와 일치",
                 v3 == exp_dec and "12.5%" in v3 and "(올해 12.5% 상승)" in v3 and v3.endswith("분명해져요.") and balanced(v3), (v3, exp_dec))
         check_b("종합 탭(소수점 케이스): 수식어 조각 '뽑힌 '으로 시작하지 않는다",

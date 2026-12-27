@@ -57,11 +57,11 @@ saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v84) ---")
-check("sw.js CACHE_NAME = 'saju-web-v92'", "const CACHE_NAME = 'saju-web-v92';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v93'", "const CACHE_NAME = 'saju-web-v93';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v83) 없음", "saju-web-v83" not in sw, "")
-check("index.html 푸터에 v92 표기", re.search(r"site-foot.*?v92", idx) is not None, "")
-check("saju.html 푸터에 v92 표기", re.search(r'<footer class="footer">.*?v92', saju_html, re.S) is not None, "")
-check("README v84 절 추가", "v84 — 공유 카드 한 줄 결론 다듬기" in readme and "saju-web-v92" in readme, "")
+check("index.html 푸터에 v93 표기", re.search(r"site-foot.*?v93", idx) is not None, "")
+check("saju.html 푸터에 v93 표기", re.search(r'<footer class="footer">.*?v93', saju_html, re.S) is not None, "")
+check("README v84 절 추가", "v84 — 공유 카드 한 줄 결론 다듬기" in readme and "saju-web-v93" in readme, "")
 
 print("--- A. api/saju.py (v84 한 줄 결론 규칙 + 안전 후처리) ---")
 os.environ.pop("GEMINI_API_KEY", None)
@@ -88,8 +88,12 @@ check("_v84_compact_verdict · V84_VERDICT_TARGET=55 · V84_VERDICT_MAX=58",
       "def _v84_compact_verdict(" in api_src and api.V84_VERDICT_TARGET == 55 and api.V84_VERDICT_MAX == 58, "")
 check("generate_tarot: 가드(_v83_guard_text) 뒤 _v84_compact_verdict 적용 + verdict 필드",
       "_v = _v84_compact_verdict(_v)" in api_src and '"verdict": state["headline"]' in api_src, "")
-check("_v83_headline_from_body 140자 중간 잘림 제거(240자 상한)", "return head[:240]" in api_src and "return first[:240]" in api_src
-      and "return head[:140]" not in api_src, "")
+# v93 갱신 — 한 줄 결론은 문장 중간을 자르지 않는다(꼬리 절단 제거). 240자 상한도 글자 수로 문장을 자르는
+# 상한이어서 함께 걷어 냈다. v84 의 "140자 중간 잘림 제거" 의도(글자 수로 문장을 자르지 않음)는 그대로 지킨다.
+check("_v83_headline_from_body 140자·240자 글자 수 잘림 없음(v93 — 첫 문장 통째 반환)",
+      "return head[:240]" not in api_src and "return first[:240]" not in api_src
+      and "return head[:140]" not in api_src and "return first[:140]" not in api_src
+      and "        return head\n" in api_src and "    return first\n" in api_src, "")
 
 # --- 139자+ 실제 문장(2026-12-25 라이브 v83 응답) ---
 LIVE_SENT = ("일간 辛(금)이 신약(30%)하고 재성이 2개 들어온 사주(일간 辛·신약 30%·재성 2개)에서 "
@@ -102,11 +106,16 @@ cmp_short = api._v84_compact_verdict(SHORT_SENT)
 check("58자 이하 한 줄 결론은 한 글자도 바꾸지 않는다", cmp_short == SHORT_SENT, cmp_short)
 
 cmp_live = api._v84_compact_verdict(LIVE_SENT)
-check("139자+ 문장 → 30~55자 verdict", 30 <= len(cmp_live) <= 55, (len(cmp_live), cmp_live))
+# v93 갱신 — v84~v92 는 58자 안에 맞추려고 절 경계·어절 토큰에서 꼬리 문장(54자)을 잘라 냈다.
+# 그 꼬리 추출이 '나와 지금…' 조각 버그의 원인이라 v93 에서 제거했다. 이제는 괄호 밖 첫 문장을
+# 통째로 둔다(앞 문장에 이미 있는 말을 되풀이한 괄호 '(일간 辛·신약 30%·재성 2개)' 만 걷어 냄).
+LIVE_SENT_V93 = LIVE_SENT.replace("(일간 辛·신약 30%·재성 2개)", "")
+check("139자+ 문장 → 꼬리 절단 없이 첫 문장 통째 · 중복 괄호만 정리", cmp_live == LIVE_SENT_V93 and len(cmp_live) == 126,
+      (len(cmp_live), cmp_live))
 check("verdict: '…' 말줄임 없음 · 완결된 문장 끝(. ! ?)", "…" not in cmp_live and api._v84_sentence_final(cmp_live), cmp_live)
-check("verdict: 문장 중간 잘림 없음 — 원문의 어절을 통째로 이어 붙인 꼬리 문장",
-      cmp_live in LIVE_SENT and all(w in re.split(r"\s+", LIVE_SENT) for w in cmp_live.split(" ")),
-      cmp_live.split(" "))
+check("verdict: 문장 중간 잘림 없음 — 첫 문장 첫머리('일간 辛(금)이 신약(30%)하고')부터 마침표까지 통째 유지",
+      cmp_live == LIVE_SENT_V93 and cmp_live.startswith("일간 辛(금)이 신약(30%)하고")
+      and cmp_live.endswith("유리하다는 뜻이에요."), cmp_live[:40])
 check("verdict: 판단(가진 것을 지키는 쪽)이 그대로 남는다", "가진 것을 지키는 쪽이 유리하다" in cmp_live, cmp_live)
 check("verdict: 명리 수치·용신·기신 글자를 새로 바꿔 넣지 않는다",
       all(x not in cmp_live for x in ["용신", "기신", "金", "토"]), cmp_live)
@@ -114,11 +123,21 @@ check("verdict: 명리 수치·용신·기신 글자를 새로 바꿔 넣지 않
 # 괄호 근거가 붙은 64자 문장 → 꼬리 + 괄호 근거 1개 유지
 WITH_EV = "일간 辛이 신약하고 화·목이 부담을 주어 지금 자리가 답답하게 느껴지는 때예요. (일간 辛·신약 30%·용신 金土)"
 cmp_ev = api._v84_compact_verdict(WITH_EV)
-check("긴 문장 + 꼬리 괄호 근거 → 55자 안팎 + 괄호 근거 유지", len(cmp_ev) <= 58 and "(일간 辛·신약 30%·용신 金土)" in cmp_ev, (len(cmp_ev), cmp_ev))
+# v92 까지는 '지금 자리가 답답하게 느껴지는 때예요. (근거)' 꼬리를 잘라 근거 괄호를 붙였다.
+# v93 은 첫 문장을 통째로 두고, 뒤 괄호 근거는 합쳐 58자 안에 들어갈 때만 붙인다(여기선 44+1+21=66 이라 문장만).
+WITH_EV_BASE = WITH_EV.split(" (")[0]
+check("긴 문장 + 뒤 괄호 근거 → 첫 문장 통째(꼬리 절단 0) · 괄호 짝 유지", cmp_ev == WITH_EV_BASE
+      and api._v84_sentence_final(cmp_ev) and cmp_ev.count("(") == cmp_ev.count(")"), (len(cmp_ev), cmp_ev))
 # 중복 괄호만 걷어 내기
 DUP = "일간 辛이 신약하고 재성 2개인 사주(일간 辛·신약 30%·재성 2개)에서 2027년 2월엔 큰 지출을 조심하세요."
 cmp_dup = api._v84_compact_verdict(DUP)
-check("같은 내용 되풀이 괄호는 걷어 내고 완결 문장", len(cmp_dup) <= 58 and api._v84_sentence_final(cmp_dup) and "…" not in cmp_dup, cmp_dup)
+# v93 갱신 — 이 문장의 괄호에는 바깥에 없는 '30%' 가 있어 되풀이 괄호가 아니다(그대로 둔다).
+check("되풀이가 아닌 괄호는 그대로 두고 문장 통째 유지", cmp_dup == DUP and api._v84_sentence_final(cmp_dup) and "…" not in cmp_dup, cmp_dup)
+DUP2 = "일간 辛이 신약(30%)하고 재성 2개인 사주(일간 辛·신약 30%·재성 2개)에서 2027년 2월엔 큰 지출을 조심하세요."
+cmp_dup2 = api._v84_compact_verdict(DUP2)
+check("같은 내용 되풀이 괄호는 걷어 내고 문장 통째 유지(문장 중간 절단 0)",
+      cmp_dup2 == "일간 辛이 신약(30%)하고 재성 2개인 사주에서 2027년 2월엔 큰 지출을 조심하세요."
+      and api._v84_sentence_final(cmp_dup2) and "…" not in cmp_dup2, cmp_dup2)
 
 # --- generate_tarot 경로: 긴 첫 문장 + 기신 반전 문장 → 가드 뒤 다듬기 ---
 _orig_call = api.call_gemini
@@ -151,8 +170,10 @@ finally:
 head_long = out_long.get("headline") or ""
 verd_long = out_long.get("verdict") or ""
 body_long = (out_long.get("sections") or [{}])[0].get("body", "")
-check("generate_tarot(v84): headline · verdict 같은 30~55자 간결 문장", head_long == verd_long and 30 <= len(head_long) <= 55,
-      (len(head_long), head_long))
+# v93 갱신 — 58자 안에 맞추려 꼬리를 자르지 않고, 괄호 밖 첫 문장을 통째로 headline·verdict 에 싣는다.
+check("generate_tarot(v84): headline · verdict 같은 온전한 첫 문장(꼬리 절단 0)", head_long == verd_long
+      and head_long.startswith("일간 辛(금)이 신약(30%)하고") and head_long.endswith("뜻이에요.") and len(head_long) > 58,
+      (len(head_long), head_long[:60]))
 check("generate_tarot(v84): 중간 잘림('…')·미완결 없음", "…" not in head_long and api._v84_sentence_final(head_long), head_long)
 check("generate_tarot(v84): 기신 반전 문장은 가드 통과 후 다듬음(headline에 '화 기운을 중심' 없음 · 본문엔 '금 기운을 중심')",
       "화 기운을 중심" not in head_long and "금 기운을 중심" in body_long and "재다신약" not in body_long,
@@ -171,16 +192,18 @@ try:
 finally:
     api.call_gemini = _orig_call
     api.gemini_keys = _orig_keys
-check("generate_tarot(145자 첫 문장): headline·verdict = 30~55자 꼬리 문장",
+# v93 갱신 — 145자 첫 문장도 꼬리를 자르지 않고 통째로(중복 괄호만 정리한 126자) headline·verdict 에 싣는다.
+check("generate_tarot(145자 첫 문장): headline·verdict = 첫 문장 통째(126자 · 중간 절단 0)",
       out_live.get("headline") == cmp_live and out_live.get("verdict") == cmp_live
-      and 30 <= len(out_live.get("headline") or "") <= 55, (out_live.get("headline"), out_live.get("verdict")))
+      and out_live.get("headline") == LIVE_SENT_V93, (out_live.get("headline"), out_live.get("verdict")))
 
 print("--- B. index.html (v84 간결 한 줄 직언 · 공유 카드 어절 줄바꿈) ---")
 check("compactVerdictLine · V84_VERDICT_TARGET=55 · V84_VERDICT_MAX=58 정의",
       "function compactVerdictLine(text){" in idx and "V84_VERDICT_TARGET = 55, V84_VERDICT_MAX = 58" in idx, "")
-check("aiVerdictLine: 58자 초과 시 compactVerdictLine으로 다듬는다 · 140자 slice 제거",
-      "compactVerdictLine(m[1]" in idx and "compactVerdictLine(head.trim().slice(0, 300))" in idx
-      and "slice(0, 140)" not in idx[idx.find("function aiVerdictLine"):idx.find("function beginAiRefresh")], "")
+# v93 갱신 — aiVerdictLine 도 300자 slice(글자 수로 문장을 자르는 상한)를 없애고 첫 문장을 통째로 넘긴다.
+check("aiVerdictLine: 58자 초과 시 compactVerdictLine으로 다듬는다 · 140자/300자 slice 제거",
+      "compactVerdictLine(m[1]" in idx and "compactVerdictLine(head.trim())" in idx
+      and "slice(0, 300)" not in idx and "slice(0, 140)" not in idx[idx.find("function aiVerdictLine"):idx.find("function beginAiRefresh")], "")
 check("fillAiBlocks: 서버 verdict → aiVerdictLine → headline 순으로 간결 한 줄 직언 사용",
       "data && data.verdict ? compactVerdictLine(data.verdict) : \"\"" in idx
       and "fillVerdictHeadline(scope, compactVerdictLine(hv));" in idx, "")
@@ -320,10 +343,12 @@ def main():
                    scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth };
         }""")
         v = a["verdict"]
-        check("긴 문장(145자) → 화면 한 줄 결론이 30~55자 간결 문장", 30 <= len(v) <= 55, (len(v), v))
+        # v93 갱신 — 꼬리 절단을 없앴으므로 145자 첫 문장이 중복 괄호만 정리된 126자 통째로 표시된다.
+        check("긴 문장(145자) → 화면 한 줄 결론이 첫 문장 통째(중간 절단 0)", v == LIVE_SENT_V93, (len(v), v))
         check("화면 한 줄 결론 = 서버 다듬기와 같은 꼬리 문장(완결 · '…' 없음 · 중간 잘림 없음)",
               v == cmp_live and api._v84_sentence_final(v) and "…" not in v, (v, cmp_live))
-        check("화면 한 줄 결론이 원문 어절을 통째로 이어 붙인 문장", v in LIVE_SENT, v)
+        check("화면 한 줄 결론이 원문 첫 문장을 첫머리부터 통째로 담는다(꼬리 조각 아님)",
+              v == LIVE_SENT_V93 and v.startswith("일간 辛(금)이 신약(30%)하고"), v[:60])
         check("AI 본문 첫 문단은 원문 이야기 그대로 유지(전체 문장 있음)", LIVE_SENT[:30] in a["body"] and "유리하다는 뜻이에요" in a["body"], a["body"][:80])
         check("긴 문장 케이스 가로 넘침 0", a["scroll"] <= 0, a["scroll"])
 

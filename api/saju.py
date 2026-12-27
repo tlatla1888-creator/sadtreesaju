@@ -576,26 +576,10 @@ _V83_ELEMENTS = ("목", "화", "토", "금", "수")
 _V83_GLANCE_RE = re.compile(r"(?m)^\s*한\s*눈에\s*보[기가]\s*[:：]?\s*$")
 _V83_SENT_END_RE = re.compile(r"^(.+?[.!?…])(?:\s+|$)")
 
-# v92 — 괄호 깊이·첫 문장 끝 도우미. '(금 12%, 토 50%)' 같은 괄호 안 쉼표, '12.5%' 소수점,
-# 괄호 안 문장부호에서 한 줄 결론이 조각('토 50%)과 …')으로 끊기지 않게 한다.
+# v93 — 첫 문장 끝 도우미. '(금 12%, 토 50%)' 같은 괄호 안 쉼표, '12.5%' 소수점,
+# 괄호 안 문장부호에서 첫 문장을 끊지 않는다. v92 의 꼬리 추출(절 경계·어절 토큰 절단)은 모두 걷어 냈다.
 _V92_OPEN = "(（[【"
 _V92_CLOSE = ")）]】"
-
-def _v92_paren_depth(s: str) -> list[int]:
-    out: list[int] = []
-    d = 0
-    for ch in str(s or ""):
-        if ch in _V92_OPEN:
-            out.append(d)
-            d += 1
-        elif ch in _V92_CLOSE:
-            if d > 0:
-                d -= 1
-            out.append(d)
-        else:
-            out.append(d)
-    out.append(d)
-    return out
 
 def _v92_first_sentence_cut(s: str) -> int:
     """괄호 밖에서 끝나는 첫 문장의 끝 위치(그 문장까지의 길이). 없으면 -1. 소수점(12.5)은 문장 끝이 아니다."""
@@ -622,47 +606,25 @@ def _v92_first_sentence_cut(s: str) -> int:
                 return k
     return -1
 
-def _v92_bad_tail_start(t: str) -> bool:
-    """꼬리 문장이 조각난 괄호·문장부호·닫는 괄호로 시작하면 쓰지 않는다 — '%)', ')과', ', …' 금지."""
-    s = str(t or "").strip()
-    if not s:
-        return True
-    if s[0] in ")）]】%％,，·.…!?":
-        return True
-    if s[0] in "(（":
-        return True
-    if re.match(r"^[가-힣A-Za-z0-9]+[%％]?[)）]", s):
-        return True
-    return False
 
-_V92_CLAUSE_END_RE = re.compile(
-    r"(?:과|와|은|는|이|가|을|를|에|에서|의|로|으로|도|만|부터|까지|보다|처럼|에게|한테|께|이나|나|고|며|면|서|어|아|여|지|게|도록|지만|는데|니까|하며|하고|해서|되어|하여)$"
-)
-
-def _v92_clause_cut(toks: list[str], i: int) -> bool:
-    """토막 꼬리의 앞 낱말이 조사·어미로 끊기는 자리인지 — '…과 | 뽑힌 …' 처럼 절 경계에서 시작할 때만 꼬리로 쓴다."""
-    if i < 1 or i >= len(toks):
-        return False
-    return bool(_V92_CLAUSE_END_RE.search(str(toks[i - 1] or "")))
-
-# v92 — 주어를 잃고 꼬리 맨 앞에 홀로 남으면 어색한 관형사형(수식어).
-# '가진 신약한 기운…' 처럼 한 줄 결론이 수식어로 시작하지 않게 그 꼬리는 건너뛰고,
-# 수식어 뒤의 명사구('신약한 기운…')부터 다시 꼬리를 잡는다.
-_V92_ORPHAN_MODS = ("가진", "있는", "없는", "된", "한", "만든", "뽑힌", "나온", "들어온", "받은",
-                    "지닌", "갖춘", "이룬", "남긴", "품은")
-
-def _v92_orphan_lead_start(t: str) -> bool:
-    s = str(t or "").strip()
-    if not s:
-        return False
-    first = re.split(r"\s+", s, maxsplit=1)[0]
-    return first in _V92_ORPHAN_MODS
+def _v93_parens_balanced(s: str) -> bool:
+    """괄호 짝이 맞는지 — v93 부터는 잘라 낸 조각이 아니라 괄호 짝이 맞는 온전한 문장만 내보낸다."""
+    d = 0
+    for ch in str(s or ""):
+        if ch in _V92_OPEN:
+            d += 1
+        elif ch in _V92_CLOSE:
+            d -= 1
+            if d < 0:
+                return False
+    return d == 0
 
 
 def _v83_headline_from_body(body: str) -> str:
     """v83 — 본문 첫 문단의 첫 문장(한 줄 직언)을 꺼낸다. '한눈에 보기' 박스는 건너뛴다.
 
     바로 뒤에 괄호 근거('(丁癸 충·용신 金)')가 붙어 있으면 한 줄 결론에 함께 붙인다.
+    v93 — 글자 수 상한(240자)으로 문장 중간을 잘라 내지 않고 첫 문장을 통째로 돌려준다.
     """
     text = str(body or "").strip()
     if not text:
@@ -685,8 +647,8 @@ def _v83_headline_from_body(body: str) -> str:
             pm = re.match(r"^[（(][^)）]{1,60}[)）]", rest)
             if pm:
                 head = (head + " " + pm.group(0)).strip()
-        return head[:240]
-    return first[:240]
+        return head
+    return first
 
 
 def _v83_has_glance(body: str) -> bool:
@@ -759,49 +721,18 @@ def _v83_guard_text(text: str, payload: dict | None) -> str:
     return t
 
 
-# v84 — 맨 위 '한 줄 결론'(한 줄 직언)이 58자를 넘으면 문장/구절 경계에서 55자 안팎으로 깔끔하게 다듬는 안전 후처리.
+# v93 — 맨 위 '한 줄 결론'(한 줄 직언)은 문장을 중간에서 자르지 않는다.
+#   괄호 밖에서 끝나는 첫 번째 완전한 문장(base · 괄호 짝 유지)을 통째로 그대로 둔다.
+#   v84~v92 의 꼬리 추출(쉼표·연결어 경계 _v84_boundaries, 조사·어절 토큰 절단 _v92_clause_cut,
+#   수식어 건너뛰기 _V92_ORPHAN_MODS)은 '나와 지금…'·'있어 눈앞에…'·'가진 신약한…' 같은 문장 조각을
+#   만든 원인이어서 모두 걷어 냈다. 58자 이하인 한 줄 결론은 한 글자도 건드리지 않는다.
 V84_VERDICT_TARGET = 55
 V84_VERDICT_MAX = 58
-_V84_SENT_TAIL_RE = re.compile(r"^(.+?[.!?…])\s*([（(][^()（）]{1,60}[)）])\s*$")
-_V84_FIRST_SENT_RE = re.compile(r"^(.+?[.!?…])(?:\s+|$)")
 _V84_PAREN_RE = re.compile(r"[（(]([^()（）]{1,60})[)）]")
-_V84_CONNECTIVES = (
-    "하지만", "그렇지만", "그러나", "그래서", "그런데", "때문에", "기보다", "보다는",
-    "하면서", "하며", "하고", "하여", "해서", "하니", "이고", "이며", "이지만",
-    "라서", "니까", "는데", "한데", "면서", "되어", "되고", "해도", "어도", "아도",
-    "라도", "어서", "아서", "여서", "지만", "건만", "도록", "위해", "통해", "하면", "되면", "보면",
-)
-_V84_LEAD_ADVERBS = ("요즘", "지금", "당장", "올해", "내년", "이번", "특히", "다만", "그래서", "하지만",
-                     "실제로", "사실", "역시", "아마", "분명")
-_V84_PARTICLES = ("을", "를", "이", "가", "은", "는", "에", "에서", "의", "과", "와", "로", "으로", "도", "만",
-                  "부터", "까지", "보다", "처럼", "에게", "한테", "께", "이나", "나")
 
 
 def _v84_sentence_final(s: str) -> bool:
     return bool(re.search(r"[.!?…][\"'”’」』)）]?$", str(s or "").strip()))
-
-
-def _v84_boundaries(s: str) -> list[int]:
-    """문장 안에서 의미가 끊기지 않는 구절 경계(다음 구절이 시작되는 위치) 목록."""
-    cuts = set()
-    n = len(s)
-    depth = _v92_paren_depth(s)
-    # v92 — 괄호 밖(depth 0)의 쉼표에서만 끊는다. 괄호 안 쉼표 '(금 12%, 토 50%)' 금지.
-    for m in re.finditer(r"[,，]\s*", s):
-        if m.start() < len(depth) and depth[m.start()] == 0 and depth[m.end()] == 0:
-            cuts.add(m.end())
-    for c in _V84_CONNECTIVES:
-        start = 0
-        while True:
-            i = s.find(c, start)
-            if i < 0:
-                break
-            start = i + 1
-            j = i + len(c)
-            if (j < n and s[j] == " " and i > 0 and s[i - 1] != " "
-                    and depth[i] == 0 and depth[j] == 0):
-                cuts.add(j + 1)
-    return sorted(x for x in cuts if 0 < x < n)
 
 
 def _v84_drop_dup_parens(s: str) -> str:
@@ -825,24 +756,11 @@ def _v84_drop_dup_parens(s: str) -> str:
     return out.strip()
 
 
-def _v84_shave_lead(s: str) -> str:
-    """58자 이하지만 55자를 넘으면 맨 앞의 짧은 부사(요즘·지금 등) 하나만 떼어 55자 안으로 맞춘다."""
-    out = str(s or "").strip()
-    if len(out) <= V84_VERDICT_TARGET:
-        return out
-    parts = out.split(" ")
-    if len(parts) > 1 and parts[0] in _V84_LEAD_ADVERBS:
-        cand = " ".join(parts[1:]).strip()
-        if len(cand) >= 20:
-            return cand
-    return out
-
-
 def _v84_compact_verdict(text: str) -> str:
-    """v84 — 한 줄 결론이 58자를 넘으면 문장/구절 경계에서 55자 안팎으로 깔끔하게 다듬는다.
+    """v93 — 한 줄 결론(한 줄 직언)이 58자를 넘어도 문장을 중간에서 자르지 않는다.
 
-    - 문장 끝(. ! ? …)과 괄호 근거는 그대로 둔다. 명리 수치·용신·기신 글자는 바꾸지 않는다.
-    - 문장 중간을 잘라 '…'를 붙이지 않는다. 문장이 끝맺는 꼬리(주절)를 통째로 남겨 늘 완결된 문장이 된다.
+    - 괄호 밖에서 끝나는 '첫 번째 완전한 문장'을 통째로 그대로 둔다(괄호 짝 유지 · 명리 수치·용신·기신 글자 무변경).
+    - 꼬리 문장을 골라 내던 절 경계·어절 토큰 절단은 v93 에서 제거했다(문장 조각 시작 0).
     - 58자 이하인 한 줄 결론은 한 글자도 건드리지 않는다.
     """
     t = re.sub(r"\s+", " ", str(text or "")).strip()
@@ -851,7 +769,6 @@ def _v84_compact_verdict(text: str) -> str:
     if len(t) <= V84_VERDICT_MAX:
         return t
     ev = ""
-    # v92 — 괄호 밖 첫 문장까지를 기본으로 삼는다(소수점·괄호 안 문장부호에서 끊지 않음).
     base = t
     cut = _v92_first_sentence_cut(t)
     if cut > 0:
@@ -859,51 +776,13 @@ def _v84_compact_verdict(text: str) -> str:
         rest_t = t[cut:].strip()
         if re.match(r"^[（(][^()（）]{1,60}[)）]$", rest_t):
             ev = rest_t
-
-    def _fit(cand: str) -> str:
-        cand = cand.strip(" ,·")
-        if ev and _v84_sentence_final(cand) and len(cand) + 1 + len(ev) <= V84_VERDICT_MAX:
-            return cand + " " + ev
-        return cand
-
+    # 앞 문장에 이미 있는 말을 되풀이한 괄호만 걷어 낸다(카드 이름·근거 괄호는 그대로 · 괄호 짝 온전).
     base2 = _v84_drop_dup_parens(base)
-    if base2 != base and len(base2) <= V84_VERDICT_MAX:
-        return _fit(base2)
-
-    # 문장 안 구절 경계에서 시작하는 '꼬리 문장' 후보 — 문맥을 가장 많이 남기는(가장 긴) 것
-    for b in (base2, base):
-        cands = []
-        for c in _v84_boundaries(b):
-            tail = b[c:].strip()
-            if tail and len(tail) >= 12 and not _v92_bad_tail_start(tail) and not _v92_orphan_lead_start(tail) and _v84_sentence_final(tail) and len(tail) <= V84_VERDICT_MAX:
-                cands.append(tail)
-        if cands:
-            best = max(cands, key=len)
-            return _v84_shave_lead(_fit(best))
-
-    # 어절 경계에서 시작하는 꼬리 — 낱말이 중간에서 깨지지 않고, 괄호 밖(depth 0)에서만 자른다
-    toks = base2.split(" ")
-    tdepth = _v92_paren_depth(base2)
-    toff: list[int] = []
-    _p = 0
-    for _tk in toks:
-        toff.append(_p)
-        _p += len(_tk) + 1
-    for i in range(1, len(toks)):
-        if toff[i] >= len(tdepth) or tdepth[toff[i]] != 0:
-            continue
-        if toks[i] in _V84_PARTICLES:
-            continue
-        # v92 — 절 경계이거나, 앞 낱말이 수식어(관형사형)라 그 낱말을 떼고 명사구부터 시작하는 자리.
-        if not _v92_clause_cut(toks, i) and toks[i - 1] not in _V92_ORPHAN_MODS:
-            continue
-        tail = " ".join(toks[i:]).strip()
-        if _v92_bad_tail_start(tail) or _v92_orphan_lead_start(tail):
-            continue
-        if 12 <= len(tail) <= V84_VERDICT_MAX and _v84_sentence_final(tail):
-            return _v84_shave_lead(_fit(tail))
-    # v92 — 절 경계에서 깔끔한 꼬리가 없으면 토막을 만들지 않고 괄호 밖 첫 문장을 통째로 둔다(완결된 문장 보장).
-    return (base + ((" " + ev) if ev else "")).strip()
+    if base2 and len(base2) < len(base) and _v93_parens_balanced(base2):
+        base = base2
+    if ev and _v84_sentence_final(base) and len(base) + 1 + len(ev) <= V84_VERDICT_MAX:
+        return base + " " + ev
+    return base
 
 
 def _v83_ask_block(wanted: list, deep: str) -> str:
@@ -4737,7 +4616,7 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
         "mode": "tarot",
         "sections": sections,
         "months": [],
-        "headline": state["headline"][:140],
+        "headline": state["headline"],  # v93 — 140자 중간 잘림 제거(headline == verdict, 온전한 첫 문장)
         "verdict": state["headline"],
         "lengths": {s.get("key"): _body_len(s) for s in sections},
         "singleCall": len(stages) == len(TAROT_SECTION_KEYS),

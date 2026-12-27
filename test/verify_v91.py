@@ -2,7 +2,7 @@
 """v91 검증 — /saju 요약 '2027 丁未년 한눈에'(newyear2027.js 단일 계산) + 오행 분포 지장간 설명.
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v92' · PRECACHE 에 './newyear2027-raw.js' · index.html/saju.html 푸터 v91 · README v91 절
+  sw.js CACHE_NAME = 'saju-web-v93' · PRECACHE 에 './newyear2027-raw.js' · index.html/saju.html 푸터 v91 · README v91 절
   newyear2027-raw.js — buildNewYear2027Raw · summary2027CardOf · crispSentenceOf · monthReasonOf
   index.html — buildNewYear2027Raw import · window.NewYear2027Raw 가 그 함수 호출(자체 계산 없음)
   saju.html — newyear2027.js 를 app.js 모듈보다 먼저 불러옴
@@ -90,11 +90,11 @@ raw_js = (ROOT / "newyear2027-raw.js").read_text(encoding="utf-8") if (ROOT / "n
 ny_js = (ROOT / "newyear2027.js").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v91) · 단일 계산 원천 ---")
-check("sw.js CACHE_NAME = 'saju-web-v92'", "const CACHE_NAME = 'saju-web-v92';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v93'", "const CACHE_NAME = 'saju-web-v93';" in sw, sw[:120])
 check("sw.js PRECACHE 에 './newyear2027-raw.js'", "'./newyear2027-raw.js'" in sw, "")
-check("index.html 푸터에 v92 표기", re.search(r"site-foot.*?v92", idx) is not None, "")
-check("saju.html 푸터에 v92 표기", re.search(r'<footer class="footer">.*?v92', saju_html, re.S) is not None, "")
-check("README v91 절 추가", "v91 — /saju 요약 '2027 丁未년 한눈에'" in readme and "saju-web-v92" in readme, "")
+check("index.html 푸터에 v93 표기", re.search(r"site-foot.*?v93", idx) is not None, "")
+check("saju.html 푸터에 v93 표기", re.search(r'<footer class="footer">.*?v93', saju_html, re.S) is not None, "")
+check("README v91 절 추가", "v91 — /saju 요약 '2027 丁未년 한눈에'" in readme and "saju-web-v93" in readme, "")
 check("newyear2027-raw.js 존재 — buildNewYear2027Raw · summary2027CardOf · crispSentenceOf · monthReasonOf export",
       all(x in raw_js for x in ["export function buildNewYear2027Raw", "export function summary2027CardOf",
                                 "export function crispSentenceOf", "export function monthReasonOf"]), "")

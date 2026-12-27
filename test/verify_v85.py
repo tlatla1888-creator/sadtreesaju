@@ -60,11 +60,11 @@ saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v85) ---")
-check("sw.js CACHE_NAME = 'saju-web-v92'", "const CACHE_NAME = 'saju-web-v92';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v93'", "const CACHE_NAME = 'saju-web-v93';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v84) 없음", "saju-web-v84" not in sw, "")
-check("index.html 푸터에 v92 표기", re.search(r"site-foot.*?v92", idx) is not None, "")
-check("saju.html 푸터에 v92 표기", re.search(r'<footer class="footer">.*?v92', saju_html, re.S) is not None, "")
-check("README v85 절 추가", "v85 — 공유 카드 한글 글꼴 통일" in readme and "saju-web-v92" in readme, "")
+check("index.html 푸터에 v93 표기", re.search(r"site-foot.*?v93", idx) is not None, "")
+check("saju.html 푸터에 v93 표기", re.search(r'<footer class="footer">.*?v93', saju_html, re.S) is not None, "")
+check("README v85 절 추가", "v85 — 공유 카드 한글 글꼴 통일" in readme and "saju-web-v93" in readme, "")
 
 print("--- A. 정적 — 글꼴 링크 · Canvas 글꼴 통일 · 글꼴 조각 미리 받기 ---")
 m_link = re.search(r'<link href="(https://fonts\.googleapis\.com/css2\?[^"]+)" rel="stylesheet">', idx)
@@ -394,8 +394,11 @@ def main():
             with open(os.path.join(shots, "stub_v85_share_card.png"), "wb") as f:
                 f.write(png_bytes)
 
-        check("공유 카드 한 줄 직언: 30~55자 · 어절 단위 줄바꿈(글자 하나도 안 잃음) · '…' 없음",
-              card.get("text") and 30 <= (card.get("textLen") or 0) <= 55 and " ".join(card.get("lines") or []) == card.get("text")
+        # v93 갱신 — 한 줄 결론의 문장 중간 절단(꼬리 문장 추출)을 없애 145자 첫 문장이 중복 괄호만 정리된
+        # 126자 통째로 공유 카드에 실린다(자동 축소로 4줄 안에 들어오고 '…' 말줄임 없음). 30~55자 단정은 v93 기준으로 바꿈.
+        check("공유 카드 한 줄 직언: 첫 문장 통째(중간 절단 0) · 어절 단위 줄바꿈(글자 하나도 안 잃음) · '…' 없음",
+              card.get("text") and card.get("text").startswith("일간 辛(금)이 신약(30%)하고")
+              and card.get("text").endswith("유리하다는 뜻이에요.") and " ".join(card.get("lines") or []) == card.get("text")
               and card.get("ellipsis") is False, (card.get("text"), card.get("lines")))
         check("공유 카드 잘림 0px: 직언 아래 여유(margin ≥ 16px)",
               (card.get("headLimitY", 0) - card.get("headBottom", 99999)) >= 16, (card.get("headBottom"), card.get("headLimitY")))
