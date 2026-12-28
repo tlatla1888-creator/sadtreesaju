@@ -467,6 +467,8 @@ V81_HEADINGS = {
 }
 # v81 — 탭별 한 장 전용(더 자세히) 글자 수 (띄어쓰기 제외)
 V81_DEEP_LEN = {"tarot": "1000~1240", "saju": "980~1200", "all": "1080~1320"}
+# v94 — 한 장 전용(deep)은 목표가 크므로 보정 호출 기준도 목표 하한의 약 82%로 올린다.
+DEEP_MIN_CHARS = {"tarot": 820, "saju": 800, "all": 880}
 V81_DEEP_STAGE = {"tarot": "mirror", "saju": "weather", "all": "step"}
 V81_BASE_LEN = "620~800"
 
@@ -4649,7 +4651,7 @@ def build_expand_prompt(prompt: str, sections: list[dict], short_keys: list[str]
 
 [다시 쓰기 — 분량 보정]
 위 지침대로 쓴 초안인데 {', '.join(short_keys)} 단이 빠졌거나 너무 짧습니다. 읽는 분이 마주 앉아 충분히 이야기를 들었다고 느낄 만큼 늘려 주세요.
-- 지금 {', '.join(short_keys)} 단을 띄어쓰기를 뺀 글자 수로 560~720자(스무 문장 안팎)로 채웁니다.
+- 지금 {', '.join(short_keys)} 단을 위에서 정한 분량(한 장 전용이면 [추가 지시 — 한 장 전용]의 글자 수, 아니면 560~720자·스무 문장 안팎)만큼 채웁니다.
 - 초안에서 좋은 장면과 근거는 그대로 살리고, 카드 그림의 묘사·사주 계산값 근거·그 질문의 생활 장면을 더해 늘립니다.
 - 같은 말을 되풀이해 길이만 늘리지 말고, 질문한 그 일에 어떻게 작용하는지를 더 구체적으로 풀어 씁니다.
 - '~습니다'로 끝내지 말고 해요체로 씁니다. 번호나 목록 없이 이야기하듯 이어 씁니다.
@@ -4699,6 +4701,10 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
     errors: list[str] = []
     state = {"headline": "", "model": "", "calls": 0, "quota": False}
     min_chars = TAROT_MIN_CHARS
+    _detail = str(payload.get("detail") or "").strip().lower()
+    if _detail in DEEP_MIN_CHARS and len(stages) == 1:
+        # v94 — 타로만/사주만/종합만 한 장 전용 화면은 분량 목표가 크니 짧은 답은 한 번 더 늘려 받는다.
+        min_chars = max(min_chars, DEEP_MIN_CHARS[_detail])
     base_prompt = build_tarot_prompt(payload, stages)
 
     def ask(prompt: str, seconds: float) -> dict | None:

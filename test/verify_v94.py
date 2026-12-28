@@ -233,6 +233,34 @@ check("generate_tarot(stub): headline·verdict == 첫 문장(82자 통째) · ve
       and out_v94.get("verdictEvidence") == "완드 2 정방향·용신 金", (out_v94.get("headline"), out_v94.get("verdictEvidence")))
 check("generate_tarot(stub): ▸ 0 · 본문에 근거 괄호 그대로", "▸" not in _vb and "(완드 2 정방향·용신 金)" in _vb, "")
 
+# v94 — 한 장 전용(deep) 보정 기준
+check("DEEP_MIN_CHARS 820/800/880 · generate_tarot 이 deep 에 기준을 올려 씀",
+      'DEEP_MIN_CHARS = {"tarot": 820, "saju": 800, "all": 880}' in api_src
+      and 'min_chars = max(min_chars, DEEP_MIN_CHARS[_detail])' in api_src, "")
+check("비-v83 보정 프롬프트: 한 장 전용이면 [추가 지시 — 한 장 전용] 분량으로 (560~720 고정 문구 제거)",
+      "한 장 전용이면 [추가 지시 — 한 장 전용]의 글자 수, 아니면 560~720자·스무 문장 안팎" in api_src, "")
+_calls = {"n": 0}
+
+
+def _fake_deep(prompt, deadline, system=api.SYSTEM_PROMPT, keys=None, temperature=0.68):
+    _calls["n"] += 1
+    n = 700 if _calls["n"] == 1 else 900
+    return json.dumps({"headline": "", "sections": [{"key": "mirror", "title": "x", "body": "가" * n}]},
+                      ensure_ascii=False), "stub", 1
+
+
+api.call_gemini = _fake_deep
+api.gemini_keys = lambda: ["stub-key"]
+try:
+    out_deep = api.generate_tarot(json.loads(json.dumps(p_tarot)), api.TAROT_SYSTEM_PROMPT, time.monotonic() + 30)
+finally:
+    api.call_gemini = _orig_call
+    api.gemini_keys = _orig_keys
+check("generate_tarot(deep tarot): 첫 답 700자(기준 820 미만) → 보정 1회 → 900자로 · complete True · calls 2",
+      out_deep.get("calls") == 2 and (out_deep.get("lengths") or {}).get("mirror") == 900
+      and out_deep.get("complete") is True and _calls["n"] == 2,
+      (out_deep.get("calls"), out_deep.get("lengths"), out_deep.get("complete"), _calls["n"]))
+
 # ---------------------------------------------------------------------------
 # 5. 브라우저(Playwright) — 실제 3장 뽑기
 # ---------------------------------------------------------------------------
