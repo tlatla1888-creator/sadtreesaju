@@ -2,9 +2,12 @@
  * - 정적 자산은 미리 받아 두고 캐시에서 먼저 꺼내 쓴다. (오프라인에서도 화면이 열린다)
  * - /api/ 로 가는 요청은 캐시하지 않고 그대로 네트워크로 넘긴다. (사주 풀이는 항상 새로)
  * - 화면(HTML) 문서는 네트워크를 먼저 보고, 안 되면 같은 주소의 캐시 → 첫 화면 순서로 준다.
+ * - v94.1 — 새 버전이 설치되면 skipWaiting 으로 바로 활성화하고, activate 에서 이전 캐시(saju-web-v94 등)를
+ *   지우고 clients.claim 으로 열려 있는 탭까지 넘겨받는다. HTML 네비게이션은 HTTP 캐시도 거치지 않고
+ *   (cache:"no-store") 네트워크에서 새로 받는다.
  */
 
-const CACHE_NAME = 'saju-web-v94';
+const CACHE_NAME = 'saju-web-v94-1';
 
 const PRECACHE_URLS = [
   './',
@@ -67,7 +70,8 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const response = await fetch(request);
+        /* v94.1 — HTML 은 HTTP 캐시도 건너뛰고 늘 서버에서 새로 받는다(옛 화면이 남지 않게). */
+        const response = await fetch(request, { cache: 'no-store' });
         const cache = await caches.open(CACHE_NAME);
         cache.put(request, response.clone()).catch(() => {});
         return response;

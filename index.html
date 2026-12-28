@@ -2835,7 +2835,10 @@
   /* ===================================================================== */
   /* v79 — 안쪽 고정 상단바(← 대문 · 사주|타로|종합 탭 · 질문 한 줄 자동확장)  */
   /* ===================================================================== */
-  .inner-top{position:sticky;top:0;z-index:45;margin:0 -2px 10px;padding:6px 2px 8px;
+  /* v94.1 — 안드로이드 크롬 edge-to-edge(viewport-fit=cover)에서는 상태 표시줄·주소줄이 화면 맨 위를 덮는다.
+     sticky 바가 top:0 에만 붙으면 윗줄(← 대문·탭)과 2줄 질문칸의 윗부분이 그 아래로 숨어 잘렸으므로,
+     safe-area-inset-top 만큼 위 여백을 두어 바 전체가 늘 보이게 한다(배경은 그 위까지 덮는다). */
+  .inner-top{position:sticky;top:0;z-index:45;margin:0 -2px 10px;padding:calc(6px + env(safe-area-inset-top,0px)) 2px 8px;
     background:var(--bg);border-bottom:1px solid var(--line)}
   .inner-top__row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
   .inner-top .gate-back{min-height:36px;padding:6px 12px}
@@ -2983,26 +2986,30 @@
   .verdict__line{width:auto;margin-left:auto;margin-right:auto}
 
   /* ===================================================================== */
-  /* v94 — 타로 3장 가로 3열 풀카드 (폴더블·태블릿 840px 이상 ~ 데스크톱)      */
+  /* v94/v94.1 — 타로 3장 가로 3열 풀카드 (폴더블·태블릿 600px 이상 ~ 데스크톱)  */
   /*   확정 시안: downloads/tarot-3col-mockup-20261227/mockup_foldable_840.png  */
-  /*   · 840px 이상: 카드 3장이 한 줄에 나란히 — 자리 제목 → 카드 그림 → 방향  */
+  /*   v94.1 — 갤럭시 폴드 펼친 화면의 CSS 폭은 640~768px 이라 840px 기준은      */
+  /*   "펼쳐도 가로로 안 나오던" 문제를 냈다. 그래서 가로 3열 기준을            */
+  /*   600px 로 내리고, 600~839px 구간은 카드·여백·글씨를 한 단계 작게 맞춘다.   */
+  /*   840px 이상은 v94 확정 시안 값(카드 148px 등)을 그대로 쓴다.            */
+  /*   · 600px 이상: 카드 3장이 한 줄에 나란히 — 자리 제목 → 카드 그림 → 방향  */
   /*     배지 → 이름 → 키워드 → 2~3줄 풀이와 자세한 풀이가 한 타일 안에.      */
   /*   · 그 아래(390px 폰 등)는 지금까지의 세로 배치를 그대로 둔다.            */
   /* ===================================================================== */
-  @media (min-width:840px){
+  @media (min-width:600px){
     .rstage--tarot .cards-grid.cards-grid--n3,
-    .rstage--tarot .cards-grid.cards-grid--n2{display:grid;gap:12px;align-items:stretch;max-width:none;margin-left:0;margin-right:0}
+    .rstage--tarot .cards-grid.cards-grid--n2{display:grid;gap:8px;align-items:stretch;max-width:none;margin-left:0;margin-right:0}
     .rstage--tarot .cards-grid.cards-grid--n3{grid-template-columns:repeat(3,minmax(0,1fr))}
     .rstage--tarot .cards-grid.cards-grid--n2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;margin-left:auto;margin-right:auto}
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw,
     .rstage--tarot .cards-grid.cards-grid--n2 > .draw{
-      display:flex;flex-direction:column;min-width:0;margin:0;padding:14px 13px 16px;
-      border:1px solid var(--line);border-top:1px solid var(--line);border-radius:16px;background:var(--surface);
+      display:flex;flex-direction:column;min-width:0;margin:0;padding:11px 8px 13px;
+      border:1px solid var(--line);border-top:1px solid var(--line);border-radius:14px;background:var(--surface);
       box-shadow:0 8px 20px rgba(58,43,24,.05);
     }
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-top,
     .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-top{
-      display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;
+      display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;
     }
     /* .draw-meta 를 풀어 .pos · .draw-title · .keys 를 .draw-top 의 차례로 앉힌다 */
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-meta,
@@ -3013,7 +3020,7 @@
     }
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .pos-label,
     .rstage--tarot .cards-grid.cards-grid--n2 > .draw .pos-label{
-      font-size:13px;font-weight:800;letter-spacing:.04em;line-height:1.45;color:var(--gold);white-space:nowrap;
+      font-size:12px;font-weight:800;letter-spacing:.03em;line-height:1.45;color:var(--gold);white-space:nowrap;
     }
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw:nth-child(1) .pos-label::before{content:"① "}
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw:nth-child(2) .pos-label::before{content:"② "}
@@ -3021,29 +3028,128 @@
     .rstage--tarot .cards-grid.cards-grid--n2 > .draw:nth-child(1) .pos-label::before{content:"① "}
     .rstage--tarot .cards-grid.cards-grid--n2 > .draw:nth-child(2) .pos-label::before{content:"② "}
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .pos-note,
-    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .pos-note{font-size:12px;line-height:1.45;color:var(--ink-3)}
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .pos-note{font-size:10.5px;line-height:1.45;color:var(--ink-3)}
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .card-slot,
-    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .card-slot{order:2;gap:8px;max-width:100%}
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .card-slot{order:2;gap:7px;max-width:100%}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .card,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .card{--w:122px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .badge,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .badge{
+      font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:3px 9px;
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .badge:not(.rev),
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .badge:not(.rev){background:var(--gold-soft)}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-title,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-title{
+      order:3;margin:0;font-size:16.5px;line-height:1.32;letter-spacing:.01em;
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-title .num,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-title .num{display:none}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-title .en,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-title .en{
+      margin-top:2px;font-size:9px;letter-spacing:.1em;
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .keys,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .keys{order:4;justify-content:center;flex-wrap:wrap;gap:4px;margin:3px 0 0}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .keys li,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .keys li{font-size:10.5px;padding:2px 7px;white-space:nowrap}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-el,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-el{
+      justify-content:center;text-align:center;margin:8px 0 0;font-size:10.5px;line-height:1.5;
+    }
+    /* 카드 요약 — 시안처럼 제목 없이 구분선 아래 2~3줄 */
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .reading,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .reading{
+      margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);
+      font-size:12.5px;line-height:1.72;color:var(--ink);text-align:left;letter-spacing:-.002em;
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .deep,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .deep{
+      margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .deep .dpart,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .deep .dpart{padding:11px 0 0}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .deep .dpart:first-child,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .deep .dpart:first-child{padding-top:0}
+    /* 첫 풀이는 시안처럼 소제목 없이 요약 글로 */
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .deep .dpart:first-child .dh,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .deep .dpart:first-child .dh{display:none}
+    #result .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dp,
+    #result .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dp{font-size:12.5px;line-height:1.72;color:var(--ink)}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dh,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dh{font-size:9.5px;letter-spacing:.06em;margin:0 0 4px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dpart.do,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dpart.do{margin-top:9px;padding:9px 8px 8px;border-radius:10px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dsteps li,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dsteps li{font-size:12px;line-height:1.68;padding-left:19px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dsteps li + li,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dsteps li + li{margin-top:6px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dsteps li::before,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dsteps li::before{top:2px;width:14px;height:14px;line-height:14px;font-size:9px}
+  }
+  /* v94.1 — 700px 이상(중형 폴드·태블릿 세로)은 카드·여백을 한 단계 더 키운다 */
+  @media (min-width:700px){
+    .rstage--tarot .cards-grid.cards-grid--n3,
+    .rstage--tarot .cards-grid.cards-grid--n2{gap:10px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw{padding:12px 10px 14px;border-radius:15px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-top,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-top{gap:8px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .pos-label,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .pos-label{font-size:12.5px;letter-spacing:.04em}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .pos-note,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .pos-note{font-size:11px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .card-slot,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .card-slot{gap:8px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .card,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .card{--w:134px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .badge,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .badge{font-size:11px;padding:3px 10px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-title,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-title{font-size:18px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-title .en,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-title .en{font-size:9.5px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .keys,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .keys{gap:5px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .keys li,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .keys li{font-size:11px;padding:3px 8px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-el,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-el{font-size:11px;line-height:1.55}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .reading,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .reading{margin:11px 0 0;padding-top:11px;font-size:13px;line-height:1.75}
+    #result .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dp,
+    #result .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dp{font-size:13px;line-height:1.75}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dsteps li,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dsteps li{font-size:12.5px;padding-left:20px}
+  }
+  /* v94 확정 시안 — 840px 이상(폴더블 펼침 가로·태블릿 가로·데스크톱) */
+  @media (min-width:840px){
+    .rstage--tarot .cards-grid.cards-grid--n3,
+    .rstage--tarot .cards-grid.cards-grid--n2{gap:12px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw{padding:14px 13px 16px;border-radius:16px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .pos-label,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .pos-label{font-size:13px;letter-spacing:.04em}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .pos-note,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .pos-note{font-size:12px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .card-slot,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .card-slot{gap:8px}
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .card,
     .rstage--tarot .cards-grid.cards-grid--n2 > .draw .card{--w:148px}
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .badge,
     .rstage--tarot .cards-grid.cards-grid--n2 > .draw .badge{
       font-size:11.5px;font-weight:700;letter-spacing:.05em;padding:4px 12px;
     }
-    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .badge:not(.rev),
-    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .badge:not(.rev){background:var(--gold-soft)}
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-title,
     .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-title{
       order:3;margin:0;font-size:20px;line-height:1.35;letter-spacing:.01em;
     }
-    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-title .num,
-    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-title .num{display:none}
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-title .en,
     .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-title .en{
       margin-top:2px;font-size:10px;letter-spacing:.12em;
     }
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .keys,
-    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .keys{order:4;justify-content:center;gap:5px;margin:2px 0 0}
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .keys{gap:5px;margin:2px 0 0}
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .keys li,
     .rstage--tarot .cards-grid.cards-grid--n2 > .draw .keys li{font-size:11.5px;padding:3px 9px;white-space:nowrap}
     .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-el,
@@ -3713,7 +3819,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v94</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v94.1</span></p>
 </div>
 
 <script>
@@ -9530,6 +9636,23 @@ TOPIC_DEEP.relation = {
     '</div>';
   }
 
+  /* v94.1 — 질문 맥락의 카드 요약 문장(오늘의 운세 말투 → 상황 표현) */
+  function isTodayQuestion(q){
+    return /(오늘|하루|운세|당일|금일)/.test(String(q || ""));
+  }
+  function askGistText(t){
+    return String(t || "")
+      .replace(/오늘처럼/g, "지금처럼")
+      .replace(/오늘은 /g, "지금은 ")
+      .replace(/오늘의 /g, "지금의 ")
+      .replace(/오늘 /g, "지금 ")
+      .replace(/날일 수 있어요/g, "때일 수 있어요")
+      .replace(/날이에요/g, "때예요")
+      .replace(/하루예요/g, "때예요")
+      .replace(/좋은 날은/g, "좋은 때는")
+      .replace(/오늘/g, "지금");
+  }
+
   function drawHTML(item, idx, mode, opts, reading){
     opts = opts || {};
     var c = BY_N[item.n];
@@ -9569,6 +9692,12 @@ TOPIC_DEEP.relation = {
       '</div>';
     }
     var gistText = texts[tk] || texts[CARD_TOPIC_ALT[tk]] || texts.today || "";
+    /* v94.1 — 질문으로 뽑은 카드(물어보기 자유 질문)인데 주제가 어느 갈래에도 안 걸려
+       '오늘의 운세'(today) 문장으로 떨어질 때는, 오늘 하루를 말하는 말투("~날이에요"·"오늘은") 대신
+       지금 상황을 말하는 말투("~때예요"·"지금은")로 다듬어 보여 준다.
+       오늘·운세를 묻는 질문이거나 주제를 골라 뽑은 경우, 오늘의 운세 뽑기(mode=today)는 그대로 둔다. */
+    if(!pb && reading && reading.mode === "ask" && !reading.topicKey && !isTodayQuestion(reading.q)
+       && (tk === "today" || (CARD_TOPIC_ALT[tk] === "today" && !texts[tk]))) gistText = askGistText(gistText);
     var gistHTML = pb
       ? ""
       : '<p class="reading">' + gistText + '</p>';
@@ -13637,7 +13766,7 @@ TOPIC_DEEP.relation = {
     ["family", /(가족|부부|배우자|남편|아내|부모|아버지|어머니|형제|자매|친정|시댁|이혼|효도)/],
     ["outing", /(나들이|여행|휴가|산행|드라이브|외출|캠핑|관광|당일치기)/],
     ["caution", /(조심|주의|위험|사고 날|사고 위험|실수|큰일)/],
-    ["health", /(건강|아프|병원|치료|수면|불면|잠|피로|몸|통증|혈압|당뇨|운동|다이어트|검진|수술|회복|약)/],
+    ["health", /(건강|컨디션|체력|스트레스|멘탈|기력|숙면|면역|아프|병원|치료|수면|불면|잠|피로|몸|통증|혈압|당뇨|운동|다이어트|검진|수술|회복|약)/],
     ["money", /(돈|월급|수입|지출|수익|재물|재산|투자|주식|빚|카드값|용돈|판매|매출|장사|사업비|목돈|적금|연금|보험|세금|보너스|상여|저축|모을까|쓸까|아낄|지갑)/],
     ["job", /(일|직장|직업|일자리|전직|해고|권고사직|회사|사업|이직|진급|승진|면접|상사|동료|부하|거래처|부업|알바|커리어|퇴사|복직|취업|업무|프로젝트|공부|시험|논문|학업)/],
     ["person", /(그 사람|마음이 쓰이는|좋아하는 사람|연애|연인|애인|짝사랑|썸|고백|이별|재회|결혼)/],
@@ -13864,6 +13993,8 @@ TOPIC_DEEP.relation = {
     }catch(e){}
   }
   try{ window.nyTrack = nyTrack; }catch(e){}
+  /* v94.1 — 질문 말투 보정(오늘의 운세 문장 → 질문 맥락 표현) 검증용 노출 */
+  try{ window.askGistText = askGistText; window.isTodayQuestion = isTodayQuestion; window.detectTopic = detectTopic; }catch(e){}
 
   var nyGuestActive = false;
   var nyGuestBirth = null;
@@ -15868,10 +15999,20 @@ TOPIC_DEEP.relation = {
 <!-- 배경음악 「빗방울 연습곡」 (index.html과 같은 파일) -->
 <script src="bgm.js" defer></script>
 <script>
-  /* 첫 화면에서도 홈 화면 앱(PWA)으로 열리고 오프라인에서도 열리게 서비스 워커를 등록한다. */
+  /* 첫 화면에서도 홈 화면 앱(PWA)으로 열리고 오프라인에서도 열리게 서비스 워커를 등록한다.
+     v94.1 — 새 서비스 워커(v94.1)가 이전 캐시를 밀어내고 화면을 넘겨받으면(controllerchange)
+     이미 열려 있던 탭도 한 번 새로 고쳐 최신 화면을 바로 받는다. 첫 방문(컨트롤러 없음)은 새로 고치지 않는다.
+     sw.js 자체는 HTTP 캐시를 거치지 않고 늘 새로 확인한다(updateViaCache:"none"). */
   if ("serviceWorker" in navigator) {
+    var swHadController = !!navigator.serviceWorker.controller;
+    var swReloadedForUpdate = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (swReloadedForUpdate || !swHadController) return;
+      swReloadedForUpdate = true;
+      window.location.reload();
+    });
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(function () {});
     });
   }
 </script>

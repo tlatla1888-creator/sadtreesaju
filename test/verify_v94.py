@@ -2,8 +2,9 @@
 """v94 검증 — 타로 3장 가로 3열 풀카드 · 상단 잔여 안내 제거 · 해석 읽을거리 1.5~2배 보강.
 
 정적:
-  · sw.js CACHE_NAME = 'saju-web-v94' · index.html/saju.html 푸터 v94 · README v94 절
-  · index.html — @media (min-width:840px) 3열 그리드(.cards-grid--n3 · repeat(3,minmax(0,1fr)) · gap) ·
+  · sw.js CACHE_NAME = 'saju-web-v94-1'(v94.1 핫픽스) · index.html/saju.html 푸터 v94.1 · README v94 절
+  · index.html — @media (min-width:600px) 3열 그리드(.cards-grid--n3 · repeat(3,minmax(0,1fr)) · gap) ·
+    @media (min-width:700px) 중형 덮어쓰기 · @media (min-width:840px) v94 확정 시안(카드 148px) 덮어쓰기 ·
     카드 타일(--w:148px · .draw-meta display:contents · pos ① ② ③ · 첫 풀이 소제목 숨김 · 2~3줄 요약 구분선) ·
     2장(.cards-grid--n2) 2열 · 배지 '정방향 · 흙'(카드 기운) · 타일 안 이름 수 번호 숨김
   · #qHint('카드 뽑기를 눌러 주세요') 요소·.q-hint CSS 제거 · 안내 문구 '카드를 뽑아 주세요'로 정리
@@ -72,28 +73,37 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 # ---------------------------------------------------------------------------
 # 0. 버전 표기
 # ---------------------------------------------------------------------------
-print("--- 0. 버전 표기 (v94) ---")
-check("sw.js CACHE_NAME = 'saju-web-v94'", "const CACHE_NAME = 'saju-web-v94';" in sw, sw[:120])
-check("index.html 푸터에 v94 표기", re.search(r"site-foot.*?v94", idx) is not None, "")
-check("saju.html 푸터에 v94 표기", re.search(r'<footer class="footer">.*?v94', saju_html, re.S) is not None, "")
-check("README v94 절 추가", "v94 — 타로 3장 가로 3열 풀카드" in readme and "saju-web-v94" in readme, "")
+print("--- 0. 버전 표기 (v94 / v94.1) ---")
+check("sw.js CACHE_NAME = 'saju-web-v94-1'", "const CACHE_NAME = 'saju-web-v94-1';" in sw, sw[:120])
+check("index.html 푸터에 v94.1 표기", re.search(r"site-foot.*?v94\.1", idx) is not None, "")
+check("saju.html 푸터에 v94.1 표기", re.search(r'<footer class="footer">.*?v94\.1', saju_html, re.S) is not None, "")
+check("README v94 절 추가", "v94 — 타로 3장 가로 3열 풀카드" in readme and "saju-web-v94-1" in readme, "")
 check("v94 는 v93 다음 버전(옛 캐시 이름 없음)", "saju-web-v93" not in sw, "")
 
 # ---------------------------------------------------------------------------
 # 1. 정적 — 타로 3장 가로 3열
 # ---------------------------------------------------------------------------
-print("--- 1. 정적 — 타로 3장 가로 3열 풀카드 (840px 이상) ---")
-m94 = re.search(r"@media \(min-width:840px\)\{(.*?)\n  \}\n</style>", idx, re.S)
-blk = m94.group(1) if m94 else ""
-check("index.html: @media (min-width:840px) 3열 블록 찾음", bool(blk) and "v94" in idx[idx.find("/* v94 — 타로 3장 가로 3열"):idx.find("/* v94 — 타로 3장 가로 3열") + 400], len(blk))
+print("--- 1. 정적 — 타로 3장 가로 3열 풀카드 (600px 이상 / 700px / 840px) ---")
+
+def _media_block(width):
+    m = re.search(r"@media \(min-width:%dpx\)\{(.*?)\n  \}\n" % width, idx, re.S)
+    return m.group(1) if m else ""
+
+blk = _media_block(600)
+blk700 = _media_block(700)
+blk840 = _media_block(840)
+check("index.html: @media (min-width:600px) 3열 기본 블록 찾음(v94.1 — 840px → 600px)",
+      bool(blk) and "v94/v94.1 — 타로 3장 가로 3열 풀카드" in idx, len(blk))
+check("index.html: @media (min-width:700px) 중형 덮어쓰기 · @media (min-width:840px) v94 확정 덮어쓰기",
+      bool(blk700) and bool(blk840) and "--w:134px" in blk700 and "--w:148px" in blk840, (len(blk700), len(blk840)))
 check("3열 그리드: .cards-grid--n3{grid-template-columns:repeat(3,minmax(0,1fr))} · gap · align stretch",
       ".rstage--tarot .cards-grid.cards-grid--n3{grid-template-columns:repeat(3,minmax(0,1fr))}" in blk
-      and "display:grid" in blk and "gap:12px" in blk and "align-items:stretch" in blk, "")
+      and "display:grid" in blk and "gap:8px" in blk and "align-items:stretch" in blk, "")
 check("2열 그리드: .cards-grid--n2{grid-template-columns:repeat(2,minmax(0,1fr))}",
       ".rstage--tarot .cards-grid.cards-grid--n2{grid-template-columns:repeat(2,minmax(0,1fr))" in blk, "")
-check("타일: 카드 --w:148px · .draw-meta display:contents · 타일 테두리·둥근 모서리",
-      "> .draw .card{--w:148px}" in blk and "> .draw .draw-meta{display:contents}" in blk
-      and "border-radius:16px;background:var(--surface)" in blk, "")
+check("타일: 기본 카드 --w:122px · .draw-meta display:contents · 타일 테두리·둥근 모서리",
+      "> .draw .card{--w:122px}" in blk and "> .draw .draw-meta{display:contents}" in blk
+      and "border-radius:14px;background:var(--surface)" in blk, "")
 check("자리 제목: ① ② ③ 번호(::before) + 가운데 정렬 · pos-label/pos-note 한 줄",
       '.draw:nth-child(1) .pos-label::before{content:"① "}' in blk
       and '.draw:nth-child(2) .pos-label::before{content:"② "}' in blk
@@ -106,7 +116,10 @@ check("요약: 구분선 아래 2~3줄(reading) · 큰 아르카나는 첫 풀�
       and "> .draw .deep .dpart:first-child .dh{display:none}" in blk, "")
 check("키워드: 가운데 정렬 · 한 줄(white-space:nowrap) · 자세한 풀이(dp/dsteps) 타일 폭에 맞춰 작게",
       "> .draw .keys{order:4;justify-content:center" in blk and "white-space:nowrap}" in blk
-      and ".dp{font-size:13.5px;line-height:1.78" in blk and "dsteps li{font-size:13px" in blk, "")
+      and ".dp{font-size:12.5px;line-height:1.72" in blk and "dsteps li{font-size:12px" in blk, "")
+check("840px 이상은 v94 확정 시안 그대로: 카드 148px · 요약 13.5px/1.78 · 이름 20px · 자세한 풀이 13px",
+      "> .draw .card{--w:148px}" in blk840 and ".dp{font-size:13.5px;line-height:1.78" in blk840
+      and "font-size:20px;line-height:1.35" in blk840 and "dsteps li{font-size:13px" in blk840, "")
 check("tarotStageHTML: 카드 수에 따라 cards-grid--n3 / cards-grid--n2 / single-wrap",
       'reading.items.length === 2 ? " cards-grid--n2" : " cards-grid--n3"' in idx
       and '(single ? " single-wrap" :' in idx, "")
@@ -121,9 +134,10 @@ check("deepPart: 주제별 깊은 풀이 없으면 표 전체가 아니라 null 
 check("fillAiBlocks: mirror 한 줄 결론(headline)과 겹치는 본문 첫 문장을 stripLeadingVerdictSentence 로 걷어 냄",
       "function stripLeadingVerdictSentence(body, head)" in idx
       and "_bt = stripLeadingVerdictSentence(_bt, _hd);" in idx, "")
-check("390px 폰은 기존 세로 배치 그대로(3열 규칙은 840px 이상 미디어 안에만)",
+check("390px 폰은 기존 세로 배치 그대로(3열 규칙은 600px 이상 미디어 안에만)",
       ".cards-grid{display:flex;flex-direction:column}" in idx and ".draw .card{--w:104px}" in idx
-      and idx.count("grid-template-columns:repeat(3,minmax(0,1fr))}") >= 1, "")
+      and idx.count(".rstage--tarot .cards-grid.cards-grid--n3{grid-template-columns:repeat(3,minmax(0,1fr))}") == 1
+      and "grid-template-columns:repeat(3,minmax(0,1fr))}" in blk, "")
 
 # ---------------------------------------------------------------------------
 # 2. 정적 — 상단 잔여 안내 제거
