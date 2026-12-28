@@ -118,6 +118,9 @@ check("배지: 방향 + 카드 기운(불·물·바람·흙) — '정방향 · �
 check("deepPart: 주제별 깊은 풀이 없으면 표 전체가 아니라 null → 카드 요약(.reading)으로",
       "return p || null;" not in idx and "    return null;\n  }\n\n  /* 마음 모드" in idx
       and "v94 — 이 주제(topicKey)의 깊은 풀이가 없는 카드" in idx, "")
+check("fillAiBlocks: mirror 한 줄 결론(headline)과 겹치는 본문 첫 문장을 stripLeadingVerdictSentence 로 걷어 냄",
+      "function stripLeadingVerdictSentence(body, head)" in idx
+      and "_bt = stripLeadingVerdictSentence(_bt, _hd);" in idx, "")
 check("390px 폰은 기존 세로 배치 그대로(3열 규칙은 840px 이상 미디어 안에만)",
       ".cards-grid{display:flex;flex-direction:column}" in idx and ".draw .card{--w:104px}" in idx
       and idx.count("grid-template-columns:repeat(3,minmax(0,1fr))}") >= 1, "")
@@ -331,10 +334,12 @@ class LocalHandler(http.server.SimpleHTTPRequestHandler):
         stages = body.get("stages") or ["mirror", "weather", "step"]
         titles = {"mirror": "타로 풀이", "weather": "사주 풀이", "step": "타로·사주 통합 풀이"}
         secs = [{"key": k, "title": titles.get(k, k), "paras": LONG_BODY.split("\n\n"), "body": LONG_BODY} for k in stages]
+        # 실제 서버(v83)처럼: headline·verdict = 본문 첫 문장(근거 괄호 포함) · verdictEvidence = 괄호 안
+        head_v = ("완드 2(Two of Wands) 정방향이 나와 지금 계약과 이사 같은 중대한 일을 앞두고 "
+                  "먼 미래의 계획을 세우며 서서히 방향을 정하는 자리예요.")
         out = {"source": "stub", "mode": "tarot", "sections": secs,
-               "headline": "완드 2 정방향이 나와 계약과 이사는 서두른 서명만 피하면 풀려요(용신 金).",
-               "verdict": "완드 2 정방향이 나와 계약과 이사는 서두른 서명만 피하면 풀려요(용신 金).",
-               "verdictEvidence": "용신 金"}
+               "headline": head_v + " (완드 2 정방향·용신 金)", "verdict": head_v,
+               "verdictEvidence": "완드 2 정방향·용신 金"}
         self._send(out)
 
     def do_GET(self):  # noqa: N802
@@ -426,6 +431,8 @@ COLLECT = r"""() => {
   const de = document.documentElement;
   const ai = R.querySelector('.tr-ai[data-ai="mirror"]');
   const aiPs = ai ? [...ai.querySelectorAll('.tr-ai__body p')].filter((p) => p.getBoundingClientRect().height > 0) : [];
+  const aiHead = ai ? ai.querySelector('.tr-ai__head') : null;
+  const aiStory = ai ? [...ai.querySelectorAll('.tr-ai__body p:not(.tr-ai__head)')].filter((p) => p.getBoundingClientRect().height > 0) : [];
   const glance = ai ? [...ai.querySelectorAll('.tr-ai__glance li')] : [];
   const vl = R.querySelector('[data-verdict-line]');
   const head = R.querySelector('.result-head');
@@ -446,6 +453,8 @@ COLLECT = r"""() => {
     qVis: vis(R.querySelector('.result-q')),
     aiVis: !!(ai && !ai.hidden && aiPs.length > 0 && !ai.classList.contains('is-loading')),
     aiTextLen: aiPs.reduce((a, p) => a + nrm(p.textContent).length, 0), aiParas: aiPs.length,
+    aiHeadText: nrm(aiHead ? aiHead.textContent : ""), aiStory1: nrm(aiStory[0] ? aiStory[0].textContent : ""),
+    aiStoryCount: aiStory.length,
     glanceCount: glance.length,
     flowVis: vis(flow), fsteps: flow ? flow.querySelectorAll('.fstep').length : 0,
     cardBeforeFlow: !!(g && flow && (g.compareDocumentPosition(flow) & Node.DOCUMENT_POSITION_FOLLOWING)),
@@ -625,8 +634,14 @@ def main():
         check_b("840: AI 타로 풀이 — 네 문단 + '한눈에 보기' 3줄 통째로 표시(≥ 900자)",
                 info["aiVis"] and info["aiParas"] >= 4 and info["aiTextLen"] >= 900 and info["glanceCount"] == 3,
                 (info["aiVis"], info["aiParas"], info["aiTextLen"], info["glanceCount"]))
+        check_b("840: AI 칸 맨 위 굵은 한 줄(headline)과 본문 첫 문장이 겹치지 않음(v94 — 본문 첫 문장 걷어 냄)",
+                info["aiHeadText"].startswith("완드 2(Two of Wands) 정방향이 나와")
+                and info["aiStory1"].startswith("요즘은 아침에 일어나자마자")
+                and "완드 2(Two of Wands)" not in info["aiStory1"]
+                and info["aiStoryCount"] >= 4,
+                (info["aiHeadText"][:30], info["aiStory1"][:30], info["aiStoryCount"]))
         check_b("840: 한 줄 결론 = stub verdict · 불러오는 중 아님 · 물음 헤더 숨김(v93) · (역) 기호 없음",
-                info["verdictReady"] and info["verdict"].startswith("완드 2 정방향이 나와") and info["headVis"]
+                info["verdictReady"] and info["verdict"].startswith("완드 2(Two of Wands) 정방향이 나와") and info["headVis"]
                 and info["headH"] <= 60 and not info["modeVis"] and not info["subjectVis"] and not info["qVis"]
                 and not info["hasRevGlyph"], (info["verdict"][:40], info["headH"]))
         check_b("840: 카드 그리드 아래 세 장 흐름(.flow) · 3단계 유지 · 콘텐츠 순서 그대로",

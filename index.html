@@ -10321,6 +10321,36 @@ TOPIC_DEEP.relation = {
   function isV83Body(body){
     return /(^|\n)\s*한\s*눈에\s*보[기가]\s*[:：]?\s*($|\n)/.test(String(body || ""));
   }
+  /* v94 — 두 번째 겹침 수정: v83 본문 첫 문장은 한 줄 결론(headline)과 같은 문장인데,
+     타로(mirror) AI 칸은 맨 위에 한 줄 결론을 굵게 한 번 더 싣는다(.tr-ai__head). 그래서 같은 문장이 두 번 보였다.
+     본문 첫 문장이 한 줄 결론과 같은 말이면(괄호 근거·문장부호·띄어쓰기 무시) 본문에서 첫 문장만 걷어 낸다. */
+  function stripLeadingVerdictSentence(body, head){
+    var s = String(body || "").replace(/^\s+/, "");
+    var norm = function(x){ return String(x || "").replace(/[（(][^()（）]{1,80}[)）]/g, " ")
+      .replace(/[\s.。!?…~·"'“”‘’]+/g, ""); };
+    var h = norm(head);
+    if(!s || !h) return s;
+    var depth = 0, cut = -1, i, ch;
+    for(i = 0; i < s.length; i++){
+      ch = s.charAt(i);
+      if(ch === "(" || ch === "（") depth++;
+      else if(ch === ")" || ch === "）") depth = Math.max(0, depth - 1);
+      else if(depth === 0 && (ch === "." || ch === "?" || ch === "!" || ch === "。") && (i + 1 >= s.length || /\s/.test(s.charAt(i + 1)))){
+        cut = i + 1; break;
+      }
+    }
+    var first = cut > 0 ? s.slice(0, cut) : s;
+    var rest = cut > 0 ? s.slice(cut) : "";
+    var nf = norm(first);
+    if(nf && (nf === h || nf.indexOf(h) === 0 || h.indexOf(nf) === 0)){
+      rest = rest.replace(/^[\s.。…]+/, "");
+      /* 문장 바로 뒤에 붙어 있던 근거 괄호(한 줄 결론에 이미 실림)도 함께 걷어 낸다: ' (완드 2 정방향·용신 金) ' */
+      rest = rest.replace(/^[（(][^()（）]{1,80}[)）]\s*/, "");
+      if(norm(rest).length >= 20) return rest;   /* 문단이 통째로 비지 않게 */
+    }
+    return s;
+  }
+
   function fillAiBlocks(scope, data, pending){
     var boxes = aiBoxes(scope), i, box, body, k, sec, byKey = {}, list, html;
     var waiting = pending || [];
@@ -10363,8 +10393,13 @@ TOPIC_DEEP.relation = {
       }
       box.classList.remove("is-loading");
       html = "";
-      if(k === "mirror" && data.headline) html += '<p class="tr-ai__head">' + esc(fixAiTypos(tidyDupWords(data.headline))) + '</p>';
-      html += paragraphsHTML(fixAiTypos(tidyDupWords(sec.body)));
+      var _bt = tidyDupWords(sec.body);
+      if(k === "mirror" && data.headline){
+        var _hd = tidyDupWords(data.headline);
+        html += '<p class="tr-ai__head">' + esc(fixAiTypos(_hd)) + '</p>';
+        _bt = stripLeadingVerdictSentence(_bt, _hd);   /* v94 — 같은 문장이 두 번 보이지 않게 */
+      }
+      html += paragraphsHTML(fixAiTypos(_bt));
       if(body) body.innerHTML = html;
       box.hidden = false;
     }
