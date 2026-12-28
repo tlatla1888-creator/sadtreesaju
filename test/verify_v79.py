@@ -47,10 +47,10 @@ style = (ROOT / "style.css").read_text(encoding="utf-8")
 bgm = (ROOT / "bgm.js").read_text(encoding="utf-8")
 api = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v93'", "const CACHE_NAME = 'saju-web-v93';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v94'", "const CACHE_NAME = 'saju-web-v94';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v78·v79·v80·v81) 없음", "saju-web-v78" not in sw and "saju-web-v79" not in sw and "saju-web-v80" not in sw and "saju-web-v81" not in sw, "")
-check("index.html 푸터에 v93 표기", re.search(r"site-foot.*?v93", idx) is not None, "")
-check("saju.html 푸터에 v93 표기", re.search(r'<footer class="footer">.*?v93', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v94 표기", re.search(r"site-foot.*?v94", idx) is not None, "")
+check("saju.html 푸터에 v94 표기", re.search(r'<footer class="footer">.*?v94', saju_html, re.S) is not None, "")
 
 # 대문 — 물어보기 버튼 삭제 · 입력칸 전체 폭 · 엔터 안내
 gate_s = idx.find('<section class="view" id="viewGate"')
@@ -70,8 +70,9 @@ for needle in ['id="innerBar"', 'class="inner-top"', 'id="itabSaju"', 'id="itabT
 inner_block = idx[idx.find('id="innerBar"'):idx.find("<!-- ① 사주 보기", idx.find('id="innerBar"'))]
 check("고정 상단바: ← 대문 버튼", 'id="gateBackBtn"' in inner_block and "← 대문" in inner_block, "")
 check("고정 상단바: 사주|타로|종합 3탭", all(x in inner_block for x in [">사주<", ">타로<", ">종합<"]), "")
-check("고정 상단바: 질문 한 줄 아래 ‘카드 뽑기를 눌러 주세요’ 한 줄 (누가·무엇을… 없음)",
-      'id="qHint">카드 뽑기를 눌러 주세요<' in inner_block and "누가·무엇을·언제까지" not in inner_block, "")
+# v94 갱신 — 카드를 뽑은 뒤에도 남아 있던 잔여 안내 '카드 뽑기를 눌러 주세요'(#qHint)를 걷어 냈다.
+check("고정 상단바: 잔여 안내 '카드 뽑기를 눌러 주세요'(#qHint) 제거 · '누가·무엇을…' 없음",
+      'id="qHint"' not in inner_block and "카드 뽑기를 눌러 주세요" not in idx and "누가·무엇을·언제까지" not in inner_block, "")
 check("고정 상단바 CSS: sticky top 0", ".inner-top{position:sticky;top:0" in idx, "")
 check("질문 입력칸 auto-grow 3줄 + 스크롤(fitQInputHeight)", "function fitQInputHeight(toEnd)" in idx and "maxH = Math.ceil(lh * 3" in idx and 'qInput.style.overflowY = over ? "auto" : "hidden"' in idx, "")
 check("질문 placeholder 자동 크기(clamp) — 한 줄에 들어가게", ".qbar .q-input::placeholder{font-size:clamp(" in idx, "")
@@ -119,8 +120,10 @@ check("결과 탭에서는 중복 주제 칩(resultSwitch)·resultTopNav 숨김"
 # API (saju.py) — sajuask & detail deep
 check("api: mode sajuask → weather 단 + detail saju 로 기존 타로 2단 프롬프트 재사용",
       'is_sajuask = mode == "sajuask"' in api and 'payload["stages"] = ["weather"]' in api and 'payload["detail"] = "saju"' in api, "")
-check("api: 한 장 전용 더 자세히(detail tarot/saju/all · 550~800자 · 문단 4개) 추가 지시",
-      "한 장 전용 · 더 자세히 (v79)" in api and '"tarot": ("타로 풀이", "600~750")' in api and '"all": ("타로·사주 종합 풀이", "650~800")' in api, "")
+# v94 갱신 — 분량 1.5~2배 보강: 한 장 전용 tarot 920~1120 · saju 860~1060 · all 1000~1200 · 문단 4~5개
+check("api: 한 장 전용 더 자세히(detail tarot/saju/all · v94 분량 상향 · 문단 4~5개) 추가 지시",
+      "한 장 전용 · 더 자세히 (v79)" in api and '"tarot": ("타로 풀이", "920~1120")' in api
+      and '"saju": ("사주 풀이", "860~1060")' in api and '"all": ("타로·사주 종합 풀이", "1000~1200")' in api, "")
 check("api: 사주 전용은 카드 이야기 금지 문구 포함", "카드 이야기는 한 마디도 하지 않습니다" in api, "")
 
 # saju.html — ← 대문으로 + 타로 보기 / 달력
@@ -412,11 +415,12 @@ def main():
         page.wait_for_timeout(500)
         tv = page.evaluate("""() => ({ search: location.search, tarotP: !document.getElementById('tarotPanel').hidden,
           menuShown: [...document.querySelectorAll('#tarotPanel .ask-topics, #tarotPanel .ask-more-row')].some(x => x.offsetParent !== null),
-          hint: document.getElementById('qHint').hidden ? '' : document.getElementById('qHint').textContent,
+          hint: (() => { const h = document.getElementById('qHint'); return (!h || h.hidden) ? '' : h.textContent; })(),
           stageShown: document.getElementById('stage').offsetParent !== null,
           qh: getComputedStyle(document.getElementById('qInput')).height })""")
-        check_b("타로 탭: ?tab=tarot · 중복 고민 칩 전부 숨김 · 카드 뽑기 보임 · ‘카드 뽑기를 눌러 주세요’ 한 줄",
-                tv["search"] == "?tab=tarot" and tv["tarotP"] and not tv["menuShown"] and tv["stageShown"] and tv["hint"] == "카드 뽑기를 눌러 주세요", tv)
+        # v94 갱신 — 상단 잔여 안내(#qHint) 없음. 타로 탭은 중복 고민 칩 숨김 · 카드 뽑기 보임 그대로.
+        check_b("타로 탭: ?tab=tarot · 중복 고민 칩 전부 숨김 · 카드 뽑기 보임 · 상단 잔여 안내 없음",
+                tv["search"] == "?tab=tarot" and tv["tarotP"] and not tv["menuShown"] and tv["stageShown"] and tv["hint"] == "", tv)
         shot(page, "v79_tarot_empty_390x844.png")
 
         # 카드 뽑기 → 덱 잔상 0

@@ -667,7 +667,8 @@ function renderSoloTotal(ctx) {
   headEl.innerHTML = `<span class="total__ilju">${escapeHtml(ilju)}</span>`
     + `<span class="total__title">${escapeHtml(profile.title)} — ${escapeHtml(profile.subtitle)}</span>`;
   const items = [];
-  items.push({ k: '내 일주·기질', t: `${profile.text.split('. ')[0]}.` });
+  /* v94 — 첫 문장만 잘라 보여 주던 '내 일주·기질'(약 60자)을 일간 해설 전체(네 문장, 약 230자)로 넓혔다. */
+  items.push({ k: '내 일주·기질', t: `${profile.text}` });
   items.push({ k: '신강·신약·용신',
     t: `${STRENGTH_PLAIN[st.verdict] || st.verdict || ''} ${st.supportPct}% — 힘이 되는 기운은 ${yongTxt}, 조심할 기운은 ${giTxt}이에요. ${y.why || ''}`.trim() });
   if (now) {

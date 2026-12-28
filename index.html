@@ -321,8 +321,7 @@
   }
   .ask-hint{margin:8px 0 0;font-size:12.5px;font-weight:600;color:var(--danger);line-height:1.6}
   .ask-hint.is-info{color:var(--ink-2);font-weight:600}
-  /* v69 — 질문 1줄 힌트 + 질문 뒤에 붙이는 1터치 칩 */
-  .q-hint{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:var(--ink-3);letter-spacing:-.01em}
+  /* v69 — 질문 1줄 힌트 + 질문 뒤에 붙이는 1터치 칩 (v94 — 상단 힌트 규칙은 걷어 냄) */
   .q-tail-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0;min-width:0}
   .q-tail-chip{
     flex:0 0 auto;appearance:none;font:inherit;font-size:11.5px;font-weight:600;letter-spacing:-.02em;line-height:1.3;
@@ -2374,7 +2373,6 @@
     .ask-title{margin-top:1px}
     .ask-sub{margin-top:2px}
     .ask-hint{margin:4px 0 0;font-size:11px;line-height:1.4}
-    .q-hint{margin:4px 0 0;font-size:11px;line-height:1.4}
     .q-tail-chips{margin-top:4px;gap:4px}
     .q-tail-chip{padding:4px 9px;min-height:28px;font-size:11px}
     .ask .q-input{margin-top:5px}
@@ -2799,7 +2797,6 @@
   .ask--slim .q-input{padding:9px 10px;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:thin}
   .ask--slim .q-input::placeholder{font-size:clamp(11.5px,3.2vw,13px);letter-spacing:-.01em;opacity:.9}
   .ask--slim .q-submit{padding:0 11px}
-  .ask--slim .q-hint{margin:8px 2px 0;line-height:1.45}
   .ask--slim .ask-hint{margin:6px 2px 0;font-size:12px}
   @media (max-width:520px){
     .ask--slim .q-ask-row{flex-direction:row;align-items:center}
@@ -2854,7 +2851,6 @@
   .qbar .q-input:focus-visible{outline:none}
   .qbar .q-input::placeholder{font-size:clamp(11.5px,3.2vw,13.5px);letter-spacing:-.01em;opacity:.9}
   .qbar .q-submit{padding:0 13px;min-height:40px;border-radius:12px}
-  .inner-top .q-hint{margin:5px 4px 0;font-size:11px;line-height:1.45;color:var(--ink-3);letter-spacing:-.01em}
   .inner-top .ask-hint{margin:5px 4px 0;font-size:12px}
   .inner-title--slim{margin:0 0 8px;font-size:19px;line-height:1.3}
   .saju-ask{margin:0 0 10px}
@@ -2985,6 +2981,105 @@
     white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
   }
   .verdict__line{width:auto;margin-left:auto;margin-right:auto}
+
+  /* ===================================================================== */
+  /* v94 — 타로 3장 가로 3열 풀카드 (폴더블·태블릿 840px 이상 ~ 데스크톱)      */
+  /*   확정 시안: downloads/tarot-3col-mockup-20261227/mockup_foldable_840.png  */
+  /*   · 840px 이상: 카드 3장이 한 줄에 나란히 — 자리 제목 → 카드 그림 → 방향  */
+  /*     배지 → 이름 → 키워드 → 2~3줄 풀이와 자세한 풀이가 한 타일 안에.      */
+  /*   · 그 아래(390px 폰 등)는 지금까지의 세로 배치를 그대로 둔다.            */
+  /* ===================================================================== */
+  @media (min-width:840px){
+    .rstage--tarot .cards-grid.cards-grid--n3,
+    .rstage--tarot .cards-grid.cards-grid--n2{display:grid;gap:12px;align-items:stretch;max-width:none;margin-left:0;margin-right:0}
+    .rstage--tarot .cards-grid.cards-grid--n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .rstage--tarot .cards-grid.cards-grid--n2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;margin-left:auto;margin-right:auto}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw{
+      display:flex;flex-direction:column;min-width:0;margin:0;padding:14px 13px 16px;
+      border:1px solid var(--line);border-top:1px solid var(--line);border-radius:16px;background:var(--surface);
+      box-shadow:0 8px 20px rgba(58,43,24,.05);
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-top,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-top{
+      display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;
+    }
+    /* .draw-meta 를 풀어 .pos · .draw-title · .keys 를 .draw-top 의 차례로 앉힌다 */
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-meta,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-meta{display:contents}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .pos,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .pos{
+      order:1;display:flex;flex-direction:column;align-items:center;gap:1px;margin:0;flex-wrap:nowrap;
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .pos-label,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .pos-label{
+      font-size:13px;font-weight:800;letter-spacing:.04em;line-height:1.45;color:var(--gold);white-space:nowrap;
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw:nth-child(1) .pos-label::before{content:"① "}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw:nth-child(2) .pos-label::before{content:"② "}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw:nth-child(3) .pos-label::before{content:"③ "}
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw:nth-child(1) .pos-label::before{content:"① "}
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw:nth-child(2) .pos-label::before{content:"② "}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .pos-note,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .pos-note{font-size:12px;line-height:1.45;color:var(--ink-3)}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .card-slot,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .card-slot{order:2;gap:8px;max-width:100%}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .card,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .card{--w:148px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .badge,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .badge{
+      font-size:11.5px;font-weight:700;letter-spacing:.05em;padding:4px 12px;
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .badge:not(.rev),
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .badge:not(.rev){background:var(--gold-soft)}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-title,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-title{
+      order:3;margin:0;font-size:20px;line-height:1.35;letter-spacing:.01em;
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-title .num,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-title .num{display:none}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-title .en,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-title .en{
+      margin-top:2px;font-size:10px;letter-spacing:.12em;
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .keys,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .keys{order:4;justify-content:center;gap:5px;margin:2px 0 0}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .keys li,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .keys li{font-size:11.5px;padding:3px 9px;white-space:nowrap}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .draw-el,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .draw-el{
+      justify-content:center;text-align:center;margin:9px 0 0;font-size:11.5px;line-height:1.55;
+    }
+    /* 카드 요약 — 시안처럼 제목 없이 구분선 아래 2~3줄 */
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .reading,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .reading{
+      margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);
+      font-size:13.5px;line-height:1.78;color:var(--ink);text-align:left;letter-spacing:-.002em;
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .deep,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .deep{
+      margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);
+    }
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .deep .dpart,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .deep .dpart{padding:13px 0 0}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .deep .dpart:first-child,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .deep .dpart:first-child{padding-top:0}
+    /* 첫 풀이는 시안처럼 소제목 없이 요약 글로 */
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .deep .dpart:first-child .dh,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .deep .dpart:first-child .dh{display:none}
+    #result .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dp,
+    #result .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dp{font-size:13.5px;line-height:1.78;color:var(--ink)}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dh,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dh{font-size:10px;letter-spacing:.08em;margin:0 0 5px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dpart.do,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dpart.do{margin-top:11px;padding:11px 11px 10px;border-radius:11px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dsteps li,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dsteps li{font-size:13px;line-height:1.72;padding-left:21px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dsteps li + li,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dsteps li + li{margin-top:7px}
+    .rstage--tarot .cards-grid.cards-grid--n3 > .draw .dsteps li::before,
+    .rstage--tarot .cards-grid.cards-grid--n2 > .draw .dsteps li::before{top:3px;width:15px;height:15px;line-height:15px;font-size:9.5px}
+  }
 </style>
 <script>
   /* v80 — 첫 페인트(FOUC 0ms): 본문을 그리기 전에 주소를 읽어 data-init-view 를 박아 둔다.
@@ -3214,7 +3309,6 @@
           <textarea id="qInput" class="q-input" rows="1" maxlength="120" enterkeyhint="send" placeholder="예: 지금 하는 일을 계속해도 될까요?"></textarea>
           <button type="button" class="q-submit" id="qSubmit">질문하기</button>
         </div>
-        <p class="q-hint" id="qHint">카드 뽑기를 눌러 주세요</p>
         <p class="ask-hint" id="askHint" role="status" hidden></p>
       </div>
 
@@ -3619,7 +3713,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v93</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v94</span></p>
 </div>
 
 <script>
@@ -9350,7 +9444,7 @@ TOPIC_DEEP.relation = {
       if(hint){
         hint.hidden = false;
         hint.classList.add("is-info");
-        hint.textContent = "‘2인 궁합’ — 상대방 생년월일시를 넣고 카드 뽑기를 눌러 주세요.";
+        hint.textContent = "‘2인 궁합’ — 상대방 생년월일시를 넣고 카드를 뽑아 주세요.";
       }
       window.setTimeout(function(){
         try{
@@ -9475,11 +9569,14 @@ TOPIC_DEEP.relation = {
     var gistHTML = pb
       ? ""
       : '<p class="reading">' + gistText + '</p>';
+    /* v94 — 배지에 방향과 함께 카드의 기운(불·물·바람·흙)을 작게 붙인다: '정방향 · 흙' */
+    var elWord = TAROT_EL_WORD[TAROT_EL[item.n]] || "";
+    var dirBadge = (item.rev ? "역방향" : "정방향") + (elWord ? " · " + elWord : "");
     return '<article class="draw' + (opts.animate ? " is-anim" : "") + '">' +
         '<div class="draw-top">' +
           '<div class="card-slot">' +
             cardHTML(item, { flipped: !!opts.flipped }) +
-            '<span class="badge' + (item.rev ? " rev" : "") + '"' + (item.rev ? ' title="역방향 — 나쁜 뜻이 아니라 내 마음을 먼저 돌보라는 신호예요"' : '') + '>' + (item.rev ? "역방향" : "정방향") + '</span>' +
+            '<span class="badge' + (item.rev ? " rev" : "") + '"' + (item.rev ? ' title="역방향 — 나쁜 뜻이 아니라 내 마음을 먼저 돌보라는 신호예요"' : '') + '>' + dirBadge + '</span>' +
           '</div>' +
           '<div class="draw-meta">' +
             '<div class="pos"><span class="pos-label">' + pos.label + '</span><span class="pos-note">' + pos.note + '</span></div>' +
@@ -10417,7 +10514,7 @@ TOPIC_DEEP.relation = {
       revNoteHTML(reading) +
       aiBlockHTML("mirror") +
       '<div class="tr-ai-note" data-ai-note hidden></div>' +
-      '<div class="cards-grid' + (single ? " single-wrap" : "") + '">';
+      '<div class="cards-grid' + (single ? " single-wrap" : (reading.items.length === 2 ? " cards-grid--n2" : " cards-grid--n3")) + '">';
     var i;
     for(i = 0; i < reading.items.length; i++){
       html += drawHTML(reading.items[i], i, mode, opts, reading);
@@ -13286,8 +13383,7 @@ TOPIC_DEEP.relation = {
       itabs[ii][1].classList.toggle("is-active", onT);
       itabs[ii][1].setAttribute("aria-pressed", onT ? "true" : "false");
     }
-    var qh = el("qHint");
-    if(qh) qh.hidden = (v !== "tarot");
+    /* v94 — 탭 위 잔여 안내 한 줄(#qHint)은 카드를 뽑은 뒤에도 남아 있던 문구라 걷어 냈다. */
     /* v83 — 사주 탭 단독 보기에서는 타로 문구 대신 사주에 맞는 면책 문구를 보여 준다. */
     var fnMain = el("footNoteMain");
     if(fnMain){
@@ -14726,7 +14822,7 @@ TOPIC_DEEP.relation = {
             }else{
               hintEl.hidden = false;
               hintEl.classList.add("is-info");
-              hintEl.textContent = "‘" + (state.topicLabel || this.textContent) + "’ 물음을 채웠어요. 카드 뽑기를 눌러 주세요.";
+              hintEl.textContent = "‘" + (state.topicLabel || this.textContent) + "’ 물음을 채웠어요. 카드를 뽑아 주세요.";
             }
           }
         });
