@@ -5,9 +5,10 @@
  * - v94.1 — 새 버전이 설치되면 skipWaiting 으로 바로 활성화하고, activate 에서 이전 캐시(saju-web-v94 등)를
  *   지우고 clients.claim 으로 열려 있는 탭까지 넘겨받는다. HTML 네비게이션은 HTTP 캐시도 거치지 않고
  *   (cache:"no-store") 네트워크에서 새로 받는다.
+ * - v94.2 — 뽀송이 검증 5건 수정(대문 폼 숫자 잘림 · 10시→9시 표시 · 12월 ‘올해’=2027 표기 · 조자시·야자시 안내 · 용신 표기)과 함께 캐시 이름을 올린다.
  */
 
-const CACHE_NAME = 'saju-web-v94-1';
+const CACHE_NAME = 'saju-web-v94-2';
 
 const PRECACHE_URLS = [
   './',

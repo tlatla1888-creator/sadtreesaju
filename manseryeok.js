@@ -574,7 +574,8 @@ function yearCycleIndex(year) {
  *   hour, minute      : 태어난 시각 (모르면 null)
  *   calendar          : 'solar' | 'lunar'
  *   isLeapMonth       : 음력 윤달 여부
- *   jasiMode          : 'josi' (조자시, 23시부터 다음날 일주) | 'yaja' (야자시, 자정에 일주 변경) | 'none' (일주를 바꾸지 않음)
+ *   jasiMode          : 'josi' (조자시, 23시~23시 59분은 다음 날 일주) | 'yaja' (야자시, 자정에 일주 변경 — 23시대는 당일 일주) | 'none' (일주를 바꾸지 않음)
+ *                       자시 시주(子時)는 두 기준 모두 23시~00시 59분(01시는 축시). 00시~00시 59분은 두 기준 결과가 같다.
  */
 export function computeSaju(input) {
   const { calendar = 'solar', isLeapMonth = false, jasiMode = 'josi' } = input;

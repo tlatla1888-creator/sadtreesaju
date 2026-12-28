@@ -2,7 +2,7 @@
 """v91 검증 — /saju 요약 '2027 丁未년 한눈에'(newyear2027.js 단일 계산) + 오행 분포 지장간 설명.
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v94-1' · PRECACHE 에 './newyear2027-raw.js' · index.html/saju.html 푸터 v91 · README v91 절
+  sw.js CACHE_NAME = 'saju-web-v94-2' · PRECACHE 에 './newyear2027-raw.js' · index.html/saju.html 푸터 v91 · README v91 절
   newyear2027-raw.js — buildNewYear2027Raw · summary2027CardOf · crispSentenceOf · monthReasonOf
   index.html — buildNewYear2027Raw import · window.NewYear2027Raw 가 그 함수 호출(자체 계산 없음)
   saju.html — newyear2027.js 를 app.js 모듈보다 먼저 불러옴
@@ -90,10 +90,10 @@ raw_js = (ROOT / "newyear2027-raw.js").read_text(encoding="utf-8") if (ROOT / "n
 ny_js = (ROOT / "newyear2027.js").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v91) · 단일 계산 원천 ---")
-check("sw.js CACHE_NAME = 'saju-web-v94-1'", "const CACHE_NAME = 'saju-web-v94-1';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v94-2'", "const CACHE_NAME = 'saju-web-v94-2';" in sw, sw[:120])
 check("sw.js PRECACHE 에 './newyear2027-raw.js'", "'./newyear2027-raw.js'" in sw, "")
-check("index.html 푸터에 v94.1 표기", re.search(r"site-foot.*?v94\.1", idx) is not None, "")
-check("saju.html 푸터에 v94.1 표기", re.search(r'<footer class="footer">.*?v94', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v94.2 표기", re.search(r"site-foot.*?v94\.2", idx) is not None, "")
+check("saju.html 푸터에 v94.2 표기", re.search(r'<footer class="footer">.*?v94', saju_html, re.S) is not None, "")
 check("README v91 절 추가", "v91 — /saju 요약 '2027 丁未년 한눈에'" in readme and "saju-web-v94" in readme, "")
 check("newyear2027-raw.js 존재 — buildNewYear2027Raw · summary2027CardOf · crispSentenceOf · monthReasonOf export",
       all(x in raw_js for x in ["export function buildNewYear2027Raw", "export function summary2027CardOf",
@@ -134,9 +134,10 @@ check("app.js: CTA — '🐑 2027년 1년 전체 운세 보기 →' · href=\"./
 check("app.js: glance__verdict · glance__kws · glance__grid · glance__dom · glance__month · glance__cta 클래스",
       all(x in glance_body for x in ["glance__verdict", "glance__kws", "glance__kw", "glance__grid", "glance__dom",
                                      "glance__dom-k", "glance__sig", "glance__dom-t", "glance__month", "glance__cta"]), "")
-check("app.js: 기존 호환 — 올해의 세운 행·(십성 괄호).glance__term · 올해의 결 · 좋은 달 · 조심할 달 유지",
+check("app.js: 기존 호환 — (십성 괄호).glance__term · 연도 라벨(${yw}의 세운·${yw}의 결, v94.2 — 12월엔 2027년 새해) · 좋은 달 · 조심할 달 유지",
       "plainGod(seun.stemTenGod)} · ${plainGod(seun.branchTenGod)}<span class=\"glance__term\">(${seun.stemTenGod}·${seun.branchTenGod})</span>" in app_js
-      and "올해의 세운" in glance_body and "올해의 결" in glance_body and "좋은 달" in glance_body and "조심할 달" in glance_body, "")
+      and "${yw}의 세운" in glance_body and "${yw}의 결" in glance_body and "yearWordOf" in app_js
+      and "좋은 달" in glance_body and "조심할 달" in glance_body, "")
 check("app.js: 오행 분포 설명에 elementDistribution 결과(dist)를 넘김 — describeElements(counts, dist)",
       "$('elements-summary').textContent = describeElements(counts, dist);" in app_js, "")
 check("contents.js describeElements: 지장간(hiddenCounts) 으로 겉/숨은 기운 구분 — '조금 아쉬운 편입니다' 제거",
@@ -530,16 +531,16 @@ def main():
                 [(x["text"], x["reason"]) for x in card["good"] + card["caution"]])
 
         # 나이 기준 — 만 나이 · 60세 환갑 · 본명년
-        age_row = next((r for r in card["rows"] if r["label"] == "올해의 결"), None)
+        age_row = next((r for r in card["rows"] if r["label"] == "2027년 새해의 결"), None)
         age_val = age_row["value"] if age_row else ""
         exp_age = 2027 - y
         age_ok = (f"만 {exp_age}세의 해" in age_val) and (("환갑" in age_val) == (exp_age == 60)) \
             and (("본명년" in age_val) == bool(model.get("isBenmyeong")))
-        check_b(f"{tag}: 올해의 결 — 만 {exp_age}세의 해" +
+        check_b(f"{tag}: 2027년 새해의 결 — 만 {exp_age}세의 해" +
                 (" · 환갑" if exp_age == 60 else "") + (" · 본명년" if model.get("isBenmyeong") else "") + " (기준 일치)",
                 age_ok, age_val)
-        check_b(f"{tag}: 첫 .glance__row 는 '올해의 세운' · 丁未년 · (십성) 작은 괄호",
-                card["rows"] and card["rows"][0]["label"] == "올해의 세운" and "丁未년" in card["rows"][0]["value"]
+        check_b(f"{tag}: 첫 .glance__row 는 '2027년 새해의 세운' · 丁未년 · (십성) 작은 괄호",
+                card["rows"] and card["rows"][0]["label"] == "2027년 새해의 세운" and "丁未년" in card["rows"][0]["value"]
                 and card["term"].startswith("(") and card["term"].endswith(")"), (card["rows"][:1], card["term"]))
         check_b(f"{tag}: CTA — '🐑 2027년 1년 전체 운세 보기 →' · href './?mode=2027'",
                 bool(card["cta"]) and card["cta"]["href"] == "./?mode=2027"
@@ -578,7 +579,7 @@ def main():
         check_b("1967-03-08 11시: 조심할 달 '1월 辛丑 · 충' · '12월 壬子 · 충'",
                 [x["text"] for x in card["caution"]] == ["1월 辛丑 · 충", "12월 壬子 · 충"],
                 [x["text"] for x in card["caution"]])
-        check_b("1967-03-08 11시: 올해의 결 '중 만 60세의 해환갑본명년' (만 나이 · 환갑 · 본명년)",
+        check_b("1967-03-08 11시: 2027년 새해의 결 '중 만 60세의 해환갑본명년' (만 나이 · 환갑 · 본명년)",
                 "만 60세의 해" in card["rows"][1]["value"] and "환갑" in card["rows"][1]["value"]
                 and "본명년" in card["rows"][1]["value"], card["rows"][1]["value"])
         check_b("1967-03-08 11시: 본명년 안내(newyear2027.js special) — '60년 만에 돌아오는 본명년'",

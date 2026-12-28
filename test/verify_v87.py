@@ -60,10 +60,10 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v88) ---")
-check("sw.js CACHE_NAME = 'saju-web-v94-1'", "const CACHE_NAME = 'saju-web-v94-1';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v94-2'", "const CACHE_NAME = 'saju-web-v94-2';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v87) 없음", "saju-web-v87" not in sw, "")
-check("index.html 푸터에 v94.1 표기", re.search(r"site-foot.*?v94\.1", idx) is not None, "")
-check("saju.html 푸터에 v94.1 표기", re.search(r'<footer class="footer">.*?v94', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v94.2 표기", re.search(r"site-foot.*?v94\.2", idx) is not None, "")
+check("saju.html 푸터에 v94.2 표기", re.search(r'<footer class="footer">.*?v94', saju_html, re.S) is not None, "")
 check("README v87 절·v88 절 추가", "v87 — 정통사주(/saju) 5탭 · 차분한 한지 톤 개편" in readme and "saju-web-v94" in readme, "")
 
 # ---------------------------------------------------------------------------
@@ -468,9 +468,9 @@ def main():
                 "신미일" in d["summary"] and "중심 기운" in d["summary"] and "나를 채우는 기운" in d["summary"], d["summary"])
         check_b("요약: 원국 4기둥 · 오행 막대 5칸 · 중복 개수 막대는 숨김 · 설명 한 줄",
                 d["pillars"] == 4 and d["elBars"] == 5 and d["elRowsShown"] is False and len(d["elSummary"]) > 10, d)
-        check_b("요약: '2027 丁未년 한눈에' — 세운 간지·십성 · 올해의 결 · 좋은 달 · 조심할 달 · 본명년 안내",
+        check_b("요약: '2027 丁未년 한눈에' — 세운 간지·십성 · 2027년 새해의 결(v94.2) · 좋은 달 · 조심할 달 · 본명년 안내",
                 "2027 丁未년 한눈에" in d["glanceTitle"] and "丁未년" in d["glance"] and "편관" in d["glance"]
-                and "올해의 결" in d["glance"] and "좋은 달" in d["glance"] and "조심할 달" in d["glance"]
+                and "2027년 새해의 결" in d["glance"] and "좋은 달" in d["glance"] and "조심할 달" in d["glance"]
                 and "본명년" in d["glance"] and len(d["glanceMonths"]) >= 4, (d["glanceTitle"], d["glance"][:200], d["glanceMonths"]))
         shot(page, "v87_summary_top_390x844.png")
         shot(page, "v87_summary_full_390x844.png", full=True)

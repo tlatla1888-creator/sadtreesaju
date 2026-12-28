@@ -25,6 +25,21 @@ const NOW = new Date();
 /* v76 — 해 넘김: 12월에는 다음 해를 신년 미리보기로, 1~11월에는 당해 연도를 본다.
    (예전에는 늘 +1이라 2027-01-01부터 세운 2028 + 월운 2027 + readingYear 2028이 섞였다) */
 const READING_YEAR = (NOW.getMonth() === 11) ? NOW.getFullYear() + 1 : NOW.getFullYear();
+/* v94.2 — 화면의 ‘올해’는 달력연도(KST) 기준이다. 12월에는 READING_YEAR 가 다음 해라
+   그 해(2027 정미년)를 ‘올해’라고 쓰면 안 되므로 ‘2027년 새해’로 부른다
+   (서버 api/saju.py 의 ‘{해}년 새해의 결’과 같은 말). 1월 1일(KST)부터는 자동으로 ‘올해’가 된다. */
+function kstYearNow() { return new Date(Date.now() + 9 * 3600000).getUTCFullYear(); }
+function yearWordOf(y) {
+  const cy = kstYearNow();
+  if (y === cy) return '올해';
+  if (y > cy) return `${y}년 새해`;
+  return `${y}년`;
+}
+function yearTopicOf(y) {
+  const w = yearWordOf(y);
+  if (w === '올해') return '올해는';
+  return `${y}년에는`;
+}
 /* 성별 ‘모름’일 때 쓰는 한 문장 — 폼 안내와 결과·궁합·오늘의 참고용 줄이 모두 같은 문장을 쓴다. */
 const GENDER_UNKNOWN_NOTE = '성별을 ‘모름’으로 두시면 대운의 방향과 시작 나이(대운수)가 남성 기준으로 계산되니 참고만 해 주세요.';
 const PARTNER_KEY = 'saju_partner_v1';
@@ -424,9 +439,10 @@ function renderSoloGlance(ctx) {
   if (seun.isBogeum) tags.push('<em class="glance__tag">복음</em>');
 
   /* 2027 모델을 못 읽으면(이론상 없음) 예전의 최소 카드로 떨어진다. */
+  const yw = yearWordOf(seun.year);
   if (!model) {
-    box.innerHTML = `<div class="glance__row"><span class="glance__label">올해의 세운</span><span class="glance__value"><b>${seun.pillar.text}년</b> — ${plainGod(seun.stemTenGod)} · ${plainGod(seun.branchTenGod)}<span class="glance__term">(${seun.stemTenGod}·${seun.branchTenGod})</span>${tags.join('')}</span></div>`
-      + `<div class="glance__row"><span class="glance__label">올해의 결</span><span class="glance__value"><span class="grade grade--${seun.grade}">${seun.grade}</span> 만 ${seun.age}세의 해${seun.age === 60 ? ' · 환갑' : ''}${seun.isBenmyeong ? ' · 본명년' : ''}</span></div>`;
+    box.innerHTML = `<div class="glance__row"><span class="glance__label">${yw}의 세운</span><span class="glance__value"><b>${seun.pillar.text}년</b> — ${plainGod(seun.stemTenGod)} · ${plainGod(seun.branchTenGod)}<span class="glance__term">(${seun.stemTenGod}·${seun.branchTenGod})</span>${tags.join('')}</span></div>`
+      + `<div class="glance__row"><span class="glance__label">${yw}의 결</span><span class="glance__value"><span class="grade grade--${seun.grade}">${seun.grade}</span> 만 ${seun.age}세의 해${seun.age === 60 ? ' · 환갑' : ''}${seun.isBenmyeong ? ' · 본명년' : ''}</span></div>`;
     return;
   }
 
@@ -444,18 +460,18 @@ function renderSoloGlance(ctx) {
     + `${d.sig ? `<span class="glance__sig glance__sig--${d.sig.signal}">${escapeHtml(`${d.sig.icon} ${d.sig.label}`)}</span>` : ''}</p>`
     + `<p class="glance__dom-t">${escapeHtml(d.text)}</p></article>`).join('') + '</div>');
 
-  /* ③ 올해의 세운 · 올해의 결 — 만 나이 기준 · 60세 환갑 · 본명년 */
-  rows.push(`<div class="glance__row glance__row--first"><span class="glance__label">올해의 세운</span><span class="glance__value"><b>${seun.pillar.text}년</b> — ${plainGod(seun.stemTenGod)} · ${plainGod(seun.branchTenGod)}<span class="glance__term">(${seun.stemTenGod}·${seun.branchTenGod})</span></span></div>`);
+  /* ③ 그 해의 세운 · 그 해의 결 — 만 나이 기준 · 60세 환갑 · 본명년 (v94.2: 12월엔 ‘2027년 새해의 …’) */
+  rows.push(`<div class="glance__row glance__row--first"><span class="glance__label">${yw}의 세운</span><span class="glance__value"><b>${seun.pillar.text}년</b> — ${plainGod(seun.stemTenGod)} · ${plainGod(seun.branchTenGod)}<span class="glance__term">(${seun.stemTenGod}·${seun.branchTenGod})</span></span></div>`);
   const ageTags = [];
   if (seun.age === 60) ageTags.push('<em class="glance__tag glance__tag--age">환갑</em>');
   if (seun.isBenmyeong) ageTags.push('<em class="glance__tag">본명년</em>');
   if (seun.isBogeum) ageTags.push('<em class="glance__tag">복음</em>');
-  rows.push(`<div class="glance__row"><span class="glance__label">올해의 결</span><span class="glance__value"><span class="grade grade--${seun.grade}">${seun.grade}</span> 만 ${seun.age}세의 해${ageTags.join('')}</span></div>`);
+  rows.push(`<div class="glance__row"><span class="glance__label">${yw}의 결</span><span class="glance__value"><span class="grade grade--${seun.grade}">${seun.grade}</span> 만 ${seun.age}세의 해${ageTags.join('')}</span></div>`);
 
   /* ④ 좋은 달 · 조심할 달 — newyear2027.js 의 best/caution 그대로, 이유는 그 달 월운 행에서 */
   const monthChip = (m, kind) => `<span class="glance__month glance__month--${kind === 'good' ? 'good' : 'bad'}" data-month="${m.month}" data-pillar="${escapeHtml(m.pillar)}" data-reason="${escapeHtml(m.reason)}">`
     + `${m.month}월 <em>${escapeHtml(m.pillar)}</em>${m.reason ? `<b>· ${escapeHtml(m.reason)}</b>` : ''}</span>`;
-  rows.push(`<div class="glance__row"><span class="glance__label">좋은 달</span><span class="glance__value glance__months">${(card.best || []).map((m) => monthChip(m, 'good')).join('') || '<em class="glance__none">올해는 크게 기울지 않아요</em>'}</span></div>`);
+  rows.push(`<div class="glance__row"><span class="glance__label">좋은 달</span><span class="glance__value glance__months">${(card.best || []).map((m) => monthChip(m, 'good')).join('') || `<em class="glance__none">${yearTopicOf(seun.year)} 크게 기울지 않아요</em>`}</span></div>`);
   rows.push(`<div class="glance__row"><span class="glance__label">조심할 달</span><span class="glance__value glance__months">${(card.caution || []).map((m) => monthChip(m, 'bad')).join('') || '<em class="glance__none">크게 조심할 달은 없어요</em>'}</span></div>`);
 
   /* ⑤ 본명년 등 특별 안내 — newyear2027.js 의 special 문장 그대로 */
@@ -660,9 +676,9 @@ function renderSoloTotal(ctx) {
   const y = analysis.yongsin || {};
   const dw = analysis.daewun || {};
   const now = dw.current;
-  const elName = (e) => ELEMENT_NAME[e] || e;
-  const yongTxt = (y.yongsin || []).map(elName).join('·') || '—';
-  const giTxt = (y.gisin || []).map(elName).join('·') || '없음';
+  /* v94.2 — 용신·기신 표기를 다른 영역과 같은 오행 글자(금·토 / 화·목)로 통일 */
+  const yongTxt = (y.yongsin || []).join('·') || '—';
+  const giTxt = (y.gisin || []).join('·') || '없음';
   const ilju = `${STEMS[day.stem]}${day.branchChar}일 · ${STEM_KO[day.stem]}${BRANCH_KO[day.branch]}일`;
   headEl.innerHTML = `<span class="total__ilju">${escapeHtml(ilju)}</span>`
     + `<span class="total__title">${escapeHtml(profile.title)} — ${escapeHtml(profile.subtitle)}</span>`;
@@ -1559,7 +1575,8 @@ function soloSummaryLine(result, analysis) {
   const strength = (analysis && analysis.strength)
     ? (STRENGTH_PLAIN[analysis.strength.verdict] || '') : '';
   const yongsin = (analysis && analysis.yongsin && analysis.yongsin.yongsin) ? analysis.yongsin.yongsin : [];
-  const yong = yongsin.map((el) => ELEMENT_NAME[el]).join('·');
+  /* v94.2 — 용신 표기를 다른 영역(힘이 되는 기운(용신) 금·토)과 같은 오행 글자로 통일 */
+  const yong = yongsin.join('·');
   if (strength && yong) return `${head} · ${strength} · 나를 채우는 기운 ${yong}`;
 
   // 해석값이 없을 때를 대비한 예비 문장 — 있는 기운만으로

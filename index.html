@@ -2882,14 +2882,19 @@
   #sajuPanel .saju-note{margin:4px 0 0;font-size:10.5px;line-height:1.45}
   .bform-row{display:flex;gap:5px;align-items:flex-end;margin-top:5px;min-width:0}
   .bform-row .field{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
-  .bform-row .field--cal{flex:0 0 24%}
-  .bform-row .field--hour{flex:1.5 1 0}
-  .bform-row .field--min{flex:0 0 17%}
+  .bform-row .field--cal{flex:0 0 21%}
+  .bform-row .field--year{flex:1.35 1 0}
+  .bform-row .field--hour{flex:1.3 1 0}
+  .bform-row .field--min{flex:0 0 22%;min-width:64px}
   .bform-row .field--gender{flex:1 1 0}
   #sajuPanel .field-label{margin-bottom:1px;font-size:10.5px;line-height:1.3;white-space:nowrap}
   #sajuPanel .field-hint{display:none}
   #sajuPanel .field-note{display:none}
-  #sajuPanel select,#sajuPanel .bform-row select{width:100%;height:36px;min-height:36px;padding:4px 22px 4px 8px;font-size:12.5px;border-radius:9px}
+  /* v94.2 — 숫자 잘림 수정: 브라우저 기본 화살표(안드로이드 크롬에서 글자 자리를 더 먹음) 대신 작은 화살표를 직접 그려
+     글자 자리를 온전히 확보한다. 390px·360px 에서 1967년·10월·55·모름·00시 (자시) 모두 잘리지 않는다. */
+  #sajuPanel select,#sajuPanel .bform-row select{width:100%;height:36px;min-height:36px;padding:4px 20px 4px 7px;font-size:12.5px;border-radius:9px;
+    -webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1.2 1.6L6 6.4L10.8 1.6' fill='none' stroke='%236b5e4e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 8px center;background-size:10px 7px;text-overflow:ellipsis}
   #sajuPanel .saju-actions{margin-top:7px}
   #sajuPanel .saju-actions .btn{min-height:42px;font-size:14.5px;padding:7px 12px}
   #sajuPanel .connect__head{gap:7px;margin:0}
@@ -3448,7 +3453,7 @@
                 <option value="1">윤달이에요</option>
               </select>
             </label>
-            <label class="field">
+            <label class="field field--year">
               <span class="field-label">태어난 해</span>
               <select id="selYear" aria-label="태어난 해"></select>
             </label>
@@ -3483,7 +3488,7 @@
             <button type="button" class="link-clear" id="sajuClear" hidden>사주 지우기</button>
           </div>
           <p class="saju-note saju-privacy" id="sajuPrivacyNote">생년월일시는 이 기기에만 저장 · 풀이 때 계산값만 AI로 전달돼요.</p>
-          <p class="saju-note saju-prec" id="sajuPrecNote">여기는 시진(두 시간 묶음)과 분 단위, 정통 사주(/saju)는 시각(1시간)과 5분 단위로 더 세밀하게 넣을 수 있어요. 밤 11시 이후는 조자시 기준이에요.</p>
+          <p class="saju-note saju-prec" id="sajuPrecNote">시각은 1시간 단위 — 시진(두 시간 묶음) 이름을 함께 보여 드려요(예: 10시 (사시)). 분은 5분 단위이고 정통 사주(/saju)와 같은 기준이에요. 밤 11시대 일진 기준은 정통 사주(/saju)에서 고른 대로 따라요 — 지금은 조자시(밤 11시부터 다음 날 일진) 기준이에요.</p>
           <p class="saju-error" id="sajuError" hidden></p>
           <p class="saju-ok" id="sajuOk" role="status" hidden></p>
         </div>
@@ -3819,7 +3824,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v94.1</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v94.2</span></p>
 </div>
 
 <script>
@@ -7852,6 +7857,7 @@ TOPIC_DEEP.relation = {
   var selLeapWrap = el("selLeapWrap");
   var selLeap = el("selLeap");
   var sajuCalNote = el("sajuCalNote");
+  var sajuPrecNote = el("sajuPrecNote");
   var historyCount = el("historyCount");
   var backBtn = el("backBtn");
   var detailBody = el("detailBody");
@@ -8250,6 +8256,7 @@ TOPIC_DEEP.relation = {
       g:(p.g === "male" || p.g === "female") ? p.g : "",
       st:pil.dayStem, cnt:pil.count, pct:pct, lack:pil.lack, strong:pil.strong,
       ysIdx: yo ? yo.yongsin[0] : pil.lack,
+      ysIdxList: yo ? yo.yongsin.slice() : [pil.lack],
       ysName: yo ? yo.names.join('·') : ELEM_NAME[pil.lack],
       ysNote: yo ? (yo.note || "") : "",
       ysWhy: yo ? (yo.why || "") : "",
@@ -8334,6 +8341,12 @@ TOPIC_DEEP.relation = {
   /* 저장해 둔 지난 풀이에는 ysIdx가 없을 수 있다 — 그때는 예전처럼 가장 적은 오행. */
   function ysIdxOf(b){ return (b && typeof b.ysIdx === "number") ? b.ysIdx : (b ? b.lack : 0); }
   function ysNameOf(b){ return (b && b.ysName) ? b.ysName : ELEM_NAME[ysIdxOf(b)]; }
+  /* v94.2 — 용신이 두 기운(예: 금·토)일 때도 화면 곳곳이 같은 용신(전체 목록)을 가리키게 한다.
+     예전에는 이 화면의 ‘힘이 되는 기운(용신)’ 줄만 첫 기운(금)만 적어 배지(금·토)와 달랐다. */
+  function ysListOf(b){
+    if(b && b.ysIdxList && b.ysIdxList.length) return b.ysIdxList;
+    return [ysIdxOf(b)];
+  }
 
   function sealHTML(elIdx, han){
     return '<span class="sb-seal" style="background:var(--el-' + elIdx + ')">' + han + '</span>';
@@ -8494,8 +8507,6 @@ TOPIC_DEEP.relation = {
     '</section>';
   }
 
-  function hourBranchOf(h){ return Math.floor((h + 1) / 2) % 12; }
-  function hourValueOf(b){ return (b * 2 + 23) % 24; }
   /* v83 — 분 선택값(0~55, 모름이면 -1) */
   function minuteOfSel(){
     if(!selMinute || selMinute.value === "") return -1;
@@ -8816,11 +8827,14 @@ TOPIC_DEEP.relation = {
     '</section>';
   }
 
-  var HOUR_LABELS = [
-    "자시 (밤 11시~새벽 1시)", "축시 (새벽 1~3시)", "인시 (새벽 3~5시)", "묘시 (새벽 5~7시)",
-    "진시 (아침 7~9시)", "사시 (오전 9~11시)", "오시 (낮 11시~오후 1시)", "미시 (오후 1~3시)",
-    "신시 (오후 3~5시)", "유시 (저녁 5~7시)", "술시 (저녁 7~9시)", "해시 (밤 9~11시)"
-  ];
+  /* v94.2 — 시각을 1시간 단위(00~23시)로 고른다. 예전에는 시진(두 시간 묶음) 12개를 골라
+     '사시(9~11시)'를 고르면 09시로 저장·표시돼, 10시에 태어난 분도 9시로 보였다.
+     정통 사주(/saju)와 같은 1시간 단위 + 시진 이름을 괄호로 보여 준다.
+     자시 시주는 23시~00시(엔진: branch = floor(((h+1)%24)/2)) — 01시는 축시. */
+  var HOUR_JIJIN = ["자시", "축시", "인시", "묘시", "진시", "사시", "오시", "미시", "신시", "유시", "술시", "해시"];
+  function hourLabelOf(h){
+    return pad2(h) + "시 (" + HOUR_JIJIN[Math.floor(((h + 1) % 24) / 2)] + ")";
+  }
 
   function fillSelects(){
     var i, dec;
@@ -8843,7 +8857,7 @@ TOPIC_DEEP.relation = {
     updateDays();
 
     var hh = '<option value="">모름</option>';
-    for(i = 0; i < 12; i++) hh += '<option value="' + i + '">' + HOUR_LABELS[i] + '</option>';
+    for(i = 0; i < 24; i++) hh += '<option value="' + i + '">' + hourLabelOf(i) + '</option>';
     selHour.innerHTML = hh;
 
     /* v83 — 분(minute) 선택: 00~55분 5분 단위 + 모름(기본). 엔진까지 분을 넘겨 입춘 절입 경계까지 맞춘다. */
@@ -9169,9 +9183,20 @@ TOPIC_DEEP.relation = {
   /* 만세력 모듈은 문서 다음에 실행되므로, 준비되면 실제 용신으로 한 번 다시 그린다. */
   window.refreshSajuYongsin = function(){ try{ renderSaju(); }catch(e){} };
 
+  /* v94.2 — 입력 안내의 자시 기준 문장: 저장된 자시 기준(조자시/야자시)과 실제 계산이 다르게 적히지 않게 */
+  function renderSajuPrecNote(jasi){
+    if(!sajuPrecNote) return;
+    var base = "시각은 1시간 단위 — 시진(두 시간 묶음) 이름을 함께 보여 드려요(예: 10시 (사시)). 분은 5분 단위이고 정통 사주(/saju)와 같은 기준이에요. ";
+    var jasiTxt = (jasi === "yaja")
+      ? "밤 11시대 일진 기준은 정통 사주(/saju)에서 고른 대로 따라요 — 지금은 야자시(자정부터 다음 날 일진) 기준이에요."
+      : "밤 11시대 일진 기준은 정통 사주(/saju)에서 고른 대로 따라요 — 지금은 조자시(밤 11시부터 다음 날 일진) 기준이에요.";
+    sajuPrecNote.textContent = base + jasiTxt;
+  }
+
   function renderSaju(){
     var p = loadBirth(), b = p ? birthOf(p) : null;
     renderConnect();
+    renderSajuPrecNote(p && p.jasi === "yaja" ? "yaja" : "josi");
     if(b){
       var st = STEM_TEXT[b.st];
       sajuBadge.innerHTML = sajuBadgeHTML(b);
@@ -9184,7 +9209,7 @@ TOPIC_DEEP.relation = {
       selMonth.value = String(p.m);
       updateDays();
       selDay.value = String(p.d);
-      selHour.value = p.h >= 0 ? String(hourBranchOf(p.h)) : "";
+      selHour.value = p.h >= 0 ? String(p.h) : "";
       if(selMinute) selMinute.value = (typeof p.mi === "number" && p.mi >= 0 && p.mi <= 59) ? String(p.mi) : "";
       if(selGender) selGender.value = (p.g === "male" || p.g === "female") ? p.g : "";
     }else{
@@ -9238,7 +9263,7 @@ TOPIC_DEEP.relation = {
       return;
     }
     var hb = selHour.value === "" ? -1 : parseInt(selHour.value, 10);
-    var h = hb < 0 ? -1 : hourValueOf(hb);
+    var h = hb;   /* v94.2 — 24시간 값을 그대로 쓴다(예전 시진→시작시각 변환에서 10시가 9시로 바뀌던 문제) */
     var mi = minuteOfSel();
     var p = { y:y, m:m, d:d, h:h, mi:mi, cal:(lunar ? "lunar" : "solar"), leap:leap };
     if(selGender && (selGender.value === "male" || selGender.value === "female")) p.g = selGender.value;
@@ -9328,7 +9353,7 @@ TOPIC_DEEP.relation = {
       if(!y || !m || !d) return;
       var cur = loadBirth();
       var hb = selHour.value === "" ? -1 : parseInt(selHour.value, 10);
-      var h = hb < 0 ? -1 : hourValueOf(hb);
+      var h = hb;
       var mi = minuteOfSel();
       var lunar = selIsLunar(), leap = !!(lunar && selLeap && selLeap.value === "1");
       var g = (selGender && (selGender.value === "male" || selGender.value === "female")) ? selGender.value : "";
@@ -9370,7 +9395,7 @@ TOPIC_DEEP.relation = {
     ghMonth.innerHTML = mh;
     ghUpdateDays();
     var hh = '<option value="">모름</option>';
-    for(i = 0; i < 24; i++) hh += '<option value="' + i + '">' + pad2(i) + '시</option>';
+    for(i = 0; i < 24; i++) hh += '<option value="' + i + '">' + hourLabelOf(i) + '</option>';
     ghHour.innerHTML = hh;
     if(ghLeap) ghLeap.disabled = true;
   }
@@ -10760,7 +10785,10 @@ TOPIC_DEEP.relation = {
     var db = birthBranch(b) >= 0 ? SajuCore.JI[birthBranch(b)] : "?";
     var elLine = TOPIC_SAJU.EL[U][topic] || TOPIC_SAJU.EL[U].today;
     var godLine = TOPIC_SAJU.GOD[G.group] ? (TOPIC_SAJU.GOD[G.group][topic] || TOPIC_SAJU.GOD[G.group].today) : "";
-    var lackLine = TOPIC_SAJU.LACK[ysIdxOf(b)] ? (TOPIC_SAJU.LACK[ysIdxOf(b)][topic] || TOPIC_SAJU.LACK[ysIdxOf(b)].today) : "";
+    var ysList = ysListOf(b);
+    var lackLine = ysList.map(function(i){
+      return TOPIC_SAJU.LACK[i] ? (TOPIC_SAJU.LACK[i][topic] || TOPIC_SAJU.LACK[i].today) : "";
+    }).filter(Boolean).join(" ");
     var excess = (cnt[b.strong] >= 3) ? TOPIC_SAJU.EXCESS[b.strong] : "";
     var pct = (b.pct && b.pct.length === 5) ? b.pct : elPctOf(cnt);
     var graph = elGraphHTML(cnt, pct, { title: "내 사주 오행 비율", note: "개수가 기준이에요. %는 글자 수를 100에 맞춘 반올림 값이라, 개수가 같은 기운도 1%씩 다르게 보일 수 있어요." });
@@ -10771,8 +10799,8 @@ TOPIC_DEEP.relation = {
       : "여덟 글자 사이에 특별한 합·충이 없어요. 곧고 단순한 결이에요.";
     var comboTip = comboCalmTip(combos);
     var ysI = ysIdxOf(b);
-    var fillTip = FILL_TIP[ysI] || "";
-    var lackAdd = (b.lack !== ysI && cnt[b.lack] <= 1 && FILL_ADD[b.lack])
+    var fillTip = ysList.map(function(i){ return FILL_TIP[i] || ""; }).filter(Boolean).join(" ");
+    var lackAdd = (ysList.indexOf(b.lack) === -1 && cnt[b.lack] <= 1 && FILL_ADD[b.lack])
       ? '개수가 가장 적은 ' + ELEM_NAME[b.lack] + elTail(ELEM_NAME[b.lack], "은", "는") + ' ' + FILL_ADD[b.lack] + josaTail(FILL_ADD[b.lack], "으로", "로") + ' 가볍게 보태 보세요.'
       : "";
 
@@ -10800,7 +10828,7 @@ TOPIC_DEEP.relation = {
         (cnt[b.lack] <= 1
           ? '<li class="sj-row"><span class="sj-k">부족한 기운</span><span class="sj-t">사주 ' + total + '글자 중 <b>' + ELEM_NAME[b.lack] + '</b>' + elTail(ELEM_NAME[b.lack], "이", "가") + ' <b>' + cnt[b.lack] + '개</b>로 가장 적어요.</span></li>'
           : '') +
-        '<li class="sj-row"><span class="sj-k">힘이 되는 기운(용신)</span><span class="sj-t"><b>' + ELEM_PLAIN[ysIdxOf(b)] + '</b>' + josaTail(ELEM_PLAIN[ysIdxOf(b)], "이", "가") + ' 내 사주에서 나를 받쳐 주는 기운이에요. ' + lackLine + '</span></li>' +
+        '<li class="sj-row"><span class="sj-k">힘이 되는 기운(용신)</span><span class="sj-t"><b>' + ysNameOf(b) + '</b>' + josaTail(ysNameOf(b), "이", "가") + ' 내 사주에서 나를 받쳐 주는 기운이에요. ' + lackLine + '</span></li>' +
         (b.ysWhy ? '<li class="sj-row"><span class="sj-k">왜 필요한가</span><span class="sj-t">' + esc(b.ysWhy) + '</span></li>' : '') +
         (fillTip ? '<li class="sj-row"><span class="sj-k">채우는 법</span><span class="sj-t">' + fillTip + (lackAdd ? ' ' + lackAdd : '') + '</span></li>' : '') +
         (b.yearGuide && b.yearGuide.text ? '<li class="sj-row"><span class="sj-k">' + (b.yearGuide.year && Number(b.yearGuide.year) > new Date().getFullYear() ? '다가오는 ' + Number(b.yearGuide.year) + '년 새해 운세' : '올해의 결') + '</span><span class="sj-t">' + esc(b.yearGuide.text) + '</span></li>' : '') +
@@ -10906,7 +10934,7 @@ TOPIC_DEEP.relation = {
         '<div class="fuse-evidence">' +
           '<p class="ev"><b>타로</b> — ' + names + ' · 기운은 ' + tem + ' · 일간 <b>' + st.han + '(' + ELEM_PLAIN[U] + ')</b>과 <b>' + (REL_NAME[best] || "만나는") + '</b> 자리</p>' +
           '<p class="ev"><b>사주</b> — ' + (b.ty + '년 ' + b.tm + '월 ' + b.td + '일') + (b.hasHour ? ' ' + b.th + '시' : '') +
-            ' · 일간 <b>' + st.han + '(' + ELEM_PLAIN[U] + ')</b> · 오늘 <b>' + ij.gz + '</b> → <b>' + G.easy + '(' + G.name + ')</b> · 일지 <b>' + br.plain + '(' + br.name.replace(/\(.*?\)/, '') + ')</b> · 힘 되는 <b>' + ELEM_PLAIN[ysIdxOf(b)] + '</b> 기운</p>' +
+            ' · 일간 <b>' + st.han + '(' + ELEM_PLAIN[U] + ')</b> · 오늘 <b>' + ij.gz + '</b> → <b>' + G.easy + '(' + G.name + ')</b> · 일지 <b>' + br.plain + '(' + br.name.replace(/\(.*?\)/, '') + ')</b> · 힘 되는 <b>' + ysNameOf(b) + '</b> 기운</p>' +
         '</div>' +
         '<p class="rstage-note">사주는 타고난 결, 타로는 오늘의 마음이에요. 위 AI 풀이가 두 결을 겹쳐 내린 최종 판정이에요.</p>' +
       '</section>';
@@ -10926,7 +10954,7 @@ TOPIC_DEEP.relation = {
       '<div class="fuse-evidence">' +
         '<p class="ev"><b>타로</b> — ' + names + ' · 기운은 ' + tem + ' · 일간 <b>' + st.han + '(' + ELEM_PLAIN[U] + ')</b>과 <b>' + (REL_NAME[best] || "만나는") + '</b> 자리</p>' +
         '<p class="ev"><b>사주</b> — ' + (b.ty + '년 ' + b.tm + '월 ' + b.td + '일') + (b.hasHour ? ' ' + b.th + '시' : '') +
-          ' · 일간 <b>' + st.han + '(' + ELEM_PLAIN[U] + ')</b> · 오늘 <b>' + ij.gz + '</b> → <b>' + G.easy + '(' + G.name + ')</b> · 일지 <b>' + br.plain + '(' + br.name.replace(/\(.*?\)/, '') + ')</b> · 힘 되는 <b>' + ELEM_PLAIN[ysIdxOf(b)] + '</b> 기운</p>' +
+          ' · 일간 <b>' + st.han + '(' + ELEM_PLAIN[U] + ')</b> · 오늘 <b>' + ij.gz + '</b> → <b>' + G.easy + '(' + G.name + ')</b> · 일지 <b>' + br.plain + '(' + br.name.replace(/\(.*?\)/, '') + ')</b> · 힘 되는 <b>' + ysNameOf(b) + '</b> 기운</p>' +
       '</div>' +
       (doRows ? '<p class="fuse-cap">일간으로 본 오늘의 네 가지</p>' + doRows : '') +
       '<p class="rstage-note">사주는 타고난 결, 타로는 오늘의 마음이에요. 둘이 함께 열리면 움직이고, 함께 머물면 정리하고, 엇갈리면 작게 시험해 보시면 좋아요.</p>' +
@@ -13875,7 +13903,7 @@ TOPIC_DEEP.relation = {
     nyMonth.innerHTML = mh;
     nyUpdateDays();
     var hh = '<option value="">모름</option>';
-    for(i = 0; i < 12; i++) hh += '<option value="' + i + '">' + HOUR_LABELS[i] + '</option>';
+    for(i = 0; i < 24; i++) hh += '<option value="' + i + '">' + hourLabelOf(i) + '</option>';
     nyHour.innerHTML = hh;
   }
 
@@ -13908,7 +13936,7 @@ TOPIC_DEEP.relation = {
     nyMonth.value = String(p.m);
     nyUpdateDays();
     nyDay.value = String(p.d);
-    if(nyHour) nyHour.value = p.h >= 0 ? String(hourBranchOf(p.h)) : "";
+    if(nyHour) nyHour.value = p.h >= 0 ? String(p.h) : "";
     if(nyGender) nyGender.value = (p.g === "male" || p.g === "female") ? p.g : "";
   }
 
@@ -13930,8 +13958,14 @@ TOPIC_DEEP.relation = {
     }
     else if(!SajuCore.datesValid(y, m, d)) return fail("달력에 있는 날짜로 다시 골라 주세요.");
     var hb = nyHour.value === "" ? -1 : parseInt(nyHour.value, 10);
-    var h = hb < 0 ? -1 : hourValueOf(hb);
+    var h = hb;
     var p = { y:y, m:m, d:d, h:h, cal:(lunar ? "lunar" : "solar"), leap:leap };
+    /* v94.2 — 저장된 내 사주가 야자시 기준이면 2027 가족 폼도 같은 자시 기준으로 계산한다 */
+    try{
+      var savedP = loadBirth();
+      if(savedP && savedP.jasi === "yaja" && Number(savedP.y) === y && Number(savedP.m) === m && Number(savedP.d) === d
+         && ((savedP.cal === "lunar") === lunar)) p.jasi = "yaja";
+    }catch(e){}
     if(nyGender && (nyGender.value === "male" || nyGender.value === "female")) p.g = nyGender.value;
     return p;
   }
@@ -14078,7 +14112,7 @@ TOPIC_DEEP.relation = {
     if(nyMonth) nyMonth.value = p ? String(p.m) : "";
     nyUpdateDays();
     if(nyDay) nyDay.value = p ? String(p.d) : "";
-    if(nyHour) nyHour.value = (p && p.h >= 0) ? String(hourBranchOf(p.h)) : "";
+    if(nyHour) nyHour.value = (p && p.h >= 0) ? String(p.h) : "";
     if(nyGender) nyGender.value = (p && (p.g === "male" || p.g === "female")) ? p.g : "";
   }
 
