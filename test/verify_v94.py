@@ -207,7 +207,7 @@ PARA = [
 GLANCE = "한눈에 보기\n시기 · 이번 주~다음 달\n피할 것 · 서두른 서명\n잡을 것 · 관리비 정산 기준 문자 확인"
 LONG_BODY = "\n\n".join(PARA) + "\n\n" + GLANCE
 _long_ns = len(re.sub(r"\s", "", LONG_BODY))
-check("stub 본문이 v94 목표 분량(띄어쓰기 제외 900자 이상)", _long_ns >= 900, _long_ns)
+check("stub 본문이 v94 목표 분량(띄어쓰기 제외 900자 이상 · 종합 기준 960 이상)", _long_ns >= 960, _long_ns)
 
 _orig_call = api.call_gemini
 _orig_keys = api.gemini_keys
@@ -241,8 +241,8 @@ check("generate_tarot(stub): headline·verdict == 첫 문장(82자 통째) · ve
 check("generate_tarot(stub): ▸ 0 · 본문에 근거 괄호 그대로", "▸" not in _vb and "(완드 2 정방향·용신 金)" in _vb, "")
 
 # v94 — 한 장 전용(deep) 보정 기준
-check("DEEP_MIN_CHARS 820/800/880 · generate_tarot 이 deep 에 기준을 올려 씀",
-      'DEEP_MIN_CHARS = {"tarot": 820, "saju": 800, "all": 880}' in api_src
+check("DEEP_MIN_CHARS 900/880/960 · generate_tarot 이 deep 에 기준을 올려 씀",
+      'DEEP_MIN_CHARS = {"tarot": 900, "saju": 880, "all": 960}' in api_src
       and 'min_chars = max(min_chars, DEEP_MIN_CHARS[_detail])' in api_src, "")
 check("비-v83 보정 프롬프트: 한 장 전용이면 [추가 지시 — 한 장 전용] 분량으로 (560~720 고정 문구 제거)",
       "한 장 전용이면 [추가 지시 — 한 장 전용]의 글자 수, 아니면 560~720자·스무 문장 안팎" in api_src, "")
@@ -251,7 +251,7 @@ _calls = {"n": 0}
 
 def _fake_deep(prompt, deadline, system=api.SYSTEM_PROMPT, keys=None, temperature=0.68):
     _calls["n"] += 1
-    n = 700 if _calls["n"] == 1 else 900
+    n = 700 if _calls["n"] == 1 else 950
     return json.dumps({"headline": "", "sections": [{"key": "mirror", "title": "x", "body": "가" * n}]},
                       ensure_ascii=False), "stub", 1
 
@@ -263,8 +263,8 @@ try:
 finally:
     api.call_gemini = _orig_call
     api.gemini_keys = _orig_keys
-check("generate_tarot(deep tarot): 첫 답 700자(기준 820 미만) → 보정 1회 → 900자로 · complete True · calls 2",
-      out_deep.get("calls") == 2 and (out_deep.get("lengths") or {}).get("mirror") == 900
+check("generate_tarot(deep tarot): 첫 답 700자(기준 900 미만) → 보정 1회 → 950자로 · complete True · calls 2",
+      out_deep.get("calls") == 2 and (out_deep.get("lengths") or {}).get("mirror") == 950
       and out_deep.get("complete") is True and _calls["n"] == 2,
       (out_deep.get("calls"), out_deep.get("lengths"), out_deep.get("complete"), _calls["n"]))
 
@@ -289,7 +289,7 @@ finally:
     api.call_gemini = _orig_call
     api.gemini_keys = _orig_keys
 _app_body = ((out_app.get("sections") or [{}])[0].get("body") or "")
-check("generate_tarot(deep tarot): 보정 뒤에도 600자(기준 820 미만) → 이어 쓰기 1회(총 3회) · 새 문단이 '한눈에 보기' 앞에 · complete True",
+check("generate_tarot(deep tarot): 보정 뒤에도 600자(기준 900 미만) → 이어 쓰기 1회(총 3회) · 새 문단이 '한눈에 보기' 앞에 · complete True",
       out_app.get("calls") == 3 and _calls2["n"] == 3
       and "나" * 50 in _app_body and "다" * 50 in _app_body
       and 0 < _app_body.find("나" * 50) < _app_body.find("한눈에 보기")

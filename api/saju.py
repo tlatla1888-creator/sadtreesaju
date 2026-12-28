@@ -467,8 +467,8 @@ V81_HEADINGS = {
 }
 # v81 — 탭별 한 장 전용(더 자세히) 글자 수 (띄어쓰기 제외)
 V81_DEEP_LEN = {"tarot": "1000~1240", "saju": "980~1200", "all": "1080~1320"}
-# v94 — 한 장 전용(deep)은 목표가 크므로 보정 호출 기준도 목표 하한의 약 82%로 올린다.
-DEEP_MIN_CHARS = {"tarot": 820, "saju": 800, "all": 880}
+# v94 — 한 장 전용(deep)은 목표가 크므로 보정 호출 기준도 목표 하한의 약 90%로 올린다(목표 1000~1240·980~1200·1080~1320).
+DEEP_MIN_CHARS = {"tarot": 900, "saju": 880, "all": 960}
 V81_DEEP_STAGE = {"tarot": "mirror", "saju": "weather", "all": "step"}
 V81_BASE_LEN = "620~800"
 
