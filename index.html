@@ -7474,7 +7474,10 @@ TOPIC_DEEP.relation = {
     if(p && p[key]) return p[key];
     var t = TOPIC_DEEP[key];
     if(t && t[n]) return rev ? t[n].rev : t[n].up;
-    return p || null;
+    /* v94 — 이 주제(topicKey)의 깊은 풀이가 없는 카드(큰 아르카나 × 계약·가족·자녀·외출·주의·결정 등)는
+       주제별 문장 표 전체를 돌려주던 바람에 요약도 깊은 풀이도 없이 빈칸이 되었다.
+       null 을 돌려 카드 요약(.reading, CARD_TOPIC_ALT 대체 문장)이 보이게 한다. */
+    return null;
   }
 
   /* 마음 모드 — 카드마다 겉으로 보이는 태도 · 마음속 진심 · 앞으로의 거리 */

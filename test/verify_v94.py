@@ -114,6 +114,10 @@ check("배지: 방향 + 카드 기운(불·물·바람·흙) — '정방향 · �
       "var elWord = TAROT_EL_WORD[TAROT_EL[item.n]] || \"\";" in idx
       and 'var dirBadge = (item.rev ? "역방향" : "정방향") + (elWord ? " · " + elWord : "");' in idx
       and "'>' + dirBadge + '</span>'" in idx, "")
+# v94 — 잔여 오류 수정: 큰 아르카나 × 주제별 깊은 풀이가 없는 주제(계약·가족·자녀 등)에서 요약·풀이가 빈칸이던 문제
+check("deepPart: 주제별 깊은 풀이 없으면 표 전체가 아니라 null → 카드 요약(.reading)으로",
+      "return p || null;" not in idx and "    return null;\n  }\n\n  /* 마음 모드" in idx
+      and "v94 — 이 주제(topicKey)의 깊은 풀이가 없는 카드" in idx, "")
 check("390px 폰은 기존 세로 배치 그대로(3열 규칙은 840px 이상 미디어 안에만)",
       ".cards-grid{display:flex;flex-direction:column}" in idx and ".draw .card{--w:104px}" in idx
       and idx.count("grid-template-columns:repeat(3,minmax(0,1fr))}") >= 1, "")
@@ -600,6 +604,39 @@ def main():
         shot(page, "v94_840x1000_tarot_top.png")
         scroll_to(page, "#result .cards-grid", 120)
         shot(page, "v94_840x1000_cards_3col.png")
+        ctx.close()
+
+        # ==================================================================
+        print("--- 5b. 큰 아르카나 3장 × 계약 주제(시드) — 주제별 깊은 풀이가 없어도 요약 빈칸 0 ---")
+        # ==================================================================
+        READING_C = {"id": "v94c", "ts": 1798425600000, "mode": "ask", "q": "지금 계약하고 이사해도 될까요?",
+                     "topic": "contract", "topicKey": "contract", "topicLabel": "계약·문서·이사",
+                     "items": [{"n": 5, "rev": False}, {"n": 21, "rev": False}, {"n": 0, "rev": False}]}
+        SEED_C = dict(SEED)
+        SEED_C["tarot_reading_v94c"] = json.dumps(READING_C, ensure_ascii=False)
+        ctx = browser.new_context(viewport={"width": 840, "height": 1000}, locale="ko-KR", timezone_id="Asia/Seoul",
+                                  device_scale_factor=1, is_mobile=False, has_touch=True)
+        ctx.add_init_script("""(() => { try { const seed = %s;
+          for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } catch (e) {} })();"""
+                            % json.dumps(SEED_C, ensure_ascii=False))
+        page = ctx.new_page()
+        attach(page)
+        page.goto(base + "/?tab=all", wait_until="load")
+        page.wait_for_timeout(1100)
+        page.locator("#itabTarot").click()
+        page.wait_for_function("() => document.querySelectorAll('#result .cards-grid > .draw').length === 3", timeout=8000)
+        page.wait_for_timeout(700)
+        info_c = page.evaluate(COLLECT)
+        tiles_c = info_c["tiles"]
+        check_b("840 계약 주제: 큰 아르카나 3장 타일 모두 카드 요약(.reading) 보임(빈칸 0 · 25자 이상) · .num 숨김 · 배지 기호",
+                len(tiles_c) == 3 and all(t["summVis"] and len(t["summText"]) >= 25 and not t["hasDeep"]
+                                          and t["numDisplay"] == "none" and (" · " in t["badgeText"]) for t in tiles_c)
+                and "cards-grid--n3" in info_c["gridClasses"],
+                [(t["summVis"], len(t["summText"]), t["hasDeep"], t["titleText"][:12]) for t in tiles_c])
+        check_b("840 계약 주제: 폰트 13px 이상 · 3열 같은 줄 · 가로 넘침 0",
+                all(float(t["summFont"].replace("px", "")) >= 13 for t in tiles_c)
+                and max(t["tile"]["t"] for t in tiles_c) - min(t["tile"]["t"] for t in tiles_c) <= 1
+                and info_c["sw"] <= info_c["iw"] and info_c["over"] == [], info_c["over"])
         ctx.close()
 
         # ==================================================================
