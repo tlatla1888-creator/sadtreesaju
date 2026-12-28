@@ -4666,6 +4666,39 @@ def build_expand_prompt(prompt: str, sections: list[dict], short_keys: list[str]
 """
 
 
+def build_append_prompt(base_prompt: str, key: str, body: str, need: int) -> str:
+    """v94 — 한 장 전용(deep) 답이 목표 분량에 한참 못 미칠 때, '한눈에 보기' 앞에 이어 붙일 새 문단 두 개만 더 받는다.
+
+    다시 쓰기가 아니라 '이어 쓰기'라서, 모델이 같은 분량으로 다시 답하던 문제(짧은 답 반복)를 피한다.
+    """
+    cur = len(re.sub(r"\s", "", body or ""))
+    return base_prompt + f"""
+
+[이어 쓰기 — v94 깊은 풀이 보강]
+위 지침과 자료는 그대로 두고, 지금까지 쓴 본문(띄어쓰기 제외 {cur}자) 뒤에 **이어 붙일** 새 문단 두 개만 더 씁니다. 목표는 띄어쓰기를 뺀 {need}자 이상입니다.
+- 초안에 이미 쓴 말·장면은 되풀이하지 말고, 초안에 없는 새 내용만 씁니다.
+- ① 지금 이 사람의 하루·일터·돈·가족 사이에서 실제로 벌어지는 구체적인 현실 장면 한 문단(4~5문장, 띄어쓰기를 뺀 150~200자).
+- ② 앞으로 2~4주 안에 해 볼 실전 팁 한 문단(4~5문장, 띄어쓰기를 뺀 150~200자 — 무엇을, 언제, 어떻게; 번호·기호 없이 이야기체).
+- '한눈에 보기'와 '▸' 소제목은 쓰지 않습니다. 근거는 이 단이 보는 것(카드 또는 사주 계산값)에서만 가져옵니다.
+- 어느 질문에나 붙는 만능 조언 문장은 쓰지 않습니다. 해요체로 씁니다.
+- 출력은 아래 형식의 JSON 하나만 보냅니다: {{"paras":["첫째 새 문단","둘째 새 문단"]}}
+
+지금까지 쓴 본문:
+{body}
+"""
+
+
+def _insert_before_glance(body: str, paras: list) -> str:
+    """v94 — 이어 쓴 문단을 본문 맨 아래 '한눈에 보기' 박스 바로 앞에 넣는다."""
+    add = "\n\n".join(p for p in paras if p)
+    if not add:
+        return body
+    m = re.search(r"(?m)^\s*한눈에 보기", body or "")
+    if m:
+        return (body[:m.start()].rstrip() + "\n\n" + add + "\n\n" + body[m.start():])
+    return (body or "").rstrip() + "\n\n" + add
+
+
 def _join_section_paras(data: dict) -> dict:
     """타로 답이 body 대신 paras(문단 배열)로 오면 body 하나로 이어 붙인다."""
     for raw in data.get("sections") or []:
@@ -4778,6 +4811,36 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
     if short and not state["quota"] and deadline - time.monotonic() > EXPAND_MIN_REMAINING:
         draft = [got[s] for s in short if s in got]
         absorb(ask(build_expand_prompt(base_prompt, draft, short), 30.0))
+
+    # v94 — 한 장 전용(deep)이 그래도 기준에 못 미치면 '이어 쓰기'로 새 문단 두 개(현실 장면 · 2~4주 실전 팁)를 받아
+    #        '한눈에 보기' 앞에 잇는다(다시 쓰기는 모델이 같은 분량으로 반복하는 경향이 있어 이어 쓰기로 보강).
+    if (len(stages) == 1 and _detail in DEEP_MIN_CHARS and not state["quota"]
+            and stages[0] in got and _body_len(got[stages[0]]) < DEEP_MIN_CHARS[_detail]
+            and deadline - time.monotonic() > 10.0):
+        _dk = stages[0]
+        _dcur = got[_dk].get("body") or ""
+        _need = DEEP_MIN_CHARS[_detail] - _body_len(got[_dk]) + 150
+        _pdata = ask(build_append_prompt(base_prompt, _dk, _dcur, _need), 25.0)
+        if _pdata:
+            _raw_paras = _pdata.get("paras")
+            if not isinstance(_raw_paras, list):
+                _slist = _pdata.get("sections")
+                _s0 = (_slist[0] if isinstance(_slist, list) and _slist else {}) or {}
+                _raw_paras = _s0.get("paras") if isinstance(_s0, dict) else None
+            _seen = re.sub(r"\s", "", _dcur)
+            _add: list[str] = []
+            for _pp in (_raw_paras or []):
+                _t = str(_pp or "").strip()
+                if not _t or "한눈에 보기" in _t or "▸" in _t:
+                    continue
+                _t = _plain_words_keep_evidence(_v83_guard_text(_t, payload))
+                _flat = re.sub(r"\s+", " ", _t).strip()
+                _ns = re.sub(r"\s", "", _flat)
+                if len(_ns) < 40 or _ns[:24] in _seen:
+                    continue  # 짧은 토막·이미 쓴 문단(스텁 중복)은 버린다
+                _add.append(_flat)
+            if _add:
+                got[_dk]["body"] = _insert_before_glance(_dcur, _add)
 
     sections = [got[s] for s in stages if s in got]
     missing = [s for s in stages if s not in got or _body_len(got[s]) < min_chars]

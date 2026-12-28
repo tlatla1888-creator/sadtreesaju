@@ -265,6 +265,37 @@ check("generate_tarot(deep tarot): 첫 답 700자(기준 820 미만) → 보정 
       and out_deep.get("complete") is True and _calls["n"] == 2,
       (out_deep.get("calls"), out_deep.get("lengths"), out_deep.get("complete"), _calls["n"]))
 
+# v94 — 이어 쓰기(append): 다시 써도 짧으면(600자) 새 문단 두 개를 받아 '한눈에 보기' 앞에 잇는다
+_calls2 = {"n": 0}
+
+
+def _fake_append(prompt, deadline, system=api.SYSTEM_PROMPT, keys=None, temperature=0.68):
+    _calls2["n"] += 1
+    if _calls2["n"] <= 2:
+        body = "가" * 600 + "\n\n한눈에 보기\n시기 · 이번 주\n피할 것 · 서두른 서명\n잡을 것 · 조건 확인"
+        return json.dumps({"headline": "", "sections": [{"key": "mirror", "title": "x", "body": body}]},
+                          ensure_ascii=False), "stub", 1
+    return json.dumps({"paras": ["나" * 180, "다" * 180]}, ensure_ascii=False), "stub", 1
+
+
+api.call_gemini = _fake_append
+api.gemini_keys = lambda: ["stub-key"]
+try:
+    out_app = api.generate_tarot(json.loads(json.dumps(p_tarot)), api.TAROT_SYSTEM_PROMPT, time.monotonic() + 30)
+finally:
+    api.call_gemini = _orig_call
+    api.gemini_keys = _orig_keys
+_app_body = ((out_app.get("sections") or [{}])[0].get("body") or "")
+check("generate_tarot(deep tarot): 보정 뒤에도 600자(기준 820 미만) → 이어 쓰기 1회(총 3회) · 새 문단이 '한눈에 보기' 앞에 · complete True",
+      out_app.get("calls") == 3 and _calls2["n"] == 3
+      and "나" * 50 in _app_body and "다" * 50 in _app_body
+      and 0 < _app_body.find("나" * 50) < _app_body.find("한눈에 보기")
+      and (out_app.get("lengths") or {}).get("mirror", 0) >= 900 and out_app.get("complete") is True,
+      (out_app.get("calls"), _calls2["n"], out_app.get("lengths"), out_app.get("complete"), _app_body[-40:]))
+check("build_append_prompt: 이어 쓰기 지시(현실 장면 · 2~4주 실전 팁 · '한눈에 보기' 금지 · JSON paras)",
+      "이어 쓰기 — v94 깊은 풀이 보강" in api_src and "이어 붙일" in api_src
+      and '{{"paras":["첫째 새 문단","둘째 새 문단"]}}' in api_src, "")
+
 # ---------------------------------------------------------------------------
 # 5. 브라우저(Playwright) — 실제 3장 뽑기
 # ---------------------------------------------------------------------------
