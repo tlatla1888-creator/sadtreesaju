@@ -489,7 +489,7 @@
   }
 
   /* ---------- 2027 정미년 신년운세 ---------- */
-  /* v88 — 2027년 운세 독립 화면: 히어로 총평 · 4대 흐름 · 1~12월 흐름 · 아래 길일 달력 버튼 */
+  /* v88 — 2027년 운세 독립 화면: 히어로 총평 · 1~12월 흐름 · 아래 길일 달력 버튼 (v95.1 — 4대 흐름 카드 제거) */
   .ny-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;margin:0 0 12px;padding:8px 15px;
     border:1px solid var(--gold-2);border-radius:999px;background:var(--surface);color:var(--ink);
     font:inherit;font-size:13px;font-weight:700;line-height:1.25;cursor:pointer;letter-spacing:-.01em}
@@ -508,17 +508,6 @@
     margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
   .ny88-block__t span::before{content:"";display:inline-block;width:3px;height:13px;border-radius:2px;background:var(--gold-2);margin-right:7px;vertical-align:-1px}
   .ny88-block__t em{font-style:normal;font-size:11px;font-weight:600;color:var(--ink-3)}
-  .ny88-themes{display:grid;grid-template-columns:1fr;gap:8px}
-  .ny88-theme{padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-  .ny88-theme__top{display:flex;align-items:center;gap:7px;margin-bottom:5px}
-  .ny88-theme__ico{font-size:16px;line-height:1}
-  .ny88-theme__k{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
-  .ny88-theme__sig{margin-left:auto;font-size:10.5px;font-weight:700;line-height:1.25;padding:2px 8px;border-radius:999px;
-    border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
-  .ny88-sig--green{border-color:rgba(61,122,79,.4);background:rgba(61,122,79,.11);color:#2b6141}
-  .ny88-sig--yellow{border-color:var(--gold-2);background:var(--gold-soft);color:var(--gold)}
-  .ny88-sig--red{border-color:rgba(150,65,58,.36);background:rgba(150,65,58,.07);color:var(--danger)}
-  .ny88-theme__t{margin:0;font-size:14px;line-height:1.68;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
   .ny88-month-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
   .ny88-msum{flex:1 1 140px;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:10px;
     border:1px solid var(--line);background:var(--surface);font-size:11.5px;font-weight:600;color:var(--ink-2);line-height:1.35}
@@ -562,13 +551,12 @@
     .ny88-months{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
   @media (min-width:620px){
-    .ny88-themes{grid-template-columns:repeat(2,minmax(0,1fr))}
     .ny88-months{grid-template-columns:repeat(6,minmax(0,1fr))}
   }
   @media (prefers-color-scheme: dark){
-    .ny88-badge--guiin,.ny88-theme__sig.ny88-sig--green,.ny88-msum--good{color:#a9d8b8;border-color:rgba(142,201,161,.4);background:rgba(142,201,161,.1)}
+    .ny88-badge--guiin,.ny88-msum--good{color:#a9d8b8;border-color:rgba(142,201,161,.4);background:rgba(142,201,161,.1)}
     .ny88-msum--good b{color:#a9d8b8}
-    .ny88-badge--special,.ny88-theme__sig.ny88-sig--red,.ny88-msum--bad{color:#f0b3a2}
+    .ny88-badge--special,.ny88-msum--bad{color:#f0b3a2}
     .ny88-msum--bad b{color:#f0b3a2}
     .ny88-m--great{background:rgba(142,201,161,.16)}
     .ny88-m--great .ny88-m__fit{background:#8ec9a1;color:#143322}
@@ -3763,7 +3751,7 @@
       <section class="ny-panel" id="nyPanel" hidden aria-labelledby="nyPanelTitle">
         <p class="ny-panel__eyebrow">2027 정미년 · 양(羊)의 해</p>
         <h2 class="ny-panel__title" id="nyPanelTitle">🐑 2027 정미년 신년운세</h2>
-        <p class="ny-panel__sub">내 사주에 2027년이 어떻게 들어오는지 만세력으로 먼저 계산해 드려요. AI를 부르지 않고 바로 나와서 화면이 비지 않아요. 1년 전체 흐름을 차분히 읽고, 맨 아래에서 2027 길일 달력으로 이어 보세요.</p>
+        <p class="ny-panel__sub">내 사주에 2027년이 어떻게 들어오는지 만세력을 바탕으로 먼저 풀어 드려요. AI를 부르지 않고 바로 나와서 화면이 비지 않아요. 1년 전체 흐름을 차분히 읽고, 맨 아래에서 2027 길일 달력으로 이어 보세요.</p>
         <div class="ny-form" id="nyForm" hidden>
           <p class="ny-form__mode" id="nyFormMode" hidden>👨‍👩‍👧 가족(배우자·자식) 2027년 보기 — 넣은 생년월일시는 저장하지 않아요. 내 생년월일은 그대로 남아요.</p>
           <div class="cal-row">
@@ -3847,7 +3835,7 @@
           <p class="gcal-cardnote">1080×1920 세로 카드 · 카톡 ‘나에게 보내기’로 저장해 두면 편해요</p>
         </div>
         <div class="gcal-cardmsg" id="gcalCardMsg" hidden></div>
-        <p class="gcal-foot">날짜를 누르면 그날의 일진(간지)과 추천 활동을 아래에 보여 드려요. 좋은 날·조심할 날은 만세력의 일진과 내 사주를 겹쳐 계산한 결이에요.<br> 건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.</p>
+        <p class="gcal-foot">날짜를 누르면 그날의 일진(간지)과 추천 활동을 아래에 보여 드려요. 좋은 날·조심할 날은 만세력의 일진과 내 사주를 겹쳐 읽은 결이에요.<br> 건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.</p>
       </section>
     </section>
 
@@ -3872,7 +3860,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v95</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v95.1</span></p>
 </div>
 
 <script>
@@ -14031,8 +14019,8 @@ TOPIC_DEEP.relation = {
 
   function nySavedText(p){
     var pre = (previewPreset && !previewPreset.saved)
-      ? "미리보기 생년월일시로 계산했어요(아직 저장 안 됨) — "
-      : "저장된 내 생년월일시로 계산했어요 — ";
+      ? "미리보기 생년월일시로 풀어 봤어요(아직 저장 안 됨) — "
+      : "저장된 내 생년월일시로 풀어 봤어요 — ";
     return pre + "<b>" + esc(birthDatesText(p)) + "</b>";
   }
 
@@ -14091,7 +14079,7 @@ TOPIC_DEEP.relation = {
     if(!model){
       nyOut.hidden = true;
       if(nyError){
-        nyError.textContent = "2027 계산을 불러오지 못했어요. 화면을 새로 고친 뒤 다시 해 주세요.";
+        nyError.textContent = "2027 풀이를 불러오지 못했어요. 화면을 새로 고친 뒤 다시 해 주세요.";
         nyError.hidden = false;
       }
       return false;
@@ -14237,7 +14225,7 @@ TOPIC_DEEP.relation = {
     btn.textContent = "📜 AI가 2027년 통합 신년사주를 쓰고 있어요...";
     if(note){ note.hidden = true; note.innerHTML = ""; }
     out.hidden = false;
-    out.innerHTML = '<p class="ny95-ai__loading">내 사주 계산값을 엮어 다섯 가지로 쓰고 있어요. 20~40초쯤 걸려요.</p>';
+    out.innerHTML = '<p class="ny95-ai__loading">내 사주 흐름을 엮어 다섯 가지로 쓰고 있어요. 20~40초쯤 걸려요.</p>';
     var payload = nyAiPayloadOf(model, p);
     var got = null, attempt, quota = false, mine = null;
     for(attempt = 1; attempt <= 2; attempt++){
@@ -14389,7 +14377,7 @@ TOPIC_DEEP.relation = {
     g.fillText("마음을 읽는 사주타로", W / 2, 108);
     g.fillStyle = "rgba(224,189,123,0.66)";
     g.font = "600 16px Pretendard, sans-serif";
-    g.fillText("2027 정미년 신년운세 · 만세력 계산 초대장", W / 2, 140);
+    g.fillText("2027 정미년 신년운세 · 만세력 풀이 초대장", W / 2, 140);
     var lg = g.createLinearGradient(230, 0, W - 230, 0);
     lg.addColorStop(0, "rgba(224,189,123,0)"); lg.addColorStop(0.5, "rgba(224,189,123,0.55)"); lg.addColorStop(1, "rgba(224,189,123,0)");
     g.fillStyle = lg; g.fillRect(230, 160, W - 460, 1.5);
@@ -14508,7 +14496,7 @@ TOPIC_DEEP.relation = {
     g.fillStyle = "#f8eed8"; g.font = "700 25px Pretendard, sans-serif";
     g.fillText("2027 한 장 성적표 · 승부 걸 1달 · 몸 사릴 1달 · 피할 함정 1개", W / 2, 1288);
     g.fillStyle = "rgba(242,228,201,0.62)"; g.font = "500 21px Pretendard, sans-serif";
-    g.fillText("무료 · 설치·로그인 없이 10초 · 만세력으로 바로 계산", W / 2, 1336);
+    g.fillText("무료 · 설치·로그인 없이 10초 · 만세력 즉시 풀이", W / 2, 1336);
 
     /* 출처 */
     g.fillStyle = "#e7c98f"; g.font = "700 26px Pretendard, sans-serif";
@@ -14671,7 +14659,7 @@ TOPIC_DEEP.relation = {
         var gm = null;
         try{ gm = nyModelOf(p); }catch(e){ gm = null; }
         if(!gm){
-          if(nyError){ nyError.textContent = "2027 계산을 불러오지 못했어요. 화면을 새로 고친 뒤 다시 해 주세요."; nyError.hidden = false; }
+          if(nyError){ nyError.textContent = "2027 풀이를 불러오지 못했어요. 화면을 새로 고친 뒤 다시 해 주세요."; nyError.hidden = false; }
           return;
         }
         nyCloseGuestForm();
@@ -14712,12 +14700,29 @@ TOPIC_DEEP.relation = {
     });
   }
 
+  /* v95.1 — 카드의 ‘오늘’ 말투 설명을 2027 한 해 말투로 바꾼다.
+     (2027 타로 카드가 한 줄 키워드만 보여 주던 것을 카드 본문 2문장으로 채운다) */
+  function nyYearToneText(t){
+    return String(t || "")
+      .replace(/오늘처럼/g, "올해처럼")
+      .replace(/오늘은 /g, "올해는 ")
+      .replace(/오늘의 /g, "올해의 ")
+      .replace(/오늘 /g, "올해 ")
+      .replace(/날일 수 있어요/g, "해일 수 있어요")
+      .replace(/날이에요/g, "해예요")
+      .replace(/하루예요/g, "한 해예요")
+      .replace(/좋은 날은/g, "좋은 때는")
+      .replace(/날로 삼으세요/g, "한 해로 삼으세요")
+      .replace(/오늘/g, "올해");
+  }
   /* 카드 한 장 — 2027 결과 화면용 (기존 카드 그림 그대로) */
   function nyCardHTML(item, idx){
     var c = BY_N[item.n];
     if(!c) return "";
     var d = DEEP[item.n];
-    var meaning = (d && d.th) ? (item.rev ? d.th.rev : d.th.up) : (item.rev ? c.revKeys[0] : c.upKeys[0]);
+    var texts = item.rev ? c.rev : c.up;
+    var meaning = (texts && texts.today) ? nyYearToneText(texts.today)
+      : ((d && d.th) ? (item.rev ? d.th.rev : d.th.up) : (item.rev ? c.revKeys[0] : c.upKeys[0]));
     var posLabel = ["2027년의 문", "가운데 자리", "한 해의 끝"][idx] || (idx + 1) + "번째 카드";
     return '<article class="draw">' +
       '<div class="draw-top">' +
@@ -14786,11 +14791,12 @@ TOPIC_DEEP.relation = {
     html += window.NY2027.summaryHTML(reading.nyModel);
     var cards = "", i;
     for(i = 0; i < reading.items.length; i++) cards += nyCardHTML(reading.items[i], i);
+    var nyGridCls = (reading.items.length === 2) ? " cards-grid--n2" : (reading.items.length >= 3 ? " cards-grid--n3" : "");
     html += '<section class="rstage rstage--tarot" id="taro-s1">' +
       stageHead("①", "타로 풀이 — 타로가 보는 2027년", "카드 세 장이 비추는 한 해의 마음", "카드 " + reading.items.length + "장") +
       revNoteHTML(reading) +
       nyStageBlockHTML("mirror", reading, isOn("mirror")) +
-      '<div class="cards-grid">' + cards + '</div>' +
+      '<div class="cards-grid' + nyGridCls + '">' + cards + '</div>' +
     '</section>';
     html += '<section class="rstage" id="taro-s2"' + (isOn("weather") ? "" : ' data-ny-idle="weather"') + '>' +
       stageHead("②", "사주 풀이 — 사주로 보는 2027 정미년", "타고난 결 + 2027년 세운·월운·길일", "2027 세운") +

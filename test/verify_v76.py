@@ -73,7 +73,7 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 ny_js = (ROOT / "newyear2027.js").read_text(encoding="utf-8")
 api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v95'", "const CACHE_NAME = 'saju-web-v95';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v95-1'", "const CACHE_NAME = 'saju-web-v95-1';" in sw, sw[:120])
 check("sw.js 예전 캐시 이름(saju-web-v75) 없음", "saju-web-v76" not in sw, "")
 
 # index.html — 헤드/푸터/면책/배너/접근성

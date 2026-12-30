@@ -60,10 +60,10 @@ mans = (ROOT / "manseryeok.js").read_text(encoding="utf-8")
 # 0. 버전 표기
 # ---------------------------------------------------------------------------
 print("--- 0. 버전 표기 (v94.2) ---")
-check("sw.js CACHE_NAME = 'saju-web-v95'", "const CACHE_NAME = 'saju-web-v95';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v95-1'", "const CACHE_NAME = 'saju-web-v95-1';" in sw, sw[:200])
 check("index.html 푸터에 v95 표기", re.search(r"site-foot.*?v95", idx) is not None, "")
 check("saju.html 푸터에 v95 표기", re.search(r'<footer class="footer">.*?v95', saju_html, re.S) is not None, "")
-check("README v94.2 절 · saju-web-v95", "v94.2 — 뽀송이 검증 5건" in readme and "saju-web-v95" in readme, "")
+check("README v94.2 절 · saju-web-v95-1", "v94.2 — 뽀송이 검증 5건" in readme and "saju-web-v95-1" in readme, "")
 
 # ---------------------------------------------------------------------------
 # 1. 대문 폼 숫자 잘림 — 정적
