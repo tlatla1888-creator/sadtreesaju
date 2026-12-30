@@ -1126,8 +1126,19 @@
       guiinDays: guiinDays,
       checks4: checks4,
       trapTip: trapTip,
+      /* v95 — 2027년 전반 통합 풀이(결정론 장문)의 계산 근거. raw 에 없으면 빈 값으로 둔다. */
+      strength: raw.strength || null,
+      elementsPct: raw.elementsPct || null,
+      tenGodCounts: raw.tenGodCounts || null,
+      pillars: raw.pillars || [],
+      daewunInfo: raw.daewunInfo || null,
+      familyPalaces: raw.familyPalaces || [],
+      zodiac: raw.zodiac || null,
+      jobType: raw.jobType || null,
     };
     model.invite = inviteOf(model.report, keywords);
+    /* v95 — 2027년 전반 통합 풀이(여섯 갈래 장문)를 한 번만 만들어 화면·AI payload 가 같이 쓴다. */
+    model.integrated = integratedOf(model);
     /* 결과 화면 요약에도 같은 계산값을 그대로 쓴다 — AI 프롬프트에 넘길 값. */
     model.payload = payloadOf(model);
     return model;
@@ -1349,6 +1360,20 @@
       health: model.health,
       relation: model.relation,
       tips: model.tips,
+      /* v95 — AI 통합 2027 신년사주 깊이 읽기(payload.detail = 'nyint')가 함께 쓰는 계산 근거 */
+      pillarsText: model.pillarsText || '',
+      daewun: model.daewun || '',
+      daewunInfo: model.daewunInfo || null,
+      strength: model.strength || null,
+      elementsPct: model.elementsPct || null,
+      tenGodCounts: model.tenGodCounts || null,
+      pillars: model.pillars || [],
+      familyPalaces: (model.familyPalaces || []).map(function (p) {
+        return { key: p.key, name: p.name, char: p.char, animal: p.animal, tenGod: p.tenGod, group: p.group,
+                 plain: p.plain, empty: !!p.empty, relations: (p.relations || []).map(function (r) { return r.text || ''; }) };
+      }),
+      zodiac: model.zodiac || null,
+      jobType: model.jobType || null,
     };
   }
 
@@ -1456,18 +1481,21 @@
   function movesHTML(model) {
     var tm = model.twoMonths;
     if (!tm) return '';
+    var pk = model.pick || null;
     function card(kind, icon, title, sub, list) {
       var h = '<div class="ny-move ny-move--' + kind + '">' +
         '<p class="ny-move__h"><span aria-hidden="true">' + icon + '</span>' + title +
           ' <span class="ny-move__sub">' + sub + '</span></p>';
       for (var i = 0; i < list.length; i++) {
         var m = list[i];
+        /* v95 — 접힘을 펼쳐 두어, 전면 1달 카드에 이미 보이는 달의 ‘이유’ 문장은 겹치지 않게 빼고 기간·행동만 싣는다. */
+        var sameAsPick = !!(pk && ((kind === 'win' && pk.win && pk.win.month === m.month) || (kind === 'rest' && pk.rest && pk.rest.month === m.month)));
         h += '<div class="ny-mo">' +
           '<div class="ny-mo__no"><span class="ny-mo__m">' + m.month + '월</span>' +
             '<span class="ny-mo__p">' + esc(m.pillar) + '</span></div>' +
           '<div class="ny-mo__body">' +
             (m.range ? '<span class="ny-mo__range">' + esc(m.range) + '</span>' : '') +
-            '<p class="ny-mo__why">' + esc(m.why) + '</p>' +
+            (sameAsPick ? '' : '<p class="ny-mo__why">' + esc(m.why) + '</p>') +
             '<p class="ny-mo__act">→ ' + esc(m.action) + '</p>' +
           '</div></div>';
       }
@@ -1646,6 +1674,796 @@
     return html;
   }
 
+  /* ---------------- v95 — 2027년 전반 통합 풀이 (결정론 장문 · AI 호출 없음) ----------------
+     사주 원국 · 신강약 · 용신/기신 · 대운 · 2027 정미년 세운(십성·합충형해) · 12달 월운 ·
+     귀인 띠 3단 · 가족 자리(육친궁) · 일의 그릇을 모두 엮어 여섯 갈래 장문으로 풀어 낸다.
+     모든 문장은 model 에 이미 계산된 값만 근거로 만들며, 난수·시각·네트워크가 필요 없다. */
+
+  var NY95_STRENGTH_PLAIN = { '신강': '든든한 편(신강)', '중화': '고른 편(중화)', '신약': '섬세한 편(신약)' };
+  var NY95_SEASON_OF_EL = { '목': '봄', '화': '여름', '토': '환절기', '금': '가을', '수': '겨울' };
+  var NY95_GOD_YEAR = {
+    '비견': '나와 같은 기운이 들어와 내 힘으로 밀고 나가는 자리예요. 내 일을 내 손으로 결정할 일이 늘고, 친구·동료와 어깨를 나란히 할 자리도 생겨요. 다만 고집이 세지 않도록 한 번 쉬어 가는 여유가 약이에요.',
+    '겁재': '경쟁과 지출이 함께 따라붙는 자리예요. 함께 나누는 자리도 늘지만 돈 거래·보증·동업처럼 계산이 걸린 일은 조건을 먼저 적어 두어야 해요.',
+    '식신': '먹이고 베푸는 기운이 들어와 살림이 넉넉해지고 입이 즐거워지는 자리예요. 좋아하는 일과 새로운 시도를 꺼내 놓기 좋아요.',
+    '상관': '말과 재주가 밖으로 나가는 자리예요. 글·홍보·강의처럼 표현으로 이름을 얻기 좋지만, 윗사람과의 언쟁이나 구두 약속은 한 번 더 눌러야 해요.',
+    '편재': '큰돈이 도는 자리예요. 영업·견적·소개처럼 바깥으로 뻗는 돈 이야기가 생기고, 나가는 돈도 크게 움직여요.',
+    '정재': '성실하게 모으는 자리예요. 수입·거래·장부를 챙기기 좋고, 꾸준히 쌓는 쪽이 남아요.',
+    '편관': '책임과 압박이 실리는 자리예요. 맡은 몫이 무거워지고 나를 낮추어야 하는 일이 생겨요. 무리하게 밀기보다 확인하고 정리하는 쪽이 이겨요.',
+    '정관': '질서와 이름이 붙는 자리예요. 공적인 일·서류·면접·승진처럼 이름이 걸린 자리에 힘이 실려요.',
+    '편인': '혼자 깊어지고 생각이 많아지는 자리예요. 배움·문서·자격의 자리가 붙고, 마음이 예민해지는 만큼 혼자 있는 시간이 약이 돼요.',
+    '정인': '배움과 도움이 들어오는 자리예요. 윗사람·부모·스승의 도움이 붙고, 부탁·상담·서류 제출에 힘이 실려요.'
+  };
+  var NY95_REL_GOOD = {
+    '육합': '손을 잡고 하나로 묶이는 관계라 사람과 일이 이어지기 쉬워요.',
+    '반합': '기운이 모여 힘이 붙는 관계라 도와주는 사람이 나타나요.',
+    '삼합': '세 글자가 모여 큰 기운을 이루니 판이 커지고 도움이 붙어요.',
+    '방합': '계절의 기운이 모여 같은 편이 힘을 실어 줘요.'
+  };
+  var NY95_REL_BAD = {
+    '충': '부딪히는 관계라 자리가 흔들리고 크게 바뀌는 일이 생기기 쉬워요.',
+    '형': '말과 서류에서 다툼이 나기 쉬워요.',
+    '파': '약속이 어긋나기 쉬워요.',
+    '해': '뒤에서 말이 돌거나 서운함이 쌓이기 쉬워요.'
+  };
+  /* 가족 자리(육친궁) 문장 — 엔진의 계산값(자리별 십성 묶음)을 해요체로 옮긴 것 */
+  var NY95_PALACE_PLAIN = {
+    year: {
+      '비겁': '형제·친척과 부대끼며 자란 집안이라, 지금도 가까운 사람에게 먼저 손을 내미는 편이에요',
+      '식상': '집안에서 재주와 말이 일찍 인정받은 자리라, 그 재주가 지금의 밥벌이가 되었어요',
+      '재성': '집안의 살림과 돈이 일찍 눈에 들어온 자리라, 생활을 꾸리는 감각이 밝아요',
+      '관성': '집안의 규율과 기대가 어린 시절을 잡은 자리라, 책임감이 남보다 앞서요',
+      '인성': '윗대의 돌봄과 배움이 두터웠던 자리라, 배움에 대한 그리움이 남아 있어요'
+    },
+    month: {
+      '비겁': '부모와 친구처럼 지내거나 형제 사이가 가까운 자리라, 의지할 곳이 있어요',
+      '식상': '부모와 말이 잘 통하고 재주를 인정받은 자리라, 표현하는 힘이 집안에서 왔어요',
+      '재성': '부모가 생활과 돈을 단단히 챙긴 자리라, 살림 감각을 물려받았어요',
+      '관성': '부모의 기대와 규율이 컸던 자리라, 그 기대가 지금의 규율이 되었어요',
+      '인성': '부모의 돌봄과 배움이 두터운 자리라, 지금도 힘이 되는 후원이에요'
+    },
+    day: {
+      '비겁': '배우자와 대등하게 서는 자리라, 주도권을 나누어야 편안해요',
+      '식상': '배우자에게 정을 쏟고 말로 표현하는 자리라, 말이 앞서지 않게만 하면 깊어져요',
+      '재성': '배우자와 살림과 재물을 함께 꾸리는 자리라, 생활의 축이 단단해요',
+      '관성': '배우자에게 예의와 책임을 다하는 자리라, 무게를 혼자 지면 관계가 굳어요',
+      '인성': '배우자가 감싸 주고 챙겨 주는 자리라, 기대는 만큼 베풀어야 균형이 맞아요'
+    },
+    time: {
+      '비겁': '자녀와 친구처럼 지내는 자리라, 선을 넘지 않는 거리가 오히려 정을 깊게 해요',
+      '식상': '자녀와 말이 잘 통하고 재주가 닮은 자리라, 가르치기보다 함께 해 보는 쪽이 좋아요',
+      '재성': '자녀가 생활을 단단히 꾸리는 자리라, 사랑을 물질로 표현하기 쉬워요',
+      '관성': '자녀가 일찍 자리를 잡고 책임을 지는 자리라, 기대가 큰 만큼 말을 부드럽게 하세요',
+      '인성': '자녀가 배움에 밝고 부모를 챙기는 자리라, 노후의 의지가 돼요'
+    }
+  };
+
+  function ny95NoSpace(s) { return String(s == null ? '' : s).replace(/\s/g, ''); }
+  function ny95First(v) { return (v && v.length) ? v[0] : ''; }
+  function ny95RowOf(model, month) {
+    var rows = (model && model.months) || [], i;
+    for (i = 0; i < rows.length; i++) if (rows[i].month === month) return rows[i];
+    return null;
+  }
+  function ny95RelTypes(list) {
+    var out = [], i, k, r, arr;
+    for (i = 0; i < (list || []).length; i++) {
+      r = list[i] || {};
+      arr = (r.types && r.types.length) ? r.types : (r.type ? [r.type] : []);
+      for (k = 0; k < arr.length; k++) if (arr[k] && out.indexOf(arr[k]) < 0) out.push(arr[k]);
+    }
+    return out;
+  }
+  function ny95RelMeaning(list) {
+    var types = ny95RelTypes(list), good = [], bad = [], i, t;
+    for (i = 0; i < types.length; i++) {
+      t = types[i];
+      if (NY95_REL_GOOD[t] && good.indexOf(NY95_REL_GOOD[t]) < 0) good.push(NY95_REL_GOOD[t]);
+      if (NY95_REL_BAD[t] && bad.indexOf(NY95_REL_BAD[t]) < 0) bad.push(NY95_REL_BAD[t]);
+    }
+    var parts = [];
+    if (good.length) parts.push(good.join(' '));
+    if (bad.length) parts.push('다만 ' + bad.join(' '));
+    return parts.join(' ');
+  }
+  /* v95 — 배우자 자리·그 밖의 자리 관계를 총운과 다른 말로 짧게(같은 문장 두 번 보이지 않게). */
+  function ny95RelDayLine(rels) {
+    var types = ny95RelTypes(rels);
+    var good = types.indexOf('육합') >= 0 || types.indexOf('반합') >= 0 || types.indexOf('삼합') >= 0 || types.indexOf('방합') >= 0;
+    var bad = types.indexOf('충') >= 0 || types.indexOf('형') >= 0 || types.indexOf('파') >= 0 || types.indexOf('해') >= 0;
+    if (good && bad) return '도움이 붙는 자리이면서 부딪히는 기운도 함께 있어, 고마운 말도 고운 말로 전하는 게 좋아요.';
+    if (good) return '두 글자가 서로를 도와, 이 자리가 내게 힘을 보태 주는 편이에요.';
+    if (bad) return '두 글자가 서로 부딪혀, 이 자리에서는 서운한 말이 나오지 않게 한 번 더 다듬어 말하세요.';
+    return '';
+  }
+  /* v95 — 계획 갈래의 상·하반기 한 줄(총운 갈래의 ny95HalfFlow 와 다른 문장으로 쓴다). */
+  function ny95HalfBrief(model, from, to, label) {
+    var rows = model.months || [];
+    var list = [], i;
+    for (i = 0; i < rows.length; i++) if (rows[i].month >= from && rows[i].month <= to) list.push(rows[i]);
+    if (!list.length) return '';
+    var hi = list[0], lo = list[0];
+    for (i = 1; i < list.length; i++) {
+      if (list[i].fit > hi.fit) hi = list[i];
+      if (list[i].fit < lo.fit) lo = list[i];
+    }
+    var h = model.half ? (from === 1 ? model.half.first : model.half.second) : null;
+    var v = h && h.verdict ? h.verdict : '';
+    return label + '(' + from + '~' + to + '월)의 결은 ' + (v ? '‘' + v + '’예요' : '계산값이에요') + ' — 가장 가벼운 달은 ' + hi.month + '월(' + (hi.pillar || '') + '), 가장 무거운 달은 ' + lo.month + '월(' + (lo.pillar || '') + ')이에요.';
+  }
+  function ny95RelTexts(list) {
+    var out = [], i, t;
+    for (i = 0; i < (list || []).length; i++) {
+      t = String((list[i] && list[i].text) || list[i] || '');
+      if (t) out.push(t);
+    }
+    return out;
+  }
+  function ny95RowsWithGods(rows, gods) {
+    var out = [], i, r;
+    for (i = 0; i < (rows || []).length; i++) {
+      r = rows[i];
+      if (gods.indexOf(r.stemTenGod) >= 0 || gods.indexOf(r.branchTenGod) >= 0) out.push(r);
+    }
+    return out;
+  }
+  function ny95RowsWithRel(rows, types) {
+    var out = [], i, k;
+    for (i = 0; i < (rows || []).length; i++) {
+      var rt = ny95RelTypes(rows[i].relations), hit = false;
+      for (k = 0; k < rt.length; k++) if (types.indexOf(rt[k]) >= 0) hit = true;
+      if (hit) out.push(rows[i]);
+    }
+    return out;
+  }
+  function ny95MonthTag(row) {
+    if (!row) return '';
+    return row.month + '월(' + row.pillar + (row.range ? ', ' + row.range : '') + ')';
+  }
+  function ny95MonthNames(list, withRange) {
+    var out = [], i, r;
+    for (i = 0; i < (list || []).length; i++) {
+      r = list[i];
+      out.push(r.month + '월' + (withRange && r.range ? '(' + r.range + ')' : ''));
+    }
+    return out.join(' · ');
+  }
+  function ny95Counts(model) { return model.tenGodCounts || {}; }
+  function ny95Count(model, k) {
+    var c = ny95Counts(model);
+    return (typeof c[k] === 'number') ? c[k] : null;
+  }
+  function ny95Palace(model, key) {
+    var list = model.familyPalaces || [], i;
+    for (i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+  function ny95PalacePlain(p) {
+    if (!p || p.empty) return '';
+    var map = NY95_PALACE_PLAIN[p.key] || {};
+    return map[p.group] || p.plain || '';
+  }
+  function ny95GodText(g) {
+    return g ? g + (GOD_SHORT[g] ? '(' + GOD_SHORT[g] + ')' : '') : '';
+  }
+  function ny95YongWord(yong) { return (yong && yong.length) ? yong.join('·') : ''; }
+
+  /* v95 — 상반기·하반기 결을 계산값(달별 fit)으로 새로 쓴다. 모델의 halfSentence 문장을 그대로 옮기면
+     펼쳐 둔 접힘의 ‘상반기·하반기’ 카드와 같은 문장이 두 번 보여, 문장은 새로 짜고 계산값만 그대로 쓴다. */
+  function ny95HalfFlow(model, from, to, label) {
+    var rows = model.months || [];
+    var list = [], i;
+    for (i = 0; i < rows.length; i++) if (rows[i].month >= from && rows[i].month <= to) list.push(rows[i]);
+    if (!list.length) return '';
+    var hi = list[0], lo = list[0];
+    for (i = 1; i < list.length; i++) {
+      if (list[i].fit > hi.fit) hi = list[i];
+      if (list[i].fit < lo.fit) lo = list[i];
+    }
+    var h = model.half ? (from === 1 ? model.half.first : model.half.second) : null;
+    var v = h && h.verdict ? h.verdict : '';
+    var t = label + '(' + from + '~' + to + '월)는 ' + (v ? '‘' + v + '’ 쪽으로 계산됐어요. ' : '');
+    t += '그 안에서 ' + hi.month + '월(' + (hi.pillar || '') + ')이 가장 가볍고 ' + lo.month + '월(' + (lo.pillar || '') + ')이 가장 무거워요.';
+    if (hi.month !== lo.month && lo.fit < 1.0) t += ' ' + lo.month + '월의 큰일은 앞뒤 달로 옮겨 보세요.';
+    else t += ' 무거운 달이 따로 없으니 편하게 흐름을 타셔도 좋아요.';
+    return t;
+  }
+  /* v95 — 달 조언을 갈래마다 다른 말로 만든다(재물운·인연운·일운이 같은 문장을 쓰지 않게). */
+  var NY95_MONEY_MONTH = {
+    비견: '내 수입을 내 손으로 직접 챙기기 확인하기 좋아요',
+    겁재: '지출이 커질 수 있으니 예산을 먼저 정해 두세요',
+    식신: '먹고 나누는 자리에서 소개와 입소문이 붙어요',
+    상관: '말과 홍보로 돈이 움직이니 구두 약속은 서면으로 남기세요',
+    편재: '영업·견적·소개처럼 바깥으로 뻗는 돈 이야기를 꺼내 보세요',
+    정재: '수입·거래·장부처럼 성실한 돈을 챙기기 좋아요',
+    편관: '큰돈을 불리기보다 새는 돈부터 막는 쪽이 남아요',
+    정관: '정산·계약·세금처럼 공적인 돈을 정리하기 좋아요',
+    편인: '혼자 장부를 정리하고 미뤄 둔 미수금을 확인하기 좋아요',
+    정인: '부탁과 상담으로 도움을 받아 정산을 매듭짓기 좋아요',
+  };
+  var NY95_LOVE_MONTH = {
+    비견: '친구처럼 편하게 지내는 사람과 연락이 잘 통해요',
+    겁재: '먼저 나서기보다 한 걸음 물러서서 듣는 게 좋아요',
+    식신: '먹고 나누는 자리에서 대화가 부드러워져요',
+    상관: '표현이 살아나지만 말이 앞서면 다툼이 나니 다정하게만 말하세요',
+    편재: '소개와 모임처럼 바깥 자리에서 만남이 넓어져요',
+    정재: '성실한 사람과 차분히 쌓아 가는 인연이 좋아요',
+    편관: '책임감 있는 사람 쪽으로 마음이 가요',
+    정관: '예의와 약속을 지키는 사람과 좋은 인연이 돼요',
+    편인: '혼자 있는 시간을 배려해 주는 사람이 편해요',
+    정인: '윗사람의 소개와 조언이 귀한 인연을 데려와요',
+  };
+  function ny95Total(model) {
+    var s = model.sewun || {};
+    var sm = model.strength || null;
+    var verdict = sm && sm.verdict ? sm.verdict : '';
+    var pct = sm && typeof sm.supportPct === 'number' ? sm.supportPct : null;
+    var yong = model.yongsin || [], gisin = model.gisin || [];
+    var stemEl = s.stemElement || '', branchEl = s.branchElement || '';
+    var stemGod = s.stemTenGod || '', branchGod = s.branchTenGod || '';
+    var chips = [];
+    chips.push('일간 ' + model.dayMaster + (model.dayMasterElement ? '(' + model.dayMasterElement + ')' : ''));
+    if (stemGod || branchGod) chips.push('세운 ' + (s.pillarText || '丁未') + ' · ' + [stemGod, branchGod].filter(Boolean).join('·'));
+    if (verdict) chips.push(NY95_STRENGTH_PLAIN[verdict] + (pct != null ? ' ' + pct + '%' : ''));
+    if (yong.length) chips.push('힘이 되는 기운 ' + yong.join('·'));
+    if (gisin.length) chips.push('조심할 기운 ' + gisin.join('·'));
+    if (model.daewunInfo && model.daewunInfo.pillar) chips.push('큰 계절 ' + model.daewunInfo.pillar + ' 대운');
+
+    var paras = [];
+    var p1 = [];
+    p1.push('2027년은 정미년(丁未), 양(羊)의 해예요.' + (model.ageText ? ' ' + model.ageText + '.' : ''));
+    if (stemEl && branchEl) {
+      p1.push('세운을 풀면 위로는 ' + EL_PLAIN[stemEl] + '(' + stemEl + ') 기운이 들어와 ' + ny95GodText(stemGod) + ' 자리가 되고, 아래로는 ' + EL_PLAIN[branchEl] + '(' + branchEl + ') 기운이 들어와 ' + ny95GodText(branchGod) + ' 자리를 받쳐요.');
+    } else if (stemEl) {
+      p1.push('세운을 풀면 위로는 ' + EL_PLAIN[stemEl] + '(' + stemEl + ') 기운이 들어와 ' + ny95GodText(stemGod) + ' 자리가 돼요.');
+    } else if (branchEl) {
+      p1.push('세운을 풀면 아래로 ' + EL_PLAIN[branchEl] + '(' + branchEl + ') 기운이 들어와 ' + ny95GodText(branchGod) + ' 자리를 받쳐요.');
+    }
+    if (NY95_GOD_YEAR[stemGod]) p1.push(NY95_GOD_YEAR[stemGod]);
+    if (branchGod && branchGod !== stemGod && NY95_GOD_YEAR[branchGod]) p1.push('아래 자리도 ' + NY95_GOD_YEAR[branchGod]);
+    paras.push(p1.join(' '));
+
+    var p2 = [];
+    if (verdict === '신강') {
+      p2.push('타고난 기운은 ' + NY95_STRENGTH_PLAIN['신강'] + (pct != null ? ', 일간을 돕는 기운 ' + pct + '%예요.' : '이에요.') + ' 힘이 넘쳐 밖으로 펼칠수록 빛나는 사주라, 2027년에는 힘이 되는 ' + (ny95YongWord(yong) || '기운') + ' 쪽에 일과 돈을 실어야 균형이 잡혀요.' + (gisin.length ? ' 반대로 ' + ny95YongWord(gisin) + ' 기운이 앞서면 기운이 과해져 그 자리에서 서두르게 돼요.' : ' 조심할 기운이 크게 계산되지는 않았어요.'));
+    } else if (verdict === '중화') {
+      p2.push('타고난 기운은 ' + NY95_STRENGTH_PLAIN['중화'] + (pct != null ? ', 일간을 돕는 기운 ' + pct + '%예요.' : '이에요.') + ' 어느 한쪽에 치우치지 않고 균형을 지키는 사주라, 2027년에는 힘이 되는 ' + (ny95YongWord(yong) || '기운') + ' 쪽을 쓰면 흐름이 한결 수월해져요.' + (gisin.length ? ' ' + ny95YongWord(gisin) + ' 기운이 몰리는 달에는 한 박자 쉬어 가면 좋아요.' : ' 조심할 기운이 따로 크게 계산되지는 않았어요.'));
+    } else if (verdict === '신약') {
+      p2.push('타고난 기운은 ' + NY95_STRENGTH_PLAIN['신약'] + (pct != null ? ', 일간을 돕는 기운 ' + pct + '%예요.' : '이에요.') + ' 섬세하고 감각이 예민한 편이라, 무리하지 않고 받쳐 주는 기운을 곁에 둘 때 힘이 나요. 2027년에는 힘이 되는 ' + (ny95YongWord(yong) || '기운') + ' 기운을 일과 생활 가까이 두고, ' + (ny95YongWord(gisin) || '조심할 기운') + ' 기운이 몰리는 달에는 새 일을 벌이지 않고 쉬어 가는 쪽이 이겨요.');
+    } else {
+      p2.push('기운의 세기는 계산값이 부족해 세밀하게 세우지 못했지만, 힘이 되는 기운은 ' + (ny95YongWord(yong) || '계산값 없음') + '이에요.');
+    }
+    if (model.elementsPct) {
+      var ep = model.elementsPct;
+      var elTxt = [];
+      for (var e = 0; e < EL_KO.length; e++) {
+        var k = EL_KO[e];
+        if (typeof ep[k] === 'number') elTxt.push(k + ' ' + ep[k] + '%');
+      }
+      if (elTxt.length) p2.push('다섯 기운은 ' + elTxt.join(' · ') + '로 깔려 있어요.');
+    }
+    if (model.daewun && model.daewun.indexOf('대운') >= 0 && !model.daewunInfo) p2.push('지금 지나는 큰 계절은 ' + model.daewun + '이에요.');
+    paras.push(p2.join(' '));
+
+    var p3 = [];
+    p3.push('내 사주와 2027년이 만나는 자리를 보면, ' + (model.relationLine || '내 사주와 크게 부딪히는 자리는 없어요') + '.');
+    var rels = s.relations || [];
+    var relTxts = ny95RelTexts(rels);
+    if (relTxts.length) {
+      p3.push('세운 ' + (s.branchChar || '未') + '가 내 사주와 맺는 줄은 ‘' + relTxts.join('’, ‘') + '’예요. ' + ny95RelMeaning(rels));
+    } else {
+      p3.push('세운 ' + (s.branchChar || '未') + '가 내 사주 여덟 글자와 충·형·파·해로 부딪히거나 육합·반합으로 묶이는 자리는 계산되지 않았어요. 그래서 2027년은 내 사주 본래의 결대로 잔잔히 흘러가는 해예요.');
+    }
+    if (model.special) p3.push(model.special);
+    if (model.keywords && model.keywords.length) p3.push('올해의 키워드는 ‘' + model.keywords.join('’, ‘') + '’예요.');
+    paras.push(p3.join(' '));
+
+    var p4 = [];
+    p4.push(ny95HalfFlow(model, 1, 6, '상반기') + ' ' + ny95HalfFlow(model, 7, 12, '하반기'));
+    if (model.best && model.best.length && model.caution && model.caution.length) {
+      p4.push('달마다 결이 달라서 힘이 가장 잘 실리는 달은 ' + ny95MonthNames(model.best, true) + '이고, ' + ny95MonthNames(model.caution, true) + '에는 속도를 늦추는 게 좋아요. 큰일은 ' + model.best.map(function (b) { return b.month + '월'; }).join('·') + ' 안에서 날짜를 골라 잡고, ' + model.caution.map(function (c) { return c.month + '월'; }).join('·') + '의 새 계약·큰 지출·이사는 한 달 옆으로 미뤄 두세요.');
+    }
+    paras.push(p4.join(' '));
+
+    var p5 = [];
+    var dw = model.daewunInfo;
+    if (dw && dw.pillar) {
+      var t = '지금 지나는 큰 계절은 ' + dw.pillar + ' 대운(' + dw.yearFrom + '~' + dw.yearTo + ', 만 ' + dw.ageFrom + '~' + dw.ageTo + '세)이에요. 위로 ' + ny95GodText(dw.stemTenGod) + ', 아래로 ' + ny95GodText(dw.branchTenGod) + ' 자리를 지나는 10년이에요.';
+      if (dw.yearTo === (model.year || 2027)) t += ' 2027년은 이 큰 계절의 마지막 해에 세운 ' + (s.pillarText || '丁未') + '가 겹치는 해라, 10년을 매듭짓고 다음 계절을 준비하는 마음으로 움직이면 좋아요.';
+      else if (dw.yearFrom === (model.year || 2027)) t += ' 2027년은 새 큰 계절이 막 시작되는 해라, 앞으로 10년의 방향을 잡는 첫걸음으로 삼으면 좋아요.';
+      else t += ' 이 큰 계절 위에 2027년 세운이 얹히니, 세운의 좋고 나쁨보다 큰 흐름을 믿고 천천히 움직이세요.';
+      p5.push(t);
+    } else {
+      p5.push('큰 계절(대운) 값이 계산되지 않았어요. 이럴 때는 2027년 세운과 12달 월운만으로 흐름을 읽고, 해마다 이 화면에서 다시 계산해 보세요.');
+    }
+    var kw0 = (model.keywords && model.keywords[0]) ? model.keywords[0] : '';
+    var bn0 = (model.best || []).map(function (b) { return b.month + '월'; }).join('·');
+    var cn0 = (model.caution || []).map(function (c) { return c.month + '월'; }).join('·');
+    p5.push('한 해를 한 마디로 줄이면 — ' + (kw0 ? '‘' + kw0 + '’ 쪽으로 흐르는 해예요. ' : '') + (bn0 ? '힘은 ' + bn0 + '에 싣고' : '') + (cn0 ? ', ' + cn0 + '에는 속도를 늦추시면 좋아요.' : '.'));
+    paras.push(p5.join(' '));
+
+    return {
+      key: 'total', id: 'ny95Total', icon: '🌊', toc: '총운',
+      title: '2027년 총운 — 올해의 큰 물줄기와 핵심 화두',
+      lead: '원국 · 신강약 · 대운이 2027 정미년 세운과 만나는 자리를 한 번에 풀었어요.',
+      chips: chips, paras: paras
+    };
+  }
+
+  function ny95Money(model) {
+    var s = model.sewun || {};
+    var rows = model.months || [];
+    var items = (model.report && model.report.items) || [];
+    var sig = null, i;
+    for (i = 0; i < items.length; i++) if (items[i].domain === 'money') sig = items[i];
+    var jaeCount = ny95Count(model, '재성');
+    var gods = [s.stemTenGod || '', s.branchTenGod || ''];
+    var hasJae = gods.indexOf('정재') >= 0 || gods.indexOf('편재') >= 0;
+    var yong = model.yongsin || [], gisin = model.gisin || [];
+    var best = model.best || [], caution = model.caution || [];
+    var bestMonthNo = best.map(function (b) { return b.month; });
+    var jaeRows = ny95RowsWithGods(rows, ['정재', '편재']).filter(function (r) { return r.fit > -1.0; });
+    var leakRows = ny95RowsWithGods(rows, ['겁재', '상관']).filter(function (r) { return r.fit < 1.0 && bestMonthNo.indexOf(r.month) < 0; });
+    var bestNames = best.map(function (b) { return b.month + '월'; }).join('·');
+    var canNames = caution.map(function (c) { return c.month + '월'; }).join('·');
+    var chips = [];
+    chips.push('재물 신호 ' + (sig ? sig.icon + ' ' + sig.label : '계산값'));
+    if (jaeCount != null) chips.push('타고난 재성 ' + jaeCount + '개');
+    if (bestNames) chips.push('좋은 달 ' + bestNames);
+    if (canNames) chips.push('조심할 달 ' + canNames);
+
+    var paras = [];
+    var p1 = [];
+    p1.push('2027년 재물운의 신호등은 ' + (sig ? sig.icon + ' ' + sig.label : '계산값 없음') + '이에요. 계산된 한 줄은 “' + (sig ? sig.comment : model.money) + '”예요.');
+    p1.push('세운 ' + (s.pillarText || '丁未') + '는 위로 ' + ny95GodText(s.stemTenGod) + ', 아래로 ' + ny95GodText(s.branchTenGod) + ' 자리인데, ' + (hasJae ? '재물 자리(정재·편재)가 세운에 직접 들어와 돈이 움직이는 해예요. 미뤄 둔 수입·견적·정산 이야기를 꺼내 보기 좋아요.' : '재물 자리(정재·편재)가 세운에 직접 드는 편은 아니라, 새로 크게 벌이기보다 나가는 돈을 막는 쪽이 남는 해예요.'));
+    if (jaeCount != null) {
+      p1.push('태어난 사주 여덟 글자에도 재성(돈을 다루는 기운)이 ' + jaeCount + '개 있어서 ' + (jaeCount >= 2 ? '돈을 보는 눈과 살림 감각은 타고난 편이에요.' : (jaeCount === 1 ? '돈을 버는 통로는 하나를 깊게 파는 쪽이 잘 통해요.' : '돈보다 사람·배움에 마음이 먼저 가는 사주라, 지출을 적어 두는 습관이 특히 약이 돼요.')));
+    }
+    if (yong.length) p1.push('힘이 되는 ' + ny95YongWord(yong) + ' 기운이 돈에도 작용해요. ' + (yong.indexOf('금') >= 0 ? '통장·서류·장부로 남기는 습관이 재물을 지켜 줘요.' : '오래 두는 저축과 작은 약속을 지키는 습관이 재물을 지켜 줘요.'));
+    paras.push(p1.filter(Boolean).join(' '));
+
+    var p2 = [];
+    if (jaeRows.length) {
+      p2.push('돈이 직접 움직이는 달은 ' + jaeRows.map(ny95MonthTag).join(' · ') + '이에요. 세운·월운에 정재·편재가 놓인 달이라 수입·거래·장부를 챙기고, 미뤄 둔 견적·정산 이야기를 꺼내기 좋아요.');
+    } else {
+      p2.push('12달 가운데 정재·편재가 직접 놓인 달은 없어요. 그래도 흐름이 좋은 달에 수입·견적 이야기를 꺼내면 한결 수월해요.');
+    }
+    if (best.length) {
+      var bTxt = [];
+      for (i = 0; i < best.length; i++) {
+        var br = ny95RowOf(model, best[i].month);
+        bTxt.push(best[i].month + '월(' + best[i].pillar + (best[i].range ? ', ' + best[i].range : '') + ')은 ' + (br ? ny95GodText(br.stemTenGod) + ' 자리라 ' : '') + plainEnd(br && NY95_MONEY_MONTH[br.stemTenGod] ? NY95_MONEY_MONTH[br.stemTenGod] : '돈 이야기를 꺼내 보기 좋아요') + '.');
+      }
+      p2.push('흐름이 가장 좋은 달은 ' + bestNames + '이에요. ' + bTxt.join(' '));
+    }
+    if (model.guiinDays && model.guiinDays.length) {
+      p2.push('부탁·상담·계약·약속은 천을귀인·문창성이 드는 ' + model.guiinDays.map(function (d) { return d.text; }).join(', ') + ' 가운데 하나로 잡으면 좋아요.');
+    }
+    paras.push(p2.join(' '));
+
+    var p3 = [];
+    if (leakRows.length) {
+      p3.push('반대로 돈이 새기 쉬운 달은 ' + leakRows.map(function (r) { return r.month + '월(' + r.pillar + (r.range ? ', ' + r.range : '') + ')'; }).join(' · ') + '이에요. 세운·월운에 겁재(경쟁·지출)나 상관(말·구두 약속)이 놓여 지갑이 열리기 쉬운 달이에요.');
+    } else {
+      p3.push('12달 가운데 겁재·상관이 직접 놓인 달은 없어요.');
+    }
+    if (caution.length) p3.push('월운 흐름이 조심으로 계산된 ' + canNames + '에는 큰 지출·보증·동업·충동구매를 미루고, 새 계약은 서면으로 남기세요.');
+    if (model.trapTip) p3.push('2027년 재물에서 가장 피해야 할 한 가지는 ‘' + model.trapTip.trap + '’이에요. ' + model.trapTip.trapAction);
+    if (gisin.length) p3.push('특히 ' + ny95YongWord(gisin) + ' 기운이 겹치는 달에는 지인 부탁이나 감정에 기댄 소비를 한 번 더 살펴보세요.');
+    paras.push(p3.join(' '));
+
+    var p4 = [];
+    if (yong.length) {
+      p4.push('돈을 지키는 힘은 힘이 되는 ' + ny95YongWord(yong) + ' 기운에서 와요. ' + (yong.indexOf('금') >= 0 ? '통장·서류·장부로 남기는 습관과 흰색·은색처럼 단정한 지갑 정리가 새는 돈을 막아 줘요.' : '오래 두는 저축과 작은 약속을 지키는 습관이 새는 돈을 막아 줘요.'));
+      if (yong.indexOf('토') >= 0) p4.push('큰돈을 쓸 때는 하루 이상 두고 보는 습관이 흙(토) 기운처럼 든든한 바닥이 돼 줘요.');
+    }
+    p4.push('매달 나가는 카드값·관리비·구독료부터 확인하고, 보너스나 목돈이 생기면 쓰기 전에 나눠 두세요. ※ 재물 풀이는 참고용이며, 투자·법률 판단을 대신하지 않아요.');
+    paras.push(p4.join(' '));
+
+    return {
+      key: 'money', id: 'ny95Money', icon: '💰', toc: '재물운',
+      title: '재물운 — 돈 들어오는 달과 돈 새는 달',
+      lead: '돈이 움직이는 달과 지갑이 열리기 쉬운 달을 월운·십성 그대로 짚었어요.',
+      chips: chips, paras: paras
+    };
+  }
+
+  function ny95Love(model) {
+    var s = model.sewun || {};
+    var items = (model.report && model.report.items) || [];
+    var sig = null, i;
+    for (i = 0; i < items.length; i++) if (items[i].domain === 'family') sig = items[i];
+    var best = model.best || [], caution = model.caution || [];
+    var bestNames = best.map(function (b) { return b.month + '월'; }).join('·');
+    var canNames = caution.map(function (c) { return c.month + '월'; }).join('·');
+    var branchGod = s.branchTenGod || '', stemGod = s.stemTenGod || '';
+    var day = ny95Palace(model, 'day'), month = ny95Palace(model, 'month'), time = ny95Palace(model, 'time'), year = ny95Palace(model, 'year');
+    var z = model.zodiac;
+    var chips = [];
+    chips.push('인연·가족 신호 ' + (sig ? sig.icon + ' ' + sig.label : '계산값'));
+    if (day && !day.empty) chips.push('배우자 자리 ' + day.char + ' ' + day.tenGod);
+    if (z && z.good && z.good.length) chips.push('힘이 되는 띠 ' + z.good.slice(0, 3).map(function (x) { return x.animal + '띠'; }).join('·'));
+    if (bestNames) chips.push('좋은 달 ' + bestNames);
+
+    var paras = [];
+    var p1 = [];
+    p1.push('2027년 인연·가족운의 신호등은 ' + (sig ? sig.icon + ' ' + sig.label : '계산값 없음') + '이에요. 계산된 한 줄은 “' + (sig ? sig.comment : model.relation) + '”예요.');
+    var answer;
+    if (sig && sig.signal === 'green') answer = '좋은 사람이 곁으로 오는 기운이 있는 해예요. 내가 먼저 손을 내미는 쪽이 인연을 이어 줘요.';
+    else if (sig && sig.signal === 'red') answer = '사람 사이에 부딪히는 자리가 먼저 계산된 해라, 새 인연을 서둘러 찾기보다 곁에 있는 사람과의 선을 다독이는 쪽이 좋아요.';
+    else answer = '새 인연이 크게 열리기보다는 곁에 있는 사람과의 결을 차분히 다지는 해예요.';
+    p1.push('그래서 ‘좋은 사람 올까요?’에 대한 2027년의 답은 — ' + answer);
+    var relTypes = ny95RelTypes(s.relations);
+    var hasGoodRel = relTypes.indexOf('육합') >= 0 || relTypes.indexOf('반합') >= 0 || relTypes.indexOf('삼합') >= 0;
+    var hasBadRel = relTypes.indexOf('충') >= 0 || relTypes.indexOf('형') >= 0 || relTypes.indexOf('파') >= 0 || relTypes.indexOf('해') >= 0;
+    if (hasGoodRel && hasBadRel) p1.push('세운 ' + (s.branchChar || '未') + '가 내 사주와 ‘' + ny95RelTexts(s.relations).join('’, ‘') + '’로 이어지면서 일부는 부딪히기도 해요. 사람을 잇는 실은 놓여 있으나 가까운 사이일수록 말이 앞서거나 약속이 어긋나기 쉬우니, 서운함을 쌓아 두지 말고 짧게라도 확인하는 쪽이 좋아요.');
+    else if (hasGoodRel) p1.push('세운 ' + (s.branchChar || '未') + '가 내 사주와 ‘' + ny95RelTexts(s.relations).join('’, ‘') + '’로 이어지니 사람을 잇는 실이 놓여 있어요. 모임·소개·오랜 인연을 통한 만남이 편하게 이어질 자리예요.');
+    else if (hasBadRel) p1.push('세운 ' + (s.branchChar || '未') + '가 내 사주와 ‘' + ny95RelTexts(s.relations).join('’, ‘') + '’로 부딪히니, 가까운 사이일수록 말이 앞서거나 약속이 어긋나기 쉬워요. 서운함을 쌓아 두지 말고 짧게라도 확인하는 쪽이 좋아요.');
+    else p1.push('세운 ' + (s.branchChar || '未') + '가 내 사주와 크게 부딪히거나 묶이는 자리는 없어요. 사람 사이는 잔잔한 물결처럼 흐르니, 새 인연보다 오랜 인연을 챙기는 쪽이 남아요.');
+    if (branchGod === '정인' || branchGod === '편인') p1.push('아래로 ' + ny95GodText(branchGod) + ' 자리가 받쳐서 나를 아껴 주고 귀한 말을 해 주는 사람이 붙어요. 윗사람·스승·선배의 소개도 귀하게 쓰세요.');
+    else if (branchGod === '비견' || branchGod === '겁재') p1.push('아래로 ' + ny95GodText(branchGod) + ' 자리가 함께 와서 사람 사이에 힘을 견주는 일이 생기기 쉬워요. 함께하는 일은 조건을 먼저 적어 두세요.');
+    else if (stemGod === '정관' || stemGod === '편관') p1.push('위로 ' + ny95GodText(stemGod) + ' 자리가 들어와 직장·모임에서 중간에 서는 일이 생기고, 그 자리에서 인연이 이어지기도 해요.');
+    paras.push(p1.join(' '));
+
+    var p2 = [];
+    if (day && !day.empty) {
+      p2.push('배우자 자리(태어난 날의 아래 글자)는 ' + day.char + '(' + day.animal + '띠)이고 ' + ny95GodText(day.tenGod) + '이 앉아 있어요. ' + ny95PalacePlain(day) + '.');
+      var dayRels = (day.relations || []).map(function (r) { return r.text; }).filter(Boolean);
+      if (dayRels.length) p2.push('이 자리가 옆자리와 ‘' + dayRels.join('’, ‘') + '’로 이어져 있어요. ' + ny95RelDayLine(day.relations));
+    }
+    if (month && !month.empty) p2.push('부모 자리(월지)는 ' + month.char + ' ' + ny95GodText(month.tenGod) + ' — ' + ny95PalacePlain(month) + '.');
+    if (time && !time.empty) p2.push('자녀 자리(시지)는 ' + time.char + ' ' + ny95GodText(time.tenGod) + ' — ' + ny95PalacePlain(time) + '.');
+    else p2.push('태어난 시각을 몰라 자녀 자리가 비어 있어요. 집안·부모·배우자 세 자리로 읽었어요.');
+    if (year && !year.empty) p2.push('집안 자리(년지)는 ' + year.char + ' ' + ny95GodText(year.tenGod) + ' — ' + ny95PalacePlain(year) + '.');
+    paras.push(p2.join(' '));
+
+    var p3 = [];
+    if (z) {
+      if (z.good && z.good.length) {
+        var gReasons = [];
+        for (i = 0; i < Math.min(3, z.good.length); i++) gReasons.push(z.good[i].animal + '띠는 ' + (z.good[i].factors || []).slice(0, 2).join('·'));
+        p3.push('곁에 두면 힘이 되는 띠는 ' + z.good.map(function (x) { return x.animal + '띠'; }).join(', ') + '예요. 이유를 보면 ' + gReasons.join(', ') + '로 계산됐어요. 이 띠의 사람과는 부탁도 편하게 하고, 오래 볼 인연으로 이어지기 좋아요.');
+      }
+      if (z.mixed && z.mixed.length) {
+        p3.push('도움과 부딪힘이 함께 오는 띠는 ' + z.mixed.map(function (x) { return x.animal + '띠'; }).join(', ') + '예요. ' + z.mixed.slice(0, 2).map(function (x) { return x.animal + '띠는 ' + (x.factors || []).join('·') + '이 있지만 ' + (x.conflicts || []).join('·') + '도 걸려 있어요.'; }).join(' ') + ' 힘이 되는 기운이 있어도 부딪히는 자리가 함께 계산됐으니, 가까이하되 역할과 거리를 나눠 두면 오래 좋아요.');
+      }
+      if (z.caution && z.caution.length) {
+        p3.push('거리를 둘 띠는 ' + z.caution.map(function (x) { return x.animal + '띠'; }).join(', ') + '예요. ' + z.caution.slice(0, 2).map(function (x) { return x.animal + '띠에는 ' + (x.conflicts || []).join('·') + '이 걸려 있어요.'; }).join(' ') + ' 미워할 띠가 아니라 시간과 거리를 나눠 두면 서로 편한 띠예요. 중요한 약속은 말로 한 번 더 확인하세요.');
+      } else {
+        p3.push('이 사주에는 거리를 둘 띠로 계산된 띠가 없어요. 곁에 있는 사람들과 두루 편하게 지낼 수 있는 해예요.');
+      }
+    } else {
+      p3.push('귀인 띠 계산값이 이번에는 비어 있어요. 좋은 달과 조심할 달을 기준으로 사람을 만나는 시기를 잡아 보세요.');
+    }
+    paras.push(p3.join(' '));
+
+    var p4 = [];
+    if (best.length) {
+      var lb = [];
+      for (i = 0; i < best.length; i++) {
+        var lr = ny95RowOf(model, best[i].month);
+        lb.push(best[i].month + '월(' + best[i].pillar + ')은 ' + (lr ? ny95GodText(lr.stemTenGod) + ' 자리가 놓여 ' : '') + plainEnd(lr && NY95_LOVE_MONTH[lr.stemTenGod] ? NY95_LOVE_MONTH[lr.stemTenGod] : '먼저 안부를 물어보기 좋아요') + '.');
+      }
+      p4.push('먼저 연락하고 마음을 나누기 좋은 달은 ' + bestNames + '이에요. ' + lb.join(' '));
+    }
+    if (caution.length) p4.push('말을 아끼고 서운함을 확인하기 좋은 달은 ' + canNames + '이에요. 이 달에는 다툼을 미루고, 구두 약속은 문자로 남기세요.');
+    p4.push('가까운 사람일수록 서운한 마음을 쌓아 두지 말고, 그날 안에 짧게라도 말로 확인해 두세요.');
+    paras.push(p4.join(' '));
+
+    return {
+      key: 'love', id: 'ny95Love', icon: '❤️', toc: '인연운',
+      title: '연애·인연·가족운 — 좋은 사람 올까요?',
+      lead: '배우자 자리와 가족 자리, 귀인 띠 3단을 근거로 사람 사이의 결을 읽었어요.',
+      chips: chips, paras: paras
+    };
+  }
+
+  function ny95Work(model) {
+    var s = model.sewun || {};
+    var rows = model.months || [];
+    var items = (model.report && model.report.items) || [];
+    var sig = null, i;
+    for (i = 0; i < items.length; i++) if (items[i].domain === 'work') sig = items[i];
+    var best = model.best || [], caution = model.caution || [];
+    var bestNames = best.map(function (b) { return b.month + '월'; }).join('·');
+    var canNames = caution.map(function (c) { return c.month + '월'; }).join('·');
+    var stemGod = s.stemTenGod || '', branchGod = s.branchTenGod || '';
+    var gods = [stemGod, branchGod];
+    var gwan = gods.indexOf('정관') >= 0 || gods.indexOf('편관') >= 0;
+    var ins = gods.indexOf('정인') >= 0 || gods.indexOf('편인') >= 0;
+    var sik = gods.indexOf('식신') >= 0 || gods.indexOf('상관') >= 0;
+    var hasJeonggwan = gods.indexOf('정관') >= 0;
+    var hasSanggwan = gods.indexOf('상관') >= 0;
+    var gwanC = ny95Count(model, '관성'), inC = ny95Count(model, '인성'), sikC = ny95Count(model, '식상');
+    var relTypes = ny95RelTypes(s.relations);
+    var hasHyung = relTypes.indexOf('형') >= 0;
+    var hasChung = relTypes.indexOf('충') >= 0;
+    var jt = model.jobType;
+    var chips = [];
+    chips.push('일·문서 신호 ' + (sig ? sig.icon + ' ' + sig.label : '계산값'));
+    if (gwanC != null) chips.push('관성 ' + gwanC + ' · 인성 ' + inC + ' · 식상 ' + sikC);
+    if (jt && jt.primary) chips.push('일의 그릇 ' + jt.primary.name);
+    if (bestNames) chips.push('좋은 달 ' + bestNames);
+
+    var paras = [];
+    var p1 = [];
+    p1.push('2027년 일·직장·사업운의 신호등은 ' + (sig ? sig.icon + ' ' + sig.label : '계산값 없음') + '이에요. 계산된 한 줄은 “' + (sig ? sig.comment : '') + '”예요.');
+    p1.push('세운 ' + (s.pillarText || '丁未') + '는 위로 ' + ny95GodText(stemGod) + ', 아래로 ' + ny95GodText(branchGod) + ' 자리예요.');
+    if (gwan) p1.push('관성(책임·자리)이 세운에 들어와 ' + (hasJeonggwan ? '이름과 자리가 붙는 자리' : '책임과 압박이 실리는 자리') + '가 돼요. 맡을 일과 맡지 않을 일을 처음에 나누어 두면 무게가 한쪽으로 쏠리지 않아요.');
+    if (ins) p1.push('인성(배움·문서)이 받쳐 주어 배우고 자격·서류를 챙기기 좋아요. 부탁·상담·제출을 이 해에 매듭지어 보세요.');
+    if (sik) p1.push('식상(표현·재주)이 살아나 말·글·영업으로 내 것을 꺼내 보기 좋아요.' + (hasSanggwan ? ' 다만 윗사람과의 언쟁, 구두 약속은 한 번 더 눌러야 해요.' : ''));
+    if (!gwan && !ins && !sik) p1.push('관성·인성·식상이 세운에 직접 드는 편은 아니어서, 새로 벌이기보다 하던 일을 단단히 다지는 해예요.');
+    if (gwanC != null) p1.push('타고난 여덟 글자에는 관성 ' + gwanC + '개 · 인성 ' + inC + '개 · 식상 ' + sikC + '개가 놓여 있어요.');
+    paras.push(p1.join(' '));
+
+    var p2 = [];
+    if (jt && jt.primary) {
+      p2.push('타고난 일의 그릇은 ' + jt.primary.name + '(' + jt.primary.share + '%) — ' + jt.primary.summary + '이에요. 어울리는 일은 ' + jt.primary.jobs + ' 쪽이에요.');
+      if (jt.primary.watch) p2.push('한 가지 조심할 습관 — ' + jt.primary.watch);
+      if (jt.patterns && jt.patterns.length > 1) p2.push('다른 그릇으로는 ' + jt.patterns.slice(1, 3).map(function (x) { return x.name + ' ' + x.share + '%'; }).join(' · ') + '도 계산돼 있어서, 한 가지 일에만 기대지 않고 곁가지 재주를 함께 두면 힘이 돼요.');
+    } else {
+      p2.push('일의 그릇 계산값은 이번에 비어 있어요. 세운의 십성과 좋은 달을 기준으로 일의 방향을 잡아 보세요.');
+    }
+    paras.push(p2.join(' '));
+
+    var p3 = [];
+    if (best.length) {
+      var bTxt = [];
+      for (i = 0; i < best.length; i++) {
+        var br = ny95RowOf(model, best[i].month);
+        var act = br ? (GOD_ACTION[br.stemTenGod] || GOD_ACTION[br.branchTenGod] || '미뤄 둔 일을 꺼내 보세요') : '미뤄 둔 일을 꺼내 보세요';
+        bTxt.push(best[i].month + '월(' + best[i].pillar + (best[i].range ? ', ' + best[i].range : '') + ')은 ' + (br ? ny95GodText(br.stemTenGod) + ' 자리라 ' : '') + plainEnd(br ? (GOD_ACTION[br.stemTenGod] || GOD_ACTION[br.branchTenGod] || '미뤄 둔 일을 꺼내 보세요') : '미뤄 둔 일을 꺼내 보세요') + '.');
+      }
+      p3.push('밀어붙일 때는 ' + bestNames + '이에요. ' + bTxt.join(' '));
+    }
+    if (caution.length) {
+      var cTxt = [];
+      for (i = 0; i < caution.length; i++) {
+        var cr = ny95RowOf(model, caution[i].month);
+        cTxt.push(caution[i].month + '월(' + caution[i].pillar + (caution[i].range ? ', ' + caution[i].range : '') + ')' + (cr ? '은 ' + ny95GodText(cr.stemTenGod) + '·' + ny95GodText(cr.branchTenGod) + ' 자리' : ''));
+      }
+      p3.push('버틸 때는 ' + canNames + '이에요. ' + cTxt.join(', ') + '인데, 이 달에는 새 계약·서류 서명·큰 결정을 미루고, 이미 하는 일의 확인과 정리에 힘을 쓰세요.');
+    }
+    if (hasHyung || hasChung) {
+      p3.push('세운 ' + (s.branchChar || '未') + '가 내 사주와 ‘' + ny95RelTexts(s.relations).join('’, ‘') + '’로 이어져 ' + (hasHyung ? '말·서류에서 다툼이 나기 쉬워요.' : '자리가 흔들리기 쉬워요.') + ' 구두 약속 대신 서면으로 남기고, 서명 전에 한 번 더 읽으세요.');
+    }
+    paras.push(p3.join(' '));
+
+    var p4 = [];
+    if (sig && sig.signal === 'green') p4.push('새 자리·새 계약·문서를 움직이기 좋은 해예요. 이직·면접·입찰·계약은 ' + bestNames + '에 몰아 잡고, ' + canNames + '에는 서명과 발표를 미루세요.');
+    else if (sig && sig.signal === 'red') p4.push('새로 크게 벌이기보다 자리를 지키며 서류를 다지는 해예요. 이직·창업을 서두르기보다 ' + bestNames + '에 조건을 확인하고, ' + canNames + '에는 서명과 발표를 미루세요.');
+    else p4.push('새 일보다 정리·확인이 먼저인 해예요. 이직·창업은 ' + bestNames + '에 작게 시험해 보고, ' + canNames + '에는 서두른 서명을 피하세요.');
+    p4.push('이사·새 계약·먼 길처럼 자리를 옮기는 일도 ' + (bestNames || '흐름이 좋은 달') + '에 잡고, ' + (canNames || '조심할 달') + '에는 옮기지 마세요.');
+    if (model.goodDays && model.goodDays.length) p4.push('면접·계약·서류 제출·발표는 ‘' + model.goodDays.slice(0, 4).map(function (d) { return d.text; }).join('’, ‘') + '’ 같은 좋은 날에 잡으면 마음이 한결 놓여요.');
+    else p4.push('올해는 길일로 따로 계산된 날이 없어서, 면접·계약·서류 제출은 흐름이 좋은 달(' + (bestNames || '-') + ') 안에서 평일을 골라 잡아 보세요.');
+    if (model.guiinDays && model.guiinDays.length) p4.push('천을귀인·문창성이 드는 ' + model.guiinDays.slice(0, 2).map(function (d) { return d.text; }).join(', ') + '에는 부탁·상담을 잡아 보세요.');
+    paras.push(p4.join(' '));
+
+    return {
+      key: 'work', id: 'ny95Work', icon: '💼', toc: '일·직장운',
+      title: '일·직장·사업운 — 밀어붙일 때와 버틸 때',
+      lead: '관성·인성·식상과 일의 그릇, 좋은 달·조심할 달로 이직·계약·문서의 때를 잡았어요.',
+      chips: chips, paras: paras
+    };
+  }
+
+  function ny95Health(model) {
+    var s = model.sewun || {};
+    var rows = model.months || [];
+    var items = (model.report && model.report.items) || [];
+    var sig = null, i;
+    for (i = 0; i < items.length; i++) if (items[i].domain === 'health') sig = items[i];
+    var yong = model.yongsin || [], gisin = model.gisin || [];
+    var best = model.best || [], caution = model.caution || [];
+    var bestNames = best.map(function (b) { return b.month + '월'; }).join('·');
+    var canNames = caution.map(function (c) { return c.month + '월'; }).join('·');
+    var stemEl = s.stemElement || '', branchEl = s.branchElement || '';
+    var gisinBody = [];
+    for (i = 0; i < gisin.length; i++) if (EL_BODY[gisin[i]]) gisinBody.push(EL_BODY[gisin[i]]);
+    var badRelRows = ny95RowsWithRel(rows, ['충', '형']);
+    var cautionBadRel = [];
+    for (i = 0; i < caution.length; i++) {
+      var rr = ny95RowOf(model, caution[i].month);
+      if (rr && ny95RowsWithRel([rr], ['충', '형']).length) cautionBadRel.push(rr);
+    }
+    var chips = [];
+    chips.push('건강 신호 ' + (sig ? sig.icon + ' ' + sig.label : '계산값'));
+    if (gisin.length) chips.push('조심할 기운 ' + gisin.join('·'));
+    if (yong.length) chips.push('힘이 되는 기운 ' + yong.join('·'));
+    if (canNames) chips.push('조심할 달 ' + canNames);
+
+    var paras = [];
+    var p1 = [];
+    p1.push('2027년 건강·컨디션운의 신호등은 ' + (sig ? sig.icon + ' ' + sig.label : '계산값 없음') + '이에요. 계산된 한 줄은 “' + (sig ? sig.comment : '') + '”예요.');
+    p1.push('세운 ' + (s.pillarText || '丁未') + '의 위 ' + EL_PLAIN[stemEl] + '(' + stemEl + ') 기운이 ' + ny95GodText(s.stemTenGod) + ' 자리로, 아래 ' + EL_PLAIN[branchEl] + '(' + branchEl + ') 기운이 ' + ny95GodText(s.branchTenGod) + ' 자리로 들어오는 해라, 몸과 마음이 어느 쪽에서 먼저 신호를 보내는지 살펴보면 좋아요.');
+    paras.push(p1.join(' '));
+
+    var h2 = [];
+    if (gisin.length) h2.push('몸과 마음은 ' + gisinBody.join(', ') + ' 쪽에서 먼저 신호를 보내기 쉬운 해예요. 잠이 얕아지거나 일정이 빽빽해지는 순간을 알아차리면, 그 자리에서 하루 일정 하나를 비워 보세요.');
+    else h2.push('몸과 마음이 한쪽으로 크게 기울지 않는 해예요. 일정이 몰리는 달에는 하루 일정 하나를 비워 두는 여유가 좋아요.');
+    if (yong.length) h2.push('반대로 힘이 되는 ' + ny95YongWord(yong) + ' 기운이 들어오는 계절(' + yong.map(function (g) { return NY95_SEASON_OF_EL[g] || ''; }).filter(Boolean).join('·') + ')에는 컨디션이 한결 가벼워지니, 산책·검진·치과처럼 미뤄 둔 몸 관리를 이때 잡아 두세요.');
+    paras.push(h2.join(' '));
+
+    var p3 = [];
+    if (gisin.length) p3.push('조심할 기운은 ' + ny95YongWord(gisin) + '이에요. 이 기운이 강해지는 계절(' + gisin.map(function (g) { return NY95_SEASON_OF_EL[g] || ''; }).filter(Boolean).join('·') + ')에는 일정을 빽빽하게 잡지 마세요.' + (gisinBody.length ? ' 특히 ' + gisinBody.join(', ') + ' 쪽 리듬이 먼저 흔들리기 쉬워요.' : ''));
+    else p3.push('올해는 조심할 기운이 크게 솟는 때가 따로 없어요. 다만 환절기에는 잠과 식사부터 챙겨 주세요.');
+    if (cautionBadRel.length) {
+      p3.push('충·형이 겹치는 달은 ' + cautionBadRel.map(function (r) { var badTxt = ''; (r.relations || []).forEach(function (x) { var tt = String((x && x.text) || ''); if (!badTxt && (tt.indexOf('충') >= 0 || tt.indexOf('형') >= 0)) badTxt = tt; }); return r.month + '월(' + r.pillar + (badTxt ? ', ' + badTxt : '') + ')'; }).join(' · ') + '이에요. 이 달에는 밤 일정과 먼 길을 줄이고, 무리한 일정을 잡지 마세요.');
+    } else if (badRelRows.length) {
+      p3.push('충·형이 겹치는 달은 ' + badRelRows.map(function (r) { return r.month + '월(' + r.pillar + ')'; }).join(' · ') + '이에요. 이 달에는 일정을 여유 있게 두고 무리하지 마세요.');
+    } else {
+      p3.push('12달 월운에 충·형이 겹치는 달은 없어요. 다만 기운이 무거운 ' + (canNames || '조심할 달') + '에는 휴식 시간을 먼저 달력에 적어 두세요.');
+    }
+    p3.push('조심할 달 ' + (canNames || '-') + '에는 새 계약·큰 지출·이사를 미루고, 밤늦게까지 깨어 있거나 흥분할 일을 줄이세요.');
+    paras.push(p3.join(' '));
+
+    var p4 = [];
+    var y0 = yong[0] || '토';
+    p4.push('힘이 되는 기운은 ' + (ny95YongWord(yong) || '토') + '이에요. 생활에서는 ' + (EL_TIP[y0] || '규칙적인 잠과 식사') + '.');
+    if (model.trapTip && model.trapTip.tip) p4.push('개운 팁 — 색은 ' + model.trapTip.tip.color + ', 방향은 ' + model.trapTip.tip.dir + '이에요.');
+    if (gisin.length) p4.push(ny95YongWord(gisin) + ' 기운이 앞서는 날은 저녁 카페인과 늦은 약속을 줄이고, 좋은 달(' + (bestNames || '-') + ')에는 산책·검진처럼 몸을 챙기는 일정을 잡아 보세요.');
+    else p4.push('기운이 한쪽으로 크게 쏠리지 않는 해라, 잠·식사·산책 시간을 일정하게 두는 것만으로도 컨디션을 고르게 지킬 수 있어요. 좋은 달(' + (bestNames || '-') + ')에는 검진처럼 몸을 챙기는 일정을 잡아 보세요.');
+    p4.push(NY_MEDICAL_NOTE);
+    paras.push(p4.join(' '));
+
+    return {
+      key: 'health', id: 'ny95Health', icon: '🩺', toc: '건강운',
+      title: '건강·컨디션운 — 몸과 마음 관리 포인트',
+      lead: '조심할 기운·힘이 되는 기운과 충형 달, 휴식 리듬을 계산값 그대로 짚었어요.',
+      chips: chips, paras: paras
+    };
+  }
+
+  function ny95Quarter(rows, from, to, label) {
+    var list = [], i;
+    for (i = 0; i < rows.length; i++) if (rows[i].month >= from && rows[i].month <= to) list.push(rows[i]);
+    if (!list.length) return '';
+    var hi = list.slice().sort(function (a, b) { return b.fit - a.fit || a.month - b.month; })[0];
+    var lo = list.slice().sort(function (a, b) { return a.fit - b.fit || a.month - b.month; })[0];
+    var seq = list.map(function (r) { return r.month + '월 ' + r.pillar + ' ' + r.fitLabel; }).join(' · ');
+    var s = label + '은 ' + seq + ' 순서예요. ';
+    if (hi) {
+      s += '가운데 ' + hi.month + '월(' + hi.pillar + ')이 가장 좋아 ' + plainEnd(GOD_ACTION[hi.stemTenGod] || GOD_ACTION[hi.branchTenGod] || '미뤄 둔 일을 꺼내 보세요') + '. ';
+    }
+    if (lo && hi && lo.month !== hi.month && lo.fit < 1.0) {
+      s += lo.month + '월(' + lo.pillar + ')에는 새 계약·큰 지출·먼 길을 옆 달로 미뤄 두세요.';
+    } else if (hi) {
+      s += '이 구간은 큰일을 몰아 두기 좋은 달이 이어져요.';
+    }
+    return s;
+  }
+
+  function ny95Plan(model) {
+    var rows = model.months || [];
+    var best = model.best || [], caution = model.caution || [];
+    var bestNames = best.map(function (b) { return b.month + '월'; }).join('·');
+    var canNames = caution.map(function (c) { return c.month + '월'; }).join('·');
+    var chips = [];
+    if (model.half) {
+      chips.push('상반기 ' + model.half.first.verdict);
+      chips.push('하반기 ' + model.half.second.verdict);
+    }
+    chips.push('실천 ' + ((model.tips || []).length) + '가지');
+    if (bestNames) chips.push('좋은 달 ' + bestNames);
+
+    var paras = [];
+    var p1 = ny95HalfBrief(model, 1, 6, '상반기') + ' ' + ny95HalfBrief(model, 7, 12, '하반기');
+    if (bestNames || canNames) p1 += ' 한 해 전체로 보면 가장 좋은 달은 ' + (bestNames || '-') + '이고, 속도를 늦추면 좋은 달은 ' + (canNames || '-') + '이에요.';
+    paras.push(p1);
+    paras.push(ny95Quarter(rows, 1, 3, '해를 여는 1~3월'));
+    paras.push(ny95Quarter(rows, 4, 6, '봄 문턱을 지나 초여름으로 가는 4~6월'));
+    paras.push(ny95Quarter(rows, 7, 9, '한여름을 지나 초가을로 가는 7~9월'));
+    paras.push(ny95Quarter(rows, 10, 12, '해를 닫는 10~12월'));
+
+    var p6 = [];
+    if (model.goodDays && model.goodDays.length) {
+      p6.push('큰일을 잡아 두기 좋은 날은 ‘' + model.goodDays.slice(0, 6).map(function (d) { return d.text; }).join('’, ‘') + '’이에요. 부탁·상담·계약·먼 길·면접은 이 날들 가운데 고르세요.');
+    } else {
+      p6.push('올해는 길일로 따로 계산된 날이 없어요. 큰일은 흐름이 좋은 달(' + (bestNames || '-') + ') 안에서 날짜를 골라 잡아 보세요.');
+    }
+    if (model.cautionDays && model.cautionDays.length) {
+      p6.push('계약·먼 길을 피하면 좋은 날은 ‘' + model.cautionDays.slice(0, 6).map(function (d) { return d.text; }).join('’, ‘') + '’이에요. 중요한 서명이나 출발은 옆 날로 옮겨 보세요.');
+    }
+    if (model.guiinDays && model.guiinDays.length) {
+      p6.push('천을귀인·문창성이 드는 날은 ‘' + model.guiinDays.map(function (d) { return d.text; }).join('’, ‘') + '’이에요. 막힌 일을 풀거나 손윗사람에게 부탁할 일은 이 날에 잡으면 좋아요.');
+    }
+    var kw0 = (model.keywords && model.keywords[0]) ? model.keywords[0] : '';
+    p6.push('정리하면 2027년은 ' + (kw0 ? '‘' + kw0 + '’ 쪽으로 흐르는 해라, ' : '') + '큰일은 ' + (bestNames || '흐름이 좋은 달') + '에 모으고, ' + (canNames || '조심할 달') + '에는 한 박자 쉬어 가는 게 좋아요.');
+    paras.push(p6.join(' '));
+
+    /* v95 — 핵심 실천 3가지: 모델의 tips 문장을 그대로 쓰지 않고 계산값(용신 기운·색·방향·기신·좋은 달)을 새 문장으로 엮는다. */
+    var yong = model.yongsin || [], gisin = model.gisin || [];
+    var actions = [];
+    if (yong.length) actions.push('‘' + ny95YongWord(yong) + '’ 기운을 곁에 두기 — ' + (EL_COLOR[yong[0]] || '편한 색') + ' 소품, ' + (EL_DIR[yong[0]] || '자주 머무는 자리') + ' 쪽 자리처럼 눈에 보이는 곳부터 바꿔 보세요.');
+    else actions.push('하루 일정 하나를 비워 두는 습관을 먼저 들여 보세요.');
+    actions.push(gisin.length ? ('‘' + ny95YongWord(gisin) + '’ 기운이 몰리는 날에는 큰 지출·큰 결정·늦은 약속을 하루 미뤄 두기.') : '큰 지출과 큰 결정은 하루 두고 보기 — 어제의 마음과 오늘의 마음이 같은지 한 번 더 확인해 보세요.');
+    actions.push('큰일 달력 — ' + (bestNames || '흐름이 좋은 달') + '에 면접·계약·이사·부탁을 몰아 두고, ' + (canNames || '조심할 달') + '에는 새 계약과 큰 지출을 옆 달로 옮기기.');
+
+    return {
+      key: 'plan', id: 'ny95Plan', icon: '🗓️', toc: '흐름·실천',
+      title: '상반기·하반기·계절별 흐름 & 핵심 실천 3가지',
+      lead: '1~12월 월운을 네 계절로 묶어 읽고, 2027년에 꼭 해 볼 세 가지를 정리했어요.',
+      chips: chips, paras: paras.filter(Boolean), actions: actions
+    };
+  }
+
+  /* 여섯 갈래 장문을 한 모델로 묶는다 — panelHTML 과 AI payload 가 같은 값을 쓴다. */
+  function integratedOf(model) {
+    if (!model) return null;
+    var list = [ny95Total(model), ny95Money(model), ny95Love(model), ny95Work(model), ny95Health(model), ny95Plan(model)];
+    var out = { sections: [], toc: [], totalChars: 0, totalParagraphs: 0 };
+    for (var i = 0; i < list.length; i++) {
+      var sec = list[i];
+      if (!sec) continue;
+      var chars = 0, j;
+      for (j = 0; j < sec.paras.length; j++) {
+        sec.paras[j] = String(sec.paras[j] == null ? '' : sec.paras[j]).replace(/\s+/g, ' ').trim();
+        chars += ny95NoSpace(sec.paras[j]).length;
+      }
+      sec.chars = chars;
+      out.sections.push(sec);
+      out.toc.push({ id: sec.id, icon: sec.icon, label: sec.toc });
+      out.totalChars += chars;
+      out.totalParagraphs += sec.paras.length;
+    }
+    return out;
+  }
+
+  function integratedHTML(model) {
+    var it = model && model.integrated;
+    if (!it || !it.sections || !it.sections.length) return '';
+    var html = '<section class="ny95" id="ny95Integrated" aria-labelledby="ny95Title">';
+    html += '<div class="ny95__head">' +
+      '<p class="ny95__eyebrow">2027년 전반 통합 풀이 · 만세력 계산 그대로</p>' +
+      '<h3 class="ny95__title" id="ny95Title">2027년, 내 사주로 읽는 한 해 전체</h3>' +
+      '<p class="ny95__sub">총운 · 재물운 · 인연운 · 일·직장운 · 건강운 · 상반기·하반기와 실천까지 — 사주 원국, 큰 계절(대운), 2027 정미년 세운, 12달 월운, 귀인 띠를 한 풀이로 엮었어요. AI 없이 바로 계산되니 천천히 내려오며 읽어 보세요.</p>' +
+      '<nav class="ny95-toc" aria-label="2027년 전반 통합 풀이 목차">';
+    for (var t = 0; t < it.toc.length; t++) {
+      html += '<a class="ny95-toc__a" href="#' + it.toc[t].id + '"><span aria-hidden="true">' + it.toc[t].icon + '</span>' + esc(it.toc[t].label) + '</a>';
+    }
+    html += '</nav>' +
+      '<p class="ny95__meta">통합 풀이 ' + it.totalChars.toLocaleString('ko-KR') + '자 · ' + it.sections.length + '갈래 · 문단 ' + it.totalParagraphs + '개</p>' +
+      '</div>';
+    for (var i = 0; i < it.sections.length; i++) {
+      var sec = it.sections[i];
+      html += '<article class="ny95-sec ny95-sec--' + sec.key + '" id="' + sec.id + '" data-key="' + sec.key + '" data-chars="' + sec.chars + '">';
+      html += '<div class="ny95-sec__top"><span class="ny95-sec__ico" aria-hidden="true">' + sec.icon + '</span>' +
+        '<h4 class="ny95-sec__t">' + esc(sec.title) + '</h4></div>';
+      if (sec.lead) html += '<p class="ny95-sec__lead">' + esc(sec.lead) + '</p>';
+      if (sec.chips && sec.chips.length) {
+        html += '<div class="ny95-chips">';
+        for (var c = 0; c < sec.chips.length; c++) html += '<span class="ny95-chip">' + esc(sec.chips[c]) + '</span>';
+        html += '</div>';
+      }
+      for (var p = 0; p < sec.paras.length; p++) {
+        if (!sec.paras[p]) continue;
+        html += '<p class="ny95-p">' + esc(sec.paras[p]) + '</p>';
+      }
+      if (sec.actions && sec.actions.length) {
+        html += '<ol class="ny95-actions">';
+        for (var a = 0; a < sec.actions.length; a++) html += '<li>' + esc(sec.actions[a]) + '</li>';
+        html += '</ol>';
+      }
+      html += '</article>';
+    }
+    html += aiDeepHTML(model);
+    html += '</section>';
+    return html;
+  }
+
+  /* v95 — AI 통합 2027 신년사주 깊이 읽기 (누르면 기존 /api/saju 로 1회 요청 · 결과는 index.html 이 채운다) */
+  function aiDeepHTML(model) {
+    var sub = '';
+    if (model && model.integrated) sub = '위 통합 풀이 ' + model.integrated.totalChars.toLocaleString('ko-KR') + '자에 담은 계산값을 그대로 근거로 삼아, AI가 2027년 다섯 영역을 이야기체 장문으로 한 번 더 풀어 드려요.';
+    return '<section class="ny95-ai" id="nyAiDeepSec" aria-labelledby="nyAiDeepTitle">' +
+      '<p class="ny95-ai__eyebrow">📜 AI 통합 2027 신년사주</p>' +
+      '<h4 class="ny95-ai__t" id="nyAiDeepTitle">한 번 더 깊이 읽고 싶다면 — 총운·재물운·인연운·직장운·건강운</h4>' +
+      '<p class="ny95-ai__sub">' + esc(sub) + ' 버튼을 누르면 한 번만 불러요.</p>' +
+      '<button type="button" class="btn btn-primary ny-cta" id="nyAiDeep">📜 AI 통합 2027 신년사주 깊이 읽기</button>' +
+      '<p class="ny95-ai__note" id="nyAiNote" role="status" hidden></p>' +
+      '<div class="ny95-ai__out" id="nyAiOut" hidden aria-live="polite"></div>' +
+    '</section>';
+  }
+
   function panelHTML(model) {
     if (!model) return '';
     var html = '<div class="ny-out">';
@@ -1665,6 +2483,10 @@
     /* v88 — 1년 전체 운세 한눈에: 4대 테마(재물·일·인연·건강) → 1~12월 월별 흐름 */
     html += themesHTML(model);
     html += months88HTML(model);
+
+    /* v95 — 2027년 전반 통합 풀이(여섯 갈래 장문) + AI 통합 신년사주 깊이 읽기 버튼.
+       스크롤만 내려도 바로 읽히도록 접지 않고 본문으로 둔다. */
+    html += integratedHTML(model);
 
     /* ── 무료 전면 (v74 다이어트 — 강렬하게 딱 이것만) ──
        ① 2027 한 장 요약 성적표: 키워드 + 재물·건강·가족·일 신호등 4칸 + 정미년 궁합 한 줄
@@ -1689,7 +2511,7 @@
     html += '<section class="ny-cut" id="nyCut" aria-label="12개월 전체 체크리스트 · 보조 후원">' +
       '<p class="ny-cut__seam" aria-hidden="true"><span>✂</span></p>' +
       '<p class="ny-cut__t">12개월 전체 날짜 체크리스트 · 귀인일 · 피할 날짜</p>' +
-      '<p class="ny-cut__sub">달마다 날짜까지 정리한 상세본이에요. 무료로 보시려면 아래 ‘더 자세히 보기’를 펼쳐 주세요. 종이로 간직하거나 더 깊이 보고 싶을 때만 아래 버튼을 눌러 주세요.</p>' +
+      '<p class="ny-cut__sub">달마다 날짜까지 정리한 상세본은 아래에 그대로 펼쳐 두었어요. 종이로 간직하거나 더 깊이 보고 싶을 때만 아래 버튼을 눌러 주세요.</p>' +
       '<div class="ny-cut__btns">' +
         '<a class="btn ny-cut__btn ny-cut__btn--pay" id="nySupport" href="' + NY_DONATE_URL + '" target="_blank" rel="noopener noreferrer">복채 1,000원 보내기</a>' +
         '<a class="btn ny-cut__btn" id="nyPdf" href="' + NY_LITTLY_URL + '" target="_blank" rel="noopener noreferrer">2027 상세 체크리스트 PDF 보기</a>' +
@@ -1699,9 +2521,8 @@
 
     html += '<p class="ny-fine">무료 AI 사용량이 다 찬 날에는 심층 풀이가 잠시 비어 있을 수 있어요. 그때는 위 만세력 풀이만으로도 한 해를 보실 수 있어요.</p>';
 
-    /* 12달 전체 표·2번째 달·귀인일·5060 현실 4대 체크·개운 팁·좋은 날 전체는 접힘으로 내린다 */
-    html += '<details class="ny-fold" id="nyMore"><summary>더 자세히 보기 — 12달 전체 표 · 귀인일 · 5060 현실 4대 체크 · 개운 팁</summary><div class="ny-fold__body">';
-    html += '<div class="ny-hero__special" style="margin-top:10px">🐑 ' + esc(model.yearTitle) + ' · ' + esc(model.oneLine) + '</div>';
+    /* v95 — 12달 전체 표·2달 전체·귀인일·5060 현실 4대 체크·개운 팁·좋은 날 전체는 이제 기본으로 펼쳐 둔다 */
+    html += '<details class="ny-fold" id="nyMore" open><summary>더 자세히 보기 — 12달 전체 표 · 귀인일 · 5060 현실 4대 체크 · 개운 팁</summary><div class="ny-fold__body">';
 
     html += movesHTML(model);
     html += guiinHTML(model);
@@ -1730,27 +2551,12 @@
       '</section>';
 
     html += '<section class="ny-sec">' +
-      '<p class="ny-sec__t">가장 좋은 달 두 곳</p>' +
-      monthCardsHTML(model.best, 'good') +
-      '<p class="ny-sec__t ny-sec__t--gap">조심할 달 두 곳</p>' +
-      monthCardsHTML(model.caution, 'bad') +
-      '</section>';
-
-    html += '<section class="ny-sec">' +
       '<p class="ny-sec__t">2027년 좋은 날 · 조심할 날</p>' +
       '<p class="ny-sub-t">큰일을 잡아 두기 좋은 날</p>' +
       daysHTML(model.goodDays, 'good') +
       '<p class="ny-sub-t">계약·먼 길을 피하면 좋은 날</p>' +
       daysHTML(model.cautionDays, 'bad') +
       '</section>';
-
-    html += '<section class="ny-sec">' +
-      '<p class="ny-sec__t">재물 · 건강 · 인간관계</p>' +
-      '<div class="ny-three">' +
-        '<div class="ny-three__row"><span class="ny-three__k">재물</span><p class="ny-three__t">' + esc(model.money) + '</p></div>' +
-        '<div class="ny-three__row"><span class="ny-three__k">건강</span><p class="ny-three__t">' + esc(model.health) + '</p></div>' +
-        '<div class="ny-three__row"><span class="ny-three__k">인간관계</span><p class="ny-three__t">' + esc(model.relation) + '</p></div>' +
-      '</div></section>';
 
     html += '<section class="ny-sec">' +
       '<p class="ny-sec__t">2027년에 해 보면 좋은 세 가지</p>' +
@@ -1806,6 +2612,7 @@
     panelHTML: panelHTML,
     summaryHTML: summaryHTML,
     payload: payloadOf,
+    integratedOf: integratedOf,
     termNote: NY_TERM_NOTE,
     medicalNote: NY_MEDICAL_NOTE,
     kstYearOf: kstYearOf,

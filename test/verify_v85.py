@@ -60,10 +60,10 @@ saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v85) ---")
-check("sw.js CACHE_NAME = 'saju-web-v94-2'", "const CACHE_NAME = 'saju-web-v94-2';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v95'", "const CACHE_NAME = 'saju-web-v95';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v84) 없음", "saju-web-v84" not in sw, "")
-check("index.html 푸터에 v94.2 표기", re.search(r"site-foot.*?v94\.2", idx) is not None, "")
-check("saju.html 푸터에 v94.2 표기", re.search(r'<footer class="footer">.*?v94', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v95 표기", re.search(r"site-foot.*?v95", idx) is not None, "")
+check("saju.html 푸터에 v95 표기", re.search(r'<footer class="footer">.*?v95', saju_html, re.S) is not None, "")
 check("README v85 절 추가", "v85 — 공유 카드 한글 글꼴 통일" in readme and "saju-web-v94" in readme, "")
 
 print("--- A. 정적 — 글꼴 링크 · Canvas 글꼴 통일 · 글꼴 조각 미리 받기 ---")

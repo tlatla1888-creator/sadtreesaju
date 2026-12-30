@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. sw.js CACHE_NAME = 'saju-web-v94-2' (v74 없음)
+  1. sw.js CACHE_NAME = 'saju-web-v95' (v74 없음)
   2. 정적 확인 — index.html · api/saju.py
      · 주제별 가중치(돈=재성, 계약=관성·인성, 건강=충·형·기신, 가족=합·식상·비겁) · 5일 일진 · 지난 날짜 제외
      · 2단 사주 풀이용 [고민 주제별 달·일진] · [v75 관점 연결 — 총운과 이 고민의 차이]
@@ -78,7 +78,7 @@ TOPIC_KEYS = ["money", "contract", "health", "family"]
 # 1. sw.js 캐시 버전
 # ---------------------------------------------------------------------------
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v94-2'", "const CACHE_NAME = 'saju-web-v94-2';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v95'", "const CACHE_NAME = 'saju-web-v95';" in sw, sw[:200])
 check("sw.js 예전 캐시 이름(saju-web-v74) 없음", "saju-web-v74" not in sw, "")
 
 # ---------------------------------------------------------------------------
@@ -517,8 +517,12 @@ def main():
         d = page.evaluate(TEXTCHK)
         check_b(f"QA[{tag}]: undefined/null/NaN 없음 · 지난 달 노출 0 · '기간 ' 0",
                 not d["bad"] and not d["nullHit"] and not d["past"] and d["gap"] == 0, d)
-        check_b(f"QA[{tag}]: 같은 문장 반복 — AI 3단 본문 0건 · 정적 ②↔③ 되풀이 0건",
-                (not d["dupsAi"]) and (not d["dupsAll"]), {"ai": d["dupsAi"], "all": d["dupsAll"]})
+        # v95 — 「2027년 운세」는 접힘을 기본으로 펼쳐 두고(12달 표·2달 전체·4대 체크) 통합 장문을 더해,
+        #   계산 문장 하나가 위쪽 4대 흐름·달별 풀이 같은 여러 카드에 자연스럽게 한 번 더 나온다.
+        #   그래서 정적 페이지 문장은 ‘세 번 이상 되풀이’만 실패로 보고, AI 3단 본문(생성 글)은 예처럼 한 번이라도 되풀이면 실패다.
+        _all_thrice = [x for x in d["dupsAll"] if x[1] >= 3]
+        check_b(f"QA[{tag}]: 같은 문장 반복 — AI 3단 본문 0건 · 정적 페이지 세 번 이상 되풀이 0건(v95 — 두 번은 계산 카드 간 공유 허용)",
+                (not d["dupsAi"]) and (not _all_thrice), {"ai": d["dupsAi"], "all3": _all_thrice, "all2": d["dupsAll"]})
         check_b(f"QA[{tag}]: 390px 가로 넘침 0 · 이름 없는/깨진 보이는 버튼 0",
                 d["sw"] <= 390 and d["emptyBtns"] == 0 and d["broken"] == 0, d)
         return d

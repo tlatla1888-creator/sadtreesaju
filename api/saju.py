@@ -3254,6 +3254,209 @@ NEWYEAR_ASK_BLOCK = """이 답은 '오늘 하루'가 아니라 2027 정미년 �
 모두 스무 문장 안팎, 띄어쓰기를 뺀 글자 수로 560~720자 내외입니다. 다 쓰고 나서 문장 수와 글자 수를 세어 보고 모자라면 계산값 근거와 생활 장면을 더해 그 자리에서 늘려 씁니다."""
 
 
+# ---------- v95 — AI 통합 2027 신년사주 깊이 읽기 ----------
+# 기존 타로 파이프라인(mode: tarot)을 그대로 타고 detail: nyint 로 들어온 요청만 이 길로 분기한다.
+# 새 서버리스·보안키 없이 /api/saju · Gemini 키를 그대로 쓴다. newyear 3단 경로와 일반 질문(v81_on)은 건드리지 않는다.
+NYINT_SECTION_KEYS = [
+    ("total", "2027년 총운 — 올해의 큰 물줄기와 핵심 화두"),
+    ("wealth", "재물운 — 돈 들어오는 달과 돈 새는 달"),
+    ("love", "인연·가족운 — 좋은 사람 올까요?"),
+    ("work", "일·직장·사업운 — 밀어붙일 때와 버틸 때"),
+    ("health", "건강·컨디션운 — 몸과 마음 관리 포인트"),
+]
+# 갈래별 최소 분량(띄어쓰기 제외 글자 수)과 전체 최소 분량 — DEEP_MIN_CHARS(900/880/960)급 장문 합계를 지킨다.
+NYINT_MIN_CHARS = {"total": 560, "wealth": 520, "love": 520, "work": 520, "health": 480}
+NYINT_MIN_TOTAL = 2600
+
+NYINT_SYSTEM_PROMPT = (
+    "당신은 30년 넘게 사람의 사주를 봐 온 한국 상담가입니다. "
+    "지금부터 한 분의 사주 계산값과 2027 정미년 신년운세 계산값만으로, 2027년 한 해를 다섯 갈래 이야기로 길게 풀어 드립니다. "
+    "말투 (가장 중요합니다):\n"
+    "1. 50~70대 어머니·아버지께 말씀드리듯 따뜻하고 분명한 해요체로 씁니다. '~해요', '~예요', '~보세요'를 쓰고 "
+    "'~습니다', '~입니다', '~됩니다'로 끝나는 합니다체는 한 문장도 쓰지 않습니다(마지막 건강 참고용 안내 문장만 예외).\n"
+    "2. 마주 앉아 이야기해 주듯 씁니다. '① ② ③', '첫째·둘째', '- ' 같은 번호와 목록을 본문에 두지 않습니다. "
+    "'요약하자면', '결론적으로', '다음과 같이' 같은 보고서 말투도 쓰지 않습니다.\n"
+    "3. 한 문장은 30~45자 안팎으로 짧게 끊습니다. 50자가 넘으면 반드시 끊습니다.\n"
+    "4. 어려운 말은 일상어로 바꿉니다 — '일간'은 '타고난 나', '오행'은 '다섯 기운', '십성'은 '그 기운이 하는 역할', "
+    "'신강·신약'은 '기운이 든든한/섬세한 편', '용신'은 '힘이 되는 기운', '기신'은 '조심할 기운', "
+    "'형·충·파·해'는 '부딪히는 자리', '대운'은 '지금 지나는 큰 계절', '세운'은 '2027년의 기운'처럼 씁니다. "
+    "괄호 안에는 주어진 계산값의 실제 글자·수치만 짧게 넣습니다.\n"
+    "5. 주어진 달·날짜·수치·글자·띠만 인용하고, 없는 날짜·수치·합충·띠를 절대 지어내지 않습니다. "
+    "주어진 신호등(🟢 좋음 / 🟡 무난 / 🔴 조심)과 한 줄 판정, 가장 좋은 달·조심할 달과 모순되지 않게 씁니다.\n"
+    "6. 병을 진단하지 않고, 투자·보증·대출을 권하지 않으며, 이별·사고·해고를 단정하지 않습니다. "
+    "지금의 실제 계절이나 오늘을 기준으로 쓰지 않고, 2027년 한 해만 봅니다.\n"
+    "7. 심리학식 두루뭉실한 문구('마음을 편히 가지세요', '신중히 결정하세요')로 끝내지 않고, 계산값 근거를 붙여 무엇을 먼저 할지 구체적으로 씁니다."
+)
+
+NYINT_ASK_BLOCK = """이 글은 2027 정미년 한 해를 다섯 갈래(총운 · 재물운 · 인연·가족운 · 일·직장·사업운 · 건강·컨디션운)로 나누어, 각 갈래를 이야기체로 길게 풀어 드립니다. 다섯 갈래 모두 2027년 1~12월 한 해를 보는 글이며 '오늘'은 다루지 않습니다.
+
+1) total — 2027년 총운. 문단 세 개, 띄어쓰기를 뺀 600~740자.
+- 첫 문단(4~5문장): 2027 정미년의 위 글자(丁火)와 아래 글자(未土)가 일간에게 어떤 역할(십성)로 들어오는지, 타고난 나(일간)와 기운의 세기(신강·중화·신약)가 그것과 어떻게 만나는지 일상어로 풀어 줍니다. 첫 문장에서 올해의 핵심 화두(예: '책임이 실리는 해')를 분명히 밝힙니다.
+- 둘째 문단(4~5문장): 세운의 아래 글자가 내 사주와 맺는 합·충(주어진 문장 그대로 살려 일상어로)과 지금 지나는 큰 계절(대운)이 2027년과 어떻게 얹히는지 풀어 줍니다. 본명년·복음 표시가 있으면 그 뜻을 다정하게 풉니다.
+- 셋째 문단(4~5문장): 상반기(1~6월)와 하반기(7~12월)의 결을 나누어 짚고, 가장 좋은 달 두 곳과 조심할 달 두 곳을 기간 날짜까지 인용하며, 한 해를 어떻게 시작하면 좋을지로 맺습니다.
+
+2) wealth — 재물운('돈 들어오는 달과 돈 새는 달'). 문단 세 개, 띄어쓰기를 뺀 560~700자.
+- 첫 문단(4~5문장): 계산된 재물 신호등과 한 줄 판정을 그대로 밝히고, 세운 십성(재성·겁재·상관)과 내 사주에 놓인 재성 개수, 힘이 되는 기운을 근거로 올해 돈의 큰 결을 풉니다.
+- 둘째 문단(4~5문장): 돈이 들어오는 달 — 월운에 정재·편재가 놓인 달과 가장 좋은 달을 기간 날짜까지 인용해, 그 달에 수입·견적·정산·장부 중 무엇을 하면 좋은지 적습니다. 천을귀인·문창성이 드는 날이 있으면 그 날에도 부탁·상담·계약을 잡으라고 붙입니다.
+- 셋째 문단(4~5문장): 돈이 새는 달 — 겁재·상관이 놓인 달과 조심할 달을 인용해 미룰 지출·계약 패턴(보증·동업·충동구매·구두 약속)을 짚고, 계산된 '2027 피할 함정 1개'를 그대로 살려 적습니다.
+
+3) love — 인연·가족운('좋은 사람 올까요?'). 문단 세 개, 띄어쓰기를 뺀 560~700자.
+- 첫 문단(4~5문장): '좋은 사람 올까요?'라는 질문에 계산된 인연·가족 신호등과 세운의 합·충으로 먼저 답합니다. 세운의 아래 글자 십성(인성·비겁·관성)이 사람 사이에 어떤 역할을 하는지 풀어 줍니다.
+- 둘째 문단(4~5문장): 배우자 자리(일지)와 가족 자리(육친궁: 집안·부모·배우자·자녀) 가운데 두 곳만 골라, 앉은 십성과 합·충을 일상어로 풀어 줍니다.
+- 셋째 문단(4~5문장): 귀인 띠 3단을 인용해 — 곁에 두면 힘이 되는 띠, 도움과 부딪힘이 함께 오는 띠, 거리를 둘 띠를 나누어 적고, 좋은 달·조심할 달의 연락 타이밍으로 맺습니다.
+
+4) work — 일·직장·사업운('밀어붙일 때와 버틸 때'). 문단 세 개, 띄어쓰기를 뺀 560~700자.
+- 첫 문단(4~5문장): 계산된 일·문서 신호등과 한 줄 판정을 밝히고, 세운에 들어오는 관성·인성·식상과 내 사주 여덟 글자의 관성·인성·식상 개수를 근거로 올해 일의 결을 풉니다.
+- 둘째 문단(4~5문장): 일의 그릇(계산된 이름·비율·어울리는 일)을 일상어로 풀고, 밀어붙일 달(가장 좋은 달)에 무엇을 하면 좋은지 적습니다. 관성·인성·식상이 없으면 그 점도 솔직히 말합니다.
+- 셋째 문단(4~5문장): 버틸 달(조심할 달)과 형·충이 걸린 달에 미룰 일(새 계약·서명·큰 결정)을 짚고, 이직·창업·문서 제출의 타이밍과 좋은 날 한두 개를 붙여 맺습니다.
+
+5) health — 건강·컨디션운('몸과 마음 관리 포인트'). 문단 세 개, 띄어쓰기를 뺀 520~660자.
+- 첫 문단(4~5문장): 계산된 건강 신호등과 한 줄 판정을 밝히고, 세운의 오행과 십성이 몸과 마음의 리듬에 어떻게 들어오는지 일상어로 풉니다.
+- 둘째 문단(4~5문장): 조심할 기운(기신 오행)과 힘이 되는 기운(용신 오행), 충·형이 겹치는 조심할 달을 인용해 무리하지 말아야 할 때를 짚습니다.
+- 셋째 문단(4~5문장): 잠·식사·산책·검진 같은 생활 리듬과 개운 습관(색·방향은 계산된 값만)으로 맺고, 마지막에 '건강·재물 풀이는 참고용이며, 의료·투자·법률 판단을 대신하지 않습니다.' 문장을 그대로 넣습니다. 병 이름·증상·치료법은 적지 않습니다.
+
+공통 규칙:
+- 달과 날짜는 [2027 정미년 신년운세 — 만세력 계산값]에 적힌 것만 그대로 씁니다. 목록에 없는 날짜를 만들면 틀린 답입니다.
+- 계산값에 있는 글자·수치·십성·합충만 근거로 쓰고, 없는 값을 지어내지 않습니다.
+- 신호등(🟢 좋음 / 🟡 무난 / 🔴 조심)과 한 줄 판정, 가장 좋은 달·조심할 달과 모순되지 않게 씁니다.
+- 번호를 붙이지 말고 이야기하듯 이어 쓰며, '마음을 편히 가지세요'처럼 막연한 위로로 끝내지 않습니다.
+- 다 쓴 뒤 갈래마다 문장 수와 글자 수를 세어 보고, 모자라면 계산값 근거와 생활 장면을 더해 그 자리에서 늘려 씁니다."""
+
+NYINT_FINAL_BLOCK = """[마지막 점검 — 답을 쓰기 전에 스스로 확인하세요]
+- 다섯 갈래(total·wealth·love·work·health)를 모두 썼는지. 하나라도 빠지면 안 됩니다.
+- 갈래마다 문단 세 개, 위에서 정한 글자 수를 채웠는지.
+- 한 문장이 50자를 넘으면 끊었는지.
+- 계산값에 없는 날짜·수치·띠·합충을 지어내지 않았는지.
+- 신호등·한 줄 판정·좋은 달·조심할 달과 모순되지 않는지.
+- '~습니다' 합니다체 없이 해요체로 썼는지(마지막 건강 참고용 안내 문장만 예외).
+
+형식은 반드시 아래 JSON 하나만 출력하세요. 다른 말, 인사말, 코드블록 표시를 붙이지 마세요.
+body 대신 paras에 문단을 나누어 넣습니다. 각 갈래의 paras는 정확히 세 개입니다.
+{"sections":[
+{"key":"total","paras":["첫째 문단","둘째 문단","셋째 문단"]},
+{"key":"wealth","paras":["첫째 문단","둘째 문단","셋째 문단"]},
+{"key":"love","paras":["첫째 문단","둘째 문단","셋째 문단"]},
+{"key":"work","paras":["첫째 문단","둘째 문단","셋째 문단"]},
+{"key":"health","paras":["첫째 문단","둘째 문단","셋째 문단"]}
+]}"""
+
+
+def _newyear_v95_block(ny: dict) -> str:
+    """v95 — AI 통합 신년사주가 함께 보는 계산 근거(원국·신강약·십성 개수·가족 자리·귀인 띠 3단·일의 그릇)."""
+    if not ny:
+        return ""
+    strength = ny.get("strength") or {}
+    tg = ny.get("tenGodCounts") or {}
+    ep = ny.get("elementsPct") or {}
+    dw = ny.get("daewunInfo") or {}
+    palaces = ny.get("familyPalaces") or []
+    z = ny.get("zodiac") or {}
+    job = ny.get("jobType") or {}
+    lines = ["[2027년 통합 계산값 — v95 · 사주 원국과 귀인 띠]"]
+    lines.append(f"- 사주 여덟 글자: {_ny_text(ny.get('pillarsText'), '-')}")
+    lines.append(f"- 타고난 나(일간): {_ny_text(ny.get('dayMaster'), '-')} ({_ny_text(ny.get('dayMasterElement'), '-')})")
+    if strength:
+        lines.append(
+            f"- 기운의 세기: {_ny_text(strength.get('verdict'), '-')} "
+            f"(일간을 돕는 기운 {_ny_text(strength.get('supportPct'), '-')}%)"
+        )
+    if isinstance(ep, dict) and ep:
+        bits = [f"{k} {v}%" for k, v in ep.items() if isinstance(v, (int, float))]
+        if bits:
+            lines.append("- 다섯 기운 비율: " + " · ".join(bits))
+    if isinstance(tg, dict) and tg:
+        bits = [f"{k} {v}개" for k, v in tg.items() if isinstance(v, int)]
+        if bits:
+            lines.append("- 기운의 역할 개수: " + " · ".join(bits))
+    if dw and dw.get("pillar"):
+        lines.append(
+            f"- 지금 지나는 큰 계절(대운): {dw.get('pillar')} 대운 ({dw.get('yearFrom')}~{dw.get('yearTo')}, "
+            f"만 {dw.get('ageFrom')}~{dw.get('ageTo')}세) — 위 {dw.get('stemTenGod')}, 아래 {dw.get('branchTenGod')}"
+        )
+    elif ny.get("daewun"):
+        lines.append(f"- 지금 지나는 큰 계절(대운): {ny.get('daewun')}")
+    if palaces:
+        rows = []
+        for p in palaces:
+            if not isinstance(p, dict) or p.get("empty"):
+                continue
+            rows.append(f"{p.get('name') or p.get('key')} {p.get('char')}({p.get('tenGod')})")
+        if rows:
+            lines.append("- 가족 자리(육친궁): " + " · ".join(rows))
+    if isinstance(z, dict) and z:
+        def _zrow(x, keys=("factors",)):
+            bits = []
+            for kk in keys:
+                v = x.get(kk) or []
+                if v:
+                    bits.append("·".join(str(a) for a in v))
+            return f"{x.get('animal')}띠({'; '.join(bits)})" if bits else f"{x.get('animal')}띠"
+        if z.get("good"):
+            lines.append("- 곁에 두면 힘이 되는 띠: " + ", ".join(_zrow(x) for x in z.get("good")))
+        if z.get("mixed"):
+            lines.append("- 도움과 부딪힘이 함께 오는 띠: " + ", ".join(_zrow(x, ("factors", "conflicts")) for x in z.get("mixed")))
+        if z.get("caution"):
+            lines.append("- 거리를 둘 띠: " + ", ".join(_zrow(x, ("conflicts",)) for x in z.get("caution")))
+        else:
+            lines.append("- 거리를 둘 띠: 없음(거리를 둘 띠로 계산된 띠 없음)")
+    if isinstance(job, dict) and job.get("primary"):
+        p = job.get("primary") or {}
+        lines.append(f"- 일의 그릇: {p.get('name')} {p.get('share')}% — {p.get('summary')}. 어울리는 일: {p.get('jobs')}")
+    return "\n".join(lines)
+
+
+def build_newyear_integrated_prompt(payload: dict) -> str:
+    """v95 — AI 통합 2027 신년사주 깊이 읽기 프롬프트. 기존 newyear 계산값 블록(_newyear_block)을 그대로 재사용한다."""
+    ny = payload.get("newyear") or {}
+    saju = payload.get("saju") or {}
+    birth = payload.get("birth") or {}
+    solar = birth.get("solar") or {}
+    question = (payload.get("question") or "").strip() or "2027년 한 해를 총운·재물운·인연운·일·직장·건강운으로 깊이 풀어 주세요."
+
+    saju_lines = []
+    if solar and solar.get("year"):
+        saju_lines.append(f"- 양력 {solar.get('year')}년 {solar.get('month')}월 {solar.get('day')}일")
+    if isinstance(saju, dict) and saju:
+        if saju.get("pillarsText"):
+            saju_lines.append(f"- 사주 여덟 글자: {saju.get('pillarsText')}")
+        try:
+            if saju.get("elements"):
+                saju_lines.append(f"- 다섯 기운 분포: {_element_text_with_pct(saju)}")
+        except Exception:  # noqa: BLE001
+            pass
+        strength = saju.get("strength") or {}
+        if strength:
+            saju_lines.append(f"- 기운이 센 편인지: {_strength_detail_text(strength)}")
+        yong = saju.get("yongsin") or {}
+        if yong:
+            saju_lines.append(
+                f"- 힘이 되는 기운: {', '.join(yong.get('yongsin') or []) or '-'} / 조심할 기운: {', '.join(yong.get('gisin') or []) or '없음'}"
+            )
+    saju_block = ("[내 사주]\n" + "\n".join(saju_lines)) if saju_lines else "[내 사주]\n- 사주 정보가 없습니다. 2027 계산값만으로 풀고 없는 값을 지어내지 마세요."
+
+    intro = (
+        "아래는 사용자의 사주 원국·2027 정미년 신년운세 계산값입니다. 계산을 다시 하지 말고 주어진 값만 인용해, "
+        "2027년 한 해를 다섯 갈래 이야기로 깊이 풀어 주세요."
+    )
+    return f"""{intro}
+
+{_newyear_block(ny)}
+
+{_newyear_v95_block(ny)}
+
+{saju_block}
+
+[질문과 주제]
+- 주제: 2027 정미년 신년운세 (AI 통합 2027 신년사주)
+- 사용자의 물음: "{question}"
+- 이 물음에 갈래마다 첫 문장에서 방향을 분명히 밝히고, 곧바로 계산값 근거를 붙입니다.
+
+[써 주실 것]
+{NYINT_ASK_BLOCK}
+
+{NYINT_FINAL_BLOCK}"""
+
+
 _TAROT_STAGES = ("mirror", "weather", "step")
 _STAGE_MARK = re.compile(r"^[123]\) (mirror|weather|step) — ")
 # 단별 지시 뒤에 붙는 공통 규칙 줄 — 병렬 호출에서는 같은 규칙을 따로 붙이므로 잘라 낸다.
@@ -4880,14 +5083,124 @@ def generate_tarot(payload: dict, system: str, deadline: float) -> dict:
     return out
 
 
+def generate_newyear_integrated(payload: dict, deadline: float) -> dict:
+    """v95 — AI 통합 2027 신년사주 깊이 읽기. 기존 타로 생성 경로(한 번에 받고, 모자란 갈래만 한 번 더 보정)를 본떠
+    다섯 갈래(total·wealth·love·work·health)를 한 번에 받는다. 기존 newyear 3단(mirror·weather·step)은 건드리지 않는다."""
+    keys = list(NYINT_SECTION_KEYS)
+    key_names = [k for k, _t in keys]
+    base_prompt = build_newyear_integrated_prompt(payload)
+    errors: list[str] = []
+    state = {"model": "", "calls": 0, "quota": False}
+    got: dict[str, dict] = {}
+
+    def ask_gemini(prompt: str, seconds: float) -> dict | None:
+        state["calls"] += 1
+        try:
+            text, model, _key = call_gemini(
+                prompt, min(deadline, time.monotonic() + seconds), NYINT_SYSTEM_PROMPT, temperature=0.6,
+            )
+        except GeminiError as exc:
+            state["quota"] = state["quota"] or bool(getattr(exc, "quota", False))
+            errors.append(f"nyint: {exc}")
+            return None
+        except Exception as exc:  # noqa: BLE001 - 한 번 실패하면 보정으로 한 번만 더
+            errors.append(f"nyint: {exc}")
+            return None
+        state["model"] = state["model"] or model
+        try:
+            return extract_json(text)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"nyint: parse {exc}")
+            return None
+
+    def absorb(data: dict | None) -> None:
+        if not data:
+            return
+        _join_section_paras(data)
+        secs, _months = normalize(data, keys, payload)
+        for sec in secs:
+            body = _v83_guard_text(sec.get("body") or "", payload)
+            if "▸" in body:
+                body = _v83_strip_arrows(body)
+            sec["body"] = _plain_words_keep_evidence(body)
+            if not sec["body"]:
+                continue
+            before = got.get(sec["key"])
+            if before is None or _body_len(sec) > _body_len(before):
+                got[sec["key"]] = sec
+
+    absorb(ask_gemini(base_prompt, 42.0))
+
+    def short_keys() -> list[str]:
+        return [k for k in key_names if k not in got or _body_len(got[k]) < NYINT_MIN_CHARS.get(k, 0)]
+
+    short = short_keys()
+    total_now = sum(_body_len(got[k]) for k in got)
+    if (short or total_now < NYINT_MIN_TOTAL) and not state["quota"] and deadline - time.monotonic() > EXPAND_MIN_REMAINING:
+        want = short or key_names
+        draft = "\n\n".join(
+            f'[{k} 초안 — {_body_len(got[k])}자]\n{got[k].get("body") or ""}' if k in got else f'[{k} — 아직 받지 못한 갈래]'
+            for k in want
+        )
+        expand = base_prompt + f"""
+
+[다시 쓰기 — 분량 보정 (v95)]
+위 지침대로 쓴 초안인데 {', '.join(want)} 갈래가 빠졌거나 너무 짧습니다(지금 합계 {total_now}자, 목표 {NYINT_MIN_TOTAL}자 이상).
+- v95 형식(갈래마다 이야기체 문단 세 개)을 그대로 지키고, 위 [써 주실 것]에서 정한 글자 수만큼 다시 씁니다.
+- 초안의 좋은 장면과 괄호 근거는 살리고, 모자란 갈래는 계산값 근거(세운·월운·대운·십성·합충·귀인 띠)와 생활 장면을 더해 늘립니다.
+- 신호등·한 줄 판정·좋은 달·조심할 달과 모순되지 않게 쓰고, 없는 날짜를 만들지 않습니다.
+- 출력은 처음과 같은 JSON 하나만, sections에는 {', '.join(want)} 갈래만 넣습니다(각 갈래 paras 세 개).
+
+지금까지 쓴 초안:
+{draft}"""
+        absorb(ask_gemini(expand, 30.0))
+
+    # Gemini가 통째로 비었을 때만(키는 있는데 한도·오류) OPENAI_API_KEY 로 같은 프롬프트를 한 번 더 시도한다.
+    if not got and os.environ.get("OPENAI_API_KEY") and deadline - time.monotonic() > 8:
+        try:
+            state["calls"] += 1
+            text, model = call_openai(base_prompt, deadline, NYINT_SYSTEM_PROMPT)
+            state["model"] = state["model"] or model
+            absorb(extract_json(text))
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"nyint-openai: {exc}")
+
+    sections = [got[k] for k in key_names if k in got]
+    missing = short_keys()
+    out = {
+        "source": "gemini" if sections else "error",
+        "model": state["model"] or GEMINI_MODEL,
+        "mode": "tarot",
+        "detail": "nyint",
+        "sections": sections,
+        "months": [],
+        "lengths": {s.get("key"): _body_len(s) for s in sections},
+        "totalChars": sum(_body_len(s) for s in sections),
+        "stages": key_names,
+        "complete": not missing,
+        "missing": missing,
+        "calls": state["calls"],
+    }
+    if state["quota"]:
+        out["quota"] = True
+    if errors:
+        out["errors"] = errors[:6]
+    return out
+
+
 def generate(payload: dict) -> dict:
     mode = payload.get("mode") or "saju"
     is_gunghap = mode == "gunghap"
     is_today = mode == "today"
     is_tarot = mode == "tarot"
     is_sajuask = mode == "sajuask"          # v79 — 사주 보기: 타로 카드 없이 사주만으로 물음에 답한다
+    # v95 — AI 통합 2027 신년사주 깊이 읽기: 기존 tarot 모드를 그대로 타고 detail='nyint' 일 때만 분기한다.
+    is_nyint = is_tarot and str(payload.get("detail") or "").strip().lower() == "nyint"
     if not (gemini_keys() or os.environ.get("OPENAI_API_KEY")):
         return {"source": "none", "mode": mode, "sections": [], "months": []}
+
+    if is_nyint:
+        return generate_newyear_integrated(payload, time.monotonic() + GENERATION_BUDGET)
 
     if is_gunghap:
         prompt, system, keys = build_gunghap_prompt(payload), GUNGHAP_SYSTEM_PROMPT, GUNGHAP_SECTION_KEYS

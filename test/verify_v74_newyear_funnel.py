@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. sw.js CACHE_NAME = 'saju-web-v94-2' (v74 없음 · v74 기능은 이 테스트 전체에서 계속 검증)
+  1. sw.js CACHE_NAME = 'saju-web-v95' (v74 없음 · v74 기능은 이 테스트 전체에서 계속 검증)
   2. 정적 확인 — newyear2027.js · index.html · sw.js
      · 무료 전면: 2027 한 장 요약 성적표(키워드 + 재물·건강·가족·일(문서) 신호등 4칸)
        + 내 사주 × 2027 정미년(丁未) 궁합 한 줄 + 승부 걸 1달(최고 1개) · 몸 사릴 1달(최저 1개) · 피할 함정 1개
@@ -59,7 +59,7 @@ def check(name, ok, detail=""):
 # 1. sw.js 캐시 버전
 # ---------------------------------------------------------------------------
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v94-2'", "const CACHE_NAME = 'saju-web-v94-2';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v95'", "const CACHE_NAME = 'saju-web-v95';" in sw, sw[:200])
 check("sw.js 예전 캐시 이름(saju-web-v73·v74) 없음", "saju-web-v73" not in sw and "saju-web-v74" not in sw, "")
 
 # ---------------------------------------------------------------------------
@@ -342,11 +342,13 @@ def _run_ui(shots: str) -> None:
                 all("nyMoves" not in x and "nyGuiin" not in x and "nyChecks" not in x for x in front["frontTextBeforeShare"])
                 and len(front["frontTextBeforeShare"]) == 2
                 and "nyPick" in front["frontTextBeforeShare"] and "nyTrap" in front["frontTextBeforeShare"], str(front["frontTextBeforeShare"]))
-        check_b("12달 전체 표·2달 전체·귀인일·4대 체크는 접힘(#nyMore 닫힘) 안 — 전면에 안 보임",
-                front["foldOpen"] is False and front["months"] == 12 and front["monthsVisible"] is False
-                and front["inFold"]["nyMoves"]["inFold"] and not front["inFold"]["nyMoves"]["visible"]
-                and front["inFold"]["nyGuiin"]["inFold"] and not front["inFold"]["nyGuiin"]["visible"]
-                and front["inFold"]["nyChecks"]["inFold"] and not front["inFold"]["nyChecks"]["visible"],
+        # v95 — 성님이 "읽을 거리가 없어 보인다"고 하셔서 접힘(#nyMore)을 기본 펼침으로 바꿈(12달 표·2달 전체·귀인일·4대 체크가 바로 보임).
+        #      (v95 이전에는 접힘이 닫힌 채였다 — 이 검사문만 v95 의도로 바꿨다.)
+        check_b("v95 기본 펼침(#nyMore open): 12달 전체 표·2달 전체·귀인일·4대 체크가 스크롤로 바로 보임",
+                front["foldOpen"] is True and front["months"] == 12 and front["monthsVisible"] is True
+                and front["inFold"]["nyMoves"]["inFold"] and front["inFold"]["nyMoves"]["visible"]
+                and front["inFold"]["nyGuiin"]["inFold"] and front["inFold"]["nyGuiin"]["visible"]
+                and front["inFold"]["nyChecks"]["inFold"] and front["inFold"]["nyChecks"]["visible"],
                 str((front["foldOpen"], front["months"], front["inFold"])))
         check_b("접힘 안내에 12달 표 · 귀인일 · 4대 체크 · 개운 팁 포함", "12달" in front["foldSummary"] and "귀인일" in front["foldSummary"]
                 and "5060 현실 4대 체크" in front["foldSummary"] and "개운 팁" in front["foldSummary"], front["foldSummary"])

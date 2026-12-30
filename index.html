@@ -747,6 +747,54 @@
   .ny-fold[open] > summary::after{transform:rotate(180deg)}
   .ny-fold__body{padding:0 12px 13px;border-top:1px solid var(--line)}
   .ny-fold__body .ny-hero__special{margin-top:10px}
+  /* v95 — 2027년 전반 통합 풀이(여섯 갈래 장문) + AI 통합 신년사주 깊이 읽기 */
+  .ny95{margin-top:18px;padding:14px 12px 13px;border:1px solid var(--gold-2);border-radius:16px;
+    background:linear-gradient(180deg,var(--gold-soft) 0%,var(--surface) 140px)}
+  .ny95__eyebrow{margin:0;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--gold)}
+  .ny95__title{margin:5px 0 0;font-family:"Hahmlet",Georgia,serif;font-size:17px;font-weight:600;line-height:1.4;color:var(--ink);word-break:keep-all}
+  .ny95__sub{margin:6px 0 0;font-size:12px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
+  .ny95-toc{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0}
+  .ny95-toc__a{display:inline-flex;align-items:center;gap:3px;min-height:34px;padding:5px 9px;border:1px solid var(--gold-2);border-radius:999px;
+    background:var(--surface);font-size:11.5px;font-weight:700;color:var(--ink);text-decoration:none;line-height:1.3}
+  .ny95-toc__a:active{background:var(--gold-soft)}
+  .ny95__meta{margin:8px 0 0;font-size:10.5px;color:var(--ink-3);letter-spacing:.01em}
+  .ny95-sec{margin-top:12px;padding:12px 12px 11px;border:1px solid var(--line);border-radius:14px;background:var(--surface);scroll-margin-top:84px}
+  .ny95-sec__top{display:flex;align-items:flex-start;gap:7px}
+  .ny95-sec__ico{flex:0 0 auto;font-size:17px;line-height:1.25}
+  .ny95-sec__t{margin:0;font-family:"Hahmlet",Georgia,serif;font-size:14.5px;font-weight:600;line-height:1.45;color:var(--ink);letter-spacing:-.01em;word-break:keep-all}
+  .ny95-sec__lead{margin:5px 0 0;font-size:11px;line-height:1.55;color:var(--ink-3);word-break:keep-all}
+  .ny95-chips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}
+  .ny95-chip{display:inline-block;max-width:100%;padding:3px 7px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);
+    font-size:10.5px;font-weight:600;line-height:1.45;color:var(--ink-2);word-break:keep-all}
+  .ny95-p{margin:9px 0 0;font-size:13.5px;line-height:1.85;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.005em}
+  .ny95-actions{margin:9px 0 0;padding:0 0 0 20px;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+  .ny95-actions li{margin:5px 0 0}
+  .ny95-actions li::marker{color:var(--gold);font-weight:700}
+  .ny95-ai{margin-top:12px;padding:13px 12px;border:1.5px solid var(--gold-2);border-radius:14px;
+    background:linear-gradient(160deg,var(--surface) 0%,var(--gold-soft) 100%)}
+  .ny95-ai__eyebrow{margin:0;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--gold)}
+  .ny95-ai__t{margin:5px 0 0;font-family:"Hahmlet",Georgia,serif;font-size:14.5px;font-weight:600;line-height:1.45;color:var(--ink);word-break:keep-all}
+  .ny95-ai__sub{margin:5px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+  .ny95-ai .ny-cta{margin-top:10px}
+  .ny95-ai__note{display:block;margin:9px 0 0;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface);
+    font-size:11.5px;line-height:1.6;color:var(--ink-2);text-align:center;word-break:keep-all}
+  .ny95-ai__note[hidden]{display:none}
+  .ny95-ai__retry{margin-left:6px;padding:2px 8px;border:1px solid var(--gold-2);border-radius:999px;background:var(--gold-soft);
+    font-size:11px;font-weight:700;color:var(--gold);cursor:pointer}
+  .ny95-ai__out{margin-top:10px}
+  .ny95-ai__out[hidden]{display:none}
+  .ny95-ai__sec{margin-top:9px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .ny95-ai__sec:first-child{margin-top:0}
+  .ny95-ai__h{margin:0;font-size:13px;font-weight:800;color:var(--ink);line-height:1.45;word-break:keep-all}
+  .ny95-ai__p{margin:7px 0 0;font-size:13px;line-height:1.85;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+  .ny95-ai__loading{margin:0;padding:12px 10px;text-align:center;font-size:12px;line-height:1.6;color:var(--ink-2)}
+  .ny95-ai__loading::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:2px solid var(--gold-2);border-top-color:var(--gold);border-radius:50%;animation:ny95spin .8s linear infinite}
+  @keyframes ny95spin{to{transform:rotate(360deg)}}
+  .ny95-ai .ny-cta[disabled]{opacity:.6;cursor:default}
+  @media (max-width:359px){
+    .ny95{padding:12px 9px 11px}
+    .ny95-p{font-size:13px;line-height:1.8}
+  }
   /* v74 — 무료 전면 다이어트 · 초대장 저장 · 가족 바로 보기 · 가벼운 절단선 */
   .ny-sec--pick .ny-picks{display:grid;gap:8px}
   .ny-pickcard .ny-mo{padding-top:2px;border-top:0}
@@ -3824,7 +3872,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v94.2</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v95</span></p>
 </div>
 
 <script>
@@ -14051,6 +14099,7 @@ TOPIC_DEEP.relation = {
     nyOut.innerHTML = window.NY2027.panelHTML(model);
     nyOut.hidden = false;
     nyLastModel = model;
+    try{ nyAiSeq++; }catch(e){}   /* v95 — 다시 그리면 뒤늦게 오던 AI 깊이 읽기 응답은 버린다 */
     nyBindPanel();
     nyTrack("result_view");
     return true;
@@ -14070,6 +14119,7 @@ TOPIC_DEEP.relation = {
       '</div>' + window.NY2027.panelHTML(model);
     nyOut.hidden = false;
     nyLastModel = model;
+    try{ nyAiSeq++; }catch(e){}
     nyBindPanel();
     nyTrack("result_view");
     return true;
@@ -14091,7 +14141,137 @@ TOPIC_DEEP.relation = {
     if(pdf) pdf.addEventListener("click", function(){ nyTrack("support_click"); });
     var back = el("nyGuestBack");
     if(back) back.addEventListener("click", nyExitGuest);
+    /* v95 — AI 통합 2027 신년사주 깊이 읽기 버튼·다시 불러오기 */
+    var aiDeep = el("nyAiDeep");
+    if(aiDeep) aiDeep.addEventListener("click", function(){ try{ nyStartAiDeep(false); }catch(e){} });
+    var aiNote = el("nyAiNote");
+    if(aiNote) aiNote.addEventListener("click", function(ev){
+      var t = (ev.target && ev.target.closest) ? ev.target.closest("[data-ny-ai-retry]") : null;
+      if(t){ try{ nyStartAiDeep(true); }catch(e){} }
+    });
   }
+
+  /* ---------- v95 — AI 통합 2027 신년사주 깊이 읽기 ----------
+     기존 /api/saju (mode: tarot + detail: nyint)를 그대로 재사용한다 — 새 서버리스·보안키 없음.
+     payload.newyear 에는 2027 계산값과 v95 통합 근거(신강약·십성 개수·가족 자리·귀인 띠 3단·일의 그릇)가 들어 있다.
+     결과는 다른 AI 풀이와 같은 aiStore(tarot_ai_store_v2)에 생년월일 열쇠로 저장해, 같은 사주면 다시 불러오지 않는다. */
+  var NYINT_KEYS = ["total", "wealth", "love", "work", "health"];
+  var NYINT_ICON = { total: "🌊", wealth: "💰", love: "❤️", work: "💼", health: "🩺" };
+  var NYINT_BTN_TEXT = "📜 AI 통합 2027 신년사주 깊이 읽기";
+  var nyAiSeq = 0;
+
+  function nyAiCacheKey(p){
+    if(!p) return "";
+    return ["nyint", p.y, p.m, p.d, (typeof p.h === "number" ? p.h : -1), (p.g || ""),
+      (p.cal || "solar"), (p.leap ? 1 : 0), (p.jasi || "josi"), (typeof p.mi === "number" ? p.mi : -1)].join(".");
+  }
+
+  function nyAiPayloadOf(model, p){
+    var b = null;
+    try{ b = birthOf(p); }catch(e){ b = null; }
+    if(!b) return null;
+    var full = (typeof window.SajuFullForTarot === "function") ? window.SajuFullForTarot(b, Date.now()) : null;
+    var payload = {
+      mode: "tarot",
+      detail: "nyint",
+      question: "2027년 한 해를 총운·재물운·인연운·일·직장·건강운으로 깊이 풀어 주세요.",
+      topicKey: "newyear",
+      topic: "newyear",
+      topicLabel: "2027 정미년 신년운세",
+      modeLabel: "AI 통합 2027 신년사주",
+      readingYear: 2027,
+      cards: [],
+      newyear: (model && model.payload) ? model.payload : null
+    };
+    if(full){ payload.birth = full.birth; payload.saju = full.saju; payload.today = full.today; }
+    return payload;
+  }
+
+  function nyRenderAi(out, data, note){
+    if(!out) return;
+    var byKey = {}, list = (data && data.sections) || [], i, j, k, sec, paras, html = "";
+    for(i = 0; i < list.length; i++){ if(list[i] && list[i].key) byKey[list[i].key] = list[i]; }
+    for(i = 0; i < NYINT_KEYS.length; i++){
+      k = NYINT_KEYS[i];
+      sec = byKey[k];
+      if(!sec || aiBodyLen(sec) < AI_MIN_BODY) continue;
+      html += '<article class="ny95-ai__sec" data-ai-key="' + k + '">' +
+        '<p class="ny95-ai__h">' + NYINT_ICON[k] + ' ' + esc(sec.title || k) + '</p>';
+      paras = String(sec.body || "").split(/\n+/);
+      for(j = 0; j < paras.length; j++){
+        var pp = String(paras[j] || "").trim();
+        if(!pp) continue;
+        html += '<p class="ny95-ai__p">' + esc(pp) + '</p>';
+      }
+      html += '</article>';
+    }
+    out.innerHTML = html;
+    out.hidden = !html;
+    if(note && html){ note.hidden = true; note.innerHTML = ""; }
+  }
+
+  async function nyStartAiDeep(force){
+    var out = el("nyAiOut"), note = el("nyAiNote"), btn = el("nyAiDeep");
+    if(!out || !btn) return null;
+    if(btn.disabled) return null;
+    var p = (nyGuestActive && nyGuestBirth) ? nyGuestBirth : null;
+    if(!p){ try{ p = loadBirth(); }catch(e){ p = null; } }
+    var model = (nyGuestActive && nyGuestModel) ? nyGuestModel : null;
+    if(!model && p){ try{ model = nyModelOf(p); }catch(e){ model = null; } }
+    if(!model && nyLastModel) model = nyLastModel;
+    if(!p || !model){
+      if(note){ note.hidden = false; note.textContent = "생년월일시를 먼저 넣어 주시면 AI 통합 신년사주를 풀어 드려요."; }
+      return null;
+    }
+    var cacheKey = nyAiCacheKey(p);
+    if(!force){
+      var saved = null;
+      try{ saved = aiStoreGet(cacheKey, NYINT_KEYS); }catch(e){ saved = null; }
+      if(saved && saved.sections && saved.sections.length){
+        nyRenderAi(out, saved, note);
+        return { ok: true, cached: true };
+      }
+    }
+    var run = ++nyAiSeq;
+    btn.disabled = true;
+    btn.textContent = "📜 AI가 2027년 통합 신년사주를 쓰고 있어요...";
+    if(note){ note.hidden = true; note.innerHTML = ""; }
+    out.hidden = false;
+    out.innerHTML = '<p class="ny95-ai__loading">내 사주 계산값을 엮어 다섯 가지로 쓰고 있어요. 20~40초쯤 걸려요.</p>';
+    var payload = nyAiPayloadOf(model, p);
+    var got = null, attempt, quota = false, mine = null;
+    for(attempt = 1; attempt <= 2; attempt++){
+      got = payload ? await aiCallOnce(payload) : null;
+      if(run !== nyAiSeq) return null;
+      if(got && got.quota) quota = true;
+      mine = mergeAiData(mine, got, NYINT_KEYS);
+      if(mine && !aiMissing(mine, NYINT_KEYS).length) break;
+      if(quota) break;
+      if(attempt < 2) await aiWait(AI_RETRY_DELAY);
+    }
+    if(run !== nyAiSeq) return null;
+    btn.disabled = false;
+    btn.textContent = NYINT_BTN_TEXT;
+    var missing = aiMissing(mine, NYINT_KEYS);
+    var hasAny = !!(mine && mine.sections && mine.sections.length);
+    if(!hasAny || missing.length){
+      if(hasAny) nyRenderAi(out, mine, note);
+      else { out.hidden = true; out.innerHTML = ""; }
+      if(note){
+        note.hidden = false;
+        note.innerHTML = '<span aria-hidden="true">' + (quota ? "🌙" : "✦") + '</span> ' + (quota
+          ? "오늘의 무료 AI 풀이가 잠시 쉬어 갑니다. 위 2027년 전반 통합 풀이만으로도 한 해를 충분히 읽을 수 있어요. 내일 다시 오시면 이 자리에 이어서 채워 드려요."
+          : "지금 AI가 잠시 붐비어 깊이 읽기를 다 받지 못했어요. 다시 한 번 눌러 보세요.") +
+          ' <button type="button" class="ny95-ai__retry" data-ny-ai-retry="1">다시 불러오기</button>';
+      }
+      return { ok: false, quota: quota, missing: missing };
+    }
+    try{ aiStorePut(cacheKey, mine, NYINT_KEYS); }catch(e){}
+    nyRenderAi(out, mine, note);
+    try{ if(typeof nyTrack === "function") nyTrack("ai_deep_view"); }catch(e){}
+    return { ok: true };
+  }
+  try{ window.nyStartAiDeep = nyStartAiDeep; window.nyAiPayloadOf = nyAiPayloadOf; }catch(e){}
 
   function nyResetFormMode(){
     if(nyForm){

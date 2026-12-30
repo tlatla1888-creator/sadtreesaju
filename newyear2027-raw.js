@@ -12,6 +12,7 @@
  */
 import {
   computeSewun, computeMonthly, computeAuspiciousDays, STEM_ELEMENT, BRANCH_ELEMENT,
+  elementPercentages, analyzeCompanion,
 } from './manseryeok.js';
 
 export const NY2027_YEAR = 2027;
@@ -31,6 +32,12 @@ export function buildNewYear2027Raw({ result, analysis, year = NY2027_YEAR, with
   const seun = computeSewun(result, year);
   const months = computeMonthly(result, year);
   const cur = analysis.daewun && analysis.daewun.current;
+  /* v95 — 2027년 전반 통합 풀이(결정론 장문)의 근거: 신강약·오행 비율·십성 개수·여덟 글자·
+     가족 자리(육친궁)·귀인 띠 3단·일의 그릇·지금 큰 계절(대운). 모두 이 엔진의 계산값 그대로다. */
+  let companion = null;
+  try { companion = analyzeCompanion(result, analysis); } catch (e) { companion = null; }
+  const ep = elementPercentages(result.elements);
+  const tg = analysis.tenGods || {};
   let good = [];
   let caution = [];
   if (withDays) {
@@ -57,7 +64,45 @@ export function buildNewYear2027Raw({ result, analysis, year = NY2027_YEAR, with
     strength: {
       verdict: analysis.strength && analysis.strength.verdict,
       supportPct: analysis.strength && analysis.strength.supportPct,
+      season: analysis.strength && analysis.strength.season,
+      monthElement: analysis.strength && analysis.strength.monthElement,
     },
+    /* v95 — 통합 풀이·AI 심층 풀이가 함께 쓰는 계산 근거 */
+    elementsPct: ep.percents,
+    tenGodCounts: analysis.tenGodCounts || null,
+    pillars: KEYS.filter((k) => result.pillars[k]).map((k) => ({
+      position: k,
+      text: result.pillars[k].text,
+      stemChar: result.pillars[k].stemChar,
+      branchChar: result.pillars[k].branchChar,
+      stemElement: result.pillars[k].stemElement,
+      branchElement: result.pillars[k].branchElement,
+      stemTenGod: (tg[k] && tg[k].stem) || '',
+      branchTenGod: (tg[k] && tg[k].branch) || '',
+    })),
+    daewunInfo: cur ? {
+      pillar: cur.pillar.text, yearFrom: cur.yearFrom, yearTo: cur.yearTo,
+      ageFrom: cur.ageFrom, ageTo: cur.ageTo,
+      stemTenGod: cur.stemTenGod, branchTenGod: cur.branchTenGod,
+    } : null,
+    familyPalaces: (analysis.familyPalaces && analysis.familyPalaces.palaces ? analysis.familyPalaces.palaces : []).map((p) => ({
+      key: p.key, name: p.name, char: p.char, ko: p.ko, animal: p.animal,
+      tenGod: p.tenGod, group: p.group, plain: p.plain, empty: !!p.empty,
+      relations: (p.relations || []).map((r) => ({ type: r.type, text: r.text })),
+    })),
+    zodiac: companion ? {
+      good: (companion.good || []).map((x) => ({ animal: x.animal, char: x.char, factors: x.factors || [] })),
+      mixed: (companion.mixed || []).map((x) => ({ animal: x.animal, char: x.char, factors: x.factors || [], conflicts: x.conflicts || [] })),
+      caution: (companion.caution || []).map((x) => ({ animal: x.animal, char: x.char, conflicts: x.conflicts || [] })),
+    } : null,
+    jobType: analysis.jobType && analysis.jobType.primary ? {
+      primary: {
+        name: analysis.jobType.primary.name, share: analysis.jobType.primary.share,
+        summary: analysis.jobType.primary.summary, jobs: analysis.jobType.primary.jobs,
+        watch: analysis.jobType.primary.watch || '',
+      },
+      patterns: (analysis.jobType.patterns || []).map((p) => ({ key: p.key, name: p.name, share: p.share })),
+    } : null,
     sewun: {
       pillarText: seun.pillar.text,
       stemChar: seun.pillar.stemChar,
