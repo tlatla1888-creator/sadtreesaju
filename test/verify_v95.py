@@ -11,7 +11,7 @@
   3) AI 통합 2027 신년사주 깊이 읽기 — #nyAiDeep → 기존 /api/saju (mode tarot · detail nyint · topicKey newyear)
      1회 생성 · 다섯 갈래 장문 · 캐시 · 한도/오류 폴백 · 다시 불러오기. api/saju.py 의 기존 newyear 3단 경로와
      일반 질문(v81_on) 경로는 건드리지 않는다.
-  4) sw.js saju-web-v95-1 · 주요 정적 파일 프리캐시.
+  4) sw.js saju-web-v95-2 · 주요 정적 파일 프리캐시.
 
 실행:
     python3 test/verify_v95.py [--shots /workspace/downloads/saju-v95-preview]
@@ -74,14 +74,14 @@ raw_js = (ROOT / "newyear2027-raw.js").read_text(encoding="utf-8")
 # 0. 정적 — 버전 · 서비스 워커 · 통합 풀이 · AI 버튼 · 서버 분기
 # ---------------------------------------------------------------------------
 print("--- 0. 정적 — sw v95 · 통합 풀이 · AI 깊이 읽기 · 기존 경로 유지 ---")
-check("sw.js CACHE_NAME = 'saju-web-v95-1'", "const CACHE_NAME = 'saju-web-v95-1';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v95-2'", "const CACHE_NAME = 'saju-web-v95-2';" in sw, sw[:200])
 pre = sw[sw.find("PRECACHE_URLS"): sw.find("];", sw.find("PRECACHE_URLS"))]
 for f in ["./style.css", "./app.js", "./bgm.js", "./manseryeok.js", "./astro-data.js", "./lunar-table.js",
           "./lunar-convert.js", "./newyear2027.js", "./newyear2027-raw.js", "./contents.js", "./manifest.webmanifest"]:
     check(f"sw.js 프리캐시 목록에 {f}", f"'{f}'" in pre, "")
-check("index.html/saju.html 푸터 v95.1", '<span class="site-ver">v95.1</span>' in idx
-      and re.search(r'<footer class="footer">.*?v95\.1', saju_html, re.S) is not None, "")
-check("README v95 절 · saju-web-v95-1", "v95 — 2027년 전반 통합 풀이" in readme and "saju-web-v95-1" in readme, "")
+check("index.html/saju.html 푸터 v95.2", '<span class="site-ver">v95.2</span>' in idx
+      and re.search(r'<footer class="footer">.*?v95\.2', saju_html, re.S) is not None, "")
+check("README v95 절 · saju-web-v95-2", "v95 — 2027년 전반 통합 풀이" in readme and "saju-web-v95-2" in readme, "")
 
 for needle in ["function integratedOf(", "function ny95Total(", "function ny95Money(", "function ny95Love(",
                "function ny95Work(", "function ny95Health(", "function ny95Plan(", "function integratedHTML(",

@@ -60,7 +60,7 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v88) ---")
-check("sw.js CACHE_NAME = 'saju-web-v95-1'", "const CACHE_NAME = 'saju-web-v95-1';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v95-2'", "const CACHE_NAME = 'saju-web-v95-2';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v87) 없음", "saju-web-v87" not in sw, "")
 check("index.html 푸터에 v95 표기", re.search(r"site-foot.*?v95", idx) is not None, "")
 check("saju.html 푸터에 v95 표기", re.search(r'<footer class="footer">.*?v95', saju_html, re.S) is not None, "")

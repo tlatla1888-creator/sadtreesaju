@@ -10,9 +10,11 @@
  *   접혀 있던 알맹이(12달 전체 표·귀인일·5060 현실 4대 체크·개운 팁)를 기본으로 펼쳐 둔 것과 함께 캐시 이름을 올린다.
  * - v95.1 — 「2027년 운세」에서 통합 풀이와 겹치던 상단 4대 흐름 카드를 걷어 내고, 통합 풀이·안내 문구의
  *   기계적인 ‘계산’ 표현을 다듬었다. 2027 타로 카드 3장도 펼친 화면에서 가로 3열로 보이게 고쳤다.
+ * - v95.2 — 「2027년 운세」 화면 맨 아래에 1:1 맞춤 심화 리포트(오픈 특가 소책자 PDF 배너 · 리틀리 직링크)를
+ *   더하면서 캐시 이름을 올린다. 표지 견본 이미지 assets/premium-2027-cover.webp 도 미리 받아 둔다.
  */
 
-const CACHE_NAME = 'saju-web-v95-1';
+const CACHE_NAME = 'saju-web-v95-2';
 
 const PRECACHE_URLS = [
   './',
@@ -35,6 +37,7 @@ const PRECACHE_URLS = [
   './img/bg-v5-tarot.webp',
   './img/bg-v5-all.webp',
   './img/hero-card.jpg',
+  './assets/premium-2027-cover.webp',
 ];
 
 self.addEventListener('install', (event) => {

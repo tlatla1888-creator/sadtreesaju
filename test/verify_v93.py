@@ -2,7 +2,7 @@
 """v93 검증 — 한 줄 결론(한 줄 직언) 문장 중간 절단 근본 제거 (로컬 브랜치 feat/v93-verdict-no-midcut).
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v95-1' · index.html/saju.html 푸터 v93 · README v93 절
+  sw.js CACHE_NAME = 'saju-web-v95-2' · index.html/saju.html 푸터 v93 · README v93 절
   index.html — compactVerdictLine 이 괄호 밖 첫 문장(v92FirstSentenceCut)을 통째로 유지 ·
                괄호 짝 도우미(v93ParensBalanced) · aiVerdictLine 글자 수 상한 slice(0, 300) 없음
                · v92ClauseCut · v92BadTailStart · V92_ORPHAN_MODS · v84Boundaries · v84ShaveLead 제거
@@ -85,7 +85,7 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v93) · 정적 확인 ---")
-check("sw.js CACHE_NAME = 'saju-web-v95-1'", "const CACHE_NAME = 'saju-web-v95-1';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v95-2'", "const CACHE_NAME = 'saju-web-v95-2';" in sw, sw[:120])
 check("index.html 푸터에 v95 표기", re.search(r"site-foot.*?v95", idx) is not None, "")
 check("saju.html 푸터에 v95 표기", re.search(r'<footer class="footer">.*?v95', saju_html, re.S) is not None, "")
 check("README v93 절 추가", "v93 — 한 줄 결론 문장 중간 절단 근본 제거" in readme and "saju-web-v94" in readme, "")
