@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. 정적 — sw.js CACHE_NAME = 'saju-web-v96.1' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
+  1. 정적 — sw.js CACHE_NAME = 'saju-web-v96.2' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
      vercel.json /tarot·/tarot.html → /?tab=tarot · saaskr 인증 메타 태그 유지 · 푸터 v78
      · 폰트(Gowun Dodum·Noto Sans KR 500) · 대문 v5 문구('타로와 사주를 함께 풀어 드려요.') ·
        자주 찾는 고민 3칩 + 다른 고민 8칩 + 2인 궁합 · 그림 버튼 3개(★ 인기) · 2027 배너 · 복채 1,000원
@@ -60,12 +60,12 @@ saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 bgm = (ROOT / "bgm.js").read_text(encoding="utf-8")
 vercel = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
 
-check("sw.js CACHE_NAME = 'saju-web-v96.1'", "const CACHE_NAME = 'saju-web-v96.1';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v96.2'", "const CACHE_NAME = 'saju-web-v96.2';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v77) 없음", "saju-web-v77" not in sw, "")
 check("sw.js 프리캐시: bg-v5-saju/tarot/all.webp + hero-card.jpg",
       all(x in sw for x in ["./img/bg-v5-saju.webp", "./img/bg-v5-tarot.webp", "./img/bg-v5-all.webp", "./img/hero-card.jpg"]), "")
-check("index.html 푸터에 v96.1 표기", re.search(r"site-foot.*?v96\.1", idx) is not None, "")
-check("saju.html 푸터에 v96.1 표기", re.search(r'<footer class="footer">.*?v96\.1', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v96.2 표기", re.search(r"site-foot.*?v96\.2", idx) is not None, "")
+check("saju.html 푸터에 v96.2 표기", re.search(r'<footer class="footer">.*?v96\.2', saju_html, re.S) is not None, "")
 
 # 배경 이미지 3장 — WebP, 80~150KB 수준
 for nm in ("saju", "tarot", "all"):
@@ -99,13 +99,13 @@ for needle in [
     "누가·무엇을·언제까지 적으면 콕 집어 답해요.",
     'id="gateAskForm"', 'id="gateAskInput"', 'data-gate-topic="today"', 'data-gate-topic="money"', 'data-gate-topic="decision"',
     'id="gateMoreBtn"', 'id="gateMore"', 'data-gate-topic="health"', 'data-gate-topic="person"', 'data-gate-topic="family"',
-    'id="gateGhBtn"', 'id="gateCardSaju"', 'id="gateCardTarot"', 'id="gateCardAll"',
-    "사주 보기", "타로 보기", "사주+타로 종합", "타고난 성향과 운의 흐름", "바로 카드 뽑기로 답 찾기", "사주와 카드로 함께 심층 해석",
-    "★</span> 인기", 'id="gateNy"', "2027 정미년 신년운세", "1년 전체 흐름", "결과는 참고용이에요",
+    'id="gateGhBtn"', 'id="gateSaju"', 'id="gateTarot"', 'id="gateAll"',
+    "내 사주보기", "내 타로보기", "내 사주·타로 함께보기", "생년월일시 입력", "질문·카드 3장 뽑기",
+    'id="gateNy"', "2027 丁未年 · 붉은 양의 해", "2027년 나의 신년운세", "1년 흐름", "결과는 참고용이에요",
     "https://litt.ly/sadtree/sale/DwG7WiV", "복채 1,000원 놓기",
-    "광고·가입 없이", "오늘의 기운, 차분하게 읽고 움직이는 날", "광고 없음", "가입 없음", "무료",
+    "오늘의 기운, 차분하게 읽고 움직이는 날", "광고 없음", "가입 없음", "무료",
     'id="gateHistBtn"', 'id="gateToast"',
-    'url("img/bg-v5-saju.webp")', 'url("img/bg-v5-tarot.webp")', 'url("img/bg-v5-all.webp")',
+    'src="img/jungmi-sheep-2027.webp"',
 ]:
     check(f"대문: 「{needle[:40]}」 있음", needle in idx, "")
 
@@ -116,6 +116,9 @@ check("대문: 점선 예시 칩(qTailChips)·저장된 내 정보 바 없음",
 gate_start = idx.find('<section class="view" id="viewGate"')
 gate_end = idx.find('<section class="view" id="viewRead"', gate_start)
 gate_html = idx[gate_start:gate_end]
+check("대문 정리(v96.2): 밑의 3칸 타일(#gateCards·gateCard*) 없음 · 중복 문구 '광고·가입 없이' 없음 · 타일 CSS 없음",
+      "gateCards" not in gate_html and "gateCardSaju" not in gate_html and "gateCardTarot" not in gate_html
+      and "gateCardAll" not in gate_html and "광고·가입 없이" not in gate_html and "g-cards" not in idx and ".g-card{" not in idx, "")
 check("대문 안에 생년월일 입력(connectCard·selYear)·카드 뽑기(stage·shuffleBtn)·음악 버튼 없음",
       "connectCard" not in gate_html and 'id="shuffleBtn"' not in gate_html and 'data-bgm-slot' not in gate_html and 'id="bgm-btn"' not in gate_html, "")
 check("대문 안에 질문 칩은 오늘 운세·돈·재물·결정·선택 3개 + 더보기 8개(건강·인연·가족·일·자녀·계약·조심·나들이)",
@@ -359,9 +362,9 @@ def main():
             })""")
             check_b(f"대문 {w}×{h}: 세로 스크롤 0 · 가로 넘침 0 · 글씨 잘림 0",
                     m["vScroll"] <= 0 and m["hScroll"] <= 0 and not m["clipped"], m)
-            check_b(f"대문 {w}×{h}: 대문 열림 · '타로와 사주를 함께' · 그림 버튼 3개 · 첫 줄 칩 3개 · 음악 버튼 없음",
+            check_b(f"대문 {w}×{h}: 대문 열림 · '타로와 사주를 함께' · 밑의 3칸 타일 없음(0) · 첫 줄 칩 3개 · 음악 버튼 없음",
                     st["gate"] and st["read"] is True and "타로와 사주를 함께 풀어 드려요." in st["sub"]
-                    and st["cards"] == 3 and st["chips"] == 3 and st["music"] is False and st["h1"] == "마음을 읽는 사주타로", st)
+                    and st["cards"] == 0 and st["chips"] == 3 and st["music"] is False and st["h1"] == "마음을 읽는 사주타로", st)
             shot(page, f"v78_gate_{w}x{h}.png")
             ctx.close()
 
@@ -384,7 +387,7 @@ def main():
         page.locator("#gateMoreBtn").click()
 
         # 사주 보기
-        page.locator("#gateCardSaju").click()
+        page.locator("#gateSaju").click()
         page.wait_for_timeout(450)
         sv = page.evaluate("""() => ({
           path: location.search, label: document.querySelector('.itab.is-active').textContent.trim(),
@@ -406,7 +409,7 @@ def main():
         # 사주 보기 → 타로 보기
         page.locator("#gateBackBtn").click()
         page.wait_for_timeout(300)
-        page.locator("#gateCardTarot").click()
+        page.locator("#gateTarot").click()
         page.wait_for_timeout(450)
         tv = page.evaluate("""() => ({
           path: location.search, label: document.querySelector('.itab.is-active').textContent.trim(),
@@ -421,7 +424,7 @@ def main():
         # 종합 (뽑기 전) — 카드 뽑기 없음 + 타로 보기로 안내
         page.locator("#gateBackBtn").click()
         page.wait_for_timeout(300)
-        page.locator("#gateCardAll").click()
+        page.locator("#gateAll").click()
         page.wait_for_timeout(450)
         av = page.evaluate("""() => ({
           path: location.search, label: document.querySelector('.itab.is-active').textContent.trim(),
@@ -451,7 +454,7 @@ def main():
         page.wait_for_timeout(200)
         filled = page.evaluate("() => document.getElementById('gateAskInput').value")
         check_b("대문 '돈·재물' 칩 → 질문 칸에 물음이 채워짐", "돈과 재물의 흐름" in filled, filled[:40])
-        page.locator("#gateCardTarot").click()
+        page.locator("#gateTarot").click()
         page.wait_for_timeout(400)
         page.locator("#shuffleBtn").click()
         page.wait_for_selector("#fan .fan-card", timeout=8000)
@@ -483,7 +486,7 @@ def main():
         # 대문 → 종합 (이미 뽑음 → 바로 종합 해석)
         page.locator("#gateBackBtn").click()
         page.wait_for_timeout(300)
-        page.locator("#gateCardAll").click()
+        page.locator("#gateAll").click()
         page.wait_for_timeout(500)
         al = page.evaluate("""() => ({
           path: location.search, label: document.querySelector('.itab.is-active').textContent.trim(),

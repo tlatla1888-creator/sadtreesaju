@@ -19,9 +19,13 @@
  *   바꾸고, 중앙 그림을 왼쪽 사주 오행 명반(원형 배지) + 오른쪽 타로 카드 팬으로 나란히 두었다.
  *   가운데 메인 버튼도 '📜 내 사주 바로 보기'(?tab=saju)와 '✦ 카드 3장 바로 뽑기'(#gateQuickDraw) 두 개를
  *   같은 폭·같은 높이로 나란히 두고, 하단 세 갈래 타일을 조금 낮춰 여백을 주었다. 함께 캐시 이름을 올린다.
+ * - v96.2 — 첫 화면 대문에서 밑의 중복 3칸 타일을 걷어 내고, ‘내 사주보기’·‘내 타로보기’·‘★ 인기 · 내 사주·타로 함께보기’ 한 줄로 정리했다.
+ *   ‘내 타로보기’는 바로 뽑지 않고 카드 뽑기 화면(?tab=tarot)으로 간다. 2027 신년운세 배너를 정미년(붉은 양의 해) 일러스트
+ *   img/jungmi-sheep-2027.webp 와 ‘2027 丁未年 · 붉은 양의 해’ 배지가 있는 강조 카드로 바꾸고, 중복 문구 ‘광고·가입 없이 10초’를 걷어 냈다.
+ *   함께 캐시 이름을 올리고 새 일러스트를 미리 받아 둔다.
  */
 
-const CACHE_NAME = 'saju-web-v96.1';
+const CACHE_NAME = 'saju-web-v96.2';
 
 const PRECACHE_URLS = [
   './',
@@ -46,6 +50,7 @@ const PRECACHE_URLS = [
   './img/hero-card.jpg',
   './assets/premium-2027-cover.webp',
   './img/gate-v96-sky.webp',
+  './img/jungmi-sheep-2027.webp',
 ];
 
 self.addEventListener('install', (event) => {

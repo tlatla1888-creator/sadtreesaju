@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. sw.js CACHE_NAME = 'saju-web-v96.1' (v74 없음)
+  1. sw.js CACHE_NAME = 'saju-web-v96.2' (v74 없음)
   2. 정적 확인 — index.html · api/saju.py
      · 주제별 가중치(돈=재성, 계약=관성·인성, 건강=충·형·기신, 가족=합·식상·비겁) · 5일 일진 · 지난 날짜 제외
      · 2단 사주 풀이용 [고민 주제별 달·일진] · [v75 관점 연결 — 총운과 이 고민의 차이]
@@ -78,7 +78,7 @@ TOPIC_KEYS = ["money", "contract", "health", "family"]
 # 1. sw.js 캐시 버전
 # ---------------------------------------------------------------------------
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-check("sw.js CACHE_NAME = 'saju-web-v96.1'", "const CACHE_NAME = 'saju-web-v96.1';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v96.2'", "const CACHE_NAME = 'saju-web-v96.2';" in sw, sw[:200])
 check("sw.js 예전 캐시 이름(saju-web-v74) 없음", "saju-web-v74" not in sw, "")
 
 # ---------------------------------------------------------------------------
@@ -776,7 +776,7 @@ def main():
         print("  --- QA: 건강 질문으로 주제별 차이 확인 ---")
         page.locator("#gateBackBtn").click()
         page.wait_for_timeout(300)
-        page.locator("#gateCardTarot").click()
+        page.locator("#gateTarot").click()
         page.wait_for_timeout(350)
         page.locator("#qInput").fill(QUESTIONS["health"])
         page.locator("#qSubmit").click()
@@ -801,7 +801,7 @@ def main():
         shot(page, "v75_result_health_390.png")
         page.locator("#gateBackBtn").click()
         page.wait_for_timeout(300)
-        page.locator("#gateCardTarot").click()
+        page.locator("#gateTarot").click()
         page.wait_for_timeout(350)
 
         # ② 오늘의 운세
@@ -826,7 +826,7 @@ def main():
         shot(page, "v75_result_today_390.png")
         page.locator("#gateBackBtn").click()
         page.wait_for_timeout(300)
-        page.locator("#gateCardTarot").click()
+        page.locator("#gateTarot").click()
         page.wait_for_timeout(350)
 
         # ③ 2027 신년운세 + 초대장 QR + 가족 조회 + 타로 심층
@@ -910,7 +910,7 @@ def main():
         shot(page, "v75_result_newyear_390.png")
         page.locator("#gateBackBtn").click()
         page.wait_for_timeout(300)
-        page.locator("#gateCardTarot").click()
+        page.locator("#gateTarot").click()
         page.wait_for_timeout(350)
 
         # ④ 2인 궁합 — v79 에서는 타로 화면의 칩 줄·궁합 칸을 숨겨 두어(대문·사주 메뉴에서 진입) 펼쳐서 확인한다.

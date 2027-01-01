@@ -94,7 +94,7 @@ api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 정적 확인 — v93 통합 보완 항목 ---")
-check("sw.js 버전 유지(v96)", "const CACHE_NAME = 'saju-web-v96.1';" in sw, "")
+check("sw.js 버전 유지(v96)", "const CACHE_NAME = 'saju-web-v96.2';" in sw, "")
 
 # 1) 근거 괄호(ev) 보존
 check("index.html: v93VerdictParts · compactVerdictLine 은 line, verdictEvidenceOf 는 ev",

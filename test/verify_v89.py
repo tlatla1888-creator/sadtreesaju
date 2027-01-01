@@ -3,7 +3,7 @@
 근묘화실 '내 인생 네 시절' · 카드 뒷면 가득 채우기.
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v96.1' · index.html/saju.html 푸터 v90 · README v90 절
+  sw.js CACHE_NAME = 'saju-web-v96.2' · index.html/saju.html 푸터 v90 · README v90 절
   index.html — `.mtabs`/`.mtab` 3버튼 탭바 없음(오늘 사주·타로 | 2027년 운세 | 정통 사주)
                제목 <h1> 안 #headerHomeLink(마음을 읽는 사주타로) → 대문(#viewGate)
                제목 바로 아래 #topNyBanner ('🐑 2027 정미년 신년운세 · 1년 전체 흐름 보기')
@@ -72,10 +72,10 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 head_html = idx[:idx.find("</head>")]
 
 print("--- 0. 버전 표기 (v90) ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.1'", "const CACHE_NAME = 'saju-web-v96.1';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v96.2'", "const CACHE_NAME = 'saju-web-v96.2';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v88) 없음", "saju-web-v88" not in sw, "")
-check("index.html 푸터에 v96.1 표기", re.search(r"site-foot.*?v96\.1", idx) is not None, "")
-check("saju.html 푸터에 v96.1 표기", re.search(r'<footer class="footer">.*?v96\.1', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v96.2 표기", re.search(r"site-foot.*?v96\.2", idx) is not None, "")
+check("saju.html 푸터에 v96.2 표기", re.search(r'<footer class="footer">.*?v96\.2', saju_html, re.S) is not None, "")
 check("README v90 절 추가", "v90 — 네 기둥 직언 유추" in readme and "saju-web-v94" in readme and "v89 — 상단 3탭바 폐지 → 2027 정미년 단일 배너" in readme, "")
 
 # ---------------------------------------------------------------------------
@@ -103,12 +103,13 @@ gate_e = idx.find('<section class="view" id="viewRead"')
 gate_html = idx[gate_s:gate_e]
 gm_s = gate_html.find('<header class="g-masthead">')
 gm_e = gate_html.find("</header>", gm_s)
-check("대문 #gateNy 는 g-masthead 안(제목 아래) · g-hero 보다 위 · g-cards 아래 중복 배너 없음",
+check("대문 #gateNy 는 g-masthead 안(제목 아래) · g-hero 보다 위 · v96.2 밑의 3칸 타일(#gateCards) 없음",
       gm_s < gate_html.find('id="gateNy"') < gm_e < gate_html.find('class="g-hero"')
       and gate_html.count('id="gateNy"') == 1 and gate_html.count('class="g-ny"') == 1
-      and gate_html.find('id="gateCards"') > gate_html.find('id="gateNy"'), "")
-check("대문 배너 문구 = '🐑 2027 정미년 신년운세 · 1년 전체 흐름 보기'",
-      "<b>2027 정미년 신년운세</b> · 1년 전체 흐름 보기" in gate_html, "")
+      and 'id="gateCards"' not in gate_html and 'gateCard' not in gate_html, "")
+check("대문 배너 문구(v96.2) = '2027 丁未年 · 붉은 양의 해' · '2027년 나의 신년운세 · 1년 흐름'",
+      "2027 丁未年 · 붉은 양의 해" in gate_html and "2027년 나의 신년운세 · 1년 흐름" in gate_html
+      and "재물·연애·건강·월별 흐름 · 1:1 심화 리포트 안내" in gate_html, "")
 check("대문 📜 정통 사주 버튼(a.g-saju href=./saju) · 복채 버튼과 같은 줄(g-foot__row)",
       '<div class="g-foot__row">' in gate_html
       and re.search(r'<a class="g-saju" href="\./saju">.*?정통 사주</a>', gate_html, re.S) is not None
@@ -243,10 +244,10 @@ GATE_INFO = r"""() => {
   const t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '';
   const vis = e => !!e && !e.hidden && e.offsetParent !== null;
   const rc = e => { const r = e.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) }; };
-  const gate = q('#viewGate'), h1 = q('.g-h1'), ny = q('#gateNy'), hero = q('.g-hero'), cards = q('#gateCards'), foot = q('.g-foot');
+  const gate = q('#viewGate'), h1 = q('.g-h1'), ny = q('#gateNy'), hero = q('.g-hero'), cards = q('#gateAll'), foot = q('.g-foot');
   const banners = [...gate.querySelectorAll('.g-ny, a[href*="mode=2027"], a[href*="tab=newyear"]')].filter(vis);
   const sajuLink = gate.querySelector('a.g-saju');
-  const clipEl = ny ? ny.querySelector('.g-ny__t') : null;
+  const clipEl = ny ? (ny.querySelector('.g-ny__t') || ny.querySelector('.g-ny__body')) : null;
   let clip = '';
   if (clipEl) { const rg = document.createRange(); rg.selectNodeContents(clipEl); clip = Math.round(rg.getBoundingClientRect().width) + '/' + Math.round(clipEl.getBoundingClientRect().width); }
   return {
@@ -440,9 +441,10 @@ def main():
             check_b(f"{tag} 대문: 3탭바(.mtabs/.mtab) 0개 · 2027 배너는 g-masthead 안 제목 바로 아래 한 개뿐",
                     g["gateVis"] and g["mtabs"] == 0 and g["nyVis"] and g["nyInHeader"] and g["nyAboveHero"]
                     and g["nyBeforeCards"] and g["bannerCount"] == 1, (g["mtabs"], g["bannerCount"], g["nyRect"], g["h1Rect"]))
-            check_b(f"{tag} 대문 배너 문구 '🐑 2027 정미년 신년운세 · 1년 전체 흐름 보기' · 글자 잘림 0 · 높이 40~52px",
-                    "🐑" in g["nyText"] and "2027 정미년 신년운세" in g["nyText"] and "1년 전체 흐름 보기" in g["nyText"]
-                    and g["nyRect"]["h"] <= 52 and g["nyRect"]["h"] >= 40
+            check_b(f"{tag} 대문 배너 문구 '2027 丁未年 · 붉은 양의 해' · '2027년 나의 신년운세 · 1년 흐름' · 글자 잘림 0 · 높이 88~118px",
+                    "2027 丁未年" in g["nyText"] and "붉은 양의 해" in g["nyText"] and "2027년 나의 신년운세" in g["nyText"]
+                    and "1년 흐름" in g["nyText"] and "심화 리포트" in g["nyText"]
+                    and g["nyRect"]["h"] <= 118 and g["nyRect"]["h"] >= 88
                     and g["nyRect"]["t"] - g["h1Rect"]["b"] <= 30 and g["nyRect"]["w"] >= 300
                     and (lambda a: int(a.split("/")[0]) <= int(a.split("/")[1]))(g["clip"]),
                     (g["nyText"], g["nyRect"], g["clip"]))

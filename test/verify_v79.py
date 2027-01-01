@@ -47,10 +47,10 @@ style = (ROOT / "style.css").read_text(encoding="utf-8")
 bgm = (ROOT / "bgm.js").read_text(encoding="utf-8")
 api = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v96.1'", "const CACHE_NAME = 'saju-web-v96.1';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v96.2'", "const CACHE_NAME = 'saju-web-v96.2';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v78·v79·v80·v81) 없음", "saju-web-v78" not in sw and "saju-web-v79" not in sw and "saju-web-v80" not in sw and "saju-web-v81" not in sw, "")
-check("index.html 푸터에 v96.1 표기", re.search(r"site-foot.*?v96\.1", idx) is not None, "")
-check("saju.html 푸터에 v96.1 표기", re.search(r'<footer class="footer">.*?v96\.1', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v96.2 표기", re.search(r"site-foot.*?v96\.2", idx) is not None, "")
+check("saju.html 푸터에 v96.2 표기", re.search(r'<footer class="footer">.*?v96\.2', saju_html, re.S) is not None, "")
 
 # 대문 — 물어보기 버튼 삭제 · 입력칸 전체 폭 · 엔터 안내
 gate_s = idx.find('<section class="view" id="viewGate"')
@@ -58,8 +58,8 @@ gate_e = idx.find('<section class="view" id="viewRead" hidden>', gate_s)
 gate_html = idx[gate_s:gate_e]
 check("대문 질문 칸에 물어보기 버튼 없음(g-ask__btn 없음)", 'g-ask__btn' not in idx and "<button" not in gate_html[gate_html.find('id="gateAskForm"'):gate_html.find("</form>", gate_html.find('id="gateAskForm"'))], "")
 check("대문 질문 칸 placeholder 유지", 'placeholder="예: 지금 하는 일을 계속해도 될까요?"' in gate_html, "")
-check("대문: gateCards id · nudge 애니메이션 CSS", 'id="gateCards"' in idx and "gCardNudge" in idx and ".g-cards.is-nudge" in idx, "")
-check("대문 엔터 → 이동 없이 안내 문구", "아래에서 원하시는 풀이를 골라 주세요." in idx and "function gateNudge(" in idx and "function gateProceed(" not in idx, "")
+check("대문: 두 버튼 묶음 #gateCta · 함께보기 #gateAll · nudge 애니메이션 CSS", 'id="gateCta"' in idx and 'id="gateAll"' in idx and "gCtaNudge" in idx and ".g-cta.is-nudge .g-cta__btn" in idx, "")
+check("대문 엔터 → 이동 없이 안내 문구", "위의 버튼에서 원하시는 풀이를 골라 주세요." in idx and "function gateNudge(" in idx and "function gateProceed(" not in idx, "")
 check("대문 질문 이어가기 함수 gateCarryQuestion + sessionStorage 보관", "function gateCarryQuestion(" in idx and "saju_pending_q_v1" in idx and "function restorePendingQ(" in idx, "")
 
 # 안쪽 고정 상단바
@@ -345,11 +345,11 @@ def main():
         page.locator("#gateAskInput").press("Enter")
         page.wait_for_timeout(300)
         e = page.evaluate("""() => ({ gate: !document.getElementById('viewGate').hidden, search: location.search,
-          toast: document.getElementById('gateToast').textContent, nudge: document.getElementById('gateCards').classList.contains('is-nudge') })""")
-        check_b("대문 엔터: 이동 없이 머무름 + ‘아래에서 원하시는 풀이를 골라 주세요.’ + 버튼 3개 강조",
-                e["gate"] and e["search"] == "" and e["toast"] == "아래에서 원하시는 풀이를 골라 주세요." and e["nudge"], e)
+          toast: document.getElementById('gateToast').textContent, nudge: document.getElementById('gateCta').classList.contains('is-nudge') })""")
+        check_b("대문 엔터: 이동 없이 머무름 + ‘위의 버튼에서 원하시는 풀이를 골라 주세요.’ + 버튼 금빛 강조",
+                e["gate"] and e["search"] == "" and e["toast"] == "위의 버튼에서 원하시는 풀이를 골라 주세요." and e["nudge"], e)
         shot(page, "v79_gate_enter_390x844.png")
-        page.locator("#gateCardSaju").click()
+        page.locator("#gateSaju").click()
         page.wait_for_timeout(1300)
         s = page.evaluate("""() => {
           const g = id => document.getElementById(id);

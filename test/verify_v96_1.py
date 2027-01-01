@@ -4,7 +4,7 @@
 최성민 님 피드백: "화면이 타로만 너무 부각되는거 아닌가??"
 선택 카드 확정: 사주+타로 나란히 두 버튼 (추천) · 달빛 한지 분위기 유지, 상단 카피·중앙 그림·버튼을 사주와 타로 반반으로.
 
-  1) 정적 — sw.js `saju-web-v96.1` · 푸터 v96.1(index/saju) · README v96.1 절 · 롤백 기준(8230dd7·e8121ee) ·
+  1) 정적 — sw.js `saju-web-v96.2` · 푸터 v96.2(index/saju) · README v96.1 절 · 롤백 기준(8230dd7·e8121ee) ·
      OG(og-2027.png 1200×630 · ≤600KB · alt 에 사주 오행 명반)
   2) 정적 — 대문 마크업: 한 줄 카피 '사주의 큰 흐름과 타로의 오늘 한마디' · 왼쪽 사주 오행 명반(.g-saju-mark 인라인 SVG:
      목·화·토·금·수 + 사주) + 오른쪽 타로 카드 팬(cards/back.jpg 3장) · 두 버튼(.g-cta 2열: #gateSaju → ?tab=saju /
@@ -14,7 +14,7 @@
      명반·카드 팬이 좌우 대칭(반반)이고 크기가 비슷함 · 두 버튼 폭·높이·위치가 같고 첫 화면 안 · 안심 한 줄·타일·푸터 모두 첫 화면 안
   5) Playwright 390×844 — #gateSaju 클릭 → ?tab=saju 사주 화면(저장값 있으면 '저장된 내 정보 · 양력 1967년 3월 8일 11시 · 남성',
      없으면 입력 폼) · #gateQuickDraw 클릭 → ?tab=tarot 카드 3장 결과 → 핵심 요약(#quickSum)·오늘 해볼 일 3개·복사 버튼(기존 v96 회귀)
-  6) 회귀 — ?mode=2027 통합 풀이·1:1 배너(uM1gion/1dNVWdD) · /saju(← 대문으로 · 푸터 v96.1) · ?tab=tarot 카드판 · 콘솔/페이지 오류 0
+  6) 회귀 — ?mode=2027 통합 풀이·1:1 배너(uM1gion/1dNVWdD) · /saju(← 대문으로 · 푸터 v96.2) · ?tab=tarot 카드판 · 콘솔/페이지 오류 0
 
 실행:
     python3 test/verify_v96_1.py [--shots /workspace/tmpwork/v96_1/shots]
@@ -66,14 +66,14 @@ OLD_COPY = "마음이 가는 카드 세 장"
 # 0. 정적 — 버전 · 서비스 워커 · 푸터 · README · 롤백 기준
 # ---------------------------------------------------------------------------
 print("--- 0. 정적 — sw v96.1 · 프리캐시 · 푸터 · README · 롤백 ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.1'", "const CACHE_NAME = 'saju-web-v96.1';" in sw, sw[:260])
+check("sw.js CACHE_NAME = 'saju-web-v96.2'", "const CACHE_NAME = 'saju-web-v96.2';" in sw, sw[:260])
 check("sw.js 머리말에 v96.1 설명", "v96.1 —" in sw, "")
 pre = sw[sw.find("PRECACHE_URLS"): sw.find("];", sw.find("PRECACHE_URLS"))]
 for f in ["./img/gate-v96-sky.webp", "./style.css", "./cards/back.jpg", "./assets/premium-2027-cover.webp", "./newyear2027.js"]:
     check(f"sw.js 프리캐시 유지: {f}", f"'{f}'" in pre, "")
-check("index.html 푸터 v96.1", '<span class="site-ver">v96.1</span>' in idx, "")
-check("saju.html 푸터 v96.1", re.search(r'<footer class="footer">.*?v96\.1', saju_html, re.S) is not None, "")
-check("README v96.1 절 · saju-web-v96.1", "**v96.1 — 사주·타로 50:50 균형 개편" in readme and "saju-web-v96.1" in readme, "")
+check("index.html 푸터 v96.2", '<span class="site-ver">v96.2</span>' in idx, "")
+check("saju.html 푸터 v96.2", re.search(r'<footer class="footer">.*?v96\.2', saju_html, re.S) is not None, "")
+check("README v96.1 절 · saju-web-v96.2", "**v96.1 — 사주·타로 50:50 균형 개편" in readme and "saju-web-v96.2" in readme, "")
 check("롤백 기준 표기: v96 = 8230dd7 · v95.2 = e8121ee", "8230dd7" in readme and "e8121ee" in readme and "v96.1" in readme, "")
 check("README 에 v96 절도 그대로", "**v96 — 달빛 한지(밤하늘) 첫 화면" in readme, "")
 
@@ -110,39 +110,47 @@ check("타로 편중 옛 카피('마음이 가는 카드 세 장…')는 대문�
 check("중앙 비주얼 2열(.g-hero__duo) 안에 왼쪽 사주 명반(.g-saju-mark) + 오른쪽 타로 팬(.g-hero__fan)",
       'class="g-hero__duo"' in gate and gate.find('class="g-saju-mark"') < gate.find('class="g-hero__fan"') > 0, "")
 duo_s = gate.find('<div class="g-hero__duo">')
-duo_e = gate.find('<p class="g-hero__promise">', duo_s)
+duo_e = gate.find('<div class="g-cta"', duo_s)
 duo = gate[duo_s:duo_e]
 check("사주 명반: 인라인 SVG · 한지빛 원판 그라디언트(#gmDisc) · 오행 다섯 글자 목·화·토·금·수 · 가운데 '사주'",
       '<svg viewBox="0 0 100 100"' in duo and 'id="gmDisc"' in duo
       and all(x in duo for x in [">목</text>", ">화</text>", ">토</text>", ">금</text>", ">수</text>", ">사주</text>"]), "")
 check("타로 카드 팬: cards/back.jpg 3장 (그대로)", duo.count('src="cards/back.jpg"') == 3, duo.count('src="cards/back.jpg"'))
-check("두 메인 버튼(.g-cta) 나란히 — 왼쪽 #gateSaju '📜 내 사주 바로 보기' → ?tab=saju · 아랫줄 '생년월일시로 바로'",
-      'class="g-cta"' in gate and 'id="gateSaju" href="?tab=saju"' in gate and "📜</span>내 사주 바로 보기" in gate and "생년월일시로 바로" in gate, "")
-check("오른쪽 #gateQuickDraw '✦ 카드 3장 바로 뽑기' · '입력 없이 탭 한 번' (기존 기능 그대로)",
-      'id="gateQuickDraw"' in gate and "✦</span>카드 3장 바로 뽑기" in gate and "입력 없이 탭 한 번" in gate, "")
+check("두 메인 버튼(.g-cta) 나란히(v96.2) — 왼쪽 #gateSaju '📜 내 사주보기' → ?tab=saju · 아랫줄 '생년월일시 입력'",
+      'class="g-cta"' in gate and 'id="gateSaju" href="?tab=saju"' in gate and "📜</span>내 사주보기" in gate and "생년월일시 입력" in gate, "")
+check("오른쪽 #gateTarot '✦ 내 타로보기' · '질문·카드 3장 뽑기' → ?tab=tarot (카드 뽑기 화면으로)",
+      'id="gateTarot" href="?tab=tarot"' in gate and "✦</span>내 타로보기" in gate and "질문·카드 3장 뽑기" in gate, "")
 cta_s = gate.find('<div class="g-cta"')
-cta = gate[cta_s:gate.find('</div>', gate.find('id="gateQuickDraw"'))]
+cta = gate[cta_s:gate.find('</div>', gate.find('id="gateTarot"'))]
 check("두 버튼 모두 같은 클래스 .g-cta__btn (한쪽만 다른 모양이 아님)", cta.count('class="g-cta__btn g-cta__btn--') == 2, cta[:200])
-check("#gateSaju 는 링크(a) · #gateQuickDraw 는 버튼(button)", "<a class=\"g-cta__btn g-cta__btn--saju\" id=\"gateSaju\" href=\"?tab=saju\">" in gate
-      and '<button type="button" class="g-cta__btn g-cta__btn--tarot" id="gateQuickDraw">' in gate, "")
+check("#gateSaju · #gateTarot 둘 다 링크(a) · 바로 아래 얇은 한 줄 #gateAll '★ 인기 · 내 사주·타로 함께보기 →' (?tab=all)",
+      '<a class="g-cta__btn g-cta__btn--saju" id="gateSaju" href="?tab=saju">' in gate
+      and '<a class="g-cta__btn g-cta__btn--tarot" id="gateTarot" href="?tab=tarot">' in gate
+      and 'id="gateAll" href="?tab=all"' in gate and "인기</b> · 내 사주·타로 함께보기" in gate and "→" in gate, "")
 check("안심 한 줄 #gatePrivacy 문구 그대로 · 접힘 #gatePrivDetails AI 전달 안내 그대로",
       'id="gatePrivacy"' in gate and PRIVACY in gate and 'id="gatePrivDetails"' in gate
       and "이 기기(브라우저 저장소)에만 저장돼요" in gate and "AI(Gemini)에 전달되고, 저희 서버에는 저장하지 않아요" in gate, "")
 check("안심 접힘 안 배지(광고 없음·가입 없음·무료)와 예시 문장 유지",
       all(x in gate for x in ["<li>광고 없음</li>", "<li>가입 없음</li>", "<li>무료</li>", "오늘의 기운, 차분하게 읽고 움직이는 날"]), "")
-check("2027 단일 배너 #gateNy 그대로 · 대문에 .g-ny 는 하나", gate.count('id="gateNy"') == 1 and gate.count('class="g-ny"') == 1 and "2027 정미년 신년운세" in gate and "1년 전체 흐름 보기" in gate, "")
+check("2027 정미년 강조 배너 #gateNy(v96.2) · 대문에 .g-ny 는 하나 · 붉은 양 일러스트 + 丁未年 배지 + 보기 버튼",
+      gate.count('id="gateNy"') == 1 and gate.count('class="g-ny"') == 1
+      and "2027 丁未年 · 붉은 양의 해" in gate and "2027년 나의 신년운세 · 1년 흐름" in gate
+      and "재물·연애·건강·월별 흐름 · 1:1 심화 리포트 안내" in gate
+      and "img/jungmi-sheep-2027.webp" in gate and ">보기</span>" in gate, "")
 check("질문 카드 훅 보존: #gateAskTitle · #gateAskInput · #gateAskGuide · #gateHistBtn · #gateToast",
       all(x in gate for x in ['id="gateAskTitle"', "무엇이든 물어보기", 'id="gateAskInput"', 'placeholder="예: 지금 하는 일을 계속해도 될까요?"',
                              'id="gateAskGuide"', '질문을 적고 아래 3개 중 하나를 눌러 주세요.', 'id="gateHistBtn"', 'id="gateToast"']), "")
 check("주제 칩 3 + 더보기 8 + 다른 고민/2인 궁합 버튼 그대로", gate.count('class="g-chip"') == 11 and 'id="gateMoreBtn"' in gate and 'id="gateGhBtn"' in gate, gate.count('class="g-chip"'))
-check("하단 3타일(#gateCardSaju/Tarot/All) · 문구 그대로 · ★ 인기 그대로",
-      all(x in gate for x in ['id="gateCardSaju"', 'id="gateCardTarot"', 'id="gateCardAll"', "사주 보기", "타로 보기", "사주+타로 종합",
-                              "타고난 성향과 운의 흐름", "바로 카드 뽑기로 답 찾기", "사주와 카드로 함께 심층 해석", "★</span> 인기"]), "")
+check("v96.2: 하단 3타일(#gateCardSaju/Tarot/All) 없음 · 중복 '광고·가입 없이' 없음",
+      all(x not in gate for x in ['id="gateCardSaju"', 'id="gateCardTarot"', 'id="gateCardAll"', 'id="gateCards"', "광고·가입 없이", "g-hero__promise"]) and "g-cards" not in idx and ".g-card{" not in idx, "")
 check("맨 아래: 결과는 참고용이에요 · 📜 정통 사주(./saju) · 💛 복채 1,000원 놓기(DwG7WiV)",
       "결과는 참고용이에요" in gate and '<a class="g-saju" href="./saju">' in gate and DONATE_URL in gate and "복채 1,000원 놓기" in gate, "")
 check("대문에 생년월일 입력·카드 뽑기(#shuffleBtn)·음악 버튼 없음", "connectCard" not in gate and 'id="shuffleBtn"' not in gate and 'data-bgm-slot' not in gate, "")
-check("JS: #gateQuickDraw 클릭은 기존 gateQuickDrawNow 그대로",
-      "if(gateQuickDrawBtn) gateQuickDrawBtn.addEventListener(\"click\", gateQuickDrawNow);" in idx and "function gateQuickDrawNow(){" in idx, "")
+check("JS(v96.2): #gateSaju → goTab(saju) · #gateTarot → goTab(tarot) · #gateAll → goTab(all) · 바로 자동 뽑기 없음",
+      'if(gateSajuBtn) gateSajuBtn.addEventListener("click", function(e){ e.preventDefault(); goTab("saju"); });' in idx
+      and 'if(gateTarotBtn) gateTarotBtn.addEventListener("click", function(e){ e.preventDefault(); goTab("tarot"); });' in idx
+      and 'if(gateAllBtn) gateAllBtn.addEventListener("click", function(e){ e.preventDefault(); goTab("all"); });' in idx
+      and "gateQuickDrawNow" not in idx, "")
 
 print("--- 1b. 정적 — v96.1 CSS ---")
 check("CSS: 밤하늘 배경 url(img/gate-v96-sky.webp) 유지 · .g-hero__duo 2열 grid",
@@ -155,8 +163,9 @@ check("CSS: .g-cta 2열 grid(같은 폭) · .g-cta__btn 최소 높이 44px 이�
 check("CSS: 사주 버튼=연옥빛 한지 그라디언트 / 타로 버튼=금빛 그라디언트 (둘 다 linear-gradient)",
       ".g-cta__btn--saju{" in idx and "background:linear-gradient" in idx.split(".g-cta__btn--saju{")[1][:260]
       and ".g-cta__btn--tarot{background:linear-gradient" in idx, "")
-check("CSS: 안심 한 줄 .g-privacy · 펼침 .g-priv__body · 카드 타일 3열 .g-cards 그대로",
-      ".g-privacy{" in idx and ".g-priv__body{" in idx and re.search(r"\.g-cards\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)", idx) is not None, "")
+check("CSS(v96.2): 안심 한 줄 .g-privacy · 펼침 .g-priv__body · 정미년 강조 배너 #gateNy · 얇은 한 줄 .g-all (타일 .g-cards 없음)",
+      ".g-privacy{" in idx and ".g-priv__body{" in idx and ".g-ny#gateNy{display:grid;" in idx
+      and ".g-all{" in idx and ".g-ny#gateNy .g-ny__art{" in idx and ".g-cards" not in idx, "")
 
 # ---------------------------------------------------------------------------
 # 2. Playwright — 실제 화면
@@ -226,7 +235,8 @@ GATE_INFO = r"""() => {
     if (pr.right > innerWidth + 0.5 || pr.left < -0.5) clipped.push('OUT:' + el.className);
   });
   const fanImgs = [...document.querySelectorAll('#viewGate .g-hero__fan img')];
-  const sb = document.getElementById('gateSaju'), qb = document.getElementById('gateQuickDraw');
+  const sb = document.getElementById('gateSaju'), qb = document.getElementById('gateTarot');
+  const ab = document.getElementById('gateAll');
   const cs = (e) => e ? getComputedStyle(e) : null;
   const gsr = gs ? gs.getBoundingClientRect() : null;
   const nrm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
@@ -245,9 +255,10 @@ GATE_INFO = r"""() => {
     markSvg: (() => { const s = document.querySelector('.g-saju-mark svg'); if (!s) return null; const b = s.getBoundingClientRect();
       return { w: Math.round(b.width), h: Math.round(b.height) }; })(),
     fan: fanImgs.map(i => ({ src: i.getAttribute('src'), ok: i.complete, nw: i.naturalWidth, nh: i.naturalHeight })),
-    saju: rc('#gateSaju'), draw: rc('#gateQuickDraw'),
+    saju: rc('#gateSaju'), draw: rc('#gateTarot'), all: rc('#gateAll'),
+    allText: ab ? nrm(ab.innerText) : '',
     sajuTag: sb ? sb.tagName : '', sajuHref: sb ? sb.getAttribute('href') : '',
-    sajuText: sb ? nrm(sb.innerText) : '', drawTag: qb ? qb.tagName : '', drawText: qb ? nrm(qb.innerText) : '',
+    sajuText: sb ? nrm(sb.innerText) : '', drawTag: qb ? qb.tagName : '', drawHref: qb ? qb.getAttribute('href') : '', drawText: qb ? nrm(qb.innerText) : '',
     sajuBg: cs(sb) ? cs(sb).backgroundImage : '', drawBg: cs(qb) ? cs(qb).backgroundImage : '',
     sajuColor: cs(sb) ? cs(sb).color : '', drawColor: cs(qb) ? cs(qb).color : '',
     sajuFont: cs(sb) ? cs(sb).fontSize : '', drawFont: cs(qb) ? cs(qb).fontSize : '',
@@ -408,20 +419,28 @@ def main():
         check_b("390: 두 메인 버튼 나란히(같은 줄) · 폭 2px 안 · 높이 2px 안 · 같은 모서리·글자 크기",
                 s is not None and d is not None and abs(s["w"] - d["w"]) <= 2 and abs(s["h"] - d["h"]) <= 2 and abs(s["t"] - d["t"]) <= 1
                 and s["r"] < d["l"] and g["sajuRadius"] == g["drawRadius"] and g["sajuFont"] == g["drawFont"], (s, d, g["sajuFont"], g["drawFont"]))
-        check_b("390: 왼쪽 버튼(a#gateSaju) '📜 내 사주 바로 보기 · 생년월일시로 바로' → href ?tab=saju",
-                g["sajuTag"] == "A" and g["sajuHref"] == "?tab=saju" and "내 사주 바로 보기" in g["sajuText"] and "생년월일시로 바로" in g["sajuText"], (g["sajuTag"], g["sajuHref"], g["sajuText"]))
-        check_b("390: 오른쪽 버튼(button#gateQuickDraw) '✦ 카드 3장 바로 뽑기 · 입력 없이 탭 한 번'",
-                g["drawTag"] == "BUTTON" and "카드 3장 바로 뽑기" in g["drawText"] and "입력 없이 탭 한 번" in g["drawText"], (g["drawTag"], g["drawText"]))
+        check_b("390: 왼쪽 버튼(a#gateSaju) '📜 내 사주보기 · 생년월일시 입력' → href ?tab=saju",
+                g["sajuTag"] == "A" and g["sajuHref"] == "?tab=saju" and "내 사주보기" in g["sajuText"] and "생년월일시 입력" in g["sajuText"], (g["sajuTag"], g["sajuHref"], g["sajuText"]))
+        check_b("390: 오른쪽 버튼(a#gateTarot) '✦ 내 타로보기 · 질문·카드 3장 뽑기' → href ?tab=tarot",
+                g["drawTag"] == "A" and g["drawHref"] == "?tab=tarot" and "내 타로보기" in g["drawText"] and "질문·카드 3장 뽑기" in g["drawText"], (g["drawTag"], g["drawHref"], g["drawText"]))
+        check_b("390: 두 버튼 바로 아래 얇은 한 줄 #gateAll '★ 인기 · 내 사주·타로 함께보기 →' · 두 버튼보다 아래 · 높이 30~40px",
+                g["all"] is not None and g["all"]["t"] > d["b"] and 30 <= g["all"]["h"] <= 40
+                and "★" in g["allText"] and "인기" in g["allText"] and "내 사주·타로 함께보기" in g["allText"] and "→" in g["allText"], (g["all"], g["allText"]))
         check_b("390: 두 버튼 모두 그라디언트로 채워진 같은 무게(사주=연옥빛 · 타로=금빛) · 높이 44px+",
                 "linear-gradient" in g["sajuBg"] and "linear-gradient" in g["drawBg"] and s["h"] >= 44 and d["h"] >= 44 and g["sajuBg"] != g["drawBg"], (g["sajuBg"][:60], g["drawBg"][:60]))
         check_b("390: 두 버튼 모두 첫 화면 안(위 0 이상 · 아래 ≤ 844)",
                 s["t"] >= 0 and s["b"] <= 844 and d["t"] >= 0 and d["b"] <= 844, (s, d))
         check_b("390: 안심 한 줄(#gatePrivacy) 첫 화면 안 · 문구 그대로",
                 g["priv"] is not None and g["priv"]["b"] <= 844 and PRIVACY in g["privText"], (g["priv"], g["privText"]))
-        check_b("390: 2027 단일 배너 보임 · 첫 화면 위쪽", g["ny"] is not None and 40 <= g["ny"]["h"] <= 52 and g["ny"]["b"] < 140 and "2027 정미년 신년운세" in g["nyText"], g["ny"])
-        check_b("390: 질문 카드·카드 타일 3개·주제 칩 3개·푸터 모두 첫 화면 안",
-                g["cardCount"] == 3 and g["chipCount"] == 3 and g["ask"] and g["cards"] and g["cards"]["b"] <= 844 and g["foot"] and g["foot"]["b"] <= 844,
+        check_b("390: 2027 정미년 강조 배너 — '2027 丁未年 · 붉은 양의 해' · '2027년 나의 신년운세 · 1년 흐름' · 높이 88~118px · 첫 화면 위쪽",
+                g["ny"] is not None and 88 <= g["ny"]["h"] <= 118 and g["ny"]["b"] < 190
+                and "2027 丁未年" in g["nyText"] and "붉은 양의 해" in g["nyText"] and "2027년 나의 신년운세" in g["nyText"]
+                and "1년 흐름" in g["nyText"] and "심화 리포트 안내" in g["nyText"] and "보기" in g["nyText"], (g["ny"], g["nyText"]))
+        check_b("390: 질문 카드·밑의 3칸 타일 없음(0개)·주제 칩 3개·푸터 모두 첫 화면 안",
+                g["cardCount"] == 0 and g["cards"] is None and g["chipCount"] == 3 and g["ask"] and g["foot"] and g["foot"]["b"] <= 844,
                 (g["cardCount"], g["chipCount"], g["cards"], g["foot"]))
+        check_b("390: 두 버튼·함께보기 한 줄·안심 한 줄 모두 첫 화면 안",
+                s["t"] >= 0 and s["b"] <= 844 and d["b"] <= 844 and g["all"] is not None and g["all"]["b"] <= 844 and g["priv"] is not None and g["priv"]["b"] <= 844, (s, d, g["all"], g["priv"]))
         check_b("390: 안심 접힘은 닫힌 채 · 안에 AI 전달 안내 문구 있음",
                 g["detailsOpen"] is False and "AI(Gemini)에 전달" in g["detailsText"] and "서버에는 저장하지 않아요" in g["detailsText"], g["detailsOpen"])
         if shots:
@@ -468,17 +487,32 @@ def main():
         ctx.close()
 
         # ==================================================================
-        print("--- 3-C. 390×844 — 오른쪽 '카드 3장 바로 뽑기' → 결과(핵심 요약·오늘 해볼 일·복사) ---")
+        print("--- 3-C. 390×844 — '내 타로보기' → 카드 뽑기 화면 → 카드 뽑기 → 결과(핵심 요약·오늘 해볼 일·복사) ---")
         # ==================================================================
         ctx = new_ctx(browser, 390, 844, SEED_1967)
         ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base)
         page = ctx.new_page(); attach(page)
         page.goto(base + "/", wait_until="load"); page.wait_for_timeout(1200)
-        page.locator("#gateQuickDraw").click()
+        page.locator("#gateTarot").click()
+        page.wait_for_timeout(500)
+        dr = page.evaluate("""() => ({ view: location.search, panel: !document.getElementById('tarotPanel').hidden,
+          stage: !!document.getElementById('stage').getClientRects().length, shuffle: !!document.getElementById('shuffleBtn').getClientRects().length,
+          fan: document.querySelectorAll('#fan .fan-card').length, resultHidden: document.getElementById('result').hidden,
+          qVis: !!document.getElementById('qInput').getClientRects().length })""")
+        check_b("#gateTarot 클릭 → ?tab=tarot 카드 뽑기 화면(질문칸·카드 뽑기 버튼) · 바로 뽑지 않음(카드 0장·결과 숨김)",
+                dr["view"] == "?tab=tarot" and dr["panel"] and dr["stage"] and dr["shuffle"] and dr["qVis"]
+                and dr["fan"] == 0 and dr["resultHidden"] is True, dr)
+        page.wait_for_timeout(1500)
+        dr2 = page.evaluate("() => ({ fan: document.querySelectorAll('#fan .fan-card').length, resultHidden: document.getElementById('result').hidden })")
+        check_b("1.5초 지나도 저절로 뽑지 않음 — 카드 0장 · 결과 숨김 그대로", dr2["fan"] == 0 and dr2["resultHidden"] is True, dr2)
+        page.locator("#shuffleBtn").click()
+        page.wait_for_selector("#fan .fan-card", timeout=8000)
+        page.wait_for_timeout(400)
+        page.locator("#autoDrawBtn").click()
         page.wait_for_selector("#result:not([hidden]) .rstage", timeout=9500)
         page.wait_for_timeout(2600)
         r = page.evaluate(RESULT_INFO)
-        check_b("바로 뽑기: ?tab=tarot · 카드 3장 결과(입력 없이)", r["view"] == "?tab=tarot" and not r["resultHidden"] and r["cards"] == 3, (r["view"], r["cards"]))
+        check_b("카드 뽑기 → 자동 뽑기: ?tab=tarot · 카드 3장 결과", r["view"] == "?tab=tarot" and not r["resultHidden"] and r["cards"] == 3, (r["view"], r["cards"]))
         check_b("결과: 한 줄 결론 · 핵심 요약(#quickSum)이 AI 첫 문단으로 채워짐(is-ai)",
                 "조건을 먼저 확인할 때예요" in r["verdict"] and r["qsumAi"] and r["qsum"].startswith(AI_LEAD[:30]), (r["verdict"][:40], r["qsum"][:60]))
         check_b("결과: ✔ 오늘 해볼 일 3개(체크박스 3개) · 복사 버튼 2개('결과 링크 복사'·'풀이 텍스트 복사') 그대로",
@@ -515,8 +549,8 @@ def main():
                   and gg["mark"] is not None and gg["fanBox"] is not None and abs(mid - gg["screen"]["cx"]) <= 5
                   and gg["mark"]["h"] >= 0.8 * gg["fanBox"]["h"] and len(gg["fan"]) == 3 and all(f["ok"] and f["nw"] == 400 for f in gg["fan"])
                   and same and s["b"] <= h and d["b"] <= h and s["h"] >= 44
-                  and gg["priv"] is not None and gg["priv"]["b"] <= h and gg["cards"] is not None and gg["cards"]["b"] <= h
-                  and gg["foot"] is not None and gg["foot"]["b"] <= h + 1)
+                  and gg["priv"] is not None and gg["priv"]["b"] <= h and gg["all"] is not None and gg["all"]["b"] <= h
+                  and gg["ny"] is not None and 88 <= gg["ny"]["h"] <= 118 and gg["foot"] is not None and gg["foot"]["b"] <= h + 1)
             check_b(f"{tag}: 스크롤 0 · 넘침 0 · 잘림 0 · 명반↔카드팬 반반 대칭 · 두 버튼 같은 폭/높이 · 첫 화면 안",
                     ok, (gg["vScroll"], gg["hScroll"], gg["clipped"], gg["mark"], gg["fanBox"], s, d, gg["foot"]))
             if shots:
@@ -546,7 +580,7 @@ def main():
         page = ctx.new_page(); attach(page)
         resp = page.goto(base + "/saju", wait_until="load"); page.wait_for_timeout(900)
         shtml = page.evaluate("""() => ({ t: document.title, back: !!document.getElementById('sajuBackGate'), ver: (document.querySelector('.site-ver') || {}).textContent || '' })""")
-        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96.1", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96.1", shtml)
+        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96.2", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96.2", shtml)
         ctx.close()
 
         ctx = new_ctx(browser, 390, 844, SEED_1967)
