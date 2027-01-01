@@ -94,7 +94,7 @@ api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 정적 확인 — v93 통합 보완 항목 ---")
-check("sw.js still saju-web-v94 (버전 유지)", "const CACHE_NAME = 'saju-web-v95-2';" in sw, "")
+check("sw.js 버전 유지(v96)", "const CACHE_NAME = 'saju-web-v96';" in sw, "")
 
 # 1) 근거 괄호(ev) 보존
 check("index.html: v93VerdictParts · compactVerdictLine 은 line, verdictEvidenceOf 는 ev",
@@ -174,7 +174,8 @@ check("물음 헤더 압축: '물음' 라벨·큰 제목·중복 질문 박스 h
       '<p class="result-mode" hidden>' in idx and '<p class="result-subject" hidden>' in idx
       and "qBlock.replace('<p class=\"result-q\">', '<p class=\"result-q\" hidden>')" in idx
       and 'class="result-head result-head--slim"' in idx
-      and "var html = verdictHTML(reading, tabView) + readingHeadHTML(reading, mode, opts);" in idx
+      # v96 — 한 줄 결론 아래 '한눈에 핵심 요약'을 더하면서 식이 바뀌었다(기존 순서는 그대로: 결론 → 요약 → 기준 한 줄)
+      and "var html = verdictHTML(reading, tabView) + quickSumHTML(reading) + readingHeadHTML(reading, mode, opts);" in idx
       and "카드 세 장이 물음에 답하는 자리" in idx, "")
 check("기준 한 줄: 결과 날짜·일진 + 조자시·지역시 미보정 기준만 작게 · '사주 계산 · ' 접두 제거",
       "v93 보완 — 큰 '물음' 헤더" in idx and ".result-head--slim .result-calnote::before" in idx
@@ -428,6 +429,10 @@ ZONE_INFO = r"""() => {
     lineRects, ws: cs ? cs.whiteSpace : '', clamp: cs ? (cs.webkitLineClamp || cs.lineClamp || 'none') : '',
     aiVisible: !!(ai && !ai.hidden && aiP.length), aiP0: aiP[0] ? nrm(aiP[0].textContent) : '',
     ai0Top: ai0 ? Math.round(ai0.top) : null,
+    qsText: nrm((r.querySelector('[data-qsum-p]') || {}).textContent || ''),
+    qsTop: (r.querySelector('#quickSum') ? Math.round(r.querySelector('#quickSum').getBoundingClientRect().top) : null),
+    qsBottom: (r.querySelector('#quickSum') ? Math.round(r.querySelector('#quickSum').getBoundingClientRect().bottom) : null),
+    qsVisible: vis(r.querySelector('#quickSum')),
     howtoText: nrm(howto ? howto.textContent : ''), howtoVisible: vis(howto),
     badgeText: nrm(badge ? badge.textContent : ''), badgeVisible: vis(badge),
     headText: nrm((r.querySelector('.result-head') || {}).innerText || ''),
@@ -573,10 +578,14 @@ def main():
                 v == A and info["vlScroll"] <= info["vlClient"] + 1, (len(v), v[:60]))
         check_b("390×844: 근거 보조 줄 '근거 · 丁癸 충·용신 金' 표시(본문 문장과 분리)",
                 info["evVisible"] and info["ev"] == "근거 · 丁癸 충·용신 金", (info["evVisible"], info["ev"]))
-        check_b("390×844: 결론 카드 높이 압축 — 첫 화면(844px)의 65% 미만 · 카드 아래 AI 본문 첫 문단이 첫 화면에 보임",
+        # v96 — 한 줄 결론 아래에 '한눈에 핵심 요약' 한 문단이 먼저 들어와, AI 본문 첫 문단은 첫 화면 아래로 내려간다.
+        #        압축 기준(카드 높이·아래 끝)은 그대로 두고, 첫 화면에 보이는 '카드 아래 첫 글'을 핵심 요약으로 바꿔 잰다.
+        check_b("390×844: 결론 카드 높이 압축 — 첫 화면(844px)의 65% 미만 · 카드 아래 핵심 요약 문단이 첫 화면에 보임",
                 info["cardH"] < 844 * 0.55 and info["cardBottom"] < 844 * 0.62
-                and info["aiVisible"] and info["ai0Top"] is not None and info["ai0Top"] < 844,
-                (info["cardH"], info["cardBottom"], info["ai0Top"]))
+                and info["qsVisible"] and len(info["qsText"]) >= 30
+                and info["qsTop"] is not None and info["qsTop"] < 844 and info["qsBottom"] < 844
+                and info["aiVisible"],
+                (info["cardH"], info["cardBottom"], info["qsTop"], info["qsBottom"], len(info["qsText"])))
         check_b("390×844: text-wrap balance 적용 · nowrap/clamp 아님 · 여러 줄 자연 줄바꿈",
                 info["lineRects"] >= 3 and info["ws"] != "nowrap" and info["clamp"] in ("none", "", None),
                 (info["lineRects"], info["ws"], info["clamp"]))

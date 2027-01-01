@@ -2,7 +2,7 @@
 """v94 검증 — 타로 3장 가로 3열 풀카드 · 상단 잔여 안내 제거 · 해석 읽을거리 1.5~2배 보강.
 
 정적:
-  · sw.js CACHE_NAME = 'saju-web-v95-2'(v94.1 핫픽스) · index.html/saju.html 푸터 v94.1 · README v94 절
+  · sw.js CACHE_NAME = 'saju-web-v96'(v94.1 핫픽스) · index.html/saju.html 푸터 v94.1 · README v94 절
   · index.html — @media (min-width:600px) 3열 그리드(.cards-grid--n3 · repeat(3,minmax(0,1fr)) · gap) ·
     @media (min-width:700px) 중형 덮어쓰기 · @media (min-width:840px) v94 확정 시안(카드 148px) 덮어쓰기 ·
     카드 타일(--w:148px · .draw-meta display:contents · pos ① ② ③ · 첫 풀이 소제목 숨김 · 2~3줄 요약 구분선) ·
@@ -74,10 +74,10 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 # 0. 버전 표기
 # ---------------------------------------------------------------------------
 print("--- 0. 버전 표기 (v94 / v94.1) ---")
-check("sw.js CACHE_NAME = 'saju-web-v95-2'", "const CACHE_NAME = 'saju-web-v95-2';" in sw, sw[:120])
-check("index.html 푸터에 v95 표기", re.search(r"site-foot.*?v95", idx) is not None, "")
-check("saju.html 푸터에 v95 표기", re.search(r'<footer class="footer">.*?v95', saju_html, re.S) is not None, "")
-check("README v94 절 추가", "v94 — 타로 3장 가로 3열 풀카드" in readme and "saju-web-v95-2" in readme, "")
+check("sw.js CACHE_NAME = 'saju-web-v96'", "const CACHE_NAME = 'saju-web-v96';" in sw, sw[:120])
+check("index.html 푸터에 v96 표기", re.search(r"site-foot.*?v96", idx) is not None, "")
+check("saju.html 푸터에 v96 표기", re.search(r'<footer class="footer">.*?v96', saju_html, re.S) is not None, "")
+check("README v94 절 추가", "v94 — 타로 3장 가로 3열 풀카드" in readme and "saju-web-v96" in readme, "")
 check("v94 는 v93 다음 버전(옛 캐시 이름 없음)", "saju-web-v93" not in sw, "")
 
 # ---------------------------------------------------------------------------

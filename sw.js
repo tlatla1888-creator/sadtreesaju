@@ -12,9 +12,12 @@
  *   기계적인 ‘계산’ 표현을 다듬었다. 2027 타로 카드 3장도 펼친 화면에서 가로 3열로 보이게 고쳤다.
  * - v95.2 — 「2027년 운세」 화면 맨 아래에 1:1 맞춤 심화 리포트(오픈 특가 소책자 PDF 배너 · 리틀리 직링크)를
  *   더하면서 캐시 이름을 올린다. 표지 견본 이미지 assets/premium-2027-cover.webp 도 미리 받아 둔다.
+ * - v96 — 첫 화면(대문)을 달빛 한지(밤하늘) 시안으로 새로 입히고 입력 없이 바로 카드 3장을 뽑는 입구·안심 문구를
+ *   더했다. 결과 맨 위 핵심 요약·맨 아래 '오늘 해볼 일'·복사 버튼, 새해 OG 이미지와 함께 캐시 이름을 올린다.
+ *   대문 배경 img/gate-v96-sky.webp 도 미리 받아 둔다.
  */
 
-const CACHE_NAME = 'saju-web-v95-2';
+const CACHE_NAME = 'saju-web-v96';
 
 const PRECACHE_URLS = [
   './',
@@ -38,6 +41,7 @@ const PRECACHE_URLS = [
   './img/bg-v5-all.webp',
   './img/hero-card.jpg',
   './assets/premium-2027-cover.webp',
+  './img/gate-v96-sky.webp',
 ];
 
 self.addEventListener('install', (event) => {
