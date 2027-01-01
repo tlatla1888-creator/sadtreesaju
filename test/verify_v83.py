@@ -57,10 +57,10 @@ style_css = (ROOT / "style.css").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v83) ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.2'", "const CACHE_NAME = 'saju-web-v96.2';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v82) 없음", "saju-web-v82" not in sw, "")
-check("index.html 푸터에 v96.2 표기", re.search(r"site-foot.*?v96\.2", idx) is not None, "")
-check("saju.html 푸터에 v96.2 표기", re.search(r'<footer class="footer">.*?v96\.2', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v96.3 표기", re.search(r"site-foot.*?v96\.3", idx) is not None, "")
+check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
 check("README v83 절 추가", "v83" in readme and "saju-web-v94" in readme, "")
 
 print("--- A. api/saju.py (v83 명리 직언 서사) ---")

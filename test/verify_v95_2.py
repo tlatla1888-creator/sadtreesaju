@@ -5,7 +5,7 @@
 리틀리 직링크 2종(2027 1:1 맞춤 신년 리포트 14,900원 · 재회·인연·궁합 1:1 심화 리포트 29,000원) 배너 카드를
 프리뷰 브랜치로 더했다. 이 테스트는 그 배너가 기존 무료 2027 화면을 해치지 않는지 확인한다.
 
-  1) 정적 — sw.js `saju-web-v96.2` · `assets/premium-2027-cover.webp` 프리캐시 · 푸터 v96 · README v95.2 절.
+  1) 정적 — sw.js `saju-web-v96.3` · `assets/premium-2027-cover.webp` 프리캐시 · 푸터 v96 · README v95.2 절.
      배너 마크업(`#nyPremBanner` · 표지 견본 webp · 제목 · 정가 29,000원 취소선 → 14,900원 49% ·
      메인 #nyPremBuy → litt.ly/sadtree/sale/uM1gion · 보조 #nyPremGunghap → litt.ly/sadtree/sale/1dNVWdD ·
      target=_blank · rel=noopener noreferrer · 안내 문구)과 기존 무료 기능(복채 DwG7WiV · ?preset= · 3열 · '~때예요').
@@ -66,16 +66,16 @@ COVER = ROOT / "assets" / "premium-2027-cover.webp"
 # 0. 정적 — 버전 · 서비스 워커 · README
 # ---------------------------------------------------------------------------
 print("--- 0. 정적 — sw v95.2 · 프리캐시 · 푸터 · README ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.2'", "const CACHE_NAME = 'saju-web-v96.2';" in sw, sw[:240])
+check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:240])
 pre = sw[sw.find("PRECACHE_URLS"): sw.find("];", sw.find("PRECACHE_URLS"))]
 check("sw.js 프리캐시에 './assets/premium-2027-cover.webp'", "'./assets/premium-2027-cover.webp'" in pre, pre[-200:])
 for f in ["./style.css", "./newyear2027.js", "./newyear2027-raw.js", "./img/hero-card.jpg", "./manifest.webmanifest"]:
     check(f"sw.js 프리캐시 유지: {f}", f"'{f}'" in pre, "")
 check("sw.js 머리말에 v96 설명", "v96 —" in sw, "")
-check("index.html 푸터 v96", '<span class="site-ver">v96.2</span>' in idx, "")
-check("saju.html 푸터 v96", re.search(r'<footer class="footer">.*?v96\.2', saju_html, re.S) is not None, "")
-check("README v95.2 절 · saju-web-v96.2", "**v95.2 — 1:1 맞춤 심화 리포트 오픈 특가 배너" in readme
-      and "saju-web-v96.2" in readme, "")
+check("index.html 푸터 v96", '<span class="site-ver">v96.3</span>' in idx, "")
+check("saju.html 푸터 v96", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
+check("README v95.2 절 · saju-web-v96.3", "**v95.2 — 1:1 맞춤 심화 리포트 오픈 특가 배너" in readme
+      and "saju-web-v96.3" in readme, "")
 
 # ---------------------------------------------------------------------------
 # 1. 배너 마크업 — 2027년 운세 화면 맨 아래 · 리틀리 직링크 2종 · 가격 · 표지

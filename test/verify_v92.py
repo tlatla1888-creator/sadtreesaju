@@ -2,7 +2,7 @@
 """v92 검증 — 셋톡 버그 4건 수정 (로컬 프리뷰 브랜치 feat/v92-settok-bugs-and-polish).
 
 정적:
-  sw.js CACHE_NAME = 'saju-web-v96.2' · index.html/saju.html 푸터 v93 · README v92 절
+  sw.js CACHE_NAME = 'saju-web-v96.3' · index.html/saju.html 푸터 v93 · README v92 절
   index.html — v93 갱신: 한 줄 결론 도우미는 절 경계·어절 토큰 꼬리 추출(v84Boundaries·v92ClauseCut·V92_ORPHAN_MODS)
                을 걷어 내고 v92FirstSentenceCut·v93ParensBalanced 로 괄호 밖 첫 문장을 통째로 둔다 ·
                2027 심층 풀이 탭별 활성 단(nyStageActiveKeys) · 펼쳐 보기 버튼(nyTeaserHTML/nyStageBlockHTML) ·
@@ -87,9 +87,9 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v92) · 정적 확인 ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.2'", "const CACHE_NAME = 'saju-web-v96.2';" in sw, sw[:120])
-check("index.html 푸터에 v96.2 표기", re.search(r"site-foot.*?v96\.2", idx) is not None, "")
-check("saju.html 푸터에 v96.2 표기", re.search(r'<footer class="footer">.*?v96\.2', saju_html, re.S) is not None, "")
+check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:120])
+check("index.html 푸터에 v96.3 표기", re.search(r"site-foot.*?v96\.3", idx) is not None, "")
+check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
 check("README v92 절 추가", "v92 — 셋톡 버그 4건 수정" in readme and "saju-web-v94" in readme, "")
 
 # 1) 2027 심층 풀이 빈 카드

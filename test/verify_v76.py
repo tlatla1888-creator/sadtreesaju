@@ -73,15 +73,15 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 ny_js = (ROOT / "newyear2027.js").read_text(encoding="utf-8")
 api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v96.2'", "const CACHE_NAME = 'saju-web-v96.2';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:120])
 check("sw.js 예전 캐시 이름(saju-web-v75) 없음", "saju-web-v76" not in sw, "")
 
 # index.html — 헤드/푸터/면책/배너/접근성
 check("index.html: viewport-fit=cover 유지 · apple-mobile-web-app-status-bar-style default 추가",
       'content="width=device-width, initial-scale=1, viewport-fit=cover"' in idx
       and '<meta name="apple-mobile-web-app-status-bar-style" content="default">' in idx, "")
-check("index.html 푸터에 v96.2 표기", re.search(r'site-foot.*?v96\.2', idx) is not None, "")
-check("saju.html 푸터에 v96.2 표기", re.search(r'<footer class="footer">.*?v96\.2', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v96.3 표기", re.search(r'site-foot.*?v96\.3', idx) is not None, "")
+check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
 check("index.html: 면책 한 줄(달력·2027 포함) 2곳 이상", idx.count(DISCLAIMER) >= 2, idx.count(DISCLAIMER))
 check("saju.html: 3개 면책 모두에 건강·재물 면책 한 줄", saju_html.count(DISCLAIMER) >= 3, saju_html.count(DISCLAIMER))
 check("index.html: v78 대문 2027 배너(gateNy) 유지 · v88 달력 탭 배너(nyBanner) 삭제 · nySyncBannerWording 보존",
@@ -617,7 +617,7 @@ def main():
               cards: document.querySelectorAll('#viewGate .g-card').length,
               together: !!document.getElementById('gateAll'),
             })""")
-            check_b("v96.2 대문: 2027 정미년(붉은 양의 해) 강조 배너 · 밑의 3칸 타일 없음(0) · 참고용 안내",
+            check_b("v96.3 대문: 2027 정미년(붉은 양의 해) 강조 배너 · 밑의 3칸 타일 없음(0) · 참고용 안내",
                     d["gateHidden"] is False and "2027년 나의 신년운세" in d["nyTxt"] and "1년 흐름" in d["nyTxt"]
                     and "2027 丁未年" in d["nyTxt"] and "붉은 양의 해" in d["nyTxt"]
                     and d["cards"] == 0 and d["together"] and "결과는 참고용이에요" in d["gateFoot"], d)

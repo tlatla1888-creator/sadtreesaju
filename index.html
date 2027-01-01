@@ -3327,16 +3327,20 @@
   .g-more-row{margin-top:6px;gap:6px}
   .g-more-btn{height:30px;font-size:12px;background:rgba(247,241,228,.9);border-color:rgba(198,185,160,.8)}
 
-  /* v96.2 — 두 버튼 바로 아래 얇은 1줄 버튼: ★ 인기 · 내 사주·타로 함께보기 → (?tab=all) */
-  .g-all{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;max-width:352px;height:36px;margin:6px 0 0;padding:0 12px;
-    border-radius:12px;border:1px solid rgba(232,200,122,.55);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;
-    background:linear-gradient(180deg,rgba(38,28,58,.8) 0%,rgba(20,15,36,.84) 100%);color:#f8e7c2;
-    font-family:"Hahmlet",Georgia,"Noto Serif CJK KR",serif;font-size:12.5px;font-weight:700;letter-spacing:-.01em;
-    box-shadow:0 6px 16px rgba(2,2,10,.42),inset 0 1px 0 rgba(255,235,190,.16)}
-  .g-all__star{color:#f4c66e;font-size:12px;line-height:1}
-  .g-all__t b{color:#f4c66e;font-weight:800}
-  .g-all__arw{color:#f2d08b;font-size:13px;line-height:1;font-family:Georgia,serif}
-  .g-all:active{transform:translateY(1px);filter:brightness(1.08)}
+  /* v96.3 — 두 버튼과 한 세트: ★ 인기 알약 배지 + '내 사주·타로 함께보기 →' (?tab=all).
+     연옥 한지빛 → 따뜻한 금빛 가로 그라디언트 · 위 두 버튼과 같은 둥근 모서리·테두리·입체감·굵은 어두운 글자 */
+  .g-all{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:352px;height:48px;margin:6px 0 0;padding:0 10px;
+    border-radius:16px;border:1px solid rgba(255,240,201,.82);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;cursor:pointer;
+    background:linear-gradient(100deg,#f2f1d8 0%,#e7e3be 26%,#f0e0ae 54%,#f2d596 76%,#e4bf7b 100%);color:#33240d;
+    font-family:"Hahmlet",Georgia,"Noto Serif CJK KR",serif;font-size:15.5px;font-weight:800;letter-spacing:-.02em;line-height:1.15;
+    box-shadow:0 9px 22px rgba(2,2,10,.5),0 0 0 4px rgba(236,200,122,.13),inset 0 1px 0 rgba(255,255,255,.66)}
+  .g-all__badge{display:inline-flex;align-items:center;flex:0 0 auto;padding:2px 7px 3px;border-radius:999px;white-space:nowrap;
+    background:linear-gradient(180deg,#9a2b32 0%,#74202a 100%);color:#ffe4ad;border:1px solid rgba(244,205,128,.72);
+    font-family:"Gowun Dodum","Noto Sans KR",sans-serif;font-size:10px;line-height:1.25;font-weight:700;letter-spacing:0;
+    box-shadow:0 2px 5px rgba(70,14,18,.28),inset 0 1px 0 rgba(255,226,170,.28)}
+  .g-all__star{font-size:9.5px;line-height:1;color:#ffe1a0;margin-right:2px}
+  .g-all__arw{color:#6a4718;font-size:14px;line-height:1;font-family:Georgia,serif;font-weight:700}
+  .g-all:active{transform:translateY(1px);filter:brightness(.98)}
   .g-all:focus-visible{outline:3px solid #fdf8ea;outline-offset:2px}
 
   /* v96.2 — 엔터·주제 칩 뒤: 위의 두 버튼과 함께보기 한 줄을 잠깐 금빛으로 두드린다 */
@@ -3371,6 +3375,7 @@
     .g-hero__fan img:nth-child(3){transform:translateX(26px) rotate(13deg)}
     .g-cta{margin-top:8px}
     .g-cta__btn{min-height:56px}
+    .g-all{height:48px;font-size:16px}
     .g-cta__t{font-size:16px}
     .g-cta__s{font-size:11px}
     .g-priv{margin-top:7px}
@@ -3433,6 +3438,7 @@
     .g-hero__fan img:nth-child(3){transform:translateX(21px) rotate(13deg)}
     .g-cta{margin-top:5px}
     .g-cta__btn{min-height:48px}
+    .g-all{height:46px}
     .g-priv{margin-top:4px}
     .g-askcard{padding:8px 10px 9px}
     .g-ask{margin-top:5px;height:41px}
@@ -3454,7 +3460,7 @@
     .g-ny#gateNy .g-ny__arrow{height:24px;padding:0 7px 0 9px}
     .g-ny#gateNy .g-ny__go{font-size:12px}
     .g-ny#gateNy .g-ny__arrow svg{width:11px;height:11px}
-    .g-all{height:34px;font-size:12px}
+    .g-all{height:46px;font-size:14.4px;gap:5px}
   }
   @media (max-height:760px) and (min-width:360px){
     .g-ny#gateNy{grid-template-columns:78px minmax(0,1fr);gap:9px;padding:8px 9px 8px 8px}
@@ -3470,15 +3476,24 @@
     .g-ny#gateNy .g-ny__badge{font-size:9.2px;padding:1px 6px 2px}
     .g-ny#gateNy .g-ny__arrow{height:23px;padding:0 6px 0 8px}
     .g-ny#gateNy .g-ny__go{font-size:11.5px}
-    .g-all{height:32px;font-size:11.5px}
+    .g-all{height:42px;font-size:12.4px;gap:4px;border-radius:14px}
+    .g-all__badge{font-size:9px;padding:1px 6px 2px}
+    .g-all__arw{font-size:12px}
   }
   @media (max-width:359px) and (max-height:700px){
     .g-ny#gateNy{grid-template-columns:58px minmax(0,1fr);gap:8px;padding:6px 8px 6px 6px}
     .g-ny#gateNy .g-ny__art{width:58px;height:58px;border-radius:11px}
     .g-ny#gateNy .g-ny__title{font-size:14px}
     .g-ny#gateNy .g-ny__sub{font-size:9.4px}
-    .g-all{height:30px;margin-top:5px}
-    .g-priv{margin-top:3px}
+    .g-all{height:40px;margin-top:3px}
+    .g-priv{margin-top:2px}
+    .g-cta{margin-top:4px}
+    .g-ask{margin-top:4px}
+    .g-chips{margin-top:4px}
+    .g-more-row{margin-top:4px}
+    .g-chip{height:31px}
+    .g-more-btn{height:27px}
+    .g-askcard{padding-bottom:8px}
   }
   @media (min-width:520px){
     body.is-gate{background:#0c0a19}
@@ -3653,7 +3668,7 @@
             </a>
           </div>
           <a class="g-all" id="gateAll" href="?tab=all">
-            <span class="g-all__star" aria-hidden="true">★</span><span class="g-all__t"><b>인기</b> · 내 사주·타로 함께보기</span><span class="g-all__arw" aria-hidden="true">→</span>
+            <span class="g-all__badge"><span class="g-all__star" aria-hidden="true">★</span>인기</span><span class="g-all__t">내 사주·타로 함께보기</span><span class="g-all__arw" aria-hidden="true">→</span>
           </a>
           <details class="g-priv" id="gatePrivDetails">
             <summary class="g-privacy" id="gatePrivacy"><span class="g-privacy__ico" aria-hidden="true">🔒</span> 가입·광고 없음 · 생년월일시는 이 기기에만 저장돼요<span class="g-priv__v" aria-hidden="true">▾</span></summary>
@@ -4189,7 +4204,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v96.2</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v96.3</span></p>
 </div>
 
 <script>

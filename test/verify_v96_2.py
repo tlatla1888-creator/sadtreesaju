@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""v96.2 검증 — 중복 3칸 타일 제거 · 2027 정미년(붉은 양의 해) 강조 배너 · 두 버튼 정리.
+"""v96.3 검증 — 중복 3칸 타일 제거 · 2027 정미년(붉은 양의 해) 강조 배너 · 두 버튼 정리.
 
 최성민 님 지시(2027-01-01):
   "그러면 밑에 세칸을 없애고. 2027년 운세란을 좀더 키워줘. 색깔도 좀 강조를 하고 그래야 리포트를 팔 수 있지"
   "정미년 강조 좀 해줘. 양의 해를 강조하는 그림을 넣든지."
   "내 사주보기 로 하고 내 타로보기로 하고 버튼 눌루면 카드뽑기가 나오는걸로. 그리고 그 밑에 내 사주 타로 함께보기 이렇게 만들면?"
 
-  1) 정적 — sw.js `saju-web-v96.2` · 프리캐시 `img/jungmi-sheep-2027.webp` · 푸터 v96.2(index/saju) ·
+  1) 정적 — sw.js `saju-web-v96.3` · 프리캐시 `img/jungmi-sheep-2027.webp` · 푸터 v96.3(index/saju) ·
      README v96.2 절 · 롤백 기준(v96.1 = 804e397) · OG(og-2027.png 1200×630, 그대로)
   2) 정적 — 정미년 일러스트 `img/jungmi-sheep-2027.webp` (WebP 360×360 · ≤100KB)
   3) 정적 — 대문 마크업: #gateNy 강조 카드(붉은 양 일러스트 · '2027 丁未年 · 붉은 양의 해' 배지 ·
      '2027년 나의 신년운세 · 1년 흐름' 제목 · 서브문구 · '보기 →' 알약) · 두 버튼(#gateSaju '내 사주보기' /
-     #gateTarot '내 타로보기') · 얇은 한 줄 #gateAll('★ 인기 · 내 사주·타로 함께보기 →') ·
+     #gateTarot '내 타로보기') · 함께보기 버튼 #gateAll('★ 인기 내 사주·타로 함께보기 →', v96.3 통일) ·
      밑의 3칸 타일(#gateCards·gateCard*·.g-card*)·중복 문구(.g-hero__promise·'광고·가입 없이')·즉시 뽑기(gateQuickDrawNow) 없음
   4) 정적 — CSS(#gateNy 버건디 배경·금테두리·일러스트 액자·금빛 제목·알약 버튼 · .g-all · gCtaNudge · 좁은/낮은 화면 규칙) · JS(클릭 → goTab)
   5) Playwright 390×844 — 스크롤 0 · 가로 넘침 0 · 글씨 잘림 0 · 붉은 양 일러스트 로드(360×360) · 丁未年 배지 ·
@@ -21,7 +21,7 @@
      #gateTarot → ?tab=tarot 카드 뽑기 화면(카드 0장 · 결과 숨김 · 1.5초 지나도 저절로 뽑지 않음) →
      카드 뽑기 → 자동 뽑기 → 결과(카드 3장 · 핵심 요약 · 오늘 해볼 일 · 복사) · #gateAll → ?tab=all 종합 안내
   7) Playwright 390×740 · 375×740 · 360×740 · 768×1024 · 320×640 — 스크롤 0 · 넘침 0 · 잘림 0 · 첫 화면 안 · 다크 모드
-  8) 회귀 — ?mode=2027 통합 풀이·1:1 배너(uM1gion/1dNVWdD) · /saju(← 대문으로 · 푸터 v96.2) · ?tab=tarot 카드판 · 콘솔/페이지 오류 0
+  8) 회귀 — ?mode=2027 통합 풀이·1:1 배너(uM1gion/1dNVWdD) · /saju(← 대문으로 · 푸터 v96.3) · ?tab=tarot 카드판 · 콘솔/페이지 오류 0
 
 실행:
     python3 test/verify_v96_2.py [--shots /workspace/tmpwork/v96_2/shots]
@@ -71,22 +71,22 @@ SHEEP_SRC = "img/jungmi-sheep-2027.webp"
 BADGE = "2027 丁未年 · 붉은 양의 해"
 TITLE = "2027년 나의 신년운세 · 1년 흐름"
 SUB = "재물·연애·건강·월별 흐름 · 1:1 심화 리포트 안내"
-ALL_TXT = "★ 인기 · 내 사주·타로 함께보기 →"
+ALL_TXT = "★ 인기 내 사주·타로 함께보기 →"
 
 # ---------------------------------------------------------------------------
 # 0. 정적 — 버전 · 서비스 워커 · 푸터 · README · 롤백 기준
 # ---------------------------------------------------------------------------
-print("--- 0. 정적 — sw v96.2 · 프리캐시 · 푸터 · README · 롤백 ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.2'", "const CACHE_NAME = 'saju-web-v96.2';" in sw, sw[:260])
-check("sw.js 머리말에 v96.2 설명", "v96.2 —" in sw, "")
+print("--- 0. 정적 — sw v96.3 · 프리캐시 · 푸터 · README · 롤백 ---")
+check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:260])
+check("sw.js 머리말에 v96.3 설명", "v96.3 —" in sw, "")
 pre = sw[sw.find("PRECACHE_URLS"): sw.find("];", sw.find("PRECACHE_URLS"))]
 for f in ["./img/gate-v96-sky.webp", "./img/jungmi-sheep-2027.webp", "./style.css", "./cards/back.jpg",
           "./assets/premium-2027-cover.webp", "./newyear2027.js"]:
     check(f"sw.js 프리캐시: {f}", f"'{f}'" in pre, "")
 check("sw.js 옛 캐시 이름(saju-web-v96.1) 없음", "saju-web-v96.1" not in sw, "")
-check("index.html 푸터 v96.2", '<span class="site-ver">v96.2</span>' in idx, "")
-check("saju.html 푸터 v96.2", re.search(r'<footer class="footer">.*?v96\.2', saju_html, re.S) is not None, "")
-check("README v96.2 절 · saju-web-v96.2", "**v96.2 — 중복 3칸 타일 제거 · 정미년(붉은 양의 해) 강조 배너" in readme and "saju-web-v96.2" in readme, "")
+check("index.html 푸터 v96.3", '<span class="site-ver">v96.3</span>' in idx, "")
+check("saju.html 푸터 v96.3", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
+check("README v96.2 절 · saju-web-v96.3", "**v96.2 — 중복 3칸 타일 제거 · 정미년(붉은 양의 해) 강조 배너" in readme and "saju-web-v96.3" in readme, "")
 check("README 롤백 기준 표기: v96.1 = 804e397", "804e397" in readme and "v96.1" in readme, "")
 check("README 에 v96.1·v96 절도 그대로", "**v96.1 — 사주·타로 50:50 균형 개편" in readme and "**v96 — 달빛 한지(밤하늘) 첫 화면" in readme, "")
 
@@ -124,7 +124,7 @@ if SHEEP.exists():
 # ---------------------------------------------------------------------------
 # 1. 정적 — 대문 마크업
 # ---------------------------------------------------------------------------
-print("--- 1. 정적 — 대문 v96.2 마크업 — 정미년 배너 · 두 버튼 · 함께보기 한 줄 · 3칸 타일 없음 ---")
+print("--- 1. 정적 — 대문 v96.3 마크업 — 정미년 배너 · 두 버튼 · 함께보기 한 줄 · 3칸 타일 없음 ---")
 gs = idx.find('<section class="view" id="viewGate"')
 ge = idx.find('<section class="view" id="viewRead"', gs)
 gate = idx[gs:ge]
@@ -163,8 +163,9 @@ check("두 버튼 모두 같은 클래스 .g-cta__btn · 둘 다 링크(a) — �
 all_s = gate.find('<a class="g-all"')
 all_e = gate.find("</a>", all_s)
 allb = gate[all_s:all_e] if all_s >= 0 else ""
-check("바로 아래 얇은 1줄 #gateAll '★ 인기 · 내 사주·타로 함께보기 →' → ?tab=all",
-      '<a class="g-all" id="gateAll" href="?tab=all">' in gate and "★" in allb and "<b>인기</b> · 내 사주·타로 함께보기" in allb and "→" in allb, allb[:200])
+check("바로 아래 함께보기 버튼 #gateAll '★ 인기 내 사주·타로 함께보기 →' → ?tab=all (v96.3: 알약 배지 .g-all__badge + 문구)",
+      '<a class="g-all" id="gateAll" href="?tab=all">' in gate and 'class="g-all__badge"' in allb and "★" in allb
+      and "인기" in allb and "내 사주·타로 함께보기" in allb and "→" in allb, allb[:200])
 check("함께보기 한 줄은 두 버튼 바로 다음(cta 뒤 · details/privacy 앞)",
       cta_e < all_s < gate.find('<details class="g-priv"'), (cta_e, all_s))
 check("중복 문구 '광고·가입 없이 10초 사주·타로'(.g-hero__promise) 삭제 · 안심 한 줄 #gatePrivacy 하나",
@@ -209,8 +210,9 @@ check("CSS: 丁未年 배지(.g-ny__badge) · 금빛 알약 버튼(.g-ny__arrow 
 check("CSS: 금빛 그라디언트 제목(.g-ny__title · Hahmlet 17px 800 · background-clip:text) · 서브(.g-ny__sub 11px)",
       ".g-ny#gateNy .g-ny__title{display:block;font-family:\"Hahmlet\"" in idx and "font-size:17px" in idx
       and "-webkit-background-clip:text;background-clip:text" in idx and ".g-ny#gateNy .g-ny__sub{display:block;" in idx, "")
-check("CSS: 얇은 한 줄 .g-all (height 36px · max-width 352px · 금빛 테두리 · flex 가운데)",
-      ".g-all{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;max-width:352px;height:36px" in idx, "")
+check("CSS: 함께보기 버튼 .g-all (v96.3 — height 48px · max-width 352px · 둥근 16px · 연옥→금빛 그라디언트 · flex 가운데)",
+      ".g-all{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:352px;height:48px" in idx
+      and ".g-all__badge{" in idx, "")
 check("CSS: 좁은/낮은 화면 배너·함께보기 축소 규칙 (max-width:389 · max-height:760 and min-width:360 · max-width:359 · 359+700)",
       ".g-ny#gateNy{grid-template-columns:76px minmax(0,1fr)" in idx and "@media (max-height:760px) and (min-width:360px)" in idx
       and ".g-ny#gateNy{grid-template-columns:66px minmax(0,1fr)" in idx and "@media (max-width:359px) and (max-height:700px)" in idx, "")
@@ -487,7 +489,7 @@ def main():
         browser = pw.chromium.launch(**launch_kw)
 
         # ==================================================================
-        print("--- 2-A. 390×844 — 대문 v96.2 (정미년 강조 배너 · 두 버튼 · 함께보기 한 줄) ---")
+        print("--- 2-A. 390×844 — 대문 v96.3 (정미년 강조 배너 · 두 버튼 · 함께보기 한 줄) ---")
         # ==================================================================
         ctx = new_ctx(browser, 390, 844, SEED_1967)
         ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base)
@@ -537,10 +539,10 @@ def main():
                 g["tarotTag"] == "A" and g["tarotHref"] == "?tab=tarot" and "내 타로보기" in g["tarotText"] and "질문·카드 3장 뽑기" in g["tarotText"], (g["tarotTag"], g["tarotHref"], g["tarotText"]))
         check_b("390: 두 버튼 모두 그라디언트로 채워진 같은 무게(사주=연옥빛 · 타로=금빛)",
                 "linear-gradient" in g["sajuBg"] and "linear-gradient" in g["tarotBg"] and g["sajuBg"] != g["tarotBg"], (g["sajuBg"][:60], g["tarotBg"][:60]))
-        check_b("390: 함께보기 한 줄 #gateAll — 두 버튼 바로 아래(간격 12px 안) · 높이 30~40px · 폭은 두 버튼 전체와 같음",
-                g["all"] is not None and g["allAfterCta"] and g["all"]["t"] - d["b"] <= 12 and 30 <= g["all"]["h"] <= 40
+        check_b("390: 함께보기 버튼 #gateAll — 두 버튼 바로 아래(간격 12px 안) · 높이 48px · 폭은 두 버튼 전체와 같음",
+                g["all"] is not None and g["allAfterCta"] and g["all"]["t"] - d["b"] <= 12 and 44 <= g["all"]["h"] <= 54
                 and abs(g["all"]["w"] - g["cta"]["w"]) <= 2, (g["all"], d, g["cta"]))
-        check_b("390: 함께보기 문구 '★ 인기 · 내 사주·타로 함께보기 →' · href ?tab=all · a 태그",
+        check_b("390: 함께보기 문구 '★ 인기 내 사주·타로 함께보기 →' · href ?tab=all · a 태그",
                 g["allTag"] == "A" and g["allHref"] == "?tab=all" and g["allText"] == ALL_TXT, (g["allTag"], g["allHref"], g["allText"]))
         check_b("390: 안심 한 줄(#gatePrivacy) — 함께보기 아래 · 첫 화면 안 · 문구 그대로",
                 g["priv"] is not None and g["priv"]["t"] > g["all"]["b"] and g["priv"]["b"] <= 844 and PRIVACY in g["privText"], (g["priv"], g["privText"]))
@@ -654,7 +656,7 @@ def main():
         ctx.close()
 
         # ==================================================================
-        print("--- 2-E. 390×844 — 실제 클릭: '★ 인기 · 내 사주·타로 함께보기 →' → ?tab=all ---")
+        print("--- 2-E. 390×844 — 실제 클릭: '★ 인기 내 사주·타로 함께보기 →' → ?tab=all ---")
         # ==================================================================
         ctx = new_ctx(browser, 390, 844, SEED_1967)
         page = ctx.new_page(); attach(page)
@@ -717,7 +719,7 @@ def main():
         page = ctx.new_page(); attach(page)
         resp = page.goto(base + "/saju", wait_until="load"); page.wait_for_timeout(900)
         shtml = page.evaluate("""() => ({ t: document.title, back: !!document.getElementById('sajuBackGate'), ver: (document.querySelector('.site-ver') || {}).textContent || '' })""")
-        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96.2", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96.2", shtml)
+        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96.3", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96.3", shtml)
         ctx.close()
 
         ctx = new_ctx(browser, 390, 844, SEED_1967)

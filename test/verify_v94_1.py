@@ -2,7 +2,7 @@
 """v94.1 검증 — 폴드 펼친 화면 가로 3열 핫픽스 · 2줄 질문 바 잘림 · 질문 말투 · 서비스워커 즉시 갱신.
 
 정적:
-  · sw.js CACHE_NAME = 'saju-web-v96.2' · install skipWaiting · activate 이전 캐시 삭제 + clients.claim ·
+  · sw.js CACHE_NAME = 'saju-web-v96.3' · install skipWaiting · activate 이전 캐시 삭제 + clients.claim ·
     HTML 네비게이션 network-first(cache:'no-store') · 정적 자산 network-first
   · index.html 서비스워커 등록 — updateViaCache:'none' · controllerchange 1회 새로 고침(첫 방문 제외)
   · index.html CSS — @media (min-width:600px) 3열 기본(카드 122px) · @media (min-width:700px) 중형(134px) ·
@@ -21,7 +21,7 @@
     스크롤 상태에서 윗줄(← 대문·탭)과 질문칸이 safe area(42px) 아래로 내려와 온전히 보임 · 잘림 0
   · 질문 말투 — 자유 질문(주제 없음 → today 로 떨어짐)이면 카드 요약이 "~때예요"·"지금은" (오늘·날이에요 없음) ·
     오늘을 묻는 질문 · 주제 버튼으로 고른 경우 · 오늘의 운세 뽑기는 기존 "~날이에요" 그대로
-  · 서비스워커 — 옛 캐시 saju-web-v94 를 심어 둔 채 새 sw 설치 → saju-web-v96.2 만 남고 옛 캐시 삭제 ·
+  · 서비스워커 — 옛 캐시 saju-web-v94 를 심어 둔 채 새 sw 설치 → saju-web-v96.3 만 남고 옛 캐시 삭제 ·
     clients.claim 으로 컨트롤러 확보 · 첫 방문엔 새로 고침 0 · 다음 네비게이션은 네트워크로 나감
   · 콘솔 오류 0건 · 페이지 오류 0건
 
@@ -68,16 +68,16 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 # 0. 버전 표기
 # ---------------------------------------------------------------------------
 print("--- 0. 버전 표기 (v94.1) ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.2'", "const CACHE_NAME = 'saju-web-v96.2';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:200])
 check("sw.js 에 옛 캐시 이름(saju-web-v93 / saju-web-v94;) 없음", "saju-web-v93" not in sw and "saju-web-v94';" not in sw, "")
-check("index.html 푸터에 v96.2 표기", re.search(r"site-foot.*?v96\.2", idx) is not None, "")
-check("saju.html 푸터에 v96.2 표기", re.search(r'<footer class="footer">.*?v96\.2', saju_html, re.S) is not None, "")
-check("README v94.1 절 · saju-web-v96.2", "v94.1 — 폴드 펼친 화면 가로 3열 핫픽스" in readme and "saju-web-v96.2" in readme, "")
+check("index.html 푸터에 v96.3 표기", re.search(r"site-foot.*?v96\.3", idx) is not None, "")
+check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
+check("README v94.1 절 · saju-web-v96.3", "v94.1 — 폴드 펼친 화면 가로 3열 핫픽스" in readme and "saju-web-v96.3" in readme, "")
 
 # ---------------------------------------------------------------------------
 # 1. 서비스워커 — 즉시 갱신
 # ---------------------------------------------------------------------------
-print("--- 1. 서비스워커 캐시 즉시 갱신 (saju-web-v96.2) ---")
+print("--- 1. 서비스워커 캐시 즉시 갱신 (saju-web-v96.3) ---")
 m_install = re.search(r"addEventListener\('install'.*?\n\}\);", sw, re.S)
 m_activate = re.search(r"addEventListener\('activate'.*?\n\}\);", sw, re.S)
 m_fetch = re.search(r"addEventListener\('fetch'.*?\n\}\);", sw, re.S)
@@ -652,7 +652,7 @@ def main():
         c.close()
 
         # ==================================================================
-        print("--- 7. 서비스워커 — 옛 캐시 삭제 · saju-web-v96.2 활성 · 클레임 · 첫 방문 새로 고침 0 ---")
+        print("--- 7. 서비스워커 — 옛 캐시 삭제 · saju-web-v96.3 활성 · 클레임 · 첫 방문 새로 고침 0 ---")
         # ==================================================================
         c = browser.new_context(viewport={"width": 1000, "height": 800}, locale="ko-KR", timezone_id="Asia/Seoul")
         c.add_init_script(init_script(SEED))
@@ -688,12 +688,12 @@ def main():
                    script: navigator.serviceWorker.controller ? navigator.serviceWorker.controller.scriptURL : '',
                    active: reg && reg.active ? reg.active.state : '' };
         }""")
-        check_b("새 sw 활성: 캐시는 saju-web-v96.2 하나만 · 옛 캐시(saju-web-v94) 삭제됨 · 프리캐시 채워짐(10개 이상)",
-                "saju-web-v96.2" in after["keys"] and "saju-web-v94" not in after["keys"]
+        check_b("새 sw 활성: 캐시는 saju-web-v96.3 하나만 · 옛 캐시(saju-web-v94) 삭제됨 · 프리캐시 채워짐(10개 이상)",
+                "saju-web-v96.3" in after["keys"] and "saju-web-v94" not in after["keys"]
                 and len(after["keys"]) == 1
-                and any(k == "saju-web-v96.2" and n >= 10 for k, n in after["names"]),
+                and any(k == "saju-web-v96.3" and n >= 10 for k, n in after["names"]),
                 after)
-        check_b("clients.claim: 컨트롤러가 saju-web-v96.2 sw.js · active 상태 · 첫 방문엔 controllerchange 새로 고침 0(추가 로드 0회)",
+        check_b("clients.claim: 컨트롤러가 saju-web-v96.3 sw.js · active 상태 · 첫 방문엔 controllerchange 새로 고침 0(추가 로드 0회)",
                 after["ctrl"] is True and after["script"].endswith("/sw.js") and after["active"] == "activated"
                 and nav_count["n"] == 0,
                 (after["ctrl"], after["script"], after["active"], nav_count["n"]))
