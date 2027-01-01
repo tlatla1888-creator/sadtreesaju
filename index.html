@@ -18,12 +18,12 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="달빛 밤하늘과 금빛 타로 카드 세 장 — 2027 정미년 내 마음의 새해 흐름, 마음을 읽는 사주타로">
+<meta property="og:image:alt" content="달빛 밤하늘과 타로 카드 세 장, 사주 오행 명반 — 2027 정미년 내 마음의 새해 흐름, 마음을 읽는 사주타로">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="마음을 읽는 사주타로 — 2027 정미년 신년운세·타로 3장 무료">
 <meta name="twitter:description" content="가입·광고 없이 무료. 카드 세 장과 내 사주로 오늘의 마음과 2027 정미년 흐름을 풀어 드려요.">
 <meta name="twitter:image" content="https://sadtreesaju.vercel.app/og-2027.png">
-<meta name="twitter:image:alt" content="달빛 밤하늘과 금빛 타로 카드 세 장 — 2027 정미년 내 마음의 새해 흐름, 마음을 읽는 사주타로">
+<meta name="twitter:image:alt" content="달빛 밤하늘과 타로 카드 세 장, 사주 오행 명반 — 2027 정미년 내 마음의 새해 흐름, 마음을 읽는 사주타로">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2b2119">
 <meta name="saaskr-verification" content="saaskr-verify-a3d740c24da9d86b4f122b07">
@@ -3327,32 +3327,47 @@
   .g-ny__t b{color:#281d09}
   .g-ny__arrow{width:27px;height:27px;background:#3b2c14;color:#f4dea6;box-shadow:0 3px 7px rgba(20,14,4,.3)}
 
-  /* 히어로 — 한 줄 카피 · 카드 세 장 팬 · 바로 뽑기 · 안심 한 줄 */
+  /* 히어로 — 한 줄 카피 · 사주 명반 + 타로 카드 팬 · 같은 무게의 두 버튼(v96.1) · 안심 한 줄 */
   .g-hero{display:flex;flex-direction:column;align-items:center;gap:0;overflow:visible;height:auto;padding:0;border:0;border-radius:0;
     background:none;box-shadow:none;color:#f6efdf}
   .g-hero__copy{margin:0;font-family:"Hahmlet",Georgia,"Noto Serif CJK KR",serif;font-size:23px;line-height:1.26;font-weight:800;
     letter-spacing:-.012em;color:#fdf8ea;text-align:center;text-shadow:0 2px 14px rgba(5,4,14,.9)}
   .g-hero__copy em{font-style:normal;color:#f2d08b}
-  .g-hero__fan{position:relative;width:100%;height:84px;margin-top:5px;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
-  .g-hero__fan img{position:absolute;bottom:7px;width:55px;height:auto;border-radius:6px;border:1px solid rgba(242,216,164,.72);
-    box-shadow:0 10px 20px rgba(2,2,10,.55),0 0 16px rgba(238,206,138,.28)}
-  .g-hero__fan img:nth-child(1){transform:rotate(-13deg) translateX(-38px)}
-  .g-hero__fan img:nth-child(2){bottom:10px;z-index:2;width:59px;transform:rotate(0deg)}
-  .g-hero__fan img:nth-child(3){transform:rotate(13deg) translateX(38px)}
+  /* v96.1 — 사주(왼쪽 명반)와 타로(오른쪽 카드 팬)를 반반으로 나란히 */
+  .g-hero__duo{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;
+    width:100%;max-width:276px;height:84px;margin-top:5px}
+  .g-hero__duo::before{content:"";position:absolute;left:50%;top:50%;width:1px;height:46px;transform:translate(-50%,-50%);
+    background:linear-gradient(180deg,rgba(232,200,122,0),rgba(232,200,122,.5),rgba(232,200,122,0));pointer-events:none}
+  .g-saju-mark{display:block;width:78px;height:78px;
+    filter:drop-shadow(0 8px 16px rgba(2,2,10,.5)) drop-shadow(0 0 12px rgba(238,206,138,.25))}
+  .g-saju-mark svg{display:block;width:100%;height:100%}
+  .g-hero__fan{position:relative;display:block;width:128px;height:84px;margin:0;pointer-events:none}
+  .g-hero__fan img{position:absolute;bottom:5px;left:50%;width:52px;height:auto;margin-left:-26px;border-radius:6px;border:1px solid rgba(242,216,164,.72);
+    box-shadow:0 10px 20px rgba(2,2,10,.55),0 0 16px rgba(238,206,138,.28);transform-origin:50% 100%}
+  .g-hero__fan img:nth-child(1){transform:translateX(-24px) rotate(-13deg)}
+  .g-hero__fan img:nth-child(2){bottom:8px;z-index:2;width:57px;margin-left:-28.5px}
+  .g-hero__fan img:nth-child(3){transform:translateX(24px) rotate(13deg)}
   .g-hero__promise{margin:5px 0 0;font-family:"Hahmlet",Georgia,"Noto Serif CJK KR",serif;font-size:12.5px;line-height:1.3;font-weight:600;
     color:#e9dcc0;text-align:center;white-space:normal;letter-spacing:.005em}
   .g-hero__promise em{font-style:normal;color:#f5cf85}
-  .g-draw{appearance:none;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;max-width:352px;min-height:50px;margin:7px 0 0;padding:0 14px;
-    border-radius:999px;border:1px solid rgba(255,240,201,.78);
-    background:linear-gradient(115deg,#f8e3ae 0%,#eac886 48%,#d7ae65 100%);color:#33240d;font:inherit;
-    font-family:"Hahmlet",Georgia,"Noto Serif CJK KR",serif;font-size:17.5px;font-weight:800;letter-spacing:0;line-height:1.2;cursor:pointer;
-    box-shadow:0 9px 22px rgba(2,2,10,.5),0 0 0 4px rgba(236,200,122,.13),inset 0 1px 0 rgba(255,255,255,.6);
-    -webkit-tap-highlight-color:transparent}
-  .g-draw__ico{font-size:15px;line-height:1}
-  .g-draw__t{white-space:nowrap}
-  .g-draw__s{font-family:"Gowun Dodum","Noto Sans KR",sans-serif;font-size:11px;font-weight:700;color:#5c4519;letter-spacing:-.01em;white-space:nowrap;opacity:.95}
-  .g-draw:active{transform:translateY(1px);filter:brightness(.98)}
-  .g-draw:focus-visible{outline:3px solid #fdf8ea;outline-offset:2px}
+  /* v96.1 — 두 버튼: 같은 폭(2열)·같은 높이·같은 무게. 왼쪽 사주=연옥빛 한지, 오른쪽 타로=금빛 */
+  .g-cta{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:352px;margin:8px 0 0}
+  .g-cta__btn{appearance:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    width:100%;min-height:54px;padding:6px 4px 5px;border-radius:16px;text-decoration:none;
+    font:inherit;font-family:"Hahmlet",Georgia,"Noto Serif CJK KR",serif;font-size:15.5px;font-weight:800;letter-spacing:-.02em;line-height:1.15;
+    color:#33240d;border:1px solid rgba(255,240,201,.78);cursor:pointer;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 9px 22px rgba(2,2,10,.5),0 0 0 4px rgba(236,200,122,.13),inset 0 1px 0 rgba(255,255,255,.6)}
+  .g-cta__btn--saju{color:#26331f;border-color:rgba(240,246,226,.82);
+    background:linear-gradient(115deg,#f4f2dc 0%,#dce5bf 46%,#b6ca9a 100%);
+    box-shadow:0 9px 22px rgba(2,2,10,.5),0 0 0 4px rgba(194,212,166,.13),inset 0 1px 0 rgba(255,255,255,.68)}
+  .g-cta__btn--tarot{background:linear-gradient(115deg,#f8e3ae 0%,#eac886 48%,#d7ae65 100%)}
+  .g-cta__t{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+  .g-cta__ico{font-size:13.5px;line-height:1}
+  .g-cta__s{font-family:"Gowun Dodum","Noto Sans KR",sans-serif;font-size:10.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;opacity:.9}
+  .g-cta__btn--saju .g-cta__s{color:#3d4a2c}
+  .g-cta__btn--tarot .g-cta__s{color:#5c4519}
+  .g-cta__btn:active{transform:translateY(1px);filter:brightness(.98)}
+  .g-cta__btn:focus-visible{outline:3px solid #fdf8ea;outline-offset:2px}
 
   /* 개인정보 안심 한 줄 + 펼침 안내 */
   .g-priv{margin:6px 0 0;width:100%;max-width:356px}
@@ -3386,14 +3401,14 @@
 
   /* 세 갈래 풀이 입구 — 카드 모양 타일 3장 */
   .g-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0}
-  .g-card{position:relative;height:auto;min-height:106px;flex-direction:column;justify-content:flex-start;align-items:center;gap:0;
-    padding:9px 5px 8px;border-radius:17px;text-align:center;color:#3c362d;border:1px solid rgba(240,214,160,.6);
+  .g-card{position:relative;height:auto;min-height:100px;flex-direction:column;justify-content:flex-start;align-items:center;gap:0;
+    padding:8px 5px 7px;border-radius:17px;text-align:center;color:#3c362d;border:1px solid rgba(240,214,160,.6);
     box-shadow:0 12px 24px rgba(2,2,10,.42),inset 0 1px 0 rgba(255,255,255,.7)}
-  .g-card__ico{width:36px;height:36px}
-  .g-card__ico svg{width:19px;height:19px}
-  .g-card__txt{flex:0 0 auto;width:100%;align-items:center;gap:1px;margin-top:5px}
-  .g-card__t{font-size:15.5px;line-height:1.2;white-space:normal;word-break:keep-all;text-align:center;text-wrap:balance}
-  .g-card__d{font-size:10.5px;line-height:1.32;white-space:normal;word-break:keep-all;text-align:center;font-weight:600;text-wrap:balance}
+  .g-card__ico{width:32px;height:32px}
+  .g-card__ico svg{width:17px;height:17px}
+  .g-card__txt{flex:0 0 auto;width:100%;align-items:center;gap:1px;margin-top:4px}
+  .g-card__t{font-size:14.5px;line-height:1.2;white-space:normal;word-break:keep-all;text-align:center;text-wrap:balance}
+  .g-card__d{font-size:10px;line-height:1.32;white-space:normal;word-break:keep-all;text-align:center;font-weight:600;text-wrap:balance}
   .g-card__go{display:none}
   .g-card__badge{top:5px;right:4px;font-size:9px;line-height:1.4;padding:1px 6px 1px 5px}
   .g-card--saju{
@@ -3431,13 +3446,18 @@
     .g-masthead .g-ny{margin-top:9px}
     .g-ny{height:44px}
     .g-hero__copy{font-size:24.5px}
-    .g-hero__fan{height:92px;margin-top:6px}
-    .g-hero__fan img{width:60px}
-    .g-hero__fan img:nth-child(2){width:64px}
-    .g-hero__fan img:nth-child(1){transform:rotate(-13deg) translateX(-42px)}
-    .g-hero__fan img:nth-child(3){transform:rotate(13deg) translateX(42px)}
+    .g-hero__duo{height:92px;margin-top:6px}
+    .g-saju-mark{width:84px;height:84px}
+    .g-hero__fan{width:136px;height:92px}
+    .g-hero__fan img{width:56px;margin-left:-28px;bottom:6px}
+    .g-hero__fan img:nth-child(2){width:61px;margin-left:-30.5px;bottom:9px}
+    .g-hero__fan img:nth-child(1){transform:translateX(-26px) rotate(-13deg)}
+    .g-hero__fan img:nth-child(3){transform:translateX(26px) rotate(13deg)}
     .g-hero__promise{font-size:13px;margin-top:6px}
-    .g-draw{min-height:52px;font-size:18px;margin-top:8px}
+    .g-cta{margin-top:8px}
+    .g-cta__btn{min-height:56px}
+    .g-cta__t{font-size:16px}
+    .g-cta__s{font-size:11px}
     .g-priv{margin-top:7px}
     .g-privacy{font-size:12px}
     .g-askcard{padding:11px 11px 11px}
@@ -3445,16 +3465,17 @@
     .g-ask{height:45px;margin-top:8px}
     .g-chips{margin-top:7px}
     .g-chip{height:36px;font-size:13px}
-    .g-card{min-height:114px;padding-top:11px}
-    .g-card__t{font-size:16.5px}
-    .g-card__d{font-size:11px}
-    .g-card__ico{width:38px;height:38px}
+    .g-card{min-height:106px;padding-top:9px}
+    .g-card__t{font-size:15.5px}
+    .g-card__d{font-size:10.5px}
+    .g-card__ico{width:34px;height:34px}
     .g-foot__note{font-size:12px}
     .g-saju,.g-donate{height:34px;font-size:13px}
   }
   @media (max-width:389px){
     .g-hero__copy{font-size:21.5px}
-    .g-draw{font-size:16.5px;max-width:330px}
+    .g-cta__t{font-size:14.4px}
+    .g-cta__s{font-size:10px}
     .g-card__t{font-size:14.5px}
     .g-card__d{font-size:10px}
     .g-privacy{font-size:11px}
@@ -3466,14 +3487,19 @@
     .g-ny{height:40px}
     .g-ny__t{font-size:12px}
     .g-hero__copy{font-size:20px}
-    .g-hero__fan{height:76px}
-    .g-hero__fan img{width:50px;bottom:6px}
-    .g-hero__fan img:nth-child(2){width:54px;bottom:9px}
-    .g-hero__fan img:nth-child(1){transform:rotate(-13deg) translateX(-34px)}
-    .g-hero__fan img:nth-child(3){transform:rotate(13deg) translateX(34px)}
+    .g-hero__duo{height:70px;max-width:246px}
+    .g-saju-mark{width:66px;height:66px}
+    .g-hero__fan{width:112px;height:70px}
+    .g-hero__fan img{width:44px;margin-left:-22px;bottom:4px}
+    .g-hero__fan img:nth-child(2){width:48px;margin-left:-24px;bottom:7px}
+    .g-hero__fan img:nth-child(1){transform:translateX(-20px) rotate(-13deg)}
+    .g-hero__fan img:nth-child(3){transform:translateX(20px) rotate(13deg)}
     .g-hero__promise{font-size:11.5px}
-    .g-draw{min-height:46px;font-size:15.5px;margin-top:6px}
-    .g-draw__s{font-size:10px}
+    .g-cta{gap:6px;margin-top:6px}
+    .g-cta__btn{min-height:48px;border-radius:14px;padding:4px 2px}
+    .g-cta__t{font-size:12.4px;gap:3px}
+    .g-cta__ico{font-size:11.5px}
+    .g-cta__s{font-size:9px}
     .g-privacy{font-size:10.5px}
     .g-askcard{padding:8px 9px 9px}
     .g-askcard__title{font-size:15px}
@@ -3484,24 +3510,27 @@
     .g-chip{height:32px;font-size:11.5px}
     .g-chip em{font-size:10.5px}
     .g-more-btn{height:28px;font-size:11px}
-    .g-card{min-height:98px}
-    .g-card__t{font-size:13.5px}
-    .g-card__d{font-size:9.5px}
-    .g-card__ico{width:32px;height:32px}
-    .g-card__ico svg{width:17px;height:17px}
+    .g-card{min-height:86px}
+    .g-card__t{font-size:13px}
+    .g-card__d{font-size:9px}
+    .g-card__ico{width:30px;height:30px}
+    .g-card__ico svg{width:16px;height:16px}
     .g-saju,.g-donate{height:30px;font-size:12px}
   }
   @media (max-height:760px){
     .gate-screen{gap:4px}
     .g-masthead .g-ny{margin-top:6px}
     .g-ny{height:40px}
-    .g-hero__fan{height:74px;margin-top:3px}
-    .g-hero__fan img{width:48px;bottom:6px}
-    .g-hero__fan img:nth-child(2){width:52px;bottom:9px}
-    .g-hero__fan img:nth-child(1){transform:rotate(-13deg) translateX(-33px)}
-    .g-hero__fan img:nth-child(3){transform:rotate(13deg) translateX(33px)}
+    .g-hero__duo{height:74px;margin-top:3px}
+    .g-saju-mark{width:68px;height:68px}
+    .g-hero__fan{width:116px;height:74px}
+    .g-hero__fan img{width:46px;margin-left:-23px;bottom:4px}
+    .g-hero__fan img:nth-child(2){width:50px;margin-left:-25px;bottom:7px}
+    .g-hero__fan img:nth-child(1){transform:translateX(-21px) rotate(-13deg)}
+    .g-hero__fan img:nth-child(3){transform:translateX(21px) rotate(13deg)}
     .g-hero__promise{margin-top:3px}
-    .g-draw{min-height:46px;margin-top:5px;font-size:16.5px}
+    .g-cta{margin-top:5px}
+    .g-cta__btn{min-height:48px}
     .g-priv{margin-top:4px}
     .g-askcard{padding:8px 10px 9px}
     .g-ask{margin-top:5px;height:41px}
@@ -3510,9 +3539,9 @@
     .g-chip{height:32px}
     .g-more-row{margin-top:5px}
     .g-more-btn{height:28px}
-    .g-card{min-height:98px;padding-top:8px}
-    .g-card__t{font-size:15px}
-    .g-card__d{font-size:10px}
+    .g-card{min-height:92px;padding-top:8px}
+    .g-card__t{font-size:14px}
+    .g-card__d{font-size:9.5px}
     .g-foot__note{font-size:11px}
     .g-saju,.g-donate{height:30px;font-size:12.5px}
   }
@@ -3640,18 +3669,49 @@
         </header>
 
         <section class="g-hero" aria-label="마음을 읽는 사주타로 소개">
-          <h2 class="g-hero__copy">마음이 가는 카드 세 장,<br><em>오늘의 답</em>이 보여요</h2>
-          <div class="g-hero__fan" aria-hidden="true">
-            <img src="cards/back.jpg" alt="" width="400" height="571" decoding="async">
-            <img src="cards/back.jpg" alt="" width="400" height="571" decoding="async">
-            <img src="cards/back.jpg" alt="" width="400" height="571" decoding="async">
+          <!-- v96.1 — 사주·타로 50:50 균형: 한 줄 카피 · 사주 명반(왼쪽) + 타로 카드 팬(오른쪽) · 같은 무게의 두 버튼 -->
+          <h2 class="g-hero__copy"><em>사주</em>의 큰 흐름과<br><em>타로</em>의 오늘 한마디</h2>
+          <div class="g-hero__duo">
+            <span class="g-saju-mark" aria-hidden="true">
+              <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="gmDisc" cx="36%" cy="28%" r="82%">
+                    <stop offset="0" stop-color="#fffaf0"/>
+                    <stop offset=".52" stop-color="#f6ead0"/>
+                    <stop offset="1" stop-color="#e2cfa5"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="50" cy="50" r="46" fill="url(#gmDisc)" stroke="#efd190" stroke-width="1.6"/>
+                <circle cx="50" cy="50" r="42.2" fill="none" stroke="#b8924e" stroke-width=".6" stroke-dasharray="1.1 2.1" opacity=".75"/>
+                <polygon points="50,16 82.8,40 70.3,78.5 29.7,78.5 17.2,40" fill="none" stroke="#a98448" stroke-width=".55" opacity=".5"/>
+                <circle cx="50" cy="50" r="17" fill="#fffdf7" stroke="#c9a35c" stroke-width=".9"/>
+                <text x="50" y="53.8" text-anchor="middle" font-size="11" font-weight="800" fill="#3a2c15" font-family="Hahmlet, 'Noto Serif KR', Georgia, serif">사주</text>
+                <g font-family="Hahmlet, 'Noto Serif KR', Georgia, serif" font-size="9" font-weight="800" text-anchor="middle">
+                  <circle cx="50" cy="17.5" r="8.2" fill="#fffdf6" stroke="#bf9a55" stroke-width=".6"/><text x="50" y="20.7" fill="#2f7d4f">목</text>
+                  <circle cx="80.9" cy="40" r="8.2" fill="#fffdf6" stroke="#bf9a55" stroke-width=".6"/><text x="80.9" y="43.2" fill="#c23b28">화</text>
+                  <circle cx="69.1" cy="76.3" r="8.2" fill="#fffdf6" stroke="#bf9a55" stroke-width=".6"/><text x="69.1" y="79.5" fill="#a96b1f">토</text>
+                  <circle cx="30.9" cy="76.3" r="8.2" fill="#fffdf6" stroke="#bf9a55" stroke-width=".6"/><text x="30.9" y="79.5" fill="#7f7150">금</text>
+                  <circle cx="19.1" cy="40" r="8.2" fill="#fffdf6" stroke="#bf9a55" stroke-width=".6"/><text x="19.1" y="43.2" fill="#2d5f8f">수</text>
+                </g>
+              </svg>
+            </span>
+            <span class="g-hero__fan" aria-hidden="true">
+              <img src="cards/back.jpg" alt="" width="400" height="571" decoding="async">
+              <img src="cards/back.jpg" alt="" width="400" height="571" decoding="async">
+              <img src="cards/back.jpg" alt="" width="400" height="571" decoding="async">
+            </span>
           </div>
           <p class="g-hero__promise">광고·가입 없이 <em>10초</em> 사주·타로</p>
-          <button type="button" class="g-draw" id="gateQuickDraw">
-            <span class="g-draw__ico" aria-hidden="true">✦</span>
-            <span class="g-draw__t">카드 3장 바로 뽑기</span>
-            <span class="g-draw__s">입력 없이 탭 한 번</span>
-          </button>
+          <div class="g-cta" role="group" aria-label="바로 시작하기">
+            <a class="g-cta__btn g-cta__btn--saju" id="gateSaju" href="?tab=saju">
+              <span class="g-cta__t"><span class="g-cta__ico" aria-hidden="true">📜</span>내 사주 바로 보기</span>
+              <span class="g-cta__s">생년월일시로 바로</span>
+            </a>
+            <button type="button" class="g-cta__btn g-cta__btn--tarot" id="gateQuickDraw">
+              <span class="g-cta__t"><span class="g-cta__ico" aria-hidden="true">✦</span>카드 3장 바로 뽑기</span>
+              <span class="g-cta__s">입력 없이 탭 한 번</span>
+            </button>
+          </div>
           <details class="g-priv" id="gatePrivDetails">
             <summary class="g-privacy" id="gatePrivacy"><span class="g-privacy__ico" aria-hidden="true">🔒</span> 가입·광고 없음 · 생년월일시는 이 기기에만 저장돼요<span class="g-priv__v" aria-hidden="true">▾</span></summary>
             <div class="g-priv__body">
@@ -4238,7 +4298,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v96</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v96.1</span></p>
 </div>
 
 <script>

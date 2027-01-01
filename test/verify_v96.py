@@ -68,15 +68,15 @@ PRIVACY = "가입·광고 없음 · 생년월일시는 이 기기에만 저장�
 # 0. 정적 — 버전 · 서비스 워커 · README · OG
 # ---------------------------------------------------------------------------
 print("--- 0. 정적 — sw v96 · 프리캐시 · 푸터 · README ---")
-check("sw.js CACHE_NAME = 'saju-web-v96'", "const CACHE_NAME = 'saju-web-v96';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v96.1'", "const CACHE_NAME = 'saju-web-v96.1';" in sw, sw[:200])
 pre = sw[sw.find("PRECACHE_URLS"): sw.find("];", sw.find("PRECACHE_URLS"))]
 check("sw.js 프리캐시에 './img/gate-v96-sky.webp'", "'./img/gate-v96-sky.webp'" in pre, pre[-260:])
 for f in ["./style.css", "./cards/back.jpg", "./assets/premium-2027-cover.webp", "./img/hero-card.jpg", "./newyear2027.js"]:
     check(f"sw.js 프리캐시 유지: {f}", f"'{f}'" in pre, "")
 check("sw.js 머리말에 v96 설명", "v96 —" in sw, "")
-check("index.html 푸터 v96", '<span class="site-ver">v96</span>' in idx, "")
-check("saju.html 푸터 v96", re.search(r'<footer class="footer">.*?v96', saju_html, re.S) is not None, "")
-check("README v96 절 · saju-web-v96", "**v96 — 달빛 한지(밤하늘) 첫 화면" in readme and "saju-web-v96" in readme, "")
+check("index.html 푸터 v96.1", '<span class="site-ver">v96.1</span>' in idx, "")
+check("saju.html 푸터 v96.1", re.search(r'<footer class="footer">.*?v96\.1', saju_html, re.S) is not None, "")
+check("README v96 절 · saju-web-v96.1", "**v96 — 달빛 한지(밤하늘) 첫 화면" in readme and "saju-web-v96.1" in readme, "")
 check("롤백 기준 표기: README v96 절에 e8121ee(v95.2)", "e8121ee" in readme and "v95.2" in readme, "")
 
 print("--- 0b. 정적 — OG 메타 · 이미지 ---")
@@ -90,7 +90,7 @@ m = re.search(r'<meta property="og:title" content="([^"]+)">', idx)
 check("og:title 에 2027 정미년·타로·무료", m is not None and "2027 정미년" in m.group(1) and "타로" in m.group(1) and "무료" in m.group(1), m.group(1) if m else None)
 m = re.search(r'<meta property="og:description" content="([^"]+)">', idx)
 check("og:description 최신화(가입·광고 없이 무료 · 2027 정미년 흐름)", m is not None and "가입·광고 없이 무료" in m.group(1) and "2027 정미년" in m.group(1), m.group(1) if m else None)
-check("og:image:alt 새해 문구", 'og:image:alt" content="달빛 밤하늘과 금빛 타로 카드 세 장' in idx, "")
+check("og:image:alt 새해 문구(v96.1: 사주 오행 명반 포함)", 'og:image:alt" content="달빛 밤하늘과 타로 카드 세 장, 사주 오행 명반' in idx, "")
 m = re.search(r'<meta name="twitter:image" content="([^"]+)">', idx)
 check("twitter:image = og-2027.png · summary_large_image", m is not None and m.group(1) == OG_URL and 'name="twitter:card" content="summary_large_image"' in idx, m.group(1) if m else None)
 check("twitter:title/description 도 새해 문구", 'name="twitter:title" content="마음을 읽는 사주타로 — 2027 정미년 신년운세·타로 3장 무료"' in idx
@@ -129,7 +129,7 @@ gs = idx.find('<section class="view" id="viewGate"')
 ge = idx.find('<section class="view" id="viewRead"', gs)
 gate = idx[gs:ge]
 check("대문 안에 #gateQuickDraw '카드 3장 바로 뽑기' (입력 없이 탭 한 번)", 'id="gateQuickDraw"' in gate and "카드 3장 바로 뽑기" in gate and "입력 없이 탭 한 번" in gate, "")
-check("대문 한 줄 카피(g-hero__copy) '마음이 가는 카드 세 장, 오늘의 답이 보여요'", 'class="g-hero__copy"' in gate and "마음이 가는 카드 세 장,<br><em>오늘의 답</em>이 보여요" in gate, "")
+check("대문 한 줄 카피(g-hero__copy) v96.1 '사주의 큰 흐름과 타로의 오늘 한마디'", 'class="g-hero__copy"' in gate and "<em>사주</em>의 큰 흐름과<br><em>타로</em>의 오늘 한마디" in gate, "")
 check("대문 카드 팬: cards/back.jpg 3장", gate.count('src="cards/back.jpg"') == 3, gate.count('src="cards/back.jpg"'))
 check("대문 안심 한 줄 #gatePrivacy — 가입·광고 없음 · 생년월일시는 이 기기에만 저장돼요", 'id="gatePrivacy"' in gate and PRIVACY in gate, "")
 check("안심 접힘 #gatePrivDetails — 이 기기(브라우저 저장소)에만 · AI(Gemini) 전달 · 서버에는 저장하지 않아요",
@@ -143,10 +143,13 @@ check("기존 훅 보존: 주제 칩 3 + 더보기 8 + 다른 고민/2인 궁합
 check("기존 훅 보존: 카드 타일 3개(#gateCardSaju/Tarot/All) · 문구 그대로", all(x in gate for x in ['id="gateCardSaju"', 'id="gateCardTarot"', 'id="gateCardAll"', "사주 보기", "타로 보기", "사주+타로 종합", "타고난 성향과 운의 흐름", "바로 카드 뽑기로 답 찾기", "사주와 카드로 함께 심층 해석", "★</span> 인기"]), "")
 check("기존 훅 보존: 결과는 참고용이에요 · 정통 사주 ./saju · 복채 DwG7WiV", "결과는 참고용이에요" in gate and '<a class="g-saju" href="./saju">' in gate and DONATE_URL in gate and "복채 1,000원 놓기" in gate, "")
 check("대문에 생년월일 입력·카드 뽑기·음악 버튼 없음", "connectCard" not in gate and 'id="shuffleBtn"' not in gate and 'data-bgm-slot' not in gate, "")
-check("v96 CSS: 밤하늘 배경 url(img/gate-v96-sky.webp) · .g-hero__copy · .g-draw · .g-privacy · .g-priv__body",
-      'url("img/gate-v96-sky.webp")' in idx and ".g-hero__copy{" in idx and ".g-draw{" in idx and ".g-privacy{" in idx and ".g-priv__body{" in idx, "")
+check("v96 CSS: 밤하늘 배경 url(img/gate-v96-sky.webp) · .g-hero__copy · .g-cta__btn(v96.1) · .g-privacy · .g-priv__body",
+      'url("img/gate-v96-sky.webp")' in idx and ".g-hero__copy{" in idx and ".g-cta__btn{" in idx and ".g-privacy{" in idx and ".g-priv__body{" in idx, "")
 check("v96 CSS: 카드 타일 3열 그리드(.g-cards grid repeat(3))", re.search(r"\.g-cards\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)", idx) is not None, "")
-check("v96 CSS: .g-quickDraw? → .g-draw 금빛 그라디언트 · 최소 높이 44px 이상", re.search(r"\.g-draw\{[^}]*min-height:(4[4-9]|5\d)px[^}]*background:linear-gradient", idx) is not None, "")
+check("v96.1 CSS: 두 버튼 2열 그리드(.g-cta) · .g-cta__btn 최소 높이 44px 이상 · 타로=금빛 그라디언트 · 사주=연옥빛 그라디언트",
+      re.search(r"\.g-cta\{[^}]*grid-template-columns:1fr 1fr", idx) is not None
+      and re.search(r"\.g-cta__btn\{[^}]*min-height:(4[4-9]|5\d)px", idx) is not None
+      and ".g-cta__btn--tarot{background:linear-gradient" in idx and ".g-cta__btn--saju{" in idx and "background:linear-gradient" in idx.split(".g-cta__btn--saju{")[1][:240], "")
 
 # ---------------------------------------------------------------------------
 # 2. 정적 — 결과 화면 (핵심 요약 · 오늘 해볼 일 · 복사)
@@ -238,7 +241,7 @@ GATE_INFO = r"""() => {
   const rc = (sel) => { const e = document.querySelector(sel); if (!e || !cv(e)) return null; const r = e.getBoundingClientRect();
     return { t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) }; };
   const clipped = [];
-  if (gs) gs.querySelectorAll('.g-askcard__title,.g-askcard__sub,.g-askcard__guide,.g-chip,.g-more-btn,.g-card__t,.g-card__d,.g-ny__t,.g-hero__promise,.g-hero__copy,.g-h1,.g-hist,.g-draw__t,.g-privacy').forEach(el => {
+  if (gs) gs.querySelectorAll('.g-askcard__title,.g-askcard__sub,.g-askcard__guide,.g-chip,.g-more-btn,.g-card__t,.g-card__d,.g-ny__t,.g-hero__promise,.g-hero__copy,.g-h1,.g-hist,.g-cta__t,.g-cta__s,.g-privacy').forEach(el => {
     if (!cv(el)) return;
     if (el.scrollWidth > el.clientWidth + 1) clipped.push((el.className || '') + ':' + (el.textContent || '').trim().slice(0, 16));
     const pr = el.getBoundingClientRect();
@@ -395,7 +398,7 @@ def main():
                 g["gate"] and g["vScroll"] <= 0 and g["hScroll"] <= 0 and not g["clipped"], (g["gate"], g["vScroll"], g["hScroll"], g["clipped"]))
         check_b("390: 밤하늘 배경 img/gate-v96-sky.webp 적용 · 제목 '마음을 읽는 사주타로' · 눈썹줄 유지",
                 "gate-v96-sky.webp" in g["bg"] and g["h1"] == "마음을 읽는 사주타로" and "늘 슬픈 나무" in g["eyebrow"], (g["bg"][:80], g["h1"]))
-        check_b("390: 한 줄 카피 '마음이 가는 카드 세 장, 오늘의 답이 보여요'", g["copy"] == "마음이 가는 카드 세 장, 오늘의 답이 보여요", g["copy"])
+        check_b("390: 한 줄 카피 '사주의 큰 흐름과 타로의 오늘 한마디'", g["copy"] == "사주의 큰 흐름과 타로의 오늘 한마디", g["copy"])
         check_b("390: 카드 팬 3장 실제 로드(cards/back.jpg 400×571)", len(g["fan"]) == 3 and all(f["src"] == "cards/back.jpg" and f["ok"] and f["nw"] == 400 and f["nh"] == 571 for f in g["fan"]), g["fan"])
         check_b("390: 바로 뽑기 버튼(#gateQuickDraw) 첫 화면 안(위 0 이상·아래 ≤ 844) · 높이 44px+",
                 g["draw"] is not None and g["draw"]["t"] >= 0 and g["draw"]["b"] <= 844 and g["draw"]["h"] >= 44
@@ -581,7 +584,7 @@ def main():
         page = ctx.new_page(); attach(page)
         resp = page.goto(base + "/saju", wait_until="load"); page.wait_for_timeout(900)
         shtml = page.evaluate("""() => ({ t: document.title, back: !!document.getElementById('sajuBackGate'), ver: (document.querySelector('.site-ver') || {}).textContent || '' })""")
-        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96", shtml)
+        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96.1", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96.1", shtml)
         ctx.close()
 
         check_b("콘솔 오류(console.error) 0건", len(console_errors) == 0, console_errors[:4])
