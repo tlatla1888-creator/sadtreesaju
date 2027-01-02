@@ -7,7 +7,7 @@
 환경변수 CHROME 에 크로미움 실행 파일 경로를 줄 수 있다.
 
 확인 범위
-  1. 정적 — sw.js CACHE_NAME = 'saju-web-v96.3' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
+  1. 정적 — sw.js CACHE_NAME = 'saju-web-v96.4' + img/bg-v5-*.webp·hero-card.jpg 프리캐시 ·
      vercel.json /tarot·/tarot.html → /?tab=tarot · saaskr 인증 메타 태그 유지 · 푸터 v78
      · 폰트(Gowun Dodum·Noto Sans KR 500) · 대문 v5 문구('타로와 사주를 함께 풀어 드려요.') ·
        자주 찾는 고민 3칩 + 다른 고민 8칩 + 2인 궁합 · 그림 버튼 3개(★ 인기) · 2027 배너 · 복채 1,000원
@@ -60,12 +60,12 @@ saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 bgm = (ROOT / "bgm.js").read_text(encoding="utf-8")
 vercel = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
 
-check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v96.4'", "const CACHE_NAME = 'saju-web-v96.4';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v77) 없음", "saju-web-v77" not in sw, "")
 check("sw.js 프리캐시: bg-v5-saju/tarot/all.webp + hero-card.jpg",
       all(x in sw for x in ["./img/bg-v5-saju.webp", "./img/bg-v5-tarot.webp", "./img/bg-v5-all.webp", "./img/hero-card.jpg"]), "")
-check("index.html 푸터에 v96.3 표기", re.search(r"site-foot.*?v96\.3", idx) is not None, "")
-check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v96.3 표기", re.search(r"site-foot.*?v96\.4", idx) is not None, "")
+check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.4', saju_html, re.S) is not None, "")
 
 # 배경 이미지 3장 — WebP, 80~150KB 수준
 for nm in ("saju", "tarot", "all"):
@@ -164,9 +164,9 @@ check("타로 패널 안에 stage·spreadArea·shuffleBtn 포함", all(x in idx[
 a0 = idx.find('<section class="inner-panel" id="allPanel"')
 a1 = idx.find('<div id="resultZone"', a0)
 all_html = idx[a0:a1]
-check("사주+타로 종합 패널: 카드 뽑기 없음 · 타로 보기로 안내 버튼(allGoTarot) · 사주 보기 버튼(allGoSaju)",
-      'id="shuffleBtn"' not in all_html and 'id="stage"' not in all_html and 'id="allGoTarot"' in all_html and 'id="allGoSaju"' in all_html
-      and "타로 보기에서 카드 뽑기" in all_html, "")
+check("사주+타로 종합 패널(v96.4): 카드 뽑기 판 자리(#allDrawSlot) · 타로 보기로 안내 버튼(allGoTarot) 없음 · '카드 3장 뽑고 사주·타로 함께 보기' 안내 · 사주 보기 버튼(allGoSaju)",
+      'id="shuffleBtn"' not in all_html and 'id="stage"' not in all_html and 'id="allDrawSlot"' in all_html and 'id="allGoSaju"' in all_html
+      and "카드 3장 뽑고 사주·타로 함께 보기" in all_html, "")
 s0 = idx.find('<section class="inner-panel" id="sajuPanel"')
 s1 = idx.find('<section class="inner-panel" id="tarotPanel"', s0)
 saju_html_block = idx[s0:s1]
@@ -434,18 +434,15 @@ def main():
           resultHidden: document.getElementById('result').hidden,
           zoneHidden: document.getElementById('resultZone').hidden,
           askHidden: document.getElementById('askCard').hidden,
+          q: (document.getElementById('qInput') || {}).value || '',
         })""")
-        check_b("사주+타로 종합(뽑기 전): 카드 뽑기 없음 · '타로 보기에서 카드 뽑기' 안내 · 결과 없음 · 질문 바로 보임",
-                av["path"] == "?tab=all" and av["label"] == "종합" and av["guide"] and "아직 뽑은 타로 카드가 없어요" in av["guideText"]
-                and "타로 보기에서 카드 뽑기" in av["guideText"] and av["shuffle"] is False and av["resultHidden"] is True
-                and av["zoneHidden"] is True and av["askHidden"] is False, av)
+        check_b("사주+타로 종합(뽑기 전, v96.4): 카드 3장 뽑기 화면(#shuffleBtn) · '카드 3장 뽑고 사주·타로 함께 보기' 안내 · 결과 없음 · 질문 바로 보임(기본 주제 오늘의 운세)",
+                av["path"] == "?tab=all" and av["label"] == "종합" and av["guide"] and "카드 3장 뽑고 사주·타로 함께 보기" in av["guideText"]
+                and "마음이 가는 카드 3장을 뽑으면" in av["guideText"] and av["shuffle"] is True and av["resultHidden"] is True
+                and av["zoneHidden"] is True and av["askHidden"] is False
+                and av["q"] == "오늘 하루의 흐름과 조심할 점은 무엇일까요?", av)
         shot(page, "v78_all_guide_390x844.png", full=True)
 
-        page.locator("#allGoTarot").click()
-        page.wait_for_timeout(400)
-        check_b("종합의 안내 버튼 → 타로 보기로 이동(카드 뽑기 보임)",
-                page.evaluate("() => location.search") == "?tab=tarot"
-                and page.evaluate("() => !document.getElementById('tarotPanel').hidden && document.getElementById('shuffleBtn').offsetParent !== null"), "")
         page.locator("#gateBackBtn").click()
         page.wait_for_timeout(300)
 

@@ -94,7 +94,7 @@ api_src = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 정적 확인 — v93 통합 보완 항목 ---")
-check("sw.js 버전 유지(v96)", "const CACHE_NAME = 'saju-web-v96.3';" in sw, "")
+check("sw.js 버전 유지(v96)", "const CACHE_NAME = 'saju-web-v96.4';" in sw, "")
 
 # 1) 근거 괄호(ev) 보존
 check("index.html: v93VerdictParts · compactVerdictLine 은 line, verdictEvidenceOf 는 ev",
@@ -534,7 +534,7 @@ def main():
             }
             window.Date = MockDate;
             const seed = %s;
-            for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+            for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); const __rk = Object.keys(seed).find(k => k.indexOf('tarot_reading_') === 0); if (__rk) sessionStorage.setItem('saju_session_reading_v1', __rk.slice(14));
           } catch (e) {}
         })();""" % (FIXED_MS, json.dumps(seed if seed is not None else SEED, ensure_ascii=False)))
         return ctx

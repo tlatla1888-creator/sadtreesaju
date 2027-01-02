@@ -4,7 +4,7 @@
 최성민 님 지시(2027-01-02 00:19):
   "그때 인기 사주도 왜 버튼을 잊을 수 있냐. 비슷하게 만들어 주는 게 맞지."
 
-  1) 정적 — sw.js `saju-web-v96.3` · 프리캐시 `img/jungmi-sheep-2027.webp` · 푸터 v96.3(index/saju) ·
+  1) 정적 — sw.js `saju-web-v96.4` · 프리캐시 `img/jungmi-sheep-2027.webp` · 푸터 v96.3(index/saju) ·
      README v96.3 절 · 롤백 기준(v96.2 = 3c99413 · v96.1 = 804e397) · OG(og-2027.png 1200×630, 그대로)
   2) 정적 — 정미년 일러스트 `img/jungmi-sheep-2027.webp` (WebP 360×360 · ≤100KB)
   3) 정적 — 대문 마크업: #gateNy 강조 카드 · 두 버튼(#gateSaju '내 사주보기' / #gateTarot '내 타로보기') ·
@@ -88,16 +88,16 @@ ALL_TXT = "★ 인기 내 사주·타로 함께보기 →"
 # 0. 정적 — 버전 · 서비스 워커 · 푸터 · README · 롤백 기준
 # ---------------------------------------------------------------------------
 print("--- 0. 정적 — sw v96.3 · 프리캐시 · 푸터 · README · 롤백 ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:260])
+check("sw.js CACHE_NAME = 'saju-web-v96.4'", "const CACHE_NAME = 'saju-web-v96.4';" in sw, sw[:260])
 check("sw.js 머리말에 v96.3 설명", "v96.3 —" in sw, "")
 pre = sw[sw.find("PRECACHE_URLS"): sw.find("];", sw.find("PRECACHE_URLS"))]
 for f in ["./img/gate-v96-sky.webp", "./img/jungmi-sheep-2027.webp", "./style.css", "./cards/back.jpg",
           "./assets/premium-2027-cover.webp", "./newyear2027.js"]:
     check(f"sw.js 프리캐시: {f}", f"'{f}'" in pre, "")
 check("sw.js 옛 캐시 이름(saju-web-v96.2) 없음", "saju-web-v96.2" not in sw, "")
-check("index.html 푸터 v96.3", '<span class="site-ver">v96.3</span>' in idx, "")
-check("saju.html 푸터 v96.3", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
-check("README v96.3 절 · saju-web-v96.3", "**v96.3 — 함께보기 버튼을 위 두 버튼과 한 세트로 통일" in readme and "saju-web-v96.3" in readme, "")
+check("index.html 푸터 v96.3", '<span class="site-ver">v96.4</span>' in idx, "")
+check("saju.html 푸터 v96.3", re.search(r'<footer class="footer">.*?v96\.4', saju_html, re.S) is not None, "")
+check("README v96.3 절 · saju-web-v96.4", "**v96.3 — 함께보기 버튼을 위 두 버튼과 한 세트로 통일" in readme and "saju-web-v96.4" in readme, "")
 check("README 롤백 기준 표기: v96.2 = 3c99413 · v96.1 = 804e397", "3c99413" in readme and "804e397" in readme and "v96.2" in readme, "")
 check("README 에 v96.2 절도 그대로", "**v96.2 — 중복 3칸 타일 제거 · 정미년(붉은 양의 해) 강조 배너" in readme, "")
 check("README 에 v96.3 함께보기 버튼 설명(그라디언트·배지·48px)", "linear-gradient(100deg,#f2f1d8" in readme and ".g-all__badge" in readme and "높이 48px" in readme, "")
@@ -731,9 +731,9 @@ def main():
         page.locator("#gateAll").click()
         page.wait_for_timeout(800)
         av = page.evaluate(ALL_INFO)
-        check_b("#gateAll 클릭 → ?tab=all '종합' 화면 · 카드 뽑기 전 안내(#allGuide) 보임 · 결과 숨김",
+        check_b("#gateAll 클릭 → ?tab=all '종합' 화면 · 카드 3장 뽑기 화면(#allGuide 안내 + #shuffleBtn) · 결과 숨김 (v96.4)",
                 av["view"] == "?tab=all" and av["itab"].strip() == "종합" and av["gateHidden"] and av["guide"]
-                and "아직 뽑은 타로 카드가 없어요" in av["guideText"] and "타로 보기에서 마음이 가는 카드 3장" in av["guideText"]
+                and "카드 3장 뽑고 사주·타로 함께 보기" in av["guideText"] and "마음이 가는 카드 3장을 뽑으면" in av["guideText"]
                 and av["resultHidden"] is True and av["hScroll"] <= 0, av)
         if shots:
             page.screenshot(path=os.path.join(shots, "all_guide_from_gate.png"))
@@ -789,7 +789,7 @@ def main():
         page = ctx.new_page(); attach(page)
         resp = page.goto(base + "/saju", wait_until="load"); page.wait_for_timeout(900)
         shtml = page.evaluate("""() => ({ t: document.title, back: !!document.getElementById('sajuBackGate'), ver: (document.querySelector('.site-ver') || {}).textContent || '' })""")
-        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96.3", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96.3", shtml)
+        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96.3", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96.4", shtml)
         ctx.close()
 
         ctx = new_ctx(browser, 390, 844, SEED_1967)

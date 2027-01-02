@@ -1264,6 +1264,13 @@
   }
   .result-head--slim .result-calnote::before{content:"·";margin-right:5px;color:var(--ink-3)}
   .result-head--slim .result-switch-note{flex:1 1 100%;margin:6px 0 0}
+  /* v96.4 — 무엇에 대한 해석인지 한눈에: 결과·사주 화면 위 ‘주제 · 오늘의 운세’ 배지 */
+  .result-topic{display:inline-block;margin:0;padding:2px 10px 3px;border-radius:999px;border:1px solid var(--gold-2);
+    background:var(--gold-soft);color:var(--ink);font-size:11px;font-weight:700;letter-spacing:.01em;line-height:1.55;
+    white-space:nowrap;word-break:keep-all}
+  .result-topic__k{color:var(--gold);font-weight:800}
+  .result-topic__v{color:var(--ink);font-weight:800}
+  .saju-ask > .result-topic{margin:0 0 8px}
   .result-q b{color:var(--ink);font-weight:600}
   .result-sep{
     display:flex;align-items:center;justify-content:center;gap:9px;
@@ -1468,7 +1475,10 @@
   /* v81 — 질문·생년월일·카드가 바뀌는 즉시 이전 풀이·이전 한 줄 결론을 숨기고 로딩만 남긴다 */
   .is-fresh-pending .rstage > *:not(.tr-ai):not(.tr-ai-note){display:none !important}
   .is-fresh-pending .rtoc,.is-fresh-pending .ai-howto,.is-fresh-pending .result-sep,
-  .is-fresh-pending .tab-more,.is-fresh-pending .result-closing,.is-fresh-pending .result-head{display:none !important}
+  .is-fresh-pending .tab-more,.is-fresh-pending .result-closing{display:none !important}
+  /* v96.4 — AI 답을 기다리는 동안에도 ‘주제 · …’ 배지만은 남겨 무엇에 대한 해석인지 바로 보이게 */
+  .is-fresh-pending .result-head{display:flex !important}
+  .is-fresh-pending .result-head > *:not(.result-topic){display:none !important}
   /* v96 — 새 질문으로 다시 풀이하는 동안(로딩)에는 이전 핵심 요약·오늘 해볼 일도 함께 숨긴다 */
   .is-fresh-pending .qsum,.is-fresh-pending .todo{display:none !important}
   /* v90 — 종합 탭 로딩 중 이전 케｜스의 띠·카드 칩(verdict__keys)과 'AI가 … 엮은 한 줄' 문구도 감춘다 */
@@ -3980,18 +3990,19 @@
 
       </section>
 
-      <!-- ③ 사주+타로 종합 — 카드 뽑기 없음. 이미 뽑았으면 바로 종합 해석, 안 뽑았으면 타로 보기로 안내 -->
+      <!-- ③ 사주+타로 종합 — 방금 뽑은 카드가 있으면 바로 종합 해석, 없으면 예전 기록을 꺼내오지 않고
+           이 자리에서 카드 3장 뽑기 → 종합 해석으로 이어진다(v96.4). 카드 뽑기 판(#stage·#spreadArea)은 필요할 때 이 안으로 잠깐 들어온다. -->
       <section class="inner-panel" id="allPanel" hidden>
         <p class="inner-eyebrow">사주+타로 종합</p>
         <h2 class="inner-title">사주와 카드로 함께 읽기</h2>
         <div class="all-guide" id="allGuide">
           <p class="all-guide__ico" aria-hidden="true">🔮</p>
-          <p class="all-guide__t">아직 뽑은 타로 카드가 없어요</p>
-          <p class="all-guide__s">타로 보기에서 마음이 가는 카드 3장을 뽑으면, 저장된 사주와 함께 종합 해석을 바로 보여 드려요.</p>
+          <p class="all-guide__t">카드 3장 뽑고 사주·타로 함께 보기</p>
+          <p class="all-guide__s">마음이 가는 카드 3장을 뽑으면, 저장된 사주와 함께 종합 해석을 바로 보여 드려요.</p>
           <p class="all-guide__saju" id="allSajuState"></p>
-          <button type="button" class="btn btn-primary all-guide__go" id="allGoTarot">타로 보기에서 카드 뽑기 →</button>
           <button type="button" class="btn btn-ghost all-guide__saju-go" id="allGoSaju">사주 보기 · 생년월일 넣기</button>
         </div>
+        <div class="all-draw" id="allDrawSlot"></div>
       </section>
 
       <!-- 결과 — 타로 보기와 사주+타로 종합에서 함께 쓴다 -->
@@ -4204,7 +4215,7 @@
     </section>
   </main>
 
-  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v96.3</span></p>
+  <p class="site-foot">© 늘 슬픈 나무 · 마음을 읽는 사주타로 · 무료 사주·타로 <span class="site-ver">v96.4</span></p>
 </div>
 
 <script>
@@ -8209,7 +8220,7 @@ TOPIC_DEEP.relation = {
   var gateToastEl = el("gateToast");
   var allGuide = el("allGuide");
   var allSajuState = el("allSajuState");
-  var allGoTarot = el("allGoTarot");
+  var allDrawSlot = el("allDrawSlot");          /* v96.4 — 종합 탭 안 카드 뽑기 판(#stage·#spreadArea)이 잠깐 들어오는 자리 */
   var allGoSaju = el("allGoSaju");
   var histList = el("histList");
   var clearBtn = el("clearBtn");
@@ -10023,6 +10034,7 @@ TOPIC_DEEP.relation = {
       }
       for(i = 0; i < keys.length; i++) localStorage.removeItem(keys[i]);
     }catch(e){}
+    try{ forgetSessionReading(); }catch(e){}
   }
 
   /* ---------- card markup ---------- */
@@ -10143,6 +10155,7 @@ TOPIC_DEEP.relation = {
        (바로 위 입력창/질문에 이미 보이고, 공유 이미지 등 다른 경로는 그대로)
        결과 맨 위에는 한 줄 결론 카드가 바로 오고, 꼭 필요한 기준 정보만 결론 아래 아주 작은 한 줄로 남긴다. */
     return '<div class="result-head result-head--slim">' +
+        topicBadgeHTML(reading) +
         '<p class="result-mode" hidden>' + mode.label + '</p>' +
         '<p class="result-subject" hidden>' + mode.line + '</p>' +
         '<p class="result-date">' + dateLine + '</p>' +
@@ -11985,6 +11998,7 @@ TOPIC_DEEP.relation = {
     state.aiCache = {};
     state.nyModel = null;
     state.lastReading = null;
+    forgetSessionReading();              /* v96.4 — 새로 뽑기 시작하면 이전 세션 카드 표시를 지운다 */
     state.picked = [];
     result.hidden = true;
     result.innerHTML = "";
@@ -12096,8 +12110,10 @@ TOPIC_DEEP.relation = {
     }
     state.lastReading = reading;
     saveReading(reading);
+    rememberSessionReading(reading);      /* v96.4 — 이 탭 세션에서 방금 뽑은 카드(새로고침해도 이 카드만 이어 본다) */
     state.phase = "done";
     spreadArea.hidden = true;
+    if(allGuide) allGuide.hidden = true;  /* v96.4 — 종합 탭에서 뽑은 뒤에는 뽑기 안내를 접는다 */
     renderResult(reading, { animate:true });
     refreshHistoryCount();
     window.setTimeout(scrollToResult, 300);
@@ -13061,6 +13077,7 @@ TOPIC_DEEP.relation = {
   function resetRead(){
     state.phase = "idle";
     state.lastReading = null;
+    forgetSessionReading();
     state.partner = null;
     state.picked = [];
     state.fanCards = [];
@@ -13117,6 +13134,7 @@ TOPIC_DEEP.relation = {
     state.phase = "idle";
     state.aiCache = {};
     state.lastReading = null;
+    forgetSessionReading();              /* v96.4 — 첫 화면으로 돌아가면 이번 세션 카드 표시도 비운다 */
     state.picked = [];
     state.fanCards = [];
     state.fanEls = [];
@@ -14051,6 +14069,13 @@ TOPIC_DEEP.relation = {
     return { reading: r, birth: b };
   }
 
+  /* v96.4 — 무엇에 대한 해석인지 한눈에: 결과·사주 화면 맨 위 ‘주제 · 오늘의 운세’ 배지 */
+  function topicBadgeHTML(reading){
+    var name = topicNameOf(reading || null);
+    if(!name) return "";
+    return '<p class="result-topic" data-topic-badge="1"><span class="result-topic__k">주제</span> · <b class="result-topic__v">' + esc(name) + '</b></p>';
+  }
+
   function enterSajuView(force){
     if(!sajuAskZone) return;
     var q = (qInput && qInput.value || "").replace(/\s+/g, " ").trim();
@@ -14060,14 +14085,14 @@ TOPIC_DEEP.relation = {
       sajuAskZone.innerHTML = "";
       return;
     }
+    var pr = sajuPseudoReading();
     if(!hasB){
       /* 생년월일 미입력 — 결과 영역은 비우고 입력 안내만 깔끔하게 */
-      sajuAskZone.innerHTML = '<p class="saju-empty">생년월일시를 넣고 <b>사주 보기</b>를 누르면, 이 질문에 사주로 콕 집어 답해 드려요.</p>';
+      sajuAskZone.innerHTML = topicBadgeHTML(pr.reading) + '<p class="saju-empty">생년월일시를 넣고 <b>사주 보기</b>를 누르면, 이 질문에 사주로 콕 집어 답해 드려요.</p>';
       sajuAskZone.hidden = false;
       return;
     }
-    var pr = sajuPseudoReading();
-    sajuAskZone.innerHTML = sajuStageHTML(pr.birth, pr.reading, { solo:true }) + tabMoreHTML("saju");
+    sajuAskZone.innerHTML = topicBadgeHTML(pr.reading) + sajuStageHTML(pr.birth, pr.reading, { solo:true }) + tabMoreHTML("saju");
     sajuAskZone.hidden = false;
     sajuAskZone.classList.remove("is-fresh-pending");
     try{ bindSajuInvites(sajuAskZone); }catch(e){}
@@ -14097,7 +14122,7 @@ TOPIC_DEEP.relation = {
       if(hasReading){ askSameCardsNewQuestion(q); return; }
       if(bySubmit && state.view === "all"){
         var h2 = el("askHint");
-        if(h2){ h2.hidden = false; h2.classList.add("is-info"); h2.textContent = "아직 뽑은 카드가 없어요. 타로 탭에서 카드를 먼저 뽑아 주세요."; }
+        if(h2){ h2.hidden = false; h2.classList.add("is-info"); h2.textContent = "아래 ‘카드 뽑기’로 카드 3장을 뽑으면 이 질문으로 사주·타로 종합 해석을 보여 드려요."; }
       }
       return;
     }
@@ -14143,7 +14168,7 @@ TOPIC_DEEP.relation = {
     requestTarotAI(reading, result);
   }
 
-  /* 종합 화면의 ‘아직 뽑은 카드가 없어요’ 안내 */
+  /* 종합 화면의 ‘카드 3장 뽑고 사주·타로 함께 보기’ 안내 */
   function showAllGuide(){
     if(!allGuide) return;
     allGuide.hidden = false;
@@ -14154,6 +14179,62 @@ TOPIC_DEEP.relation = {
         : "아직 저장된 사주가 없어요. 사주 보기에서 생년월일시를 넣으면 더 깊게 풀어 드려요.";
     }
     syncResultZone();
+  }
+
+  /* ---------- v96.4 — 함께보기(?tab=all) 카드 3장 뽑기 흐름 ----------
+     · 함께보기로 들어와 카드가 없으면 예전 기록을 꺼내 오지 않고 이 자리에서 카드 3장을 뽑는다.
+     · 뽑은 카드 3장은 타로 단독이 아니라 사주+타로 종합 해석으로 이어진다(종합 탭 유지). */
+  var SESSION_READING_KEY = "saju_session_reading_v1";
+  var TAROT_DRAW_HINT = "마음을 가라앉히고 숨을 한 번 고른 뒤, 카드를 뽑아 보세요.";
+  var ALL_DRAW_HINT = "카드 3장을 뽑으면 사주와 함께 종합 해석을 보여 드려요. 아래 ‘카드 뽑기’를 눌러 주세요.";
+  function rememberSessionReading(reading){
+    try{ if(reading && reading.id) sessionStorage.setItem(SESSION_READING_KEY, reading.id); }catch(e){}
+  }
+  function forgetSessionReading(){
+    try{ sessionStorage.removeItem(SESSION_READING_KEY); }catch(e){}
+  }
+  /* 이 탭 세션에서 방금 카드를 뽑아 남긴 그 기록(같은 id)만 이어 본다 — 지난 기록 목록의 다른 기록은 꺼내지 않는다. */
+  function sessionDrawnReading(){
+    try{
+      var id = sessionStorage.getItem(SESSION_READING_KEY);
+      if(!id) return null;
+      var list = loadReadings(), i;
+      for(i = 0; i < list.length; i++){ if(list[i].id === id) return list[i]; }
+    }catch(e){}
+    return null;
+  }
+  /* 카드 뽑기 판(#stage·#spreadArea)을 종합 탭(allPanel 안 #allDrawSlot)과 타로 탭(tarotPanel) 사이에서 옮긴다. */
+  function dockDrawDeck(toAll){
+    var host = toAll ? allDrawSlot : tarotPanel;
+    if(!host || !stage || !spreadArea) return;
+    if(stage.parentNode !== host) host.appendChild(stage);
+    if(spreadArea.parentNode !== host) host.appendChild(spreadArea);
+  }
+  function resetDrawStageFor(view){
+    state.phase = "idle";
+    state.picked = [];
+    state.fanCards = [];
+    state.fanEls = [];
+    if(result){ result.hidden = true; result.innerHTML = ""; }
+    setResultChrome(false);
+    if(spreadArea) spreadArea.hidden = true;
+    setStageVisible(true);
+    if(stack) stack.classList.remove("is-shuffling");
+    if(shuffleBtn){
+      shuffleBtn.disabled = false;
+      shuffleBtn.innerHTML = '<span class="ico">✦</span> 카드 뽑기';
+    }
+    if(stageHint) stageHint.textContent = (view === "all") ? ALL_DRAW_HINT : TAROT_DRAW_HINT;
+  }
+  function enterAllDraw(){
+    dockDrawDeck(true);
+    showAllGuide();
+    /* 타로 보기에서 뽑던 카드판이 아직 펼쳐져 있으면 그 흐름을 그대로 이어받는다. */
+    if(state.phase === "spread" || state.phase === "shuffling" || state.phase === "revealing"){
+      if(stageHint) stageHint.textContent = ALL_DRAW_HINT;
+      return;
+    }
+    resetDrawStageFor("all");
   }
 
   /* v79 — 타로 탭으로 들어설 때 이미 뽑아 둔 카드가 있으면 타로 전용 레이아웃으로 다시 그린다 */
@@ -14171,37 +14252,36 @@ TOPIC_DEEP.relation = {
 
   function enterAllView(){
     var reading = (state.lastReading && state.lastReading.items && state.lastReading.items.length) ? state.lastReading : null;
-    var fromHistory = false;
+    var fromSession = false;
     if(!reading){
-      var list = loadReadings();
-      if(list && list.length){ reading = list[0]; fromHistory = true; }
+      /* v96.4 — 예전에 저장해 둔 지난 기록을 몰래 꺼내 오지 않는다.
+         이 탭 세션에서 방금 뽑아 둔 카드(세션 표시가 붙은 그 기록)만 이어 보고, 없으면 카드 3장 뽑기로 간다. */
+      reading = sessionDrawnReading();
+      fromSession = !!reading;
     }
+    if(!reading){ enterAllDraw(); return; }
     /* v83 — ?tab=all 새 진입 때는 지난 기록의 옛 날짜·일진이 아니라 오늘(KST) 날짜·일진으로 다시 잡는다. */
     if(reading && !isToday(reading.ts)){
       var todayCopy = {}, _k;
       for(_k in reading){ if(Object.prototype.hasOwnProperty.call(reading, _k)) todayCopy[_k] = reading[_k]; }
       todayCopy.ts = Date.now();
       reading = todayCopy;
-      fromHistory = true;
+      fromSession = true;
     }
-    if(allGuide) allGuide.hidden = !!reading;
-    if(reading){
-      /* v92 — 종합 탭은 늘 지금 저장된 생년월일로 풀어야 한다. 생년월일이 바뀐 경우
-         이전 생년월일의 정적 문장·AI 글을 버리고 새로 그린다(오래된 결과 잔존 0). */
-      var birthSwitched = false;
-      try{ birthSwitched = syncReadingBirthWithProfile(reading); }catch(e){ birthSwitched = false; }
-      if(fromHistory || birthSwitched){
-        renderAllFromHistory(reading);
-      }else{
-        state.phase = "done";
-        if(state.renderedId !== (reading.id || "") || state.renderedView !== "all" || result.hidden){
-          renderResult(reading, { flipped: true, animate: false });
-        }
+    if(allGuide) allGuide.hidden = true;
+    /* v92 — 종합 탭은 늘 지금 저장된 생년월일로 풀어야 한다. 생년월일이 바뀐 경우
+       이전 생년월일의 정적 문장·AI 글을 버리고 새로 그린다(오래된 결과 잔존 0). */
+    var birthSwitched = false;
+    try{ birthSwitched = syncReadingBirthWithProfile(reading); }catch(e){ birthSwitched = false; }
+    if(fromSession || birthSwitched){
+      renderAllFromHistory(reading);
+    }else{
+      state.phase = "done";
+      if(state.renderedId !== (reading.id || "") || state.renderedView !== "all" || result.hidden){
+        renderResult(reading, { flipped: true, animate: false });
       }
-      syncResultZone();
-      return;
     }
-    showAllGuide();
+    syncResultZone();
   }
 
   function showView(v){
@@ -14219,6 +14299,8 @@ TOPIC_DEEP.relation = {
     if(sajuPanel) sajuPanel.hidden = v !== "saju";
     if(tarotPanel) tarotPanel.hidden = v !== "tarot";
     if(allPanel) allPanel.hidden = v !== "all";
+    /* v96.4 — 카드 뽑기 판은 타로 탭이면 tarotPanel 로, 종합 탭의 카드 뽑기 흐름이면 allPanel 안으로 들인다. */
+    if(v === "tarot") dockDrawDeck(false);
     if(innerBar) innerBar.hidden = !inInner;
     var itabs = [["saju", itabSaju], ["tarot", itabTarot], ["all", itabAll]], ii;
     for(ii = 0; ii < itabs.length; ii++){
@@ -14252,7 +14334,10 @@ TOPIC_DEEP.relation = {
     if(v === "saju"){ try{ setSajuOpen(true); }catch(e){} }
     if(result) result.classList.toggle("result--tab", v === "tarot" || v === "all");
     if(v === "saju"){ try{ enterSajuView(false); }catch(e){} }
-    if(v === "tarot"){ try{ enterTarotView(); }catch(e){} }
+    if(v === "tarot"){
+      if(state.phase === "idle" && stageHint) stageHint.textContent = TAROT_DRAW_HINT;
+      try{ enterTarotView(); }catch(e){}
+    }
     if(v === "all") enterAllView();
     syncResultZone();
     try{ window.scrollTo({ top:0 }); }catch(e){}
@@ -14481,6 +14566,7 @@ TOPIC_DEEP.relation = {
         state.topicKey = ""; state.topicLabel = ""; state.topicStatic = ""; state.topicQ = "";
       }
       state.lastReading = null;
+      forgetSessionReading();
       state.picked = [];
       state.fanCards = [];
       state.fanEls = [];
@@ -14514,6 +14600,7 @@ TOPIC_DEEP.relation = {
     aiSeq++;                       /* 아직 오는 중인 지난 AI 응답은 버린다 */
     abortAi();
     state.lastReading = null;
+    forgetSessionReading();
     state.picked = [];
     state.fanCards = [];
     state.fanEls = [];
@@ -15609,7 +15696,27 @@ TOPIC_DEEP.relation = {
     state.question = q;
   }
 
-  /* 대문 질문(직접 입력·주제 칩)을 안쪽 질문 한 줄로 그대로 잇는다. */
+  /* v96.4 — 질문도 주제도 고르지 않고 대문에서 바로 들어오면 기본 주제를 ‘오늘의 운세’(today)로 통일한다.
+     내 사주보기 · 내 타로보기 · 내 사주·타로 함께보기 세 갈래 모두 같은 기본 주제를 쓴다. */
+  var DEFAULT_TODAY_TOPIC = { key: "today", label: "오늘의 운세", staticKey: "today", q: "오늘 하루의 흐름과 조심할 점은 무엇일까요?" };
+  function applyDefaultTodayTopic(){
+    if(!qInput) return;
+    qInput.value = DEFAULT_TODAY_TOPIC.q;
+    state.question = DEFAULT_TODAY_TOPIC.q;
+    state.topicKey = DEFAULT_TODAY_TOPIC.key;
+    state.topicLabel = DEFAULT_TODAY_TOPIC.label;
+    state.topicStatic = DEFAULT_TODAY_TOPIC.staticKey;
+    state.topicQ = DEFAULT_TODAY_TOPIC.q;
+    state.mode = "ask";
+    state.partner = null;
+    state.gunghap = false;
+    state.ghAutoQ = false;
+    try{ fitQInputHeight(); }catch(e){}
+    try{ syncChips(); }catch(e){}
+    try{ savePendingQ(); }catch(e){}
+  }
+
+  /* 대문 질문(직접 입력·주제 칩)을 안쪽 질문 한 줄로 그대로 잇는다. 질문이 없으면 ‘오늘의 운세’가 기본이다. */
   function gateCarryQuestion(){
     if(!gateAskInput || !qInput) return;
     var q = (gateAskInput.value || "").replace(/\s+/g, " ").trim();
@@ -15620,7 +15727,7 @@ TOPIC_DEEP.relation = {
         try{ fitQInputHeight(); }catch(e){}
         try{ syncChips(); }catch(e){}
       }
-      try{ savePendingQ(); }catch(e){}
+      applyDefaultTodayTopic();
       return;
     }
     gateApplyTopicFromText(q);
@@ -15700,7 +15807,6 @@ TOPIC_DEEP.relation = {
       showView("newyear");
     });
     if(headerHomeLink) headerHomeLink.addEventListener("click", function(e){ e.preventDefault(); goTab("gate"); });
-    if(allGoTarot) allGoTarot.addEventListener("click", function(){ goTab("tarot"); });
     if(allGoSaju) allGoSaju.addEventListener("click", function(){ goTab("saju"); setSajuOpen(true); });
   }
 

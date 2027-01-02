@@ -68,15 +68,15 @@ PRIVACY = "가입·광고 없음 · 생년월일시는 이 기기에만 저장�
 # 0. 정적 — 버전 · 서비스 워커 · README · OG
 # ---------------------------------------------------------------------------
 print("--- 0. 정적 — sw v96 · 프리캐시 · 푸터 · README ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:200])
+check("sw.js CACHE_NAME = 'saju-web-v96.4'", "const CACHE_NAME = 'saju-web-v96.4';" in sw, sw[:200])
 pre = sw[sw.find("PRECACHE_URLS"): sw.find("];", sw.find("PRECACHE_URLS"))]
 check("sw.js 프리캐시에 './img/gate-v96-sky.webp'", "'./img/gate-v96-sky.webp'" in pre, pre[-260:])
 for f in ["./style.css", "./cards/back.jpg", "./assets/premium-2027-cover.webp", "./img/hero-card.jpg", "./newyear2027.js"]:
     check(f"sw.js 프리캐시 유지: {f}", f"'{f}'" in pre, "")
 check("sw.js 머리말에 v96 설명", "v96 —" in sw, "")
-check("index.html 푸터 v96.3", '<span class="site-ver">v96.3</span>' in idx, "")
-check("saju.html 푸터 v96.3", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
-check("README v96 절 · saju-web-v96.3", "**v96 — 달빛 한지(밤하늘) 첫 화면" in readme and "saju-web-v96.3" in readme, "")
+check("index.html 푸터 v96.3", '<span class="site-ver">v96.4</span>' in idx, "")
+check("saju.html 푸터 v96.3", re.search(r'<footer class="footer">.*?v96\.4', saju_html, re.S) is not None, "")
+check("README v96 절 · saju-web-v96.4", "**v96 — 달빛 한지(밤하늘) 첫 화면" in readme and "saju-web-v96.4" in readme, "")
 check("롤백 기준 표기: README v96 절에 e8121ee(v95.2)", "e8121ee" in readme and "v95.2" in readme, "")
 
 print("--- 0b. 정적 — OG 메타 · 이미지 ---")
@@ -633,7 +633,7 @@ def main():
         page = ctx.new_page(); attach(page)
         resp = page.goto(base + "/saju", wait_until="load"); page.wait_for_timeout(900)
         shtml = page.evaluate("""() => ({ t: document.title, back: !!document.getElementById('sajuBackGate'), ver: (document.querySelector('.site-ver') || {}).textContent || '' })""")
-        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96.3", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96.3", shtml)
+        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96.3", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96.4", shtml)
         ctx.close()
 
         check_b("콘솔 오류(console.error) 0건", len(console_errors) == 0, console_errors[:4])

@@ -60,10 +60,10 @@ saju_html = (ROOT / "saju.html").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
 print("--- 0. 버전 표기 (v85) ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v96.4'", "const CACHE_NAME = 'saju-web-v96.4';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v84) 없음", "saju-web-v84" not in sw, "")
-check("index.html 푸터에 v96.3 표기", re.search(r"site-foot.*?v96\.3", idx) is not None, "")
-check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v96.3 표기", re.search(r"site-foot.*?v96\.4", idx) is not None, "")
+check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.4', saju_html, re.S) is not None, "")
 check("README v85 절 추가", "v85 — 공유 카드 한글 글꼴 통일" in readme and "saju-web-v94" in readme, "")
 
 print("--- A. 정적 — 글꼴 링크 · Canvas 글꼴 통일 · 글꼴 조각 미리 받기 ---")
@@ -320,7 +320,7 @@ def main():
         def new_ctx():
             c = br.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR", timezone_id="Asia/Seoul",
                                is_mobile=True, has_touch=True)
-            c.add_init_script("(() => { try { const seed = %s; for (const [k,v] of Object.entries(seed)) localStorage.setItem(k, v); } catch(e){} })();"
+            c.add_init_script("(() => { try { const seed = %s; for (const [k,v] of Object.entries(seed)) localStorage.setItem(k, v); const __rk = Object.keys(seed).find(k => k.indexOf('tarot_reading_') === 0); if (__rk) sessionStorage.setItem('saju_session_reading_v1', __rk.slice(14)); } catch(e){} })();"
                               % json.dumps(SEED, ensure_ascii=False))
             return c
 

@@ -47,10 +47,10 @@ style = (ROOT / "style.css").read_text(encoding="utf-8")
 bgm = (ROOT / "bgm.js").read_text(encoding="utf-8")
 api = (ROOT / "api" / "saju.py").read_text(encoding="utf-8")
 
-check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:120])
+check("sw.js CACHE_NAME = 'saju-web-v96.4'", "const CACHE_NAME = 'saju-web-v96.4';" in sw, sw[:120])
 check("sw.js 예전 이름(saju-web-v78·v79·v80·v81) 없음", "saju-web-v78" not in sw and "saju-web-v79" not in sw and "saju-web-v80" not in sw and "saju-web-v81" not in sw, "")
-check("index.html 푸터에 v96.3 표기", re.search(r"site-foot.*?v96\.3", idx) is not None, "")
-check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
+check("index.html 푸터에 v96.3 표기", re.search(r"site-foot.*?v96\.4", idx) is not None, "")
+check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.4', saju_html, re.S) is not None, "")
 
 # 대문 — 물어보기 버튼 삭제 · 입력칸 전체 폭 · 엔터 안내
 gate_s = idx.find('<section class="view" id="viewGate"')
@@ -582,8 +582,8 @@ def main():
           resultHidden: document.getElementById('result').hidden,
           qVisible: document.getElementById('qInput').offsetParent !== null,
           innerTop: !document.getElementById('innerBar').hidden })""")
-        check_b("종합(카드 없음): ‘타로 보기에서 카드 뽑기’ 안내만 · 결과 없음 · 고정 질문 칸 유지",
-                ag["guide"] and "타로 보기에서 카드 뽑기" in ag["guideText"] and ag["resultHidden"] and ag["qVisible"] and ag["innerTop"], ag)
+        check_b("종합(카드 없음, v96.4): ‘카드 3장 뽑고 사주·타로 함께 보기’ 안내 + 카드 3장 뽑기 화면 · 결과 없음 · 고정 질문 칸 유지",
+                ag["guide"] and "카드 3장 뽑고 사주·타로 함께 보기" in ag["guideText"] and ag["resultHidden"] and ag["qVisible"] and ag["innerTop"], ag)
         shot(page, "v79_all_guide_390x844.png", full=True)
         ctx.close()
 

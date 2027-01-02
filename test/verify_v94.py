@@ -2,7 +2,7 @@
 """v94 검증 — 타로 3장 가로 3열 풀카드 · 상단 잔여 안내 제거 · 해석 읽을거리 1.5~2배 보강.
 
 정적:
-  · sw.js CACHE_NAME = 'saju-web-v96.3'(v94.1 핫픽스) · index.html/saju.html 푸터 v94.1 · README v94 절
+  · sw.js CACHE_NAME = 'saju-web-v96.4'(v94.1 핫픽스) · index.html/saju.html 푸터 v94.1 · README v94 절
   · index.html — @media (min-width:600px) 3열 그리드(.cards-grid--n3 · repeat(3,minmax(0,1fr)) · gap) ·
     @media (min-width:700px) 중형 덮어쓰기 · @media (min-width:840px) v94 확정 시안(카드 148px) 덮어쓰기 ·
     카드 타일(--w:148px · .draw-meta display:contents · pos ① ② ③ · 첫 풀이 소제목 숨김 · 2~3줄 요약 구분선) ·
@@ -74,10 +74,10 @@ app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 # 0. 버전 표기
 # ---------------------------------------------------------------------------
 print("--- 0. 버전 표기 (v94 / v94.1) ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:120])
-check("index.html 푸터에 v96.3 표기", re.search(r"site-foot.*?v96\.3", idx) is not None, "")
-check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
-check("README v94 절 추가", "v94 — 타로 3장 가로 3열 풀카드" in readme and "saju-web-v96.3" in readme, "")
+check("sw.js CACHE_NAME = 'saju-web-v96.4'", "const CACHE_NAME = 'saju-web-v96.4';" in sw, sw[:120])
+check("index.html 푸터에 v96.3 표기", re.search(r"site-foot.*?v96\.4", idx) is not None, "")
+check("saju.html 푸터에 v96.3 표기", re.search(r'<footer class="footer">.*?v96\.4', saju_html, re.S) is not None, "")
+check("README v94 절 추가", "v94 — 타로 3장 가로 3열 풀카드" in readme and "saju-web-v96.4" in readme, "")
 check("v94 는 v93 다음 버전(옛 캐시 이름 없음)", "saju-web-v93" not in sw, "")
 
 # ---------------------------------------------------------------------------
@@ -555,7 +555,7 @@ def main():
             }
             window.Date = MockDate;
             const seed = %s;
-            for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+            for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); const __rk = Object.keys(seed).find(k => k.indexOf('tarot_reading_') === 0); if (__rk) sessionStorage.setItem('saju_session_reading_v1', __rk.slice(14));
           } catch (e) {}
         })();""" % (FIXED_MS, json.dumps(SEED, ensure_ascii=False)))
         return ctx
@@ -677,7 +677,7 @@ def main():
         ctx = browser.new_context(viewport={"width": 840, "height": 1000}, locale="ko-KR", timezone_id="Asia/Seoul",
                                   device_scale_factor=1, is_mobile=False, has_touch=True)
         ctx.add_init_script("""(() => { try { const seed = %s;
-          for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } catch (e) {} })();"""
+          for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); const __rk = Object.keys(seed).find(k => k.indexOf('tarot_reading_') === 0); if (__rk) sessionStorage.setItem('saju_session_reading_v1', __rk.slice(14)); } catch (e) {} })();"""
                             % json.dumps(SEED_C, ensure_ascii=False))
         page = ctx.new_page()
         attach(page)

@@ -4,7 +4,7 @@
 최성민 님 피드백: "화면이 타로만 너무 부각되는거 아닌가??"
 선택 카드 확정: 사주+타로 나란히 두 버튼 (추천) · 달빛 한지 분위기 유지, 상단 카피·중앙 그림·버튼을 사주와 타로 반반으로.
 
-  1) 정적 — sw.js `saju-web-v96.3` · 푸터 v96.3(index/saju) · README v96.1 절 · 롤백 기준(8230dd7·e8121ee) ·
+  1) 정적 — sw.js `saju-web-v96.4` · 푸터 v96.3(index/saju) · README v96.1 절 · 롤백 기준(8230dd7·e8121ee) ·
      OG(og-2027.png 1200×630 · ≤600KB · alt 에 사주 오행 명반)
   2) 정적 — 대문 마크업: 한 줄 카피 '사주의 큰 흐름과 타로의 오늘 한마디' · 왼쪽 사주 오행 명반(.g-saju-mark 인라인 SVG:
      목·화·토·금·수 + 사주) + 오른쪽 타로 카드 팬(cards/back.jpg 3장) · 두 버튼(.g-cta 2열: #gateSaju → ?tab=saju /
@@ -66,14 +66,14 @@ OLD_COPY = "마음이 가는 카드 세 장"
 # 0. 정적 — 버전 · 서비스 워커 · 푸터 · README · 롤백 기준
 # ---------------------------------------------------------------------------
 print("--- 0. 정적 — sw v96.1 · 프리캐시 · 푸터 · README · 롤백 ---")
-check("sw.js CACHE_NAME = 'saju-web-v96.3'", "const CACHE_NAME = 'saju-web-v96.3';" in sw, sw[:260])
+check("sw.js CACHE_NAME = 'saju-web-v96.4'", "const CACHE_NAME = 'saju-web-v96.4';" in sw, sw[:260])
 check("sw.js 머리말에 v96.1 설명", "v96.1 —" in sw, "")
 pre = sw[sw.find("PRECACHE_URLS"): sw.find("];", sw.find("PRECACHE_URLS"))]
 for f in ["./img/gate-v96-sky.webp", "./style.css", "./cards/back.jpg", "./assets/premium-2027-cover.webp", "./newyear2027.js"]:
     check(f"sw.js 프리캐시 유지: {f}", f"'{f}'" in pre, "")
-check("index.html 푸터 v96.3", '<span class="site-ver">v96.3</span>' in idx, "")
-check("saju.html 푸터 v96.3", re.search(r'<footer class="footer">.*?v96\.3', saju_html, re.S) is not None, "")
-check("README v96.1 절 · saju-web-v96.3", "**v96.1 — 사주·타로 50:50 균형 개편" in readme and "saju-web-v96.3" in readme, "")
+check("index.html 푸터 v96.3", '<span class="site-ver">v96.4</span>' in idx, "")
+check("saju.html 푸터 v96.3", re.search(r'<footer class="footer">.*?v96\.4', saju_html, re.S) is not None, "")
+check("README v96.1 절 · saju-web-v96.4", "**v96.1 — 사주·타로 50:50 균형 개편" in readme and "saju-web-v96.4" in readme, "")
 check("롤백 기준 표기: v96 = 8230dd7 · v95.2 = e8121ee", "8230dd7" in readme and "e8121ee" in readme and "v96.1" in readme, "")
 check("README 에 v96 절도 그대로", "**v96 — 달빛 한지(밤하늘) 첫 화면" in readme, "")
 
@@ -580,7 +580,7 @@ def main():
         page = ctx.new_page(); attach(page)
         resp = page.goto(base + "/saju", wait_until="load"); page.wait_for_timeout(900)
         shtml = page.evaluate("""() => ({ t: document.title, back: !!document.getElementById('sajuBackGate'), ver: (document.querySelector('.site-ver') || {}).textContent || '' })""")
-        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96.3", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96.3", shtml)
+        check_b("/saju: 열림 · ← 대문으로 · 푸터 v96.3", resp is not None and resp.ok and "사주" in shtml["t"] and shtml["back"] and shtml["ver"].strip() == "v96.4", shtml)
         ctx.close()
 
         ctx = new_ctx(browser, 390, 844, SEED_1967)
